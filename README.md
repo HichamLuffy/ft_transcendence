@@ -16,7 +16,7 @@ Built as our `ft_transcendence` final project at 1337/42 Khouribga.
 | Name | Role | Owns |
 |---|---|---|
 | prizmo | | |
-| aakach | | |
+| akkach | | |
 | younes | | |
 | ayoub | | |
 | Luffy |  |
