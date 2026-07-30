@@ -29,7 +29,7 @@ Built as our `ft_transcendence` final project at 1337/42 Khouribga.
 
 ## Person 1
 * Authentication (Major – 2 points)
-* GDPR (Minor – 1 point)
+* GDPR (Minor – 1 point) // it holds some complexity , we leave it for later 
 ### Notes
 GDPR naturally belongs with the authentication and user profile system, making it a logical addition without introducing unnecessary cross-team dependencies.
 
@@ -37,10 +37,10 @@ GDPR naturally belongs with the authentication and user profile system, making i
 
 ## Person 2
 
-* Public API (Major – 2 points)
+* Public API (Major – 2 points) // we don't have clear vision yet
 * Advanced Search (Minor – 1 point)
-* Sentiment Analysis (Minor – 1 point)
-* Image Tagging (Minor – 1 point)
+* Sentiment Analysis (Minor – 1 point) // phase 2
+* Image Tagging (Minor – 1 point) // phase 2
 
 ### Notes
 
@@ -50,7 +50,7 @@ These minor features are all closely related to reviews and photo submissions. M
 
 ## Person 3
 
-* Organization & Trips (Major – 2 points)
+* Organization & Trips (Major – 2 points) : Crud trips, permessions
 
 ### Additional Team Responsibility
 
@@ -80,7 +80,7 @@ Real-time messaging requires extensive integration testing. Taking responsibilit
 ## Person 5
 
 * Live Service / WebSockets (Major – 2 points)
-* Recommendation System (Major – 2 points)
+* Recommendation System (Major – 2 points) // for later phases
 
 ### Notes
 
