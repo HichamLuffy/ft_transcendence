@@ -25,6 +25,68 @@ Built as our `ft_transcendence` final project at 1337/42 Khouribga.
 
 ---
 
+# Team Module Distribution
+
+## Person 1
+* Authentication (Major – 2 points)
+* GDPR (Minor – 1 point)
+### Notes
+GDPR naturally belongs with the authentication and user profile system, making it a logical addition without introducing unnecessary cross-team dependencies.
+
+---
+
+## Person 2
+
+* Public API (Major – 2 points)
+* Advanced Search (Minor – 1 point)
+* Sentiment Analysis (Minor – 1 point)
+* Image Tagging (Minor – 1 point)
+
+### Notes
+
+These minor features are all closely related to reviews and photo submissions. Most of the work involves connecting the API to the Analytics service rather than implementing completely separate systems, which keeps the workload cohesive.
+
+---
+
+## Person 3
+
+* Organization & Trips (Major – 2 points)
+
+### Additional Team Responsibility
+
+* Own and maintain the Alembic database migration workflow for the entire project.
+
+### Notes
+
+Although this person owns only one major module, the Trips module contains hidden complexity, especially around preventing race conditions during trip management. Managing the project's database migrations further balances the workload.
+
+---
+
+## Person 4
+
+* Social & Messaging (Major – 2 points)
+
+### Additional Team Responsibility
+
+* Own the final Docker Compose orchestration.
+* Set up and maintain the CI pipeline for all four services.
+
+### Notes
+
+Real-time messaging requires extensive integration testing. Taking responsibility for deployment and continuous integration adds significant project-wide work that balances the module count.
+
+---
+
+## Person 5
+
+* Live Service / WebSockets (Major – 2 points)
+* Recommendation System (Major – 2 points)
+
+### Notes
+
+This member is responsible for two major modules. The Live Service introduces a different programming language and real-time communication, while the Recommendation System requires designing and implementing a recommendation algorithm. Together, these represent two distinct, technically demanding areas that balance well with the additional project-wide responsibilities assigned to other team members.
+
+
 ## 2. Tech Stack
 
 | Layer | Choice |
