@@ -19,7 +19,7 @@ Built as our `ft_transcendence` final project at 1337/42 Khouribga.
 | akkach | | |
 | younes | | |
 | ayoub | | |
-| Luffy |  |
+| Luffy | Person 3 | Organization & Trips 
 
 *(Fill in names/roles before submission — the subject requires this section to be complete and accurate, with real commits from every listed member.)*
 
