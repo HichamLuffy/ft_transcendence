@@ -72,3 +72,12 @@ class UserRead(UserBase):
 class UserCreate(UserBase):
     password: str = Field(min_length=8)
     full_name: str = Field(min_length=2, max_length=100)
+
+
+class Token(SQLModel):
+    access_token: str
+    token_type: str = "Bearer"
+
+
+
+
