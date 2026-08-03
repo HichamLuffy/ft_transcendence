@@ -43,7 +43,7 @@ class UserProfile(UserProfileBase, table=True):
     user_id: str | None = Field(default=None, foreign_key="users.id", unique=True, max_length=7)
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-    user: User = Relationship(back_populates="profile")
+    user: "User" = Relationship(back_populates="profile")
 
 
 class PasswordReset(SQLModel, table=True):
@@ -77,6 +77,7 @@ class UserCreate(UserBase):
 class Token(SQLModel):
     access_token: str
     token_type: str = "Bearer"
+
 
 
 

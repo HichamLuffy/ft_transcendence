@@ -1,5 +1,3 @@
-
-
 from sqlmodel import Session, select
 
 from app.models import UserRead, User, UserCreate, UserProfile
@@ -40,15 +38,10 @@ def authenticate(session: Session, email: str, password: str):
     if user == None:
         verify_password(password, DUMMY_HASH)
         return None
-    valid, new_hash = verify_password(password, user.password_hash)
+    valid = verify_password(password, user.password_hash)
 
     if not valid: return None
 
-    if new_hash:
-        user.password_hash = new_hash
-        session.add(user)
-        session.commit()
-        session.refresh(user)
     return user
 
 
