@@ -221,11 +221,77 @@ added later if we have slack near the deadline.
 
 ---
 
-## 6. Features List & Individual Contributions
+---
+# Database Architecture
 
-*TODO — fill in per-feature ownership as the team builds, required by the
-subject's README rules.*
+The project uses:
 
-| Feature | Built by |
-|---|---|
-| | |
+- **PostgreSQL** as the database
+- **SQLAlchemy** as the ORM
+- **Alembic** for database schema migrations
+
+## Project Structure
+
+```text
+app/
+├── db/
+│   ├── base.py          # SQLAlchemy Base and model registration
+│   ├── database.py      # Database engine configuration
+│   └── session.py       # Session factory (SessionLocal)
+│
+├── models/              # All SQLAlchemy models
+│   ├── user.py
+│   ├── trip.py
+│   ├── place.py
+│   └── ...
+│
+├── migrations/          # (optional) project migration helpers
+└── main.py
+
+alembic/
+│
+├── versions/            # Auto-generated migration files
+└── env.py               # Alembic configuration
+
+alembic.ini
+```
+
+# Team Workflow
+
+To keep the database schema consistent, **all database migrations are managed by a single Migration Owner.**
+
+## Responsibilities
+
+### Team Members
+
+Each developer is responsible for:
+
+- Creating or modifying SQLAlchemy models.
+- Opening a Pull Request containing only model changes.
+- Not generating or committing Alembic migration files.
+
+Example:
+
+```
+models/
+    user.py
+```
+
+```python
+class User(Base):
+    ...
+```
+
+---
+
+### Migration Owner
+
+The Migration Owner is responsible for:
+
+- Reviewing model changes.
+- Generating Alembic migrations.
+- Reviewing generated SQL before committing.
+- Resolving migration conflicts.
+- Maintaining a clean migration history.
+
+---
