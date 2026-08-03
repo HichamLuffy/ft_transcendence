@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from sqlmodel import SQLModel
 
 from app.database.db import engine
-from app.routers import users
+from app.routers import users, auth
 
 
 app = FastAPI(title="Backend API")
@@ -19,3 +19,4 @@ def read_root():
 
 
 app.include_router(users.router)
+app.include_router(auth.router)

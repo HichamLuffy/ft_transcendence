@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.models import UserCreate, UserRead
 
-from app.dependencies import sessionDeps
+from app.dependencies import sessionDeps, CurrentUser
 
 import app.services.users as crud
 
@@ -21,6 +21,10 @@ def register_user(session: sessionDeps, user_in: UserCreate):
     user = crud.create_user(session, user_in)
     return user
 
+
+@router.get("/me")
+def get_my_profile(session: sessionDeps, user: CurrentUser):
+    return user
 
 
 
