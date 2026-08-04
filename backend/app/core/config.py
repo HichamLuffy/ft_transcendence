@@ -1,10 +1,10 @@
 import os
 
-DB_URL = os.getenv("DATABASE_URL")
+DB_URL = os.getenv("DB_URL")
 
 JWT_EXPIRES_IN_MINUTES = 15
 
-JWT_SECRET_KEY="bd1f6760f92c4452e31afdad95cfee40e1ba9f92a6757840af6d051ef4a833a1" # set in env
+JWT_SECRET_KEY= os.getenv("JWT_SECRET_KEY")
 
 JWT_GENERATION_ALG = "HS256"
 
