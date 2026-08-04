@@ -10,6 +10,8 @@ RUN uv sync --frozen
 
 COPY app ./app
 
+COPY templates ./templates
+
 FROM python:3.12-slim
 WORKDIR /app
 
