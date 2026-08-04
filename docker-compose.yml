@@ -2,48 +2,62 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    container_name: transcendence-postgres
+    container_name: database
 
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-
-    ports:
-      - "${POSTGRES_PORT}:5432"
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
       timeout: 5s
       retries: 5
 
-  frontend:
-    build:
-      context: frontend/
-    ports:
-      - 5173:5173
-    develop:
-      watch:
-        - action: sync
-          path: ./frontend/src/
-          target: /app/src
-        - action: rebuild
-          path: ./frontend/package.json
+  # frontend:
+  #   build:
+  #     context: frontend/
+  #   ports:
+  #     - 5173:5173
+  #   develop:
+  #     watch:
+  #       - action: sync
+  #         path: ./frontend/src/
+  #         target: /app/src
+  #       - action: rebuild
+  #         path: ./frontend/package.json
 
   backend:
     build:
       context: ./backend
-
     depends_on:
       postgres:
         condition: service_healthy
+    ports:
+      - 8000:8000
+    command: ["/app/.venv/bin/fastapi", "dev", "app/main.py", "--port", "8000", "--host", "0.0.0.0"] # dev mode (hot reloading)
+    environment:
+      - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+    develop:
+      watch:
+        - action: sync
+          path: ./backend/app
+          target: /app/app
+        - action: rebuild
+          path: ./backend/pyproject.toml
+      
+
+
+
+    
   
 volumes:
   postgres_data:
