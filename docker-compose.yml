@@ -46,6 +46,14 @@ services:
     environment:
       - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - EMAILS_FROM_EMAIL=${EMAILS_FROM_EMAIL}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_TLS=${SMTP_TLS}
+      - SMTP_SSL=${SMTP_SSL}
+      - FRONTEND_URL=http://localhost:5473
     develop:
       watch:
         - action: sync

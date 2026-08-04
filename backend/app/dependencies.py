@@ -22,6 +22,7 @@ tokenDeps = Annotated[str, Depends(
 
 
 def get_current_user(session: sessionDeps, token: tokenDeps):
+    print("token" + token)
     try:
         decoded_jwt = jwt.decode(
             token,
@@ -32,7 +33,7 @@ def get_current_user(session: sessionDeps, token: tokenDeps):
     except (InvalidTokenError, ValidationError): #TODO remove () for more upgraded python3
         raise HTTPException(
             status_code=403,
-            detail="Unauthorized Request"
+            detail="Unauthorized Request 1"
         )
     user = session.get(User, user_id)
 
