@@ -19,5 +19,8 @@ SMTP_HOST = os.getenv("SMTP_HOST")
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 
+UPLOADS_BASE_UL = "http://uploads.localhost:8080"
+
+
 
 

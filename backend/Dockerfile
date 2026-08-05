@@ -13,6 +13,8 @@ COPY templates ./templates
 COPY alembic ./alembic
 COPY alembic.ini ./alembic.ini
 
+RUN mkdir /app/uploads
+
 FROM python:3.12-slim
 WORKDIR /app
 
