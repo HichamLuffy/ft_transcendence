@@ -1,15 +1,35 @@
-from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile
+from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query
 from sqlmodel import SQLModel
-from app.models import UserCreate, UserRead, ProfileUpdate, UserProfile
+from app.models import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase
 from pydantic import Field
 from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud
 from app.utils.api_response import APIResponse
-from typing import Annotated
+from typing import Annotated, Sequence
 
 
 
 router = APIRouter(prefix="/users", tags=["users"])
+
+
+
+class UsersPaginated(SQLModel):
+     users: Sequence[UserProfileBase]
+     total: int
+
+@router.get("/", response_model=APIResponse[UsersPaginated])
+def get_users(
+    session: sessionDeps,
+    user: CurrentUser,
+    q: Annotated[str | None, Query(description="optional search query", max_length=25)] = None,
+    page_size: Annotated[int, Query(le=100)] = 10,
+    page: Annotated[int, Query()] = 1
+                                    ):
+        users, count = crud.find_all_users(session, user.id, q, page, page_size)
+        return APIResponse(
+             message="users fetched successfully",
+             data=UsersPaginated(users=users, total=count)
+        )
 
 
 @router.post("/register", response_model=APIResponse[UserRead])
@@ -34,6 +54,18 @@ def get_my_profile(session: sessionDeps, user: CurrentUser):
     return UserRead.model_validate(user)
 
 
+class ChangePassword(SQLModel):
+    old_password: str
+    new_password: str = Field(min_length=6)
+
+
+@router.patch("/me/password", response_model=APIResponse[None])
+def change_password(session: sessionDeps, user: CurrentUser, payload: ChangePassword):
+    try:
+        crud.update_password(session, user, payload.old_password, payload.new_password)
+        return APIResponse(message="password has been changed successfully")
+    except ValueError as e:
+        raise HTTPException(detail=str(e), status_code=400)
 
 
 
@@ -61,4 +93,6 @@ async def update_profile(session: sessionDeps, user: CurrentUser,
             status_code=400,
             detail=str(e)
         )
-    
+
+
+

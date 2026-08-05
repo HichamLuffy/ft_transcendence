@@ -1,4 +1,4 @@
-from sqlmodel import Session, select
+from sqlmodel import Session, select, col, func
 
 from app.models import UserRead, User, UserCreate, UserProfile, PasswordReset, ResetPassword, ProfileUpdate
 
@@ -36,7 +36,7 @@ def create_user(session: Session, user: UserCreate):
     return db_user
 
 
-DUMMY_HASH = "42277ef5fe0bc17ebe841be7054c1bb4e9d28c10c6d7b34b9e15e67b8d699208"
+DUMMY_HASH = hash_password("dummy")
 
 def authenticate(session: Session, email: str, password: str):
     user = get_user_by_email(session, email)
@@ -44,10 +44,8 @@ def authenticate(session: Session, email: str, password: str):
     if user == None:
         verify_password(password, DUMMY_HASH)
         return None
-    valid = verify_password(password, user.password_hash)
-
-    if not valid: return None
-
+    if not verify_password(password, user.password_hash):
+        return None
     return user
 
 
@@ -168,6 +166,7 @@ async def update_profile(session: Session, user :User, payload: ProfileUpdate, i
         delete_image(profile.image_url)
 
         update_data["image_url"] = new_image_url
+    if len(update_data) == 0: return profile # no need to change anything
 
     for field, value in update_data.items():
         if value:
@@ -179,13 +178,34 @@ async def update_profile(session: Session, user :User, payload: ProfileUpdate, i
     return profile
 
     
+def find_all_users(session: Session, user_id: str, q: str | None, page: int, page_size: int):
+    query = select(UserProfile).where(UserProfile.user_id != user_id)
 
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        query = query.where(col(UserProfile.full_name).ilike(pattern))
 
+    count_query = select(func.count()).select_from(query.subquery())
 
+    total_count = session.exec(count_query).one()
 
+    offset = (page - 1) * page_size
 
+    users = session.exec(query.offset(offset).limit(page_size)).all()
 
+    return users, total_count
 
+    
 
+def update_password(session: Session, user: User, old_password: str, new_password: str):
 
-        
+    if not verify_password(old_password, user.password_hash):
+        raise ValueError("Wrong password, you can always reset it")
+
+    if verify_password(new_password, user.password_hash):
+        raise ValueError("The old and new passwords are identical")
+    
+
+    user.password_hash = hash_password(new_password)
+    session.add(user)
+    session.commit()
