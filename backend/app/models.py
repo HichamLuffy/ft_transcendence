@@ -86,3 +86,8 @@ class ResetPassword(SQLModel):
 
 
 
+## START: profile update
+class ProfileUpdate(SQLModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=100)
+    bio: str | None = Field(default=None)
+    country: str | None = Field(default=None)

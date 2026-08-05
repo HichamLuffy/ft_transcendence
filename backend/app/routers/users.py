@@ -1,12 +1,14 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile
 from sqlmodel import SQLModel
-from app.models import UserCreate, UserRead
-
-from app.dependencies import sessionDeps, CurrentUser
-
-
+from app.models import UserCreate, UserRead, ProfileUpdate, UserProfile
+from pydantic import Field
+from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud
 from app.utils.api_response import APIResponse
+from typing import Annotated
+
+
+
 router = APIRouter(prefix="/users", tags=["users"])
 
 
@@ -32,6 +34,31 @@ def get_my_profile(session: sessionDeps, user: CurrentUser):
     return UserRead.model_validate(user)
 
 
-# @router.patch("/me")
-# def update_profile()
 
+
+
+
+def profile_update_parser(
+        full_name: Annotated[str | None, Form()] = None,
+        bio: Annotated[str | None, Form()] = None,
+        country: Annotated[str|None, Form()] = None
+        ):
+    return ProfileUpdate(full_name=full_name, bio=bio, country=country)
+
+
+@router.patch("/me", response_model=APIResponse[UserProfile])
+async def update_profile(session: sessionDeps, user: CurrentUser,
+                   payload: Annotated[ProfileUpdate, Depends(profile_update_parser)],
+                   image: Annotated[UploadFile | None, File()] = None):
+    try:
+        updated_profile = await crud.update_profile(session, user, payload, image)
+        return APIResponse(
+            data=updated_profile,
+            message="profile updated seccessfully"
+        )
+    except ValueError as e :
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+    
