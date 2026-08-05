@@ -10,7 +10,6 @@ from app.utils.id_generator import generate_id
 
 class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True)
-    status: str = Field(default="active")
 
 
 class UserProfileBase(SQLModel):

@@ -37,6 +37,7 @@ services:
   backend:
     build:
       context: ./backend
+    container_name: backend
     depends_on:
       postgres:
         condition: service_healthy
@@ -54,6 +55,8 @@ services:
       - SMTP_TLS=${SMTP_TLS}
       - SMTP_SSL=${SMTP_SSL}
       - FRONTEND_URL=http://localhost:5473
+    volumes:
+      - ./backend/alembic:/app/alembic
     develop:
       watch:
         - action: sync
@@ -61,7 +64,6 @@ services:
           target: /app/app
         - action: rebuild
           path: ./backend/pyproject.toml
-      
 
 
 
