@@ -1,11 +1,15 @@
 from sqlmodel import Session, select
 
-from app.models import UserRead, User, UserCreate, UserProfile, PasswordReset, ResetPassword
+from app.models import UserRead, User, UserCreate, UserProfile, PasswordReset, ResetPassword, ProfileUpdate
 
 from app.core.security import hash_password, verify_password
 import uuid
-
+from pathlib import Path
+from fastapi import UploadFile
+import uuid
 from datetime import datetime, timedelta, UTC, timezone
+
+from app.core.config import UPLOADS_BASE_UL
 
 def get_user_by_email(session: Session, email: str) -> User | None:
     query = select(User).where(User.email == email)
@@ -108,6 +112,71 @@ def reset_password(session: Session, req: ResetPassword ):
     session.add(entity)
     session.commit()
 
+
+    
+ALLOWED_TYPES = {"image/jpeg", "image/png", "image/jpg"}
+UPLOAD_DIR = Path("/app/uploads")
+MAX_FILE_SIZE = 3 * 1024 * 1024 * 1024 # 3MB
+
+async def upload_image_and_get_url(image: UploadFile):
+    if image.content_type  not in ALLOWED_TYPES:
+        raise ValueError("File type is not allowed")
+    contents = await image.read()
+
+    if len(contents) > MAX_FILE_SIZE:
+        raise ValueError("File size must not exceed 3MB")
+
+    ext = Path(image.filename or "").suffix.lower()
+
+    if ext not in {".png", ".jpg", ".jpeg"}:
+        ext = ".jpg"
+
+    filename = f"{uuid.uuid4().hex}{ext}"
+
+    file_path = UPLOAD_DIR / filename
+
+
+    with open(file_path, "wb") as f:
+        f.write(contents)
+
+    return f"{UPLOADS_BASE_UL}/{filename}"
+
+
+
+def delete_image(url : str | None):
+    if not url: return
+
+    filename = Path(url).name
+    path = UPLOAD_DIR / filename
+
+    if path.exists():
+        path.unlink()
+
+
+
+async def update_profile(session: Session, user :User, payload: ProfileUpdate, image: UploadFile | None):
+    profile = user.profile
+
+    if not profile:
+        raise ValueError("profile was not found")
+
+    update_data = payload.model_dump(exclude_unset=True)
+
+    if image and image.filename:
+        new_image_url = await upload_image_and_get_url(image)
+
+        delete_image(profile.image_url)
+
+        update_data["image_url"] = new_image_url
+
+    for field, value in update_data.items():
+        if value:
+            setattr(profile, field, value)
+
+    session.add(profile)
+    session.commit()
+    session.refresh(profile)
+    return profile
 
     
 
