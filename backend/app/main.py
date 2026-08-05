@@ -6,12 +6,23 @@ from starlette.responses import JSONResponse
 from app.database.db import engine
 from app.routers import users, auth
 import sys
-
+from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
 
 from app.services.email import send_email
 
-app = FastAPI(title="Backend API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        SQLModel.metadata.create_all(engine)
+    except Exception:
+        print("\n[ERROR] Could not connect to the database. Please check if your database server is running and your connection string is correct.")
+        sys.exit(1)
+    yield
+
+
+
+app = FastAPI(title="Backend API", lifespan=lifespan)
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -40,13 +51,6 @@ async def invaid_req_exception(request: Request, exc: RequestValidationError):
 
 
 
-@app.on_event("startup")
-def on_startup():
-    try:
-        SQLModel.metadata.create_all(engine)
-    except Exception:
-        print("\n[ERROR] Could not connect to the database. Please check if your database server is running and your connection string is correct.")
-        sys.exit(1)
 
 
 @app.get("/")
