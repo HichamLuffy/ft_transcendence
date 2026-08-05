@@ -41,7 +41,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = os.getenv("DATABASE_URL") or "postgresql+psycopg://postgres:postgres@localhost:5432/app_db"
+    url = os.getenv("DB_URL") or "postgresql+psycopg://postgres:postgres@localhost:5432/app_db"
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -65,7 +65,7 @@ def run_migrations_online() -> None:
 
     # 2. Dynamically override the sqlalchemy.url setting with your env variable or fallback
     configuration["sqlalchemy.url"] = (
-        os.getenv("DATABASE_URL")
+        os.getenv("DB_URL")
         or "postgresql+psycopg://postgres:postgres@localhost:5432/app_db"
     )
 

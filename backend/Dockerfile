@@ -9,8 +9,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen
 
 COPY app ./app
-
 COPY templates ./templates
+COPY alembic ./alembic
+COPY alembic.ini ./alembic.ini
 
 FROM python:3.12-slim
 WORKDIR /app
