@@ -69,11 +69,6 @@ def forgot_password(bg_task: BackgroundTasks, session: sessionDeps,
     )
 
 
-
-
-
-
-
 @router.post("/reset-password")
 def reset_password(session: sessionDeps, req: Annotated[ResetPassword, Body()]):
     try:
@@ -84,6 +79,8 @@ def reset_password(session: sessionDeps, req: Annotated[ResetPassword, Body()]):
     return APIResponse(
             message="password updated"
     )
+
+
 
 
 
