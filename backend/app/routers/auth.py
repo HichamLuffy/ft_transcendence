@@ -39,12 +39,15 @@ def login(session: sessionDeps,
     )
 
 
+class EmailBody(SQLModel):
+    email: EmailStr
+
 
 @router.post("/forgot-password")
 def forgot_password(bg_task: BackgroundTasks, session: sessionDeps,
-                   email: Annotated[EmailStr, Body()]
+                   email: Annotated[EmailBody, Body()]
                    ):
-    user = crud.get_user_by_email(session, email)
+    user = crud.get_user_by_email(session, email.email)
 
     if user:
         token = crud.create_reset_token(session, user.id)
@@ -64,6 +67,8 @@ def forgot_password(bg_task: BackgroundTasks, session: sessionDeps,
     return APIResponse(
         message="if an email exist we have sent an email"
     )
+
+
 
 
 

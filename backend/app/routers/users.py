@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException
-
+from sqlmodel import SQLModel
 from app.models import UserCreate, UserRead
 
 from app.dependencies import sessionDeps, CurrentUser
+
 
 import app.services.users as crud
 from app.utils.api_response import APIResponse
@@ -21,16 +22,16 @@ def register_user(session: sessionDeps, user_in: UserCreate):
     user = crud.create_user(session, user_in)
     return APIResponse(
         success=True,
-        data=user,
+        data=UserRead.model_validate(user),
         message="user created!"
     )
 
 
-@router.get("/me")
+@router.get("/me", response_model=UserRead)
 def get_my_profile(session: sessionDeps, user: CurrentUser):
-    return user
+    return UserRead.model_validate(user)
 
 
-
-
+# @router.patch("/me")
+# def update_profile()
 
