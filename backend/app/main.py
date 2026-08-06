@@ -14,7 +14,8 @@ from app.services.email import send_email
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
-        SQLModel.metadata.create_all(engine)
+        with engine.connect():
+            pass
     except Exception:
         print("\n[ERROR] Could not connect to the database. Please check if your database server is running and your connection string is correct.")
         sys.exit(1)
