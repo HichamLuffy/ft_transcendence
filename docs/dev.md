@@ -81,3 +81,7 @@ or  to list all columns
 select * FROM users;
 ```
 
+### always run if there is any update in db after pull 
+```
+docker compose exec backend /app/.venv/bin/alembic upgrade head
+```
