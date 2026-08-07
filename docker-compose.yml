@@ -21,18 +21,16 @@ services:
       timeout: 5s
       retries: 5
 
-  # frontend:
-  #   build:
-  #     context: frontend/
-  #   ports:
-  #     - 5173:5173
-  #   develop:
-  #     watch:
-  #       - action: sync
-  #         path: ./frontend/src/
-  #         target: /app/src
-  #       - action: rebuild
-  #         path: ./frontend/package.json
+  frontend:
+    build:
+      context: frontend/
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src/
+          target: /app/src
+        - action: rebuild
+          path: ./frontend/package.json
 
   backend:
     build:
@@ -77,6 +75,7 @@ services:
       - uploads_data:/var/www/uploads:ro
     depends_on:
       - backend
+      - frontend
 
 
 
