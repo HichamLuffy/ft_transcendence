@@ -1,7 +1,7 @@
 from fastapi import FastAPI, BackgroundTasks, Request
 from sqlmodel import SQLModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, HTMLResponse
 
 from app.database.db import engine
 from app.routers import users, auth
@@ -56,10 +56,18 @@ async def invaid_req_exception(request: Request, exc: RequestValidationError):
 
 @app.get("/")
 def read_root(bg_tasks: BackgroundTasks):
-    bg_tasks.add_task(send_email, to="me.a.alahyane@gmail.com", # type: ignore
-        subject="TEST",
-        body="don't compare urself wth others, take a rest before the final exam")
-    return {"message": "email was sent"}
+   html_content = """
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <title>FastAPI</title>
+        </head>
+        <body>
+            <a href="/docs">visit docs</a>
+        </body>
+    </html>
+    """
+   return HTMLResponse(content=html_content, status_code=200)
 
 
 app.include_router(users.router)

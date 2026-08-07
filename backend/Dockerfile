@@ -22,5 +22,7 @@ COPY --from=builder /app /app
 
 EXPOSE 8000
 
+ENV PATH="/app/.venv/bin:$PATH"
+
 # Run the application.
-CMD ["/app/.venv/bin/fastapi", "run", "app/main.py", "--port", "8000", "--host", "0.0.0.0"]
+CMD ["fastapi", "run", "app/main.py", "--port", "8000", "--host", "0.0.0.0"]
