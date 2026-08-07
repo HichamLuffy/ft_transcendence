@@ -21,18 +21,16 @@ services:
       timeout: 5s
       retries: 5
 
-  # frontend:
-  #   build:
-  #     context: frontend/
-  #   ports:
-  #     - 5173:5173
-  #   develop:
-  #     watch:
-  #       - action: sync
-  #         path: ./frontend/src/
-  #         target: /app/src
-  #       - action: rebuild
-  #         path: ./frontend/package.json
+  frontend:
+    build:
+      context: frontend/
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src/
+          target: /app/src
+        - action: rebuild
+          path: ./frontend/package.json
 
   backend:
     build:
@@ -41,8 +39,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - 8000:8000
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --root-path /api"
     environment:
       - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
@@ -77,6 +73,7 @@ services:
       - uploads_data:/var/www/uploads:ro
     depends_on:
       - backend
+      - frontend
 
 
 
