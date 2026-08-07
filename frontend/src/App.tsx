@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom"
+import { BrowserRouter, Link, Route, Routes } from "react-router"
 import Home from "./pages/example"
 
 
@@ -10,7 +10,6 @@ function App() {
       </Link>
     <Routes>
       <Route path="/ex" element={<Home></Home>}>
-
       </Route>
     </Routes>
     </BrowserRouter>
