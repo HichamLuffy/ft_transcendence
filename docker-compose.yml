@@ -69,6 +69,7 @@ services:
     ports:
       - "8080:80"
       - "8443:443"
+    restart: on-failure
     volumes:
       - uploads_data:/var/www/uploads:ro
     depends_on:
