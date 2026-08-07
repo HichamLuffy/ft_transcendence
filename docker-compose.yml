@@ -43,7 +43,7 @@ services:
         condition: service_healthy
     ports:
       - 8000:8000
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --root-path /api"
     environment:
       - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
@@ -72,10 +72,9 @@ services:
     container_name: nginx
     ports:
       - "8080:80"
-      - "443:443"
+      - "8443:443"
     volumes:
       - uploads_data:/var/www/uploads:ro
-      - ./nginx/certs:/etc/nginx/certs:ro
     depends_on:
       - backend
 
