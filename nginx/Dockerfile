@@ -1,6 +1,7 @@
 FROM nginx:alpine
 
 # RUN rm /etc/nginx/conf.d/default.conf
+RUN apk add --no-cache openssl
 
 RUN mkdir -p /etc/nginx/ssl
 
