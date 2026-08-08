@@ -39,7 +39,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --root-path /api"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     environment:
       - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
@@ -50,7 +50,7 @@ services:
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_TLS=${SMTP_TLS}
       - SMTP_SSL=${SMTP_SSL}
-      - FRONTEND_URL=http://localhost:5473
+      - FRONTEND_URL=https://app.localhost:8443
     volumes:
       - ./backend/alembic:/app/alembic
       - uploads_data:/app/uploads
