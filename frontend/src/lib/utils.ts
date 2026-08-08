@@ -8,21 +8,31 @@ export function cn(...inputs: ClassValue[]) {
 
 
 
-const BASE_URL = import.meta.env.VITE_BACKEND_URL
+const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://api.localhost:8443"
 
 
-export async function customFetch(path: string, options: RequestInit = {}){
-  const res = await fetch(`${BASE_URL}/${path}`, {
+export async function customFetch(path: string, options: RequestInit = {}) {
+  const res = await fetch(`${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
     ...options,
     credentials: "include"
   })
 
-  if (!res.ok){
-    if (res.status === 401){
-      window.dispatchEvent( new Event("auth:unauthorized"))
+  if (!res.ok) {
+    if (res.status === 401) {
+      window.dispatchEvent(new Event("auth:unauthorized"))
     }
-    const message = await res.text().catch(() => res.statusText);
-    throw new Error(message || `Request failed: ${res.status}`);
+
+    const raw = await res.text().catch(() => res.statusText)
+
+    let errorMessage = raw || `Request failed: ${res.status}`
+    try {
+      const parsed = JSON.parse(raw)
+      errorMessage = parsed.message || parsed.errors || errorMessage
+    } catch {
+
+    }
+
+    throw new Error(errorMessage)
   }
 
   const contentType = res.headers.get("content-type");

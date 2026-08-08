@@ -67,9 +67,12 @@ def register_user(session: sessionDeps,
     )
 
 
-@router.get("/me", response_model=UserProfile)
+@router.get("/me", response_model=APIResponse[UserProfile])
 def get_my_profile(session: sessionDeps, user: CurrentUser):
-    return user.profile
+    return APIResponse(
+        message=f"user fetched",
+        data=user.profile
+    )
 
 
 class ChangePassword(SQLModel):

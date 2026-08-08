@@ -1,11 +1,10 @@
 import { Link } from 'react-router'
 import Button from './common/Button'
 import Card from './common/Card'
-import Todo from './common/Todo'
 
-function SignInForm() {
+function RegisterForm() {
     return (
-        <Card className='w-full max-w-md p-6'>
+        <Card className='w-full  p-6'>
             <form onSubmit={(e) => e.preventDefault()}>
                 <div className='text-center border-b border-border pb-4 mb-6 space-y-1'>
                     <h1 className='text-xl font-bold tracking-tight text-foreground'>Welcome to Waypoint!</h1>
@@ -106,7 +105,7 @@ function SignInForm() {
                     <p className='text-center text-sm text-muted-foreground'>
                         Already have an account?{' '}
                         <Link
-                            to='/'
+                            to='/auth/login'
                             className='font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
                         >
                             Sign in
@@ -114,9 +113,8 @@ function SignInForm() {
                     </p>
                 </div>
             </form>
-            <Todo what='update links and what so ever' />
         </Card>
     )
 }
 
-export default SignInForm
+export default RegisterForm
