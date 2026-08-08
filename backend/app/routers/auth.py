@@ -40,7 +40,7 @@ def login(session: sessionDeps,
     response.set_cookie(
         key="access_token",
         value=access_token,
-        samesite="lax",
+        samesite="none",
         httponly=True,
         secure=True,
         max_age=access_token_expires.seconds,

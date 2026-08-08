@@ -8,9 +8,10 @@ from app.routers import users, auth
 import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.services.email import send_email
-
+from app.core.config import FRONTEND_URL
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -25,6 +26,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Backend API", lifespan=lifespan)
 
+
+app.add_middleware(CORSMiddleware,
+    allow_origins=[FRONTEND_URL],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+    )
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception(request: Request, exc: StarletteHTTPException):
