@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Body
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Body, Response
 from app.models import UserRead, Token, ResetPassword
 from app.dependencies import sessionDeps
 from typing import Annotated
@@ -20,6 +20,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=Token)
 def login(session: sessionDeps, 
+          response: Response,
         form_data: Annotated[OAuth2PasswordRequestForm, Depends()]):
     """
      This will not return APIResponse since swagger ui does not know how to find token.
@@ -34,9 +35,24 @@ def login(session: sessionDeps,
 
     access_token_expires = timedelta(minutes=JWT_EXPIRES_IN_MINUTES)
 
-    return Token(
-        access_token=generate_jwt_token(user_id=user.id, expires_in=access_token_expires)
+    access_token=generate_jwt_token(user_id=user.id, expires_in=access_token_expires)
+
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        samesite="lax",
+        httponly=True,
+        secure=True,
+        max_age=access_token_expires.seconds,
+        path="/"
     )
+
+    return Token(access_token=access_token)
+    
+    
+
+    
+    
 
 
 class EmailBody(SQLModel):

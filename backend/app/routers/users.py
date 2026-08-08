@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query
+from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
 from sqlmodel import SQLModel
 from app.models import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase
 from pydantic import Field
@@ -6,7 +6,9 @@ from app.dependencies import sessionDeps, CurrentUser
 import app.services.users as crud
 from app.utils.api_response import APIResponse
 from typing import Annotated, Sequence
-
+from datetime import timedelta
+from app.core.config import JWT_EXPIRES_IN_MINUTES
+from app.core.security import generate_jwt_token
 
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -33,7 +35,9 @@ def get_users(
 
 
 @router.post("/register", response_model=APIResponse[UserRead])
-def register_user(session: sessionDeps, user_in: UserCreate):
+def register_user(session: sessionDeps,
+                  response: Response,
+                   user_in: UserCreate):
     u = crud.get_user_by_email(session, user_in.email)
     if u:
         raise HTTPException(
@@ -42,6 +46,20 @@ def register_user(session: sessionDeps, user_in: UserCreate):
         )
 
     user = crud.create_user(session, user_in)
+
+    access_token_expires = timedelta(minutes=JWT_EXPIRES_IN_MINUTES)
+
+    access_token = generate_jwt_token(user_id=user.id, expires_in=access_token_expires)
+
+    response.set_cookie(
+            key="access_token",
+            value=access_token,
+            samesite="lax",
+            httponly=True,
+            secure=True,
+            max_age=access_token_expires.seconds,
+            path="/"
+        )
     return APIResponse(
         success=True,
         data=UserRead.model_validate(user),
@@ -49,9 +67,9 @@ def register_user(session: sessionDeps, user_in: UserCreate):
     )
 
 
-@router.get("/me", response_model=UserRead)
+@router.get("/me", response_model=UserProfile)
 def get_my_profile(session: sessionDeps, user: CurrentUser):
-    return UserRead.model_validate(user)
+    return user.profile
 
 
 class ChangePassword(SQLModel):
@@ -67,6 +85,11 @@ def change_password(session: sessionDeps, user: CurrentUser, payload: ChangePass
     except ValueError as e:
         raise HTTPException(detail=str(e), status_code=400)
 
+
+@router.post("/me/logout")
+def logout(response: Response, user: CurrentUser):
+    response.delete_cookie("access_token", path="/", httponly=True, secure=True, samesite="lax")
+    return {"message": "logged out"}
 
 
 
