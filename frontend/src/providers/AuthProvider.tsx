@@ -29,7 +29,8 @@ export function AuthProvider({children}: {children: React.ReactNode}){
             const data = await customFetch("/users/me")
             setUser(data.data)
         }
-        catch{
+        catch(err){
+            console.log(err);
             setUser(null)
         }
         finally{
@@ -50,11 +51,13 @@ export function AuthProvider({children}: {children: React.ReactNode}){
 
     const login = async(email: string, password: string) =>
     {
-        const json = {
-            email, password
-        }
+
+        const form = new URLSearchParams()
+        form.set("username", email)
+        form.set("password", password)
+
         await customFetch("/auth/login", {
-            method: 'POST', body: JSON.stringify(json), headers: {"Content-Type": "application/json"}
+            method: 'POST', body: form, headers: {"Content-Type": "application/x-www-form-urlencoded"}
         })
         await fetchCurrUser()
     }
