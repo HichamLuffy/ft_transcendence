@@ -1,15 +1,58 @@
-import { Link } from 'react-router'
+import { Link, useLocation, Navigate, useNavigate } from 'react-router';
 import Button from './common/Button'
 import Card from './common/Card'
+import { useState } from 'react'
+import { useAuth } from '@/providers/AuthProvider'
+import { CircleAlert } from 'lucide-react'
 
 function LoginForm() {
+    const [email, setEmail] = useState("")
+    const [password, setPassword] = useState("")
+    const [loading, setLoading] = useState(false)
+    const [err, setErr] = useState<string | null>(null)
+
+    const { loading: authLoading, login: handleLogin } = useAuth()
+    const location = useLocation()
+    const navigate = useNavigate()
+    const from = (location.state as { from?: Location })?.from?.pathname || "/"
+
+
+
+    async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault()
+       
+
+        try {
+            setLoading(true)
+            await handleLogin(email, password)
+            navigate(from, {replace: true})
+        }
+        catch (e) {
+            setErr(e instanceof Error ? e.message : "Invalid email or password")
+        }
+        finally {
+            setLoading(false)
+        }
+    }
+
+
     return (
-        <Card className='w-full max-w-sm p-6'>
-            <form onSubmit={(e) => e.preventDefault()}>
+        <Card className='w-full p-6'>
+            <form onSubmit={handleSubmit}>
                 <div className='text-center border-b border-border pb-4 mb-6 space-y-1'>
                     <h1 className='text-xl font-bold tracking-tight text-foreground'>Welcome Back!</h1>
                     <p className='text-muted-foreground text-sm'>Continue your journey with Waypoint</p>
                 </div>
+
+                {err && (
+                    <div
+                        role="alert"
+                        className="animate-shake flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                    >
+                        <CircleAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                        <span>{err}</span>
+                    </div>
+                )}
 
                 <div className='flex flex-col gap-4'>
                     <div className='flex flex-col gap-1.5'>
@@ -17,6 +60,8 @@ function LoginForm() {
                             Your email <span className='text-destructive' aria-hidden='true'>*</span>
                         </label>
                         <input
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                             id='email'
                             type='email'
                             name='email'
@@ -39,6 +84,8 @@ function LoginForm() {
                             </Link>
                         </div>
                         <input
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                             id='password'
                             type='password'
                             name='password'
@@ -50,14 +97,14 @@ function LoginForm() {
                 </div>
 
                 <div className='mt-6 space-y-4'>
-                    <Button type='submit' className='w-full'>
-                        Sign in
+                    <Button type='submit' className='w-full' disabled={loading}>
+                        {loading ? "Signing in..." : "Sign in"}
                     </Button>
 
                     <p className='text-center text-sm text-muted-foreground'>
                         Don't have an account?{' '}
                         <Link
-                            to='/'
+                            to='/auth/register'
                             className='font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
                         >
                             Sign up
