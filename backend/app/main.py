@@ -2,7 +2,7 @@ from fastapi import FastAPI, BackgroundTasks, Request
 from sqlmodel import SQLModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
-
+from fastapi.encoders import jsonable_encoder
 from app.database.db import engine
 from app.routers import users, auth
 import sys
@@ -46,16 +46,18 @@ async def http_exception(request: Request, exc: StarletteHTTPException):
         }
     )
 
+
+
 @app.exception_handler(RequestValidationError)
 async def invaid_req_exception(request: Request, exc: RequestValidationError):
     return JSONResponse(
         status_code=400,
-        content={
+        content=jsonable_encoder({
             "success": False,
             "message": "Request is invalid",
             "data": None,
             "errors": exc.errors()
-        }
+        })
     )
 
 

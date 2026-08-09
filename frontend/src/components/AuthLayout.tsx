@@ -2,14 +2,14 @@ import { Outlet } from 'react-router'
 
 function AuthLayout() {
   return (
-    <main className="relative h-screen overflow-hidden flex items-center justify-center md:p- ">
-      <div
-        className="absolute inset-0 opacity-[0.1]"
+    <main className="relative   h-screen overflow-hidden flex items-center justify-center md:p- ">
+      {/* <div
+        className="absolute inset-0 opacity-[0.4]"
         style={{
-          backgroundImage: 'radial-gradient(#000 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(var(--primary) 1px, transparent 1px)',
           backgroundSize: '24px 24px',
         }}
-      />
+      /> */}
 
       <div className="relative z-10 w-full">
         <Outlet />
