@@ -66,7 +66,7 @@ export function AuthProvider({children}: {children: React.ReactNode}){
         await customFetch("/users/register",
             {
                 method: 'POST',
-                headers: {'Content-Type': 'applicaion/json'},
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({full_name, email, password})
             }
         )
@@ -74,7 +74,7 @@ export function AuthProvider({children}: {children: React.ReactNode}){
     }
 
     const logout = async () => {
-        await customFetch("/auth/logout", {method: 'POST'})
+        await customFetch("/users/me/logout", {method: 'POST'})
         setUser(null)
     }
 
