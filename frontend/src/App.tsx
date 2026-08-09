@@ -9,6 +9,7 @@ import Root from "./pages/Root"
 import { ToastProvider } from "./providers/ToastProvider"
 import AppLayout from "./components/AppLayout"
 import ProfilePage from "./pages/ProfilePage"
+import OnboardingPage from "./pages/OnboardingPage"
 
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           </Route>
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/onboarding" element={<OnboardingPage />} />
             <Route element={<AppLayout />}>
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
