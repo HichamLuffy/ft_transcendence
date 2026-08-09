@@ -1,11 +1,58 @@
 import { Link } from 'react-router'
 import Button from './common/Button'
 import Card from './common/Card'
+import { useState } from 'react'
+import { useToast } from '@/providers/ToastProvider'
+import { useAuth } from '@/providers/AuthProvider'
+
+
+interface RegisterForm {
+    full_name: string
+    email: string
+    password: string
+    confirm_password: string
+    terms : boolean
+}
 
 function RegisterForm() {
+    const [form, setForm] = useState<RegisterForm>({
+        full_name: "",
+        email: "",
+        password: "",
+        confirm_password: "",
+        terms: false
+    })
+
+    const {showToast} = useToast()
+
+    const {register} = useAuth()
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const {name, value} = e.target
+        setForm((prev) => ({...prev, [name]: value}))
+
+    }
+
+
+    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault()
+
+        try{
+            if (!form.terms) throw new Error("Please accept terms!")
+            if (form.password.length < 6) throw new Error("Password must be at least 6 charachter long!")
+            if (form.password != form.confirm_password) throw new Error("Passwords dont match!")
+            
+            await register(form.full_name, form.email, form.password)
+
+        }
+        catch(err){
+            showToast(err instanceof Error ? err.message : "Something went wrong", "error")
+        }   
+    }
+
     return (
-        <Card className='w-full  p-6'>
-            <form onSubmit={(e) => e.preventDefault()}>
+        <Card className='w-full  p-6 border-none bg-transparent'>
+            <form onSubmit={handleSubmit}>
                 <div className='text-center border-b border-border pb-4 mb-6 space-y-1'>
                     <h1 className='text-xl font-bold tracking-tight text-foreground'>Welcome to Waypoint!</h1>
                     <p className='text-muted-foreground text-sm'>Let's get you an account</p>
@@ -20,10 +67,13 @@ function RegisterForm() {
                         <input
                             id='name'
                             type='name'
-                            name='name'
+                            name='full_name'
+                            maxLength={32}
+                            value={form.full_name}
+                            onChange={handleChange}
                             required
                             placeholder='Ayoub Alahyane'
-                            className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+                            className='w-full rounded  border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                         />
                     </div>
 
@@ -35,6 +85,8 @@ function RegisterForm() {
                             id='email'
                             type='email'
                             name='email'
+                            value={form.email}
+                            onChange={handleChange}
                             required
                             placeholder='name@example.com'
                             className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
@@ -47,8 +99,11 @@ function RegisterForm() {
                         </label>
                         <input
                             id='password'
+                            maxLength={72}
                             type='password'
                             name='password'
+                            value={form.password}
+                            onChange={handleChange}
                             required
                             placeholder='••••••••'
                             className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
@@ -61,8 +116,10 @@ function RegisterForm() {
                         </label>
                         <input
                             id='confirm-password'
-                            type='confirm-password'
-                            name='password'
+                            type='password'
+                            name='confirm_password'
+                            value={form.confirm_password}
+                            onChange={handleChange}
                             required
                             placeholder='••••••••'
                             className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
@@ -73,8 +130,12 @@ function RegisterForm() {
                         <input
                             id='accept-terms'
                             type='checkbox'
-                            name='accept-terms'
-                            required
+                            name='terms'
+                            checked={form.terms}
+                            onChange={(e) => {
+                                setForm((prev) => ({...prev, ["terms"]: e.target.checked}))
+                            }}
+                            
                             className='size-4 shrink-0 rounded border-input accent-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                         />
                         <label htmlFor='accept-terms' className='text-sm text-muted-foreground select-none leading-none cursor-pointer'>
