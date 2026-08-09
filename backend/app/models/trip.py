@@ -24,8 +24,8 @@ class Trip(TripBase, table=True):
 
     id: str = Field(default_factory=generate_id, primary_key=True, max_length=7)
     created_by: str = Field(foreign_key="users.id", max_length=7)
-    destination_place_id: str = Field(foreign_key="places.id", max_length=7)
-    conversation_id: str | None = Field(default=None, foreign_key="conversations.id", max_length=7)
+    destination_place_id: str = Field(max_length=7)
+    conversation_id: str | None = Field(default=None, max_length=7)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     members: list["TripMember"] = Relationship(
         back_populates="trip",
@@ -35,6 +35,7 @@ class Trip(TripBase, table=True):
         back_populates="trip",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
+    version: int = Field(default=1)
 
 
 class TripRead(TripBase):
