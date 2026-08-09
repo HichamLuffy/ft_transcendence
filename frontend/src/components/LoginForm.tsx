@@ -4,12 +4,14 @@ import Card from './common/Card'
 import { useState } from 'react'
 import { useAuth } from '@/providers/AuthProvider'
 import { CircleAlert } from 'lucide-react'
+import { useToast } from '@/providers/ToastProvider';
 
 function LoginForm() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [loading, setLoading] = useState(false)
-    const [err, setErr] = useState<string | null>(null)
+    // const [err, setErr] = useState<string | null>(null)
+    const {showToast} = useToast()
 
     const { loading: authLoading, login: handleLogin } = useAuth()
     const location = useLocation()
@@ -28,7 +30,8 @@ function LoginForm() {
             navigate(from, {replace: true})
         }
         catch (e) {
-            setErr(e instanceof Error ? e.message : "Invalid email or password")
+            showToast(e instanceof Error ? e.message : "Invalid email or password", "error")
+            // setErr(e instanceof Error ? e.message : "Invalid email or password")
         }
         finally {
             setLoading(false)
@@ -37,14 +40,14 @@ function LoginForm() {
 
 
     return (
-        <Card className='w-full p-6'>
+        <Card className='w-full p-6 bg-transparent border-none'>
             <form onSubmit={handleSubmit}>
                 <div className='text-center border-b border-border pb-4 mb-6 space-y-1'>
                     <h1 className='text-xl font-bold tracking-tight text-foreground'>Welcome Back!</h1>
                     <p className='text-muted-foreground text-sm'>Continue your journey with Waypoint</p>
                 </div>
 
-                {err && (
+                {/* {err && (
                     <div
                         role="alert"
                         className="animate-shake flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
@@ -52,7 +55,7 @@ function LoginForm() {
                         <CircleAlert className="h-4 w-4 shrink-0 mt-0.5" />
                         <span>{err}</span>
                     </div>
-                )}
+                )} */}
 
                 <div className='flex flex-col gap-4'>
                     <div className='flex flex-col gap-1.5'>
