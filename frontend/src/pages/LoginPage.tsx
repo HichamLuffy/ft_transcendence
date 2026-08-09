@@ -16,9 +16,9 @@ function LoginPage() {
           disablePictureInPicture
           onContextMenu={(e) => e.preventDefault()}
           tabIndex={-1}
-          className="absolute inset-0 h-full w-full object-cover scale-130"
+          className="absolute inset-0 h-full w-full object-cover scale-140"
         >
-          <source src="/vedio.mp4" type="video/mp4" />
+          <source src="/dextter.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-black/10" />
       </div>
