@@ -23,9 +23,9 @@ function LoginPage() {
         <div className="absolute inset-0 bg-black/10" />
       </div>
 
-      <div className="flex w-full md:w-1/2 xl:w-1/3 items-center justify-center p-8 lg:p-12">
+      <div className="flex w-full md:w-1/2 xl:w-1/3 items-center justify-center p-2 md:p-8 lg:p-12 ">
 
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md ">
           {
             user && (
               <div className='p-3 text-sm bg-primary/20 border border-primary mb-10 rounded'>
