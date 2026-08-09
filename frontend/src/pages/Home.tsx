@@ -7,7 +7,7 @@ import React from 'react'
 function Home() {
     // const {user, logout} = useAuth()
   return (
-    <div className=''>
+    <div className='bg-background'>
        we are home
     </div>
   )
