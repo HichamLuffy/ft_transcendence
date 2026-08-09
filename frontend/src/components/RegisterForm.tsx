@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import Button from './common/Button'
 import Card from './common/Card'
 import { useState } from 'react'
@@ -27,6 +27,8 @@ function RegisterForm() {
 
     const {register} = useAuth()
 
+    const navigate = useNavigate()
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {name, value} = e.target
         setForm((prev) => ({...prev, [name]: value}))
@@ -43,6 +45,8 @@ function RegisterForm() {
             if (form.password != form.confirm_password) throw new Error("Passwords dont match!")
             
             await register(form.full_name, form.email, form.password)
+
+            navigate("/home", {replace: true})
 
         }
         catch(err){
