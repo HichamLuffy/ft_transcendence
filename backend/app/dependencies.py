@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from pydantic import ValidationError
 
 from fastapi.security import OAuth2PasswordBearer
@@ -16,31 +16,41 @@ def get_db():
         yield session
 
 sessionDeps = Annotated[Session, Depends(get_db)]
-tokenDeps = Annotated[str, Depends(
-    OAuth2PasswordBearer(tokenUrl="/auth/login")
-    )]
+
+
+def get_token(request: Request, header_token: Annotated[str | None, Depends(OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False))]):
+    cookie = request.cookies.get("access_token")
+    token = cookie or header_token
+
+    if not token:
+        raise HTTPException(
+                status_code=403,
+                detail="Unauthorized Request[token]"
+            )
+    return token
+
+tokenDeps = Annotated[str, Depends(get_token)]
 
 
 def get_current_user(session: sessionDeps, token: tokenDeps):
-    print("token" + token)
     try:
         decoded_jwt = jwt.decode(
             token,
-            JWT_SECRET_KEY,
+            JWT_SECRET_KEY, # type: ignore
             algorithms=[JWT_GENERATION_ALG]
         )
         user_id = decoded_jwt.get("sub")
     except (InvalidTokenError, ValidationError): #TODO remove () for more upgraded python3
         raise HTTPException(
             status_code=403,
-            detail="Unauthorized Request 1"
+            detail="Unauthorized Request[jwt]"
         )
     user = session.get(User, user_id)
 
     if not user:
         raise HTTPException(
                     status_code=403,
-                    detail="Unauthorized Request"
+                    detail="Unauthorized Request [user]"
                 )
     return user
 
