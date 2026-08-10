@@ -1,8 +1,9 @@
 import Button from '@/components/common/Button'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
-import { ArrowRight, Plus } from 'lucide-react'
+import { ArrowRight, Loader2, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router'
 
 const countries: string[] = [
     "Afghanistan", "Albania", "Algeria", "Argentina", "Australia", "Austria",
@@ -17,8 +18,9 @@ interface ProfileStepProps {
 
 function ProfileStep({ onNext }: ProfileStepProps) {
     const { user } = useAuth()
-    const [preview, setPreview] = useState<string | null>(null)
+    const [preview, setPreview] = useState<string | null>(user?.image_url || null)
     const { showToast } = useToast()
+    const [loading, setLoading] = useState(false)
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -28,6 +30,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+        setLoading(true)
         const form_data = new FormData(e.currentTarget)
         if (form_data.get('country') === "none") form_data.delete("country")
         console.log(Object.fromEntries(form_data));
@@ -37,17 +40,25 @@ function ProfileStep({ onNext }: ProfileStepProps) {
             const res = await fetch("/api/users/me",
                 { method: 'PATCH', credentials: "include", body: form_data })
 
+
+
             const json = await res.json()
 
-            showToast(json.message, "info")
-            console.log(json);
+            if (!json.success) {
+                throw new Error(json.message || "Could not update profile")
+            }
 
+            showToast(json.message, "success")
+
+            onNext()
         }
         catch (err) {
             showToast(err instanceof Error ? err.message : "Could not update data", "error")
         }
+        finally {
+            setLoading(false)
+        }
 
-        // onNext()
     }
 
     return (
@@ -87,13 +98,13 @@ function ProfileStep({ onNext }: ProfileStepProps) {
                         name='full_name'
                         defaultValue={user?.full_name}
                         placeholder='Ayoub Alahyane'
-                        className='border rounded py-2 px-3 text-sm shadow-xs'
+                        className='border rounded py-2 px-3 text-sm shadow-xs bg-white'
                     />
                 </div>
                 <div className='flex flex-col flex-1'>
                     <label htmlFor="country" className='text-xs text-secondary-foreground'>Select country</label>
                     <select defaultValue={user?.country || "none"} name="country" id="country"
-                        className='text border py-2 px-3 rounded shadow-xs'>
+                        className='text border py-2 px-3 rounded shadow-xs bg-white'>
                         <option value="none">No selection</option>
                         {countries.map((c) => (
                             <option value={c} key={c}>{c}</option>
@@ -106,27 +117,39 @@ function ProfileStep({ onNext }: ProfileStepProps) {
                 <label htmlFor="bio" className='text-xs text-secondary-foreground'>Say something about you</label>
                 <textarea
                     maxLength={1000}
+                    rows={6}
                     id="bio"
                     name='bio'
                     placeholder='Start typing...'
-                    className='border rounded py-2 px-3 shadow-xs text-sm w-full'
+                    className='border rounded py-2 px-3 shadow-xs text-sm w-full bg-white'
                 />
             </div>
 
             <div className='flex items-center justify-between w-full'>
-                <Button variant={"ghost"} type="button" onClick={onNext}>
-                    Skip
-                </Button>
-                <Button type='submit'>
-                    <ArrowRight size={16} />
-                </Button>
+                {
+                    loading ? (
+                        <div className=' w-full flex items-center justify-center'>
+                            <Loader2 className='text-center animate-spin ' />
+                        </div>
+                    ) : (
+                        <>
+                            <Button variant={"ghost"} type="button" onClick={onNext}>
+                                Skip
+                            </Button>
+                            <Button type='submit'>
+                                <ArrowRight size={16} />
+                            </Button>
+                        </>
+                    )
+                }
+
             </div>
         </form>
     )
 }
 
 function LaterStep() {
-    return <h1>later</h1>
+    return <Navigate to={"/home"} />
 }
 
 const TOTAL_STEPS = 2
@@ -135,18 +158,20 @@ function OnboardingPage() {
     const [step, setStep] = useState(1)
 
     return (
-        <main className='h-screen flex items-center justify-center p-1'>
-            <div
-                className="absolute inset-0 opacity-[0.4]"
+        <main className='h-screen flex items-center justify-center p-1 relative overflow-hidden'>
+            {/* <div
+                className="absolute inset-0 opacity-[0.01] pointer-events-none"
                 style={{
-                    backgroundImage: 'radial-gradient(var(--primary) 1px, transparent 1px)',
-                    backgroundSize: '24px 24px',
+                    backgroundImage: 'url(/airplane-.svg)',
+                    backgroundRepeat: 'repeat',
+                    backgroundSize: '20px 20px',
                 }}
-            />
+            /> */}
+            <img src='/plane-arrow.png' className='absolute w-2/3 -z-10 pointer-events-none bottom-0 ' />
 
             <section className='md:w-1/2 flex flex-col w-full 
-             gap-4 p-4  md:p-16 pb-6 z-10 bg-background  rounded border 
-             shadow-sm shadow-white max-w-xl'>
+             gap-4 p-4    md:p-16 pb-6 z-10   
+            max-w-xl'>
                 <div className='text-center'>
                     <h1 className='text-xl font-bold'>Welcome to Waypoint</h1>
                     <p className='text-secondary-foreground text-sm'>Let's set your profile</p>
