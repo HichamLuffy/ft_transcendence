@@ -27,12 +27,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Backend API", lifespan=lifespan)
 
 
-app.add_middleware(CORSMiddleware,
-    allow_origins=[FRONTEND_URL],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"]
-    )
+#No need for them right now
+
+# app.add_middleware(CORSMiddleware,
+#     allow_origins=[FRONTEND_URL],
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"]
+#     )
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception(request: Request, exc: StarletteHTTPException):

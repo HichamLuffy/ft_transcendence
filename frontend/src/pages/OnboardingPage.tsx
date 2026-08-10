@@ -1,5 +1,6 @@
 import Button from '@/components/common/Button'
 import { useAuth } from '@/providers/AuthProvider'
+import { useToast } from '@/providers/ToastProvider'
 import { ArrowRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 
@@ -17,6 +18,7 @@ interface ProfileStepProps {
 function ProfileStep({ onNext }: ProfileStepProps) {
     const { user } = useAuth()
     const [preview, setPreview] = useState<string | null>(null)
+    const { showToast } = useToast()
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -24,15 +26,35 @@ function ProfileStep({ onNext }: ProfileStepProps) {
         setPreview(URL.createObjectURL(file))
     }
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
-        onNext()
+        const form_data = new FormData(e.currentTarget)
+        if (form_data.get('country') === "none") form_data.delete("country")
+        console.log(Object.fromEntries(form_data));
+
+
+        try {
+            const res = await fetch("/api/users/me",
+                { method: 'PATCH', credentials: "include", body: form_data })
+
+            const json = await res.json()
+
+            showToast(json.message, "info")
+            console.log(json);
+
+        }
+        catch (err) {
+            showToast(err instanceof Error ? err.message : "Could not update data", "error")
+        }
+
+        // onNext()
     }
 
     return (
         <form className='flex flex-col items-center gap-6 w-full' onSubmit={handleSubmit}>
             <div className='flex flex-col items-center gap-2'>
-                <div className="block rounded-full overflow-hidden border-2 border-dashed border-primary w-20 h-20 relative">
+                <div className="block rounded-full overflow-hidden border-3 
+                border-dashed border-primary/90 w-20 h-20 relative shadow">
                     {preview ? (
                         <img src={preview} alt="Selected profile" className="w-full h-full object-cover" />
                     ) : (
@@ -49,7 +71,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
                 />
                 <label
                     htmlFor="image-upload"
-                    className='bg-accent px-2 py-1 cursor-pointer outline text-xs rounded-full'
+                    className='bg-accent px-2 py-1 cursor-pointer outline text-xs rounded-full shadow-sm'
                 >
                     upload new <Plus size={14} className='inline' />
                 </label>
@@ -57,19 +79,22 @@ function ProfileStep({ onNext }: ProfileStepProps) {
 
             <div className='flex items-center gap-6 w-full'>
                 <div className='flex flex-col flex-1'>
-                    <label htmlFor="full_name" className='text-xs text-secondary-foreground'>Full name</label>
+                    <label htmlFor="full_name"
+                        className='text-xs text-secondary-foreground'>Full name</label>
                     <input
                         id="full_name"
                         type="text"
+                        name='full_name'
                         defaultValue={user?.full_name}
                         placeholder='Ayoub Alahyane'
-                        className='border rounded p-1 text-sm'
+                        className='border rounded py-2 px-3 text-sm shadow-xs'
                     />
                 </div>
                 <div className='flex flex-col flex-1'>
                     <label htmlFor="country" className='text-xs text-secondary-foreground'>Select country</label>
-                    <select name="country" id="country" className='text border p-1 rounded'>
-                        <option value="No selection">No selection</option>
+                    <select defaultValue={user?.country || "none"} name="country" id="country"
+                        className='text border py-2 px-3 rounded shadow-xs'>
+                        <option value="none">No selection</option>
                         {countries.map((c) => (
                             <option value={c} key={c}>{c}</option>
                         ))}
@@ -82,8 +107,9 @@ function ProfileStep({ onNext }: ProfileStepProps) {
                 <textarea
                     maxLength={1000}
                     id="bio"
+                    name='bio'
                     placeholder='Start typing...'
-                    className='border rounded p-2 text-sm w-full'
+                    className='border rounded py-2 px-3 shadow-xs text-sm w-full'
                 />
             </div>
 
@@ -109,7 +135,7 @@ function OnboardingPage() {
     const [step, setStep] = useState(1)
 
     return (
-        <main className='border h-screen flex items-center justify-center'>
+        <main className='h-screen flex items-center justify-center p-1'>
             <div
                 className="absolute inset-0 opacity-[0.4]"
                 style={{
@@ -118,7 +144,9 @@ function OnboardingPage() {
                 }}
             />
 
-            <section className='md:w-1/2 flex flex-col gap-4 p-16 pb-6 z-10 bg-background border rounded border-primary shadow shadow-primary max-w-xl'>
+            <section className='md:w-1/2 flex flex-col w-full 
+             gap-4 p-4  md:p-16 pb-6 z-10 bg-background  rounded border 
+             shadow-sm shadow-white max-w-xl'>
                 <div className='text-center'>
                     <h1 className='text-xl font-bold'>Welcome to Waypoint</h1>
                     <p className='text-secondary-foreground text-sm'>Let's set your profile</p>
