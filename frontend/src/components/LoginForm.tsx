@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useAuth } from '@/providers/AuthProvider'
 import { CircleAlert } from 'lucide-react'
 import { useToast } from '@/providers/ToastProvider';
+import ForgotPassword from './ForgotPassword';
 
 function LoginForm() {
     const [email, setEmail] = useState("")
@@ -77,12 +78,8 @@ function LoginForm() {
                             <label htmlFor='password' className='text-sm font-medium text-foreground'>
                                 Password <span className='text-destructive' aria-hidden='true'>*</span>
                             </label>
-                            <Link
-                                to='/'
-                                className='text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
-                            >
-                                Forgot password?
-                            </Link>
+                            <ForgotPassword />
+                            
                         </div>
                         <input
                             value={password}
