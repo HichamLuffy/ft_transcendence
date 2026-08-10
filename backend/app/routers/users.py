@@ -54,7 +54,7 @@ def register_user(session: sessionDeps,
     response.set_cookie(
             key="access_token",
             value=access_token,
-            samesite="none",
+            samesite="lax",
             httponly=True,
             secure=True,
             max_age=access_token_expires.seconds,
