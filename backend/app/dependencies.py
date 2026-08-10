@@ -18,7 +18,7 @@ def get_db():
 sessionDeps = Annotated[Session, Depends(get_db)]
 
 
-def get_token(request: Request, header_token: Annotated[str | None, Depends(OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False))]):
+def get_token(request: Request, header_token: Annotated[str | None, Depends(OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False))]):
     cookie = request.cookies.get("access_token")
     token = cookie or header_token
 

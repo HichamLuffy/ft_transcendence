@@ -12,7 +12,7 @@ const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://api.localhost:8443
 
 
 export async function customFetch(path: string, options: RequestInit = {}) {
-  const res = await fetch(`${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
+  const res = await fetch(`/api${path.startsWith("/") ? path : `/${path}`}`, {
     ...options,
     credentials: "include"
   })
