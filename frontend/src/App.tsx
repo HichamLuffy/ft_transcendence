@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes } from "react-router"
+import { BrowserRouter, Route, Routes } from "react-router"
 import Home from "./pages/Home"
 import { AuthProvider } from "./providers/AuthProvider"
 import ProtectedRoute from "./components/ProtectedRoute"
@@ -10,6 +10,7 @@ import { ToastProvider } from "./providers/ToastProvider"
 import AppLayout from "./components/AppLayout"
 import ProfilePage from "./pages/ProfilePage"
 import OnboardingPage from "./pages/OnboardingPage"
+import PasswordPage from "./pages/PasswordPage"
 
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
           <Route path="/auth" element={<AuthLayout/>}>
             <Route path="login" element={<LoginPage />} />
             <Route path="register" element={<RegisterPage />} />
+            <Route path="new-password" element={<PasswordPage />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
