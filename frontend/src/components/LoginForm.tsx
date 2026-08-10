@@ -10,13 +10,12 @@ function LoginForm() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [loading, setLoading] = useState(false)
-    // const [err, setErr] = useState<string | null>(null)
     const {showToast} = useToast()
 
     const { loading: authLoading, login: handleLogin } = useAuth()
     const location = useLocation()
     const navigate = useNavigate()
-    const from = (location.state as { from?: Location })?.from?.pathname || "/"
+    const from = (location.state as { from?: Location })?.from?.pathname || "/home"
 
 
 
@@ -31,7 +30,6 @@ function LoginForm() {
         }
         catch (e) {
             showToast(e instanceof Error ? e.message : "Invalid email or password", "error")
-            // setErr(e instanceof Error ? e.message : "Invalid email or password")
         }
         finally {
             setLoading(false)

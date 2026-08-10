@@ -58,7 +58,7 @@ function ToastViewport() {
   const { toasts, dismissToast } = useContext(ToastContext)!
 
   return (
-    <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 w-4/5  md:max-w-sm">
+    <div className="fixed top-6 right-6 z-[100] flex flex-col gap-2 w-4/5  md:max-w-sm">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={() => dismissToast(toast.id)} />
       ))}
@@ -71,18 +71,18 @@ function ToastViewport() {
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
   const styles: Record<ToastType, string> = {
-    success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600",
-    error: "border-destructive/30 bg-destructive/5 text-destructive",
-    info: "bg-primary/10 border-primary text-primary ",
+    success: "bg-emerald-500 text-background",
+    error: "border-destructive-foreground bg-destructive text-destructive-foreground",
+    info: "bg-primary  text-primary-foreground ",
   }
 
   return (
     <div
       role="status"
-      className={`animate-slide-in flex items-center justify-between gap-3 rounded-sm border p-2 md:p-4 
+      className={`animate-slide-in flex items-center justify-between gap-3 rounded-sm border p-4 md:p-5 
         text-sm shadow-xs ${styles[toast.type]}`}
     >
-      <span>{toast.message}</span>
+      <span className="font-bold">{toast.message}</span>
       <button onClick={onDismiss} className="opacity-60 hover:opacity-100 shrink-0" aria-label="Dismiss">
         ✕
       </button>

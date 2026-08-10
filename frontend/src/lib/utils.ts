@@ -22,17 +22,9 @@ export async function customFetch(path: string, options: RequestInit = {}) {
       window.dispatchEvent(new Event("auth:unauthorized"))
     }
 
-    const raw = await res.text().catch(() => res.statusText)
+    const json = await res.json()
 
-    let errorMessage = raw || `Request failed: ${res.status}`
-    try {
-      const parsed = JSON.parse(raw)
-      errorMessage = parsed.message || parsed.errors || errorMessage
-    } catch {
-
-    }
-
-    throw new Error(errorMessage)
+    throw new Error(json.message || "Request failed from customFetch")
   }
 
   const contentType = res.headers.get("content-type");
