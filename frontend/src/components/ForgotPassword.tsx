@@ -55,7 +55,8 @@ function ForgotPassword() {
                         Enter your email address and we will send you instructions to reset your password.
                     </p>
                     <div className='space-y-2'>
-                        <label htmlFor="reset-email" className='text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'>
+                        <label htmlFor="reset-email" className='text-sm font-medium 
+                        leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 block'>
                             Email
                         </label>
                         <input
@@ -64,7 +65,9 @@ function ForgotPassword() {
                             type="email"
                             id='reset-email'
                             name='email'
-                            className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm  placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+                            className='flex  w-full rounded-sm border border-input bg-transparent px-3 py-3 
+                            text-sm  placeholder:text-muted-foreground focus-visible:outline-none
+                            focus-visible:ring-1 focus-visible:ring-ring'
                             placeholder='name@example.com'
                         />
                     </div>

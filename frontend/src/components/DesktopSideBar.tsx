@@ -1,4 +1,4 @@
-import { LogOutIcon, MapPin } from "lucide-react";
+import { Bookmark, BookMarkedIcon, LogOutIcon, Luggage, MapPin, MessageCircle } from "lucide-react";
 import { Link } from "react-router";
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
@@ -7,16 +7,16 @@ export default function DesktopSideBar() {
   const { user, logout } = useAuth()
 
   return (
-    <aside className='flex flex-col h-full w-2xs shrink-0 bg-muted/50 border-r p-4'>
-      <div className='text-primary font-bold  text-3xl p-2 text-center'>
-        Waypoint
+    <aside className='flex flex-col h-full w-2xs shrink-0  border-r p-2'>
+      <div className='w-4/5 mx-auto'>
+        <img src="/logo-figma.png" className="w-full h-full object-cover" alt="" />
       </div>
 
       <div className='flex flex-col gap-8 mt-6'>
         <div>
           <p className='text-muted-foreground text-sm'>Online friends</p>
           <div className='flex flex-wrap gap-2 mt-2'>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
+            {[1, 2, 3, 4].map((idx) => (
               <div key={idx} className='relative w-10 h-10'>
                 <div className='bg-accent overflow-hidden w-full h-full flex items-center justify-center rounded-full text-sm font-medium'>
                   <img src='/default.png' alt="" className='w-full h-full object-cover' />
@@ -29,12 +29,27 @@ export default function DesktopSideBar() {
 
         <div>
           <p className='text-muted-foreground text-sm'>Shortcuts</p>
-          <div className='mt-2'>
+          <div className='mt-2 space-y-2'>
             <Link
               to="/trips"
-              className='flex items-center gap-2 text-primary p-2 bg-secondary/50 border rounded-sm hover:bg-secondary/80 transition-colors'
+              className='flex items-center gap-2 text-primary p-2
+              rounded-sm hover:bg-secondary/20 bg-primary/10 border-primary border transition-colors'
             >
-              <MapPin className='w-4 h-4' /> <h5>My trips</h5>
+              <Luggage className='w-4 h-4' /> <h5>My trips</h5>
+            </Link>
+            <Link
+              to="/trips"
+              className='flex items-center gap-2 text-primary p-2
+              rounded-sm hover:bg-secondary/20 transition-colors'
+            >
+              <MessageCircle className='w-4 h-4' /> <h5>Messages</h5>
+            </Link>
+            <Link
+              to="/trips"
+              className='flex items-center gap-2 text-primary p-2
+              rounded-sm hover:bg-secondary/20 transition-colors'
+            >
+              <Bookmark  className='w-4 h-4' /> <h5>Bucket list</h5>
             </Link>
           </div>
         </div>
@@ -58,7 +73,7 @@ export default function DesktopSideBar() {
           aria-label="Logout"
           onClick={async () => await logout()}
           className='shrink-0  text-destructive  hover:text-destructive 
-          border p-2 hover:border-destructive'
+          '
         >
           <LogOutIcon size={18} />
         </Button>
