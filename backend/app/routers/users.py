@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
 from sqlmodel import SQLModel
-from app.models import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase
+from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase
 from pydantic import Field
 from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud

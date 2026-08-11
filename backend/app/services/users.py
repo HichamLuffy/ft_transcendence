@@ -1,6 +1,6 @@
 from sqlmodel import Session, select, col, func
 
-from app.models import UserRead, User, UserCreate, UserProfile, PasswordReset, ResetPassword, ProfileUpdate
+from app.models.user import UserRead, User, UserCreate, UserProfile, PasswordReset, ResetPassword, ProfileUpdate
 
 from app.core.security import hash_password, verify_password
 import uuid
