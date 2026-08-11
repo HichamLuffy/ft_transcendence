@@ -1,6 +1,7 @@
 import Button from './common/Button'
 import { Bell } from 'lucide-react'
 import { useAuth } from '@/providers/AuthProvider'
+import { Link } from 'react-router'
 
 function UserNavbar() {
     const { user } = useAuth()
@@ -19,11 +20,14 @@ function UserNavbar() {
                 aria-label="Open profile menu"
                 className='overflow-hidden h-8 w-8 rounded-full shrink-0 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
             >
+                <Link to={`/profile/${user?.user_id}`}>
                 <img
                     src={user?.image_url || "/default.png"}
                     alt={user?.full_name ? `${user.full_name}'s avatar` : "User avatar"}
                     className='w-full h-full object-cover'
                 />
+                </Link>
+                
             </button>
         </div>
     )

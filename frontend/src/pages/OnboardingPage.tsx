@@ -114,14 +114,15 @@ function ProfileStep({ onNext }: ProfileStepProps) {
             </div>
 
             <div className='flex flex-col w-full'>
-                <label htmlFor="bio" className='text-xs text-secondary-foreground'>Say something about you</label>
+                <label htmlFor="bio" className='text-sm text-secondary-foreground'>Say something about you</label>
                 <textarea
                     maxLength={1000}
                     rows={6}
                     id="bio"
+                    
                     name='bio'
                     placeholder='Start typing...'
-                    className='border rounded py-2 px-3 shadow-xs text-sm w-full bg-white'
+                    className='border rounded py-2 px-3 shadow-xs text w-full bg-white'
                 />
             </div>
 
@@ -167,7 +168,7 @@ function OnboardingPage() {
                     backgroundSize: '20px 20px',
                 }}
             /> */}
-            <img src='/plane-arrow.png' className='absolute w-2/3 -z-10 pointer-events-none bottom-0 ' />
+            {/* <img src='/plane-arrow.png' className='absolute w-2/3 -z-10 pointer-events-none bottom-0 ' /> */}
 
             <section className='md:w-1/2 flex flex-col w-full 
              gap-4 p-4    md:p-16 pb-6 z-10   

@@ -37,7 +37,7 @@ function PasswordPage() {
             const json = await res.json()
 
             if (!res.ok){
-                throw new Error(json.message || "Failed to change password, please try again")
+                throw new Error("This link is invalid or expired, please request a new one")
             }
             showToast("password has been changed, You can use it to login", "success")
             navigate("/auth/login", {replace: true})

@@ -209,3 +209,11 @@ def update_password(session: Session, user: User, old_password: str, new_passwor
     user.password_hash = hash_password(new_password)
     session.add(user)
     session.commit()
+
+
+
+def get_user_by_id(session: Session, id: str):
+    user = session.exec(select(User).where(User.id == id)).first()
+    if not user: return None
+    return user
+
