@@ -11,35 +11,37 @@ import AppLayout from "./components/AppLayout"
 import ProfilePage from "./pages/ProfilePage"
 import OnboardingPage from "./pages/OnboardingPage"
 import PasswordPage from "./pages/PasswordPage"
+import NotFound from "./pages/NotFound"
+
 
 
 function App() {
   return (
     <AuthProvider>
       <ToastProvider>
-         <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Root />}  />
-          <Route path="/auth" element={<AuthLayout/>}>
-            <Route path="login" element={<LoginPage />} />
-            <Route path="register" element={<RegisterPage />} />
-            <Route path="new-password" element={<PasswordPage />} />
-          </Route>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Root />} />
+            <Route path="/auth" element={<AuthLayout />}>
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
+              <Route path="new-password" element={<PasswordPage />} />
+            </Route>
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/onboarding" element={<OnboardingPage />} />
-            <Route element={<AppLayout />}>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/onboarding" element={<OnboardingPage />} />
+              <Route element={<AppLayout />}>
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/test" element={<Root />} />
+              </Route>
+              <Route path="*" element={<NotFound/>}/>
             </Route>
-            
-          </Route>
 
-        </Routes>
-      </BrowserRouter>
+          </Routes>
+        </BrowserRouter>
       </ToastProvider>
-     
+
     </AuthProvider>
 
   )
