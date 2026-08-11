@@ -68,9 +68,7 @@ def forgot_password(bg_task: BackgroundTasks, session: sessionDeps,
     if user:
         token = crud.create_reset_token(session, user.id)
 
-        reset_url = f"{FRONTEND_URL}/auth/reset?token={token}"
-
-        reset_url = token #TODO: This is just for testing
+        reset_url = f"{FRONTEND_URL}/auth/new-password?token={token}"
 
         bg_task.add_task(
             send_email,

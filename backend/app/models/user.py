@@ -45,7 +45,7 @@ class UserRead(UserBase):
 
 
 class UserCreate(UserBase):
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=6)
     full_name: str = Field(min_length=2, max_length=100)
 
 
