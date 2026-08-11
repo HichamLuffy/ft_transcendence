@@ -121,4 +121,18 @@ async def update_profile(session: sessionDeps, user: CurrentUser,
         )
 
 
+@router.get("/{user_id}", response_model=APIResponse[UserProfile])
+def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
+    found_user = crud.get_user_by_id(session, user_id)
+
+    if not found_user:
+        raise HTTPException(
+            status_code=404,
+            detail="User was not found"
+        )
+    return APIResponse(
+        message="user fetched successfully",
+        data=user.profile
+    )
+
 

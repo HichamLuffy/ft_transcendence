@@ -1,8 +1,8 @@
 import { customFetch } from "@/lib/utils";
 import { createContext, useContext, useEffect, useState } from "react";
 
-interface User {
-    id: string,
+export interface User {
+    user_id: string,
     email: string,
     image_url: string | null,
     full_name: string,
