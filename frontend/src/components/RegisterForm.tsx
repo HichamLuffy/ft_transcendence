@@ -46,7 +46,7 @@ function RegisterForm() {
             
             await register(form.full_name, form.email, form.password)
 
-            navigate("/home", {replace: true})
+            navigate("/onboarding", {replace: true})
 
         }
         catch(err){
