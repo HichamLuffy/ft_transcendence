@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
 from sqlmodel import SQLModel
-from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase
+from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut
 from pydantic import Field
 from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud
@@ -16,8 +16,9 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 
 class UsersPaginated(SQLModel):
-     users: Sequence[UserProfileBase]
-     total: int
+    users: Sequence[ProfileOut]
+    total: int
+    
 
 @router.get("/", response_model=APIResponse[UsersPaginated])
 def get_users(
@@ -28,9 +29,13 @@ def get_users(
     page: Annotated[int, Query()] = 1
                                     ):
         users, count = crud.find_all_users(session, user.id, q, page, page_size)
+
+
+        formatted = [ ProfileOut(id=u.user_id, profile=u) for u in users ] # type: ignore
+        
         return APIResponse(
              message="users fetched successfully",
-             data=UsersPaginated(users=users, total=count)
+             data=UsersPaginated(users=formatted, total=count)
         )
 
 
@@ -121,7 +126,7 @@ async def update_profile(session: sessionDeps, user: CurrentUser,
         )
 
 
-@router.get("/{user_id}", response_model=APIResponse[UserProfile])
+@router.get("/{user_id}", response_model=APIResponse[ProfileOut])
 def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
     found_user = crud.get_user_by_id(session, user_id)
 
@@ -132,7 +137,10 @@ def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
         )
     return APIResponse(
         message="user fetched successfully",
-        data=user.profile
+        data=ProfileOut(
+            id=found_user.id,
+            profile=found_user.profile
+        )
     )
 
 

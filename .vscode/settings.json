@@ -1,0 +1,25 @@
+{
+    "files.exclude": {
+        "**/.git": true,
+        "**/node_modules": true,
+        "**/.next": true,
+        "**/target": true,
+        "**/__pycache__": true,
+        "**/.venv": true
+    },
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/.next": true,
+        "**/target": true,
+        "**/__pycache__": true,
+        "**/.venv": true
+    },
+    "files.watcherExclude": {
+        "**/node_modules/*/**": true,
+        "**/.git/objects/**": true,
+        "**/.git/subtree-cache/**": true,
+        "**/target/**": true,
+        "**/.next/**": true,
+        "**/.venv/**": true
+    }
+}

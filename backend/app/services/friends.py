@@ -1,8 +1,11 @@
 
 from sqlmodel import Session, select, col
 from sqlalchemy import or_, and_
-from app.models import User, Friendship
+from app.models.user import User
+from app.models.friendship import FriendshipStatus, Friendship, FriendshipItem
 from app.services.users import get_user_by_id
+from sqlalchemy.orm import selectinload
+from typing import Literal
 
 def get_relation_between(session: Session, id1: str, id2: str):
     query = select(Friendship).where(
@@ -19,6 +22,22 @@ def get_relation_between(session: Session, id1: str, id2: str):
     )
     return session.exec(query).first()
 
+
+
+def get_user_frienships(session: Session, id: str, status: FriendshipStatus):
+    query = select(Friendship).where(
+        or_(
+            col(Friendship.requester_id) == id,
+            col(Friendship.addresse_id) == id
+        ),
+        Friendship.status == status
+    ).options(
+        selectinload(Friendship.requester).selectinload(User.profile), # type: ignore
+        selectinload(Friendship.addresse).selectinload(User.profile) # type: ignore
+    )
+
+
+    return session.exec(statement=query).all()
 
 def send_request(session: Session, user: User, addresse: str):
 
@@ -46,3 +65,55 @@ def send_request(session: Session, user: User, addresse: str):
     session.commit()
     session.refresh(relation)
     return relation
+
+
+def get_my_friends(session: Session, id: str):
+
+    friendships = get_user_frienships(session, id, FriendshipStatus.ACCEPTED)
+
+    res = []
+
+    for f in friendships:
+        friend = f.addresse if f.requester_id == id else f.requester
+        res.append(
+            FriendshipItem(
+                full_name=friend.profile.full_name,
+                image_url=friend.profile.image_url,
+                friend_id=friend.id,
+                id=f.id
+            )
+        )
+
+    return res
+
+
+def get_requests(session: Session, id: str, dir: Literal["incoming", "outgoing"]):
+    id_field = Friendship.addresse_id if dir == "incoming" else Friendship.requester_id   
+
+
+    query = select(Friendship).where(
+        id_field == id,
+        Friendship.status == FriendshipStatus.PENDING
+    ).options(
+        selectinload(Friendship.addresse).selectinload(User.profile), # type: ignore
+        selectinload(Friendship.requester).selectinload(User.profile) # type: ignore
+    )
+
+    friendships = session.exec(query).all()
+
+    res = []
+
+    for f in friendships:
+        friend = f.requester if f.addresse_id == id else f.addresse
+
+        res.append(
+                FriendshipItem(
+                id=f.id,
+                full_name=friend.profile.full_name,
+                image_url=friend.profile.image_url,
+                friend_id=friend.id
+                    
+                )
+        )
+    return res
+
