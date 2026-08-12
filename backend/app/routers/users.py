@@ -11,7 +11,7 @@ from app.core.config import JWT_EXPIRES_IN_MINUTES
 from app.core.security import generate_jwt_token
 
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(prefix="/users", tags=["Users"])
 
 
 

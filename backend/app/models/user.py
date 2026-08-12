@@ -7,6 +7,7 @@ from app.utils.id_generator import generate_id
 
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
+    from friendship import Friendship
 
 
 class UserBase(SQLModel):
@@ -18,7 +19,6 @@ class UserBase(SQLModel):
 
 class User(UserBase, table=True):
     __tablename__ = "users"  # type: ignore
-
 
     """
         actual user_id that will be used in clinet side routing, 
@@ -42,7 +42,6 @@ class User(UserBase, table=True):
         back_populates="user",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
-
     """
         1 to many relationship, each user can have multiple passwordResets,
           deleting profile will result clearing all records that have the user id
@@ -51,6 +50,28 @@ class User(UserBase, table=True):
         back_populates="user",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
+
+    settings: "UserSettings" = Relationship(
+        back_populates="user",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    )
+
+    sent_requests: list["Friendship"] = Relationship(
+        back_populates="requester",
+        sa_relationship_kwargs={
+            "foreign_keys": "[Friendship.requester_id]",
+            "cascade": "all, delete-orphan"
+        }
+    )
+    recv_requests: list["Friendship"] = Relationship(
+        back_populates="addresse",
+        sa_relationship_kwargs={
+            "foreign_keys": "[Friendship.addresse_id]",
+            "cascade": "all, delete-orphan"
+        }
+    )
+
+
     
     trip_memberships: list["TripMember"] = Relationship(
         back_populates="user",
@@ -88,7 +109,7 @@ class PasswordReset(SQLModel, table=True):
     __tablename__ = "password_resets"  # type: ignore
 
     id: int | None = Field(default=None, primary_key=True)
-    user_id: str | None = Field(default=None, foreign_key="users.id", max_length=7)
+    user_id: str | None = Field(default=None, foreign_key="users.id", nullable=False,  max_length=7)
     token_hash: str = Field(unique=True, index=True)
     expires_at: datetime
     used_at: datetime | None = Field(default=None)
@@ -98,10 +119,21 @@ class PasswordReset(SQLModel, table=True):
 
 
 
-# class UserSettings(SQLModel, table=True):
-#     __tablename__ = "settings" # type: ignore
+class UserSettings(SQLModel, table=True):
+    __tablename__ = "settings" # type: ignore
 
-#     active_account: bool = Field(default=True)
+    user_id: str | None = Field(default=None, primary_key=True, foreign_key="users.id", max_length=7)
+
+    active_account: bool = Field(default=True)
+
+    active_otp: bool = Field(default=False)
+
+    email_verified: bool = Field(default=False)
+
+    user: "User" = Relationship(back_populates="settings")
+
+    
+
 
 
 
