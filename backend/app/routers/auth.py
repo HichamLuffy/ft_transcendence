@@ -14,7 +14,7 @@ from app.services.email import send_email, compose_html
 
 from sqlmodel import SQLModel
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["Authentication/Authorization"])
 
 
 
