@@ -103,6 +103,15 @@ class ProfileUpdate(SQLModel):
     country: str | None = Field(default=None)
 
 
+"""
+The actual data that will be sent when requestiong user profile
+add actual user's id
+"""
+
+class ProfileOut(SQLModel):
+    id: str
+    profile: UserProfileBase | None
+
 
 
 class PasswordReset(SQLModel, table=True):
@@ -133,8 +142,6 @@ class UserSettings(SQLModel, table=True):
     user: "User" = Relationship(back_populates="settings")
 
     
-
-
 
 
 
