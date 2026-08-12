@@ -41,3 +41,10 @@ class Friendship(TimeStamped, table=True):
         back_populates="recv_requests",
         sa_relationship_kwargs={"foreign_keys": "[Friendship.addresse_id]"}
     )
+
+#i will add memebr sicne if i have time
+class FriendshipItem(SQLModel):
+    friend_id: str | None
+    id: int | None
+    image_url: str | None
+    full_name: str | None
