@@ -1,6 +1,8 @@
 from sqlmodel import Session, select, col, func
 
-from app.models.user import UserRead, User, UserCreate, UserProfile, PasswordReset, ResetPassword, ProfileUpdate
+from app.models.user import( UserRead, User, UserCreate, UserProfile,
+                             PasswordReset, ResetPassword, ProfileUpdate,
+                             UserSettings)
 
 from app.core.security import hash_password, verify_password
 import uuid
@@ -22,14 +24,13 @@ def create_user(session: Session, user: UserCreate):
         user,
         update={
             "password_hash": hash_password(user.password),
-            "username": user.email
+            "username": user.email,
+            "profile": UserProfile(full_name=user.full_name),
+            "settings": UserSettings()
             }
     )
 
-    db_profile = UserProfile(full_name=user.full_name, user=db_user)
-
     session.add(db_user)
-    session.add(db_profile)
     
     session.commit()
     session.refresh(db_user)
