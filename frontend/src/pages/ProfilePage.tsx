@@ -11,8 +11,6 @@ interface UserProfile {
   bio: string | null
   image_url: string | null
   country: string | null
-  id: string
-  user_id: string
 }
 
 function ProfilePage() {
@@ -27,7 +25,7 @@ function ProfilePage() {
       try {
         setLoading(true)
         const res = await customFetch(`/users/${id}`)
-        setUser(res.data || null)
+        setUser(res.data.profile || null)
       } catch (err) {
         showToast(err instanceof Error ? err.message : "Could not fetch profile", "error")
       } finally {

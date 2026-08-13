@@ -117,3 +117,16 @@ def get_requests(session: Session, id: str, dir: Literal["incoming", "outgoing"]
         )
     return res
 
+
+def delete_friendship(session: Session, user_id: str, friendship_id: int):
+    friendship = session.get(Friendship, friendship_id)
+
+    if not friendship:
+        raise ValueError("No such friendship")
+
+    if friendship.addresse_id != user_id and friendship.requester_id != user_id:
+        raise ValueError("The frienship does not belong to you")
+
+    session.delete(friendship)
+    session.commit()
+    return friendship
