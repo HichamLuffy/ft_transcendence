@@ -10,6 +10,8 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     """
     creates a trip: first trip member role = creator in one transaction
     """
+    if trip_in.end_date < trip_in.start_date:
+        raise ValueError("end date cannot be before start date")
     db_trip = Trip.model_validate(
         trip_in,
         update={"created_by": user_id},
@@ -45,7 +47,11 @@ def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
     if trip is None:
         raise ValueError(...)
 
-    for member in trip.members:
-        if member.user_id == user_id:
-            return trip
-    raise ValueError()
+    query = select(TripMember).where(
+        TripMember.trip_id == trip,
+        TripMember.user_id == user_id,
+        )
+    membership: TripMember | None = session.exec(query)
+    if membership is None:
+        raise ValueError("you are not a member of this trip")
+    return trip
