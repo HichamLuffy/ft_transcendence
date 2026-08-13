@@ -1,13 +1,14 @@
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 from pydantic import EmailStr
 from sqlmodel import SQLModel, Field, Relationship
 
 from app.utils.id_generator import generate_id
 
+
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
-    from friendship import Friendship
+    from app.models.friendship import Friendship
 
 
 class UserBase(SQLModel):
@@ -111,6 +112,7 @@ add actual user's id
 class ProfileOut(SQLModel):
     id: str
     profile: UserProfileBase | None
+    friendship: Optional["Friendship"] = None
 
 
 
@@ -165,3 +167,8 @@ class Token(SQLModel):
 class ResetPassword(SQLModel):
     password: str = Field(min_length=6, max_length=72)
     token: str
+
+
+from app.models.friendship import Friendship
+
+ProfileOut.model_rebuild()

@@ -4,6 +4,7 @@ from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, Us
 from pydantic import Field
 from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud
+from app.services.friends import get_relation_between
 from app.utils.api_response import APIResponse
 from typing import Annotated, Sequence
 from datetime import timedelta
@@ -139,7 +140,8 @@ def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
         message="user fetched successfully",
         data=ProfileOut(
             id=found_user.id,
-            profile=found_user.profile
+            profile=found_user.profile,
+            friendship=get_relation_between(session, user.id, found_user.id)
         )
     )
 
