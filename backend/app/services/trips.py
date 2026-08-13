@@ -37,3 +37,15 @@ def get_user_trips(session: Session, user: User) -> list[Trip]:
     for membership in user.trip_memberships:
         trips.append(membership.trip)
     return trips
+
+
+def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
+    query = select(Trip).where(Trip.id == trip_id)
+    trip: Trip | None = session.exec(query).first()
+    if trip is None:
+        raise ValueError(...)
+
+    for member in trip.members:
+        if member.user_id == user_id:
+            return trip
+    raise ValueError()
