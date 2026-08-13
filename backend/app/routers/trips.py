@@ -9,7 +9,11 @@ router = APIRouter(prefix="/trips", tags=["Trips"])
 
 @router.post("/", response_model=APIResponse[TripRead])
 def create_trip(session: sessionDeps, user: CurrentUser, trip_in: TripCreate):
-    trip = crud.create_trip(session, user.id, trip_in)
+    try:
+        trip = crud.create_trip(session, user.id, trip_in)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
     return APIResponse(
         data=TripRead.model_validate(trip),
         message="trip created!"
