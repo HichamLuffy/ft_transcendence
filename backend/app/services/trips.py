@@ -2,6 +2,7 @@ from sqlmodel import Session, select
 
 from app.models.trip import Trip, TripCreate
 from app.models.trip_member import TripMember, TripRole
+from app.models.user import User
 
 
 
@@ -29,3 +30,10 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     session.refresh(db_trip)
 
     return db_trip
+
+
+def get_user_trips(session: Session, user: User) -> list[Trip]:
+    trips: list[Trip] =[]
+    for membership in user.trip_memberships:
+        trips.append(membership.trip)
+    return trips
