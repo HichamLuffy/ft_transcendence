@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.models.trip import TripCreate, TripRead
+from app.models.trip import TripCreate, TripRead, Trip
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
@@ -13,4 +13,12 @@ def create_trip(session: sessionDeps, user: CurrentUser, trip_in: TripCreate):
     return APIResponse(
         data=TripRead.model_validate(trip),
         message="trip created!"
+    )
+
+@router.get("/", response_model=APIResponse[list[TripRead]])
+def get_user_trips(session: sessionDeps, user: CurrentUser):
+    trips: list[Trip] = crud.get_user_trips(session, user)
+    return APIResponse(
+        data=[TripRead.model_validate(trip) for trip in trips],
+        message="list of trips"
     )
