@@ -4,7 +4,6 @@
 
 
 
-
 :root {
   --background: oklch(100% 0.00011 271.152);
   --foreground: oklch(0.2795 0.0368 260.0310);
@@ -48,14 +47,14 @@
   --shadow-spread: 4px;
   --shadow-opacity: 0.18;
   --shadow-color: hsl(240 4% 60%);
-  --shadow-2xs: 2px 2px 10px 4px hsl(240 4% 60% / 0.09);
-  --shadow-xs: 2px 2px 10px 4px hsl(240 4% 60% / 0.09);
-  --shadow-sm: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 1px 2px 3px hsl(240 4% 60% / 0.18);
-  --shadow: 2px 2px 10px 4px hsla(240, 3%, 29%, 0.18), 2px 1px 2px 3px hsl(240 4% 60% / 0.18);
-  --shadow-md: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 2px 4px 3px hsl(240 4% 60% / 0.18);
-  --shadow-lg: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 4px 6px 3px hsl(240 4% 60% / 0.18);
-  --shadow-xl: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 8px 10px 3px hsl(240 4% 60% / 0.18);
-  --shadow-2xl: 2px 2px 10px 4px hsl(240 4% 60% / 0.45);
+  --shadow-2xs: 2px 2px 10px 4px var(--tw-shadow-color, hsl(240 4% 60% / 0.09));
+  --shadow-xs: 2px 2px 10px 4px var(--tw-shadow-color, hsl(240 4% 60% / 0.09));
+  --shadow-sm: 2px 2px 10px 4px var(--tw-shadow-color, hsl(240 4% 60% / 0.18)), 2px 1px 2px 3px var(--tw-shadow-color, hsl(240 4% 60% / 0.18));
+  --shadow: 2px 2px 10px 4px var(--tw-shadow-color, hsla(240, 3%, 29%, 0.18)), 2px 1px 2px 3px var(--tw-shadow-color, hsl(240 4% 60% / 0.18));
+  --shadow-md: 2px 2px 10px 4px var(--tw-shadow-color, hsl(240 4% 60% / 0.18)), 2px 2px 4px 3px var(--tw-shadow-color, hsl(240 4% 60% / 0.18));
+  --shadow-lg: 2px 2px 10px 4px var(--tw-shadow-color, hsl(240 4% 60% / 0.18)), 2px 4px 6px 3px var(--tw-shadow-color, hsl(240 4% 60% / 0.18));
+  --shadow-xl: 2px 2px 10px 4px var(--tw-shadow-color, hsl(240 4% 60% / 0.18)), 2px 8px 10px 3px var(--tw-shadow-color, hsl(240 4% 60% / 0.18));
+  --shadow-2xl: 2px 2px 10px 4px var(--tw-shadow-color, hsl(240 4% 60% / 0.45));
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
@@ -157,14 +156,14 @@
   --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 6px);
 
-  --shadow-2xs: var(--shadow-2xs);
-  --shadow-xs: var(--shadow-xs);
-  --shadow-sm: var(--shadow-sm);
-  --shadow: var(--shadow);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-2xl: var(--shadow-2xl);
+  --shadow-2xs: 2px 2px 10px 4px hsl(240 4% 60% / 0.09);
+  --shadow-xs: 2px 2px 10px 4px hsl(240 4% 60% / 0.09);
+  --shadow-sm: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 1px 2px 3px hsl(240 4% 60% / 0.18);
+  --shadow: 2px 2px 10px 4px hsla(240, 3%, 29%, 0.18), 2px 1px 2px 3px hsl(240 4% 60% / 0.18);
+  --shadow-md: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 2px 4px 3px hsl(240 4% 60% / 0.18);
+  --shadow-lg: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 4px 6px 3px hsl(240 4% 60% / 0.18);
+  --shadow-xl: 2px 2px 10px 4px hsl(240 4% 60% / 0.18), 2px 8px 10px 3px hsl(240 4% 60% / 0.18);
+  --shadow-2xl: 2px 2px 10px 4px hsl(240 4% 60% / 0.45);
 }
 
 @layer base {

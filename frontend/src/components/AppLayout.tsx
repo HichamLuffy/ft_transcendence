@@ -8,7 +8,7 @@ import UserNavbar from './UserNavbar'
 function AppLayout() {
   const isMobile = useMobile()
   return (
-    <main className='flex h-screen overflow-hidden'> {/* Changed min-h-screen to h-screen and added overflow-hidden */}
+    <main className='flex h-screen overflow-hidden max-w-[1500px] mx-auto -x border-muted shadow-xs'> {/* Changed min-h-screen to h-screen and added overflow-hidden */}
       {
         isMobile ? <MobileSideBar />: <DesktopSideBar />
       }
@@ -18,7 +18,7 @@ function AppLayout() {
           <UserNavbar />
         </div>
         <section className='flex-1'>
-          <Outlet />
+          <Outlet  />
         </section>
       </section>
     </main>
