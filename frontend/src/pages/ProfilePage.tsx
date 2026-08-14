@@ -9,6 +9,7 @@ import { useAuth, type User } from '@/providers/AuthProvider'
 import { deleteFriendship, sendFriendRequest } from '@/lib/friend-crud'
 import Modal from '@/components/common/Modal'
 
+import TripsTab from "@/components/trips/TripsTab"
 
 interface UserProfile {
   full_name: string
@@ -38,7 +39,7 @@ const countries: string[] = [
 
 
 function EditProfileButton() {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   const { user } = useAuth()
   const { showToast } = useToast()
 
@@ -273,6 +274,10 @@ function ProfilePage() {
   const { user: currUser } = useAuth()
   const { showToast } = useToast()
 
+  //! Hicham Part
+  const [activeTab, setActiveTab] = useState<"trips" | "places">("trips")
+
+
   useEffect(() => {
     // console.log(currUser);
 
@@ -303,16 +308,16 @@ function ProfilePage() {
   }
 
   return (
-    <div className='p-2 md:p-6 '>
-      <div className='bg-card rounded shadow-xs border overflow-hidden'>
+    <div className=''>
+      <div className='bg- rounded shadow-xs  overflow-hidden'>
         <div
           className='w-full h-48 md:h-64 relative bg-muted '
-          style={{
-            backgroundImage: "url('https://loveincstatic.blob.core.windows.net/loveexploring/2020/Marrakech-full-guide/1Jemaa-el-Fna.jpg')",
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-          }}
+          // style={{
+          //   backgroundImage: "url('https://loveincstatic.blob.core.windows.net/loveexploring/2020/Marrakech-full-guide/1Jemaa-el-Fna.jpg')",
+          //   backgroundSize: 'cover',
+          //   backgroundPosition: 'center',
+          //   backgroundRepeat: 'no-repeat',
+          // }}
         >
           <div className='w-28 h-28 md:w-36 md:h-36 overflow-hidden rounded-full border-4 border-background absolute -bottom-14 left-4 md:left-6 shadow-md bg-background'>
             <img
@@ -323,7 +328,7 @@ function ProfilePage() {
           </div>
         </div>
 
-        <div className='pt-16 border md:pt-20 pb-6 px-4 md:px-6 flex flex-col md:flex-row md:items-start justify-between gap-6'>
+        <div className='pt-16  md:pt-20 pb-6 px-4 md:px-6 flex flex-col md:flex-row md:items-start justify-between gap-6'>
           <div className='max-w-sm flex flex-col gap-2'>
             <h1 className='text-xl md:text-2xl font-bold tracking-tight flex items-center gap-4'>
               {data.profile.full_name}
@@ -372,7 +377,34 @@ function ProfilePage() {
 
           </div>
         </div>
+        
+        <div className="mt-6 bg- rounded-2xl   p-6">
+        <div className="flex gap-6 border-b mb-4">
+          <button
+            onClick={() => setActiveTab("trips")}
+            className={`pb-3 text-sm font-medium border-b-2 -mb-px ${
+              activeTab === "trips"
+                ? "border-primary text-foreground"
+                : "border-transparent text-muted-foreground"
+            }`}
+          >
+            Trips
+          </button>
+          <button
+            onClick={() => setActiveTab("places")}
+            className={`pb-3 text-sm font-medium border-b-2 -mb-px ${
+              activeTab === "places"
+                ? "border-primary text-foreground"
+                : "border-transparent text-muted-foreground"
+            }`}
+          >
+            Places Visited
+          </button>
+        </div>
 
+        {activeTab === "trips" && <TripsTab profileUserId={id!} />}
+        {activeTab === "places" && <p className="text-muted-foreground text-sm">Coming soon.</p>}
+      </div>
 
       </div>
     </div>
