@@ -6,7 +6,10 @@ export interface User {
     email: string,
     image_url: string | null,
     full_name: string,
-    country: string | null
+    country: string | null,
+    bio: string | null
+    updated_at: string
+
 }
 
 interface AuthContextType {
@@ -27,6 +30,8 @@ export function AuthProvider({children}: {children: React.ReactNode}){
     const fetchCurrUser = async () => {
         try {
             const data = await customFetch("/users/me")
+            // console.log(data);
+            
             setUser(data.data)
         }
         catch(err){
