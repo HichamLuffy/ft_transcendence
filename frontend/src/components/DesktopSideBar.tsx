@@ -32,10 +32,10 @@ export default function DesktopSideBar() {
           <div className='mt-2 space-y-2'>
             <Link
               to="/trips"
-              className='flex items-center gap-2 text-primary p-2
-              rounded-sm hover:bg-secondary/20 bg-primary/10 border-primary border transition-colors'
+              className='flex items-center gap-2  p-2
+              rounded-sm hover:bg-secondary/20 bg-primary/10 border-primary  transition-colors'
             >
-              <Luggage className='w-4 h-4' /> <h5>My trips</h5>
+              <MapPin className='w-4 h-4 text-[#A8CFFF]'/> <h5>My trips</h5>
             </Link>
             <Link
               to="/trips"
