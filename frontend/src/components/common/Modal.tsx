@@ -42,8 +42,8 @@ function Modal({ children, open, onClose, title }: ModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? "modal-title" : undefined}
-          className="relative z-10 w-full max-w-4xl rounded border bg-background p-6  animate-slide-in"
-        >
+          className="relative z-10 w-full max-w-4xl rounded border bg-background p-6  animate-slide-in max-h-full overflow-y-auto"
+        > 
           <button
             onClick={onClose}
             aria-label="Close"
