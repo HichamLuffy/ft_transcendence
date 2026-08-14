@@ -32,38 +32,35 @@ function Modal({ children, open, onClose, title }: ModalProps) {
 
   return (
     createPortal(
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* backdrop */}
-      <div
-        onClick={onClose}
-        className="absolute inset-0 bg-black/50 animate-slide-in"
-      />
-
-      {/* panel */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={title ? "modal-title" : undefined}
-        className="relative z-10 w-full max-w-3xl rounded border bg-background p-6  animate-slide-in"
-      >
-        <button
+      <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+        <div
           onClick={onClose}
-          aria-label="Close"
-          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+          className="absolute inset-0 bg-black/50 animate-slide-in"
+        />
+
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? "modal-title" : undefined}
+          className="relative z-10 w-full max-w-4xl rounded border bg-background p-6  animate-slide-in"
         >
-          <X size={18} />
-        </button>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <X size={18} />
+          </button>
 
-        {title && (
-          <h2 id="modal-title" className="text-lg font-bold mb-4 pr-6">
-            {title}
-          </h2>
-        )}
+          {title && (
+            <h2 id="modal-title" className="text-2xl font-bold mb-4 pr-6">
+              {title}
+            </h2>
+          )}
 
-
-        {children}
-      </div>
-    </div>,
+          {children}
+        </div>
+      </div>,
       document.body
     )
   )

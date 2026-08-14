@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
 from sqlmodel import SQLModel
-from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut
+from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut, SelfPofileRead
 from pydantic import Field
 from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud
@@ -73,11 +73,16 @@ def register_user(session: sessionDeps,
     )
 
 
-@router.get("/me", response_model=APIResponse[UserProfile])
+@router.get("/me", response_model=APIResponse[SelfPofileRead])
 def get_my_profile(session: sessionDeps, user: CurrentUser):
+
+    self_profile = user.profile.model_dump()
+    self_profile["email"] = user.email
+
+
     return APIResponse(
         message=f"user fetched",
-        data=user.profile
+        data=SelfPofileRead(**self_profile)
     )
 
 
@@ -93,6 +98,23 @@ def change_password(session: sessionDeps, user: CurrentUser, payload: ChangePass
         return APIResponse(message="password has been changed successfully")
     except ValueError as e:
         raise HTTPException(detail=str(e), status_code=400)
+
+@router.delete("/me/avatar", response_model=APIResponse[UserProfile])
+def delete_my_image(session: sessionDeps, user: CurrentUser):
+    profile = user.profile
+    crud.delete_image(profile.image_url)
+
+    profile.image_url = None
+
+    session.add(profile)
+    session.commit()
+    session.refresh(profile)
+    return APIResponse(
+        message="Image has been deleted",
+        data=profile
+    )
+
+
 
 
 @router.post("/me/logout")

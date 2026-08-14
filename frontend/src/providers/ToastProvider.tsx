@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useState } from "react"
+import { createPortal } from "react-dom"
 
 type ToastType = "success" | "error" | "info"
 
@@ -57,12 +58,17 @@ export function useToast() {
 function ToastViewport() {
   const { toasts, dismissToast } = useContext(ToastContext)!
 
-  return (
-    <div className="fixed top-6 right-6 z-[100] flex flex-col gap-2 w-4/5  md:max-w-sm">
+  return createPortal(
+    <div className="fixed top-6 right-6 z-[9999] flex flex-col gap-2 w-4/5 md:max-w-sm">
       {toasts.map((toast) => (
-        <ToastItem key={toast.id} toast={toast} onDismiss={() => dismissToast(toast.id)} />
+        <ToastItem
+          key={toast.id}
+          toast={toast}
+          onDismiss={() => dismissToast(toast.id)}
+        />
       ))}
-    </div>
+    </div>,
+    document.body
   )
 }
 
