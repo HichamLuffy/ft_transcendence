@@ -98,6 +98,13 @@ class UserProfile(UserProfileBase, table=True):
     user: "User" = Relationship(back_populates="profile")
 
 
+
+class SelfPofileRead(UserProfileBase):
+    user_id: str | None = None
+    updated_at: datetime
+    email: str
+    
+
 class ProfileUpdate(SQLModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=100)
     bio: str | None = Field(default=None)

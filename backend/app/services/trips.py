@@ -51,6 +51,7 @@ def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
         TripMember.trip_id == trip,
         TripMember.user_id == user_id,
         )
+    
     membership: TripMember | None = session.exec(query)
     if membership is None:
         raise ValueError("you are not a member of this trip")
