@@ -45,7 +45,7 @@ def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
     query = select(Trip).where(Trip.id == trip_id)
     trip: Trip | None = session.exec(query).first()
     if trip is None:
-        raise ValueError(...)
+        raise ValueError("trip not found")
 
     query = select(TripMember).where(
         TripMember.trip_id == trip,
