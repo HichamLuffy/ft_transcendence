@@ -7,6 +7,7 @@ import { Check, MapPin, MessageCircle, Minus, Settings, UserMinus2, UserPlus, Us
 import Button from '@/components/common/Button'
 import { useAuth, type User } from '@/providers/AuthProvider'
 import { deleteFriendship, sendFriendRequest } from '@/lib/friend-crud'
+import TripsTab from "@/components/trips/TripsTab"
 
 interface UserProfile {
   full_name: string
@@ -120,6 +121,10 @@ function ProfilePage() {
   const { user: currUser } = useAuth()
   const { showToast } = useToast()
 
+  //! Hicham Part
+  const [activeTab, setActiveTab] = useState<"trips" | "places">("trips")
+
+
   useEffect(() => {
     const fetchUser = async () => {
       if (!id) return
@@ -220,7 +225,34 @@ function ProfilePage() {
 
           </div>
         </div>
+        
+        <div className="mt-6 bg-card rounded-2xl shadow-xs border p-6">
+        <div className="flex gap-6 border-b mb-4">
+          <button
+            onClick={() => setActiveTab("trips")}
+            className={`pb-3 text-sm font-medium border-b-2 -mb-px ${
+              activeTab === "trips"
+                ? "border-primary text-foreground"
+                : "border-transparent text-muted-foreground"
+            }`}
+          >
+            Trips
+          </button>
+          <button
+            onClick={() => setActiveTab("places")}
+            className={`pb-3 text-sm font-medium border-b-2 -mb-px ${
+              activeTab === "places"
+                ? "border-primary text-foreground"
+                : "border-transparent text-muted-foreground"
+            }`}
+          >
+            Places Visited
+          </button>
+        </div>
 
+        {activeTab === "trips" && <TripsTab profileUserId={id!} />}
+        {activeTab === "places" && <p className="text-muted-foreground text-sm">Coming soon.</p>}
+      </div>
 
       </div>
     </div>
