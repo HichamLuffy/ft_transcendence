@@ -7,6 +7,7 @@ import Loading from "@/components/Loading"
 import Button from "@/components/common/Button"
 import { formatDateRange } from "@/lib/utils"
 import { Link } from "react-router"
+import SegmentedControl from "@/components/common/Segmentedcontrol"
 
 interface TripMember {
     user_id: string
@@ -46,6 +47,7 @@ function TripPage(){
     const [trip, setTrip] = useState<TripDetail | null>(null)
     const [loading, setLoading] = useState(true)
     const { showToast } = useToast()
+    const [activeDay, setActiveDay] = useState("day1")
 
     useEffect(() =>{
         if (!id) return
@@ -81,7 +83,7 @@ function TripPage(){
             <div className="relative w-full h-56 bg-muted">
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
     
-                <div className="absolute bottom-5 right-5 flex -space-x-2">
+                <div className="absolute bottom-5 right-5 flex space-x-2">
                 {visibleAvatars.map((m) => (
                     <div
                     key={m.user_id}
@@ -111,11 +113,11 @@ function TripPage(){
             </div>
     
             <div className="p-4 flex items-center gap-2">
-                <Button variant="primary" className="flex items-center gap-2">
+                <Button variant="primary" shape="pill" className="flex items-center gap-2">
                 <UserPlus size={16} />
                 <span>Invite Member</span>
                 </Button>
-                <Button variant="secondary" className="border flex items-center gap-2">
+                <Button variant="secondary" shape="pill" className="border flex items-center gap-2">
                 <MessageCircle size={16} />
                 <span>Open Group Chat</span>
                 </Button>
@@ -123,6 +125,18 @@ function TripPage(){
                 <MoreVertical size={18} />
                 </Button>
             </div>
+
+            </div>
+            <div  className="flex justify-end">
+                <SegmentedControl
+                    options={[
+                        { value: "day1", label: "Day 1" },
+                        { value: "day2", label: "Day 2" },
+                        { value: "day3", label: "Day 3" },
+                    ]}
+                    value={activeDay}
+                    onChange={setActiveDay}
+                />
             </div>
     
 
@@ -160,6 +174,7 @@ function TripPage(){
             </div>
 
         </div>
+        
     </div>
   )
 
