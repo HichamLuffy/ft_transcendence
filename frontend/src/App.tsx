@@ -12,6 +12,7 @@ import ProfilePage from "./pages/ProfilePage"
 import OnboardingPage from "./pages/OnboardingPage"
 import PasswordPage from "./pages/PasswordPage"
 import NotFound from "./pages/NotFound"
+import TripPage from "./pages/TripPage"
 
 
 
@@ -34,6 +35,7 @@ function App() {
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/test" element={<Root />} />
+                <Route path="/trips/:id" element={<TripPage />} />
               </Route>
               <Route path="*" element={<NotFound/>}/>
             </Route>

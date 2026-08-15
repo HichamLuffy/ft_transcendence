@@ -33,3 +33,16 @@ export async function customFetch(path: string, options: RequestInit = {}) {
   const contentType = res.headers.get("content-type");
   return contentType?.includes("application/json") ? res.json() : null;
 }
+
+export function formatDateRange(start: string, end: string) {
+  const opts: Intl.DateTimeFormatOptions = {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }
+
+  const startDate = new Date(start).toLocaleDateString(undefined, opts)
+  const endDate = new Date(end).toLocaleDateString(undefined, opts)
+
+  return `${startDate} - ${endDate}`
+}
