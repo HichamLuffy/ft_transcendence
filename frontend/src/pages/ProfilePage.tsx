@@ -11,6 +11,7 @@ import { deleteFriendship, sendFriendRequest } from '@/lib/friend-crud'
 import TripsTab from "@/components/trips/TripsTab"
 import { EditProfileButton } from '@/components/EditProfileButton'
 
+import Tabs from "@/components/common/Tabs"
 
 
 export interface UserProfile {
@@ -163,7 +164,7 @@ function ProfilePage() {
 
   return (
     <div className=''>
-      <div className=' shadow-xs  overflow-hidden'>
+      <div className=' overflow-hidden'>
         <div
           className='w-full h-48 md:h-64 relative bg-muted '
         // style={{
@@ -234,27 +235,15 @@ function ProfilePage() {
           </div>
         </div>
 
-        <div className="mt-6 bg- rounded-2xl   p-6">
-          <div className="flex gap-6 border-b mb-4">
-            <button
-              onClick={() => setActiveTab("trips")}
-              className={`pb-3 text-sm font-medium border-b-2 -mb-px ${activeTab === "trips"
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground"
-                }`}
-            >
-              Trips
-            </button>
-            <button
-              onClick={() => setActiveTab("places")}
-              className={`pb-3 text-sm font-medium border-b-2 -mb-px ${activeTab === "places"
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground"
-                }`}
-            >
-              Places Visited
-            </button>
-          </div>
+        <div className="mt-6  rounded-2xl p-6">
+          <Tabs
+            tabs={[
+              { value: "trips", label: "Trips" },
+              { value: "places", label: "Places Visited" },
+            ]}
+            activeTab={activeTab}
+            onChange={(value) => setActiveTab(value as "trips" | "places")}
+          />
 
           {activeTab === "trips" && <TripsTab profileUserId={id!} />}
           {activeTab === "places" && <p className="text-muted-foreground text-sm">Coming soon.</p>}

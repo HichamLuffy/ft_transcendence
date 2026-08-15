@@ -1,20 +1,27 @@
 import { Bookmark, BookMarkedIcon, LogOutIcon, Luggage, MapPin, MessageCircle } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
 
+const shortcuts = [
+  { to: "/messages", label: "Messages", icon: MessageCircle },
+  { to: "/bucket-list", label: "Bucket list", icon: Bookmark },
+];
+
+
 export default function DesktopSideBar() {
   const { user, logout } = useAuth()
+  const location = useLocation()
 
   return (
-    <aside className='flex flex-col h-full w-2xs shrink-0  border-r p-2'>
+    <aside className='flex flex-col h-full w-2xs shrink-0  border-r p-2 bg-[#FCFDFD]'>
       <div className='w-4/5 mx-auto'>
         <img src="/logo-figma.png" className="w-full h-full object-cover" alt="" />
       </div>
-
-      <div className='flex flex-col gap-8 mt-6'>
+ 
+      <div className='flex flex-col gap-10 mt-6'>
         <div>
-          <p className='text-muted-foreground text-sm'>Online friends</p>
+          <p className='text-muted-foreground text-base'>Online friends</p>
           <div className='flex flex-wrap gap-2 mt-2'>
             {[1, 2, 3, 4].map((idx) => (
               <div key={idx} className='relative w-10 h-10'>
@@ -26,35 +33,31 @@ export default function DesktopSideBar() {
             ))}
           </div>
         </div>
-
+ 
         <div>
-          <p className='text-muted-foreground text-sm'>Shortcuts</p>
-          <div className='mt-2 space-y-2'>
-            <Link
-              to="/trips"
-              className='flex items-center gap-2  p-2
-              rounded-sm hover:bg-secondary/20 bg-primary/10 border-primary  transition-colors'
-            >
-              <MapPin className='w-4 h-4 text-[#A8CFFF]'/> <h5>My trips</h5>
-            </Link>
-            <Link
-              to="/trips"
-              className='flex items-center gap-2 text-primary p-2
-              rounded-sm hover:bg-secondary/20 transition-colors'
-            >
-              <MessageCircle className='w-4 h-4' /> <h5>Messages</h5>
-            </Link>
-            <Link
-              to="/trips"
-              className='flex items-center gap-2 text-primary p-2
-              rounded-sm hover:bg-secondary/20 transition-colors'
-            >
-              <Bookmark  className='w-4 h-4' /> <h5>Bucket list</h5>
-            </Link>
+          <p className='text-muted-foreground text-base'>Shortcuts</p>
+          <div className='mt-2 space-y-1'>
+            {shortcuts.map(({ to, label, icon: Icon }) => {
+              const isActive = location.pathname.startsWith(to)
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  className={`flex items-center gap-2 p-2 rounded-sm transition-colors ${
+                    isActive
+                      ? "bg-secondary text-black font-medium"
+                      : "text-muted-black hover:bg-secondary/50 hover:text-foreground"
+                  }`}
+                >
+                  <Icon className='w-4 h-4' style={{ color: "#A8CFFF" }} />
+                  <h5>{label}</h5>
+                </Link>
+              )
+            })}
           </div>
         </div>
       </div>
-
+ 
       <div className='mt-auto pt-4 border-t flex items-center gap-2'>
         <div className='w-8 h-8 rounded-full overflow-hidden shrink-0 bg-accent'>
           <img
@@ -63,11 +66,11 @@ export default function DesktopSideBar() {
             className='w-full h-full object-cover'
           />
         </div>
-
+ 
         <p className='text-sm font-medium truncate flex-1 min-w-0'>
           {user?.full_name}
         </p>
-
+ 
         <Button
           variant={"ghost"}
           aria-label="Logout"
