@@ -1,7 +1,7 @@
 from datetime import datetime, date, timezone
 from typing import TYPE_CHECKING
 from sqlmodel import SQLModel, Field, Relationship
-
+from app.models.trip_member import TripMemberRead
 from app.utils.id_generator import generate_id
 
 if TYPE_CHECKING:
@@ -45,6 +45,8 @@ class TripRead(TripBase):
     conversation_id: str | None
     created_at: datetime
 
+class TripDetail(TripRead):
+    members: list[TripMemberRead] = []
 
 class TripCreate(TripBase):
     destination_place_id: str
