@@ -5,6 +5,7 @@ import DesktopSideBar from './DesktopSideBar'
 import MobileSideBar from './MobileSideBar'
 import UserNavbar from './UserNavbar'
 
+
 function AppLayout() {
   const isMobile = useMobile()
   return (
@@ -13,7 +14,7 @@ function AppLayout() {
         isMobile ? <MobileSideBar />: <DesktopSideBar />
       }
       <section className='flex-1 flex flex-col overflow-y-auto'> {/* Added flex flex-col and overflow-y-auto */}
-        <div className='border-b bg-muted/50 flex justify-end md:justify-between p-4'>
+        <div className='border-b bg/50 flex justify-end md:justify-between p-4'>
           {!isMobile && (<nav>links by hicham desktop</nav>)}
           <UserNavbar />
         </div>
