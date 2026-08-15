@@ -11,14 +11,14 @@
   --card-foreground: oklch(0.2795 0.0368 260.0310);
   --popover: oklch(0.9699 0.0013 106.4238);
   --popover-foreground: oklch(0.2795 0.0368 260.0310);
-  --primary: #A8CFFF;
+  --primary: #2563EB;
   --primary-foreground: oklch(1.0000 0 0);
   --secondary: oklch(0.8687 0.0043 56.3660);
   --secondary-foreground: oklch(0.4461 0.0263 256.8018);
   --muted: oklch(0.9232 0.0026 48.7171);
   --muted-foreground: oklch(0.5510 0.0234 264.3637);
   --accent: oklch(92.167% 0.03936 285.572);
-  --accent-foreground: oklch(0.3729 0.0306 259.7328);
+  --accent-foreground: oklch(41.844% 0.04312 125.34);
   --destructive: oklch(0.6368 0.2078 25.3313);
   --destructive-foreground: oklch(1.0000 0 0);
   --border: oklch(0.8687 0.0043 56.3660);

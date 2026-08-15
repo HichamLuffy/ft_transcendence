@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react"
 import { Link } from "react-router"
+import { formatDateRange } from "@/lib/utils"
 
 export interface Trip {
   id: string
@@ -16,12 +17,6 @@ interface TripCardProps {
   trip: Trip
 }
 
-function formatDateRange(start: string, end: string) {
-  const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }
-  const startDate = new Date(start).toLocaleDateString(undefined, opts)
-  const endDate = new Date(end).toLocaleDateString(undefined, opts)
-  return `${startDate} - ${endDate}`
-}
 
 function isUpcoming(startDate: string) {
   return new Date(startDate).getTime() > Date.now()
