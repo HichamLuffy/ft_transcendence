@@ -1,7 +1,7 @@
 from sqlmodel import Session, select
 
-from app.models.trip import Trip, TripCreate
-from app.models.trip_member import TripMember, TripRole
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead
+from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 
 
@@ -48,11 +48,25 @@ def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
         raise ValueError("trip not found")
 
     query = select(TripMember).where(
-        TripMember.trip_id == trip,
+        TripMember.trip_id == trip_id,
         TripMember.user_id == user_id,
         )
     
-    membership: TripMember | None = session.exec(query)
+    membership: TripMember | None = session.exec(query).first()
     if membership is None:
         raise ValueError("you are not a member of this trip")
     return trip
+
+def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
+    trip = get_trip_by_id(session, trip_id, user_id)
+    members = [
+        TripMemberRead(
+            user_id=m.user_id,
+            role=m.role,
+            joined_at=m.joined_at,
+            full_name=m.user.profile.full_name,
+            image_url=m.user.profile.image_url,
+        )
+        for m in trip.members
+    ]
+    return TripDetail(**TripRead.model_validate(trip).model_dump(), members=members)
