@@ -12,6 +12,7 @@ import ProfilePage from "./pages/ProfilePage"
 import OnboardingPage from "./pages/OnboardingPage"
 import PasswordPage from "./pages/PasswordPage"
 import NotFound from "./pages/NotFound"
+import AuthEventHandler from "./components/AuthEventHandler"
 
 
 
@@ -20,6 +21,7 @@ function App() {
     <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
+          <AuthEventHandler />
           <Routes>
             <Route path="/" element={<Root />} />
             <Route path="/auth" element={<AuthLayout />}>
@@ -35,7 +37,7 @@ function App() {
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/test" element={<Root />} />
               </Route>
-              <Route path="*" element={<NotFound/>}/>
+              <Route path="*" element={<NotFound />} />
             </Route>
 
           </Routes>
