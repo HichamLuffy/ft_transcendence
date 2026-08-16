@@ -94,8 +94,8 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
 
     async function handleChangePassword() {
         try {
-            if (passwords.np.length < 6)
-                throw new Error("new password must be at least 6 characters long")
+            if (passwords.np.length < 6 || passwords.np.length > 72)
+                throw new Error("new password must be between 6 and 72 characters long")
 
             if (passwords.np != passwords.cnp)
                 throw new Error("password doesn't match confirmation")
@@ -161,6 +161,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                                         name='full_name'
                                         required
                                         maxLength={32}
+                                        minLength={2}
                                     />
                                 </div>
 
