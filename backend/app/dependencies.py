@@ -24,7 +24,7 @@ def get_token(request: Request, header_token: Annotated[str | None, Depends(OAut
 
     if not token:
         raise HTTPException(
-                status_code=403,
+                status_code=401,
                 detail="Unauthorized Request[token]"
             )
     return token
@@ -42,14 +42,14 @@ def get_current_user(session: sessionDeps, token: tokenDeps):
         user_id = decoded_jwt.get("sub")
     except (InvalidTokenError, ValidationError): #TODO remove () for more upgraded python3
         raise HTTPException(
-            status_code=403,
+            status_code=401,
             detail="Unauthorized Request[jwt]"
         )
     user = session.get(User, user_id)
 
     if not user:
         raise HTTPException(
-                    status_code=403,
+                    status_code=401,
                     detail="Unauthorized Request [user]"
                 )
     return user
