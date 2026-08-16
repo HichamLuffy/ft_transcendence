@@ -1,5 +1,5 @@
 import { useToast } from '@/providers/ToastProvider'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 function AuthEventHandler() {

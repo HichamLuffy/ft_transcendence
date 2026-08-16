@@ -23,3 +23,10 @@ class TripMember(SQLModel, table=True):
 
     trip: "Trip" = Relationship(back_populates="members")
     user: "User" = Relationship(back_populates="trip_memberships")
+
+class TripMemberRead(SQLModel):
+    user_id: str
+    role: TripRole
+    joined_at: datetime
+    full_name: str
+    image_url: str | None

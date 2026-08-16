@@ -1,0 +1,183 @@
+import { useEffect, useState } from "react"
+import { useParams, Navigate } from "react-router"
+import { MoreVertical, UserPlus, MessageCircle, Calendar, MapPin } from "lucide-react"
+import { customFetch } from "@/lib/utils"
+import { useToast } from "@/providers/ToastProvider"
+import Loading from "@/components/Loading"
+import Button from "@/components/common/Button"
+import { formatDateRange } from "@/lib/utils"
+import { Link } from "react-router"
+import SegmentedControl from "@/components/common/Segmentedcontrol"
+
+interface TripMember {
+    user_id: string
+    role: "creator" | "organizer" | "member"
+    joined_at: string
+    full_name: string
+    image_url: string | null
+}
+
+interface TripDetail {
+    id: string
+    name: string
+    start_date: string
+    end_date: string
+    theme_description: string | null
+    destination_place_id: string
+    members: TripMember[]
+}
+
+const ROLE_BADGE: Record<TripMember["role"], string> = {
+    creator: "bg-indigo-600 text-white",
+    organizer: "bg-teal-500 text-white",
+    member: "bg-blue-500 text-white",
+}
+
+const ROLE_LABEL: Record<TripMember["role"], string> = {
+    creator: "Creator",
+    organizer: "Organizer",
+    member: "Crew member",
+}
+
+
+
+
+function TripPage(){
+    const { id } = useParams()
+    const [trip, setTrip] = useState<TripDetail | null>(null)
+    const [loading, setLoading] = useState(true)
+    const { showToast } = useToast()
+    const [activeDay, setActiveDay] = useState("day1")
+
+    useEffect(() =>{
+        if (!id) return
+
+        const fetchTrip = async () => {
+            try {
+                setLoading(true)
+                const res = await customFetch(`/trips/${id}`)
+                setTrip(res.data || null)
+
+            } catch (err) {
+                showToast(err instanceof Error ? err.message : "Could not fetch trip", "error")
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchTrip()
+    },[id])
+    if (loading){
+        return <Loading className="h-full" message="Loading trip" />
+    }
+    if (!trip) {
+        return <Navigate to="/home" />
+    }
+    const visibleAvatars = trip.members.slice(0, 4)
+    const extraCount = trip.members.length - visibleAvatars.length
+    
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
+        {/* main column */}
+        <div className="lg:col-span-2 space-y-4">
+            <div className="border overflow-hidden">
+            <div className="relative w-full h-56 bg-muted">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+    
+                <div className="absolute bottom-5 right-5 flex space-x-2">
+                {visibleAvatars.map((m) => (
+                    <div
+                    key={m.user_id}
+                    title={m.full_name}
+                    className="w-8 h-8 rounded-full border-2 border-white overflow-hidden bg-accent"
+                    >
+                    <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
+                    </div>
+                ))}
+                {extraCount > 0 && (
+                    <div className="w-8 h-8 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
+                    +{extraCount}
+                    </div>
+                )}
+                </div>
+    
+                <div className="absolute bottom-4 left-4 text-white">
+                <h1 className="text-xl md:text-2xl font-bold">{trip.name}</h1>
+                <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
+                    <MapPin size={14} />
+                    <span>Destination</span>
+                    <span className="mx-1">-</span>
+                    <Calendar size={14} />
+                    <span>{formatDateRange(trip.start_date, trip.end_date)}</span>
+                </div>
+                </div>
+            </div>
+    
+            <div className="p-4 flex items-center gap-2">
+                <Button variant="primary" shape="pill" className="flex items-center gap-2">
+                <UserPlus size={16} />
+                <span>Invite Member</span>
+                </Button>
+                <Button variant="secondary" shape="pill" className="border flex items-center gap-2">
+                <MessageCircle size={16} />
+                <span>Open Group Chat</span>
+                </Button>
+                <Button variant="ghost" aria-label="More options" className="ml-auto">
+                <MoreVertical size={18} />
+                </Button>
+            </div>
+
+            </div>
+            <div  className="flex justify-end">
+                <SegmentedControl
+                    options={[
+                        { value: "day1", label: "Day 1" },
+                        { value: "day2", label: "Day 2" },
+                        { value: "day3", label: "Day 3" },
+                    ]}
+                    value={activeDay}
+                    onChange={setActiveDay}
+                />
+            </div>
+    
+
+        </div>
+    
+        {/* right column */}
+        <div className="md:p-5 space-y-3">
+
+            {trip.theme_description && (
+          <div className="bg-primary/80 rounded-md border p-4">
+            <h1 className="text-xl md:text-2xl font-bold text-[#E8F1FF]">Theme</h1>
+            <p className="text-[#C9D8F0] text-sm">{trip.theme_description}</p>
+          </div>
+        )}
+
+            <div className="bg rounded-md border p-4">
+            <h2 className="font-semibold text-sm text-muted-foreground mb-3">CREW MEMBERS</h2>
+            <div className="space-y-3">
+                {trip.members.map((m) => (
+                 <Link
+                    key={m.user_id}
+                    to={`/profile/${m.user_id}`}
+                    className="flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg hover:bg-secondary/50 transition-colors"
+                    >
+                    <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
+                        <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
+                    </div>
+                    <p className="text-sm font-medium truncate flex-1">{m.full_name}</p>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${ROLE_BADGE[m.role]}`}>
+                        {ROLE_LABEL[m.role]}
+                    </span>
+                </Link>
+                ))}
+            </div>
+            </div>
+
+        </div>
+        
+    </div>
+  )
+
+}
+
+export default TripPage
