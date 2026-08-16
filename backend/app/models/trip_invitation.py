@@ -43,7 +43,7 @@ class TripInvitation(SQLModel, table=True):
     )
 
 class TripInvitationCreate(SQLModel):
-    invite_id: str = Field(min_length=1, max_length=7)
+    invitee_id: str = Field(min_length=1, max_length=7)
     message: str | None = Field(default=None, max_length=500)
 
 class TripInvitationRead(SQLModel):
@@ -55,3 +55,5 @@ class TripInvitationRead(SQLModel):
     status: InvitationStatus
     created_at: datetime
     responded_at: datetime | None
+    invitee_full_name: str
+    invitee_image_url: str | None
