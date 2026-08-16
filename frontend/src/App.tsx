@@ -14,7 +14,6 @@ import PasswordPage from "./pages/PasswordPage"
 import NotFound from "./pages/NotFound"
 import TripPage from "./pages/TripPage"
 
-import TripPage from "./pages/TripPage"
 
 
 
