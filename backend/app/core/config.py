@@ -2,7 +2,7 @@ import os
 
 DB_URL = os.getenv("DB_URL")
 
-JWT_EXPIRES_IN_MINUTES = 15
+JWT_EXPIRES_IN_MINUTES = 30
 
 JWT_SECRET_KEY= os.getenv("JWT_SECRET_KEY")
 
