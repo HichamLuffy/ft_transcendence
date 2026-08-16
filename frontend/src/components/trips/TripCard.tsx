@@ -28,7 +28,7 @@ function TripCard({ trip }: TripCardProps) {
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className="group block bg-card rounded-2xl border overflow-hidden
+      className="group block bg rounded-2xl border overflow-hidden
                  hover:border-primary/40 transition-colors"
     >
       <div className="relative w-full h-40 bg-muted">

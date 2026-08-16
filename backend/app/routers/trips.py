@@ -3,6 +3,7 @@ from app.models.trip import TripCreate, TripRead, Trip, TripDetail
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
+from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -38,3 +39,23 @@ def get_trip_by_id(session: sessionDeps, user: CurrentUser, trip_id: str):
         data=trip,
         message="trip by id"
     )
+
+@router.post("/{trip_id}/invitations", response_model=APIResponse[TripInvitationRead])
+def create_invitation(session: sessionDeps, user: CurrentUser, trip_id:str, payload: TripInvitationCreate):
+    try:
+        invitation = crud.create_invitation(session, trip_id, user.id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=TripInvitationRead.model_validate(invitation),
+        message="invitation sent"
+    )
+
+
+@router.get("/{trip_id}/invitations", response_model=APIResponse[list[TripInvitationRead]])
+def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        invitations = crud.get_trip_invitations(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=invitations, message="pending invitations")
