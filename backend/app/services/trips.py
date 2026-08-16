@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from app.models.trip import Trip, TripCreate, TripDetail, TripRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
+from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead
 
 
 
@@ -70,3 +71,69 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
         for m in trip.members
     ]
     return TripDetail(**TripRead.model_validate(trip).model_dump(), members=members)
+
+
+def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
+    query = select(TripMember).where(
+        TripMember.trip_id == trip_id,
+        TripMember.user_id == user_id,
+    )
+    membership = session.exec(query).first()
+    return membership is not None
+    
+
+
+def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitation:
+    trip = get_trip_by_id(session, trip_id, inviter_id)
+    query = select(User).where(User.id == payload.invitee_id)
+    invitee: User | None = session.exec(query).first()
+    if invitee is None:
+        raise ValueError("user not found")
+    if is_user_in_trip(session, trip.id, invitee.id):
+        raise ValueError("user is already in the trip")
+
+    query = select(TripInvitation).where(
+            TripInvitation.trip_id == trip.id,
+            TripInvitation.invitee_id == invitee.id,
+            TripInvitation.status == InvitationStatus.pending,
+        )
+    status: TripInvitation | None = session.exec(query).first()
+    if status is not None:
+        raise ValueError("user is already invited")
+
+    trip_invitation = TripInvitation(
+        trip_id=trip.id,
+        invitee_id=invitee.id,
+        inviter_id=inviter_id,
+        message=payload.message,
+    )
+    session.add(trip_invitation)
+    session.commit()
+    session.refresh(trip_invitation)
+    return trip_invitation
+
+
+def _invitation_to_read(invitation: TripInvitation) -> TripInvitationRead:
+    return TripInvitationRead(
+        id=invitation.id,
+        trip_id=invitation.trip_id,
+        inviter_id=invitation.inviter_id,
+        invitee_id=invitation.invitee_id,
+        message=invitation.message,
+        status=invitation.status,
+        created_at=invitation.created_at,
+        responded_at=invitation.responded_at,
+        invitee_full_name=invitation.invitee.profile.full_name,
+        invitee_image_url=invitation.invitee.profile.image_url,
+    )
+
+def get_trip_invitations(session: Session, trip_id: str, user_id: str) -> list[TripInvitationRead]:
+    if not is_user_in_trip(session, trip_id, user_id):
+        raise ValueError("you are not a member of this trip")
+
+    query = select(TripInvitation).where(
+        TripInvitation.trip_id == trip_id,
+        TripInvitation.status == InvitationStatus.pending,
+    )
+    invitations = session.exec(query).all()
+    return [_invitation_to_read(i) for i in invitations]

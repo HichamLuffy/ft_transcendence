@@ -41,3 +41,19 @@ class TripInvitation(SQLModel, table=True):
             "foreign_keys": "[TripInvitation.invitee_id]",
         },
     )
+
+class TripInvitationCreate(SQLModel):
+    invitee_id: str = Field(min_length=1, max_length=7)
+    message: str | None = Field(default=None, max_length=500)
+
+class TripInvitationRead(SQLModel):
+    id: str
+    trip_id: str
+    inviter_id: str
+    invitee_id: str
+    message: str | None
+    status: InvitationStatus
+    created_at: datetime
+    responded_at: datetime | None
+    invitee_full_name: str
+    invitee_image_url: str | None
