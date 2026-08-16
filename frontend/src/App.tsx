@@ -12,7 +12,7 @@ import ProfilePage from "./pages/ProfilePage"
 import OnboardingPage from "./pages/OnboardingPage"
 import PasswordPage from "./pages/PasswordPage"
 import NotFound from "./pages/NotFound"
-import AuthEventHandler from "./components/AuthEventHandler"
+
 import TripPage from "./pages/TripPage"
 
 
@@ -22,7 +22,6 @@ function App() {
     <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
-          <AuthEventHandler />
           <Routes>
             <Route path="/" element={<Root />} />
             <Route path="/auth" element={<AuthLayout />}>
