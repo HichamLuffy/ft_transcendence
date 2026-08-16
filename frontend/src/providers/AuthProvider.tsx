@@ -23,46 +23,49 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 
-export function AuthProvider({children}: {children: React.ReactNode}){
-    const [user, setUser] = useState<User|null>(null)
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+    const [user, setUser] = useState<User | null>(null)
     const [loading, setLoading] = useState<boolean>(true)
+
+
+
+    useEffect(() => {
+        const handler = () => {
+            console.log("AuthProvider heard 401! Setting user to null...");
+            setUser(null);
+        }
+        window.addEventListener("auth:unauthorized", handler)
+        return () => window.removeEventListener("auth:unauthorized", handler)
+    }, [])
 
     const fetchCurrUser = async () => {
         try {
             const data = await customFetch("/users/me")
-            // console.log(data);
-            
             setUser(data.data)
         }
-        catch(err){
+        catch (err) {
             console.log(err);
             setUser(null)
         }
-        finally{
+        finally {
             setLoading(false)
         }
     }
 
-    useEffect(()=>{
+    useEffect(() => {
         fetchCurrUser()
     }, [])
 
-    useEffect(() =>
-    {
-        const handler = () => setUser(null)
-        window.addEventListener("auth:unauthorized", handler)
-        return ()=> window.removeEventListener("auth:unauthorized", handler)
-    }, [])
 
-    const login = async(email: string, password: string) =>
-    {
+
+    const login = async (email: string, password: string) => {
 
         const form = new URLSearchParams()
         form.set("username", email)
         form.set("password", password)
 
         await customFetch("/auth/login", {
-            method: 'POST', body: form, headers: {"Content-Type": "application/x-www-form-urlencoded"}
+            method: 'POST', body: form, headers: { "Content-Type": "application/x-www-form-urlencoded" }
         })
         await fetchCurrUser()
     }
@@ -71,33 +74,33 @@ export function AuthProvider({children}: {children: React.ReactNode}){
         await customFetch("/users/register",
             {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({full_name, email, password})
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ full_name, email, password })
             }
         )
         await fetchCurrUser()
     }
 
     const logout = async () => {
-        await customFetch("/users/me/logout", {method: 'POST'})
+        await customFetch("/users/me/logout", { method: 'POST' })
         setUser(null)
     }
 
 
     return <AuthContext.Provider
-            value={{
-                user,
-                login,
-                logout,
-                loading,
-                register
-            }}
-        >
-            {children}
+        value={{
+            user,
+            login,
+            logout,
+            loading,
+            register
+        }}
+    >
+        {children}
     </AuthContext.Provider>
 }
 
-export function useAuth(){
+export function useAuth() {
     const ctx = useContext(AuthContext)
     if (!ctx) throw new Error("use auth must be called inside of the provider")
     return ctx

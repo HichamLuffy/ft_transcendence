@@ -4,6 +4,7 @@ import Card from './common/Card'
 import { useState } from 'react'
 import { useToast } from '@/providers/ToastProvider'
 import { useAuth } from '@/providers/AuthProvider'
+import Loading from './Loading'
 
 
 interface RegisterForm {
@@ -22,6 +23,7 @@ function RegisterForm() {
         confirm_password: "",
         terms: false
     })
+    const [loading, setLoading] = useState(false)
 
     const {showToast} = useToast()
 
@@ -40,6 +42,7 @@ function RegisterForm() {
         e.preventDefault()
 
         try{
+            setLoading(true)
             if (!form.terms) throw new Error("Please accept terms!")
             if (form.password.length < 6) throw new Error("Password must be at least 6 charachter long!")
             if (form.password != form.confirm_password) throw new Error("Passwords dont match!")
@@ -53,7 +56,17 @@ function RegisterForm() {
             console.log(err);
             
             showToast(err instanceof Error ? err.message : "Something went wrong", "error")
-        }   
+        }
+        finally{
+            setLoading(false)
+        }
+    }
+
+    if (loading)
+    {
+        return (
+            <Loading message='Creating account...' />
+        )
     }
 
     return (
@@ -165,8 +178,8 @@ function RegisterForm() {
                 </div>
 
                 <div className='mt-6 space-y-4'>
-                    <Button type='submit' className='w-full'>
-                        Sign in
+                    <Button  type='submit' className='w-full'>
+                        Sign up
                     </Button>
 
                     <p className='text-center text-sm text-muted-foreground'>
