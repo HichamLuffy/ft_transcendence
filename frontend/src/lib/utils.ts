@@ -17,6 +17,8 @@ export async function customFetch(path: string, options: RequestInit = {}) {
     credentials: "include"
   })
 
+  // window.dispatchEvent(new Event("auth:unauthorized"))
+
   if (!res.ok) {
     if (res.status === 401) {
       window.dispatchEvent(new Event("auth:unauthorized"))
