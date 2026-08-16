@@ -14,6 +14,8 @@ import PasswordPage from "./pages/PasswordPage"
 import NotFound from "./pages/NotFound"
 import TripPage from "./pages/TripPage"
 
+import TripPage from "./pages/TripPage"
+
 
 
 function App() {
@@ -37,7 +39,7 @@ function App() {
                 <Route path="/test" element={<Root />} />
                 <Route path="/trips/:id" element={<TripPage />} />
               </Route>
-              <Route path="*" element={<NotFound/>}/>
+              <Route path="*" element={<NotFound />} />
             </Route>
 
           </Routes>

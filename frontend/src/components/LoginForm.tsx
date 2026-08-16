@@ -1,9 +1,9 @@
-import { Link, useLocation, Navigate, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import Button from './common/Button'
 import Card from './common/Card'
 import { useState } from 'react'
 import { useAuth } from '@/providers/AuthProvider'
-import { CircleAlert } from 'lucide-react'
+
 import { useToast } from '@/providers/ToastProvider';
 import ForgotPassword from './ForgotPassword';
 
@@ -13,7 +13,7 @@ function LoginForm() {
     const [loading, setLoading] = useState(false)
     const {showToast} = useToast()
 
-    const { loading: authLoading, login: handleLogin } = useAuth()
+    const { login: handleLogin } = useAuth()
     const location = useLocation()
     const navigate = useNavigate()
     const from = (location.state as { from?: Location })?.from?.pathname || "/home"
