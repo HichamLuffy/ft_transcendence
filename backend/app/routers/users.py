@@ -168,3 +168,6 @@ def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
     )
 
 
+
+
+
