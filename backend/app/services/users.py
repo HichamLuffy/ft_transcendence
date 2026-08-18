@@ -11,7 +11,11 @@ from fastapi import UploadFile
 import uuid
 from datetime import datetime, timedelta, UTC, timezone
 
-from app.core.config import UPLOADS_BASE_UL
+from app.core.config import UPLOADS_BASE_UL, GOOGLE_CLIENT_ID
+
+
+from google.auth.transport import requests as g_requests
+from google.oauth2 import id_token
 
 def get_user_by_email(session: Session, email: str) -> User | None:
     query = select(User).where(User.email == email)
@@ -217,4 +221,37 @@ def get_user_by_id(session: Session, id: str):
     user = session.exec(select(User).where(User.id == id)).first()
     if not user: return None
     return user
+
+
+def login_with_google(session: Session, credential: str):
+
+    id_info = id_token.verify_oauth2_token(credential,
+                                           g_requests.Request(),
+                                           GOOGLE_CLIENT_ID
+                                           )
+
+    full_name = id_info.get("name", "")
+    email = id_info.get("email", "")
+    picture = id_info.get("picture", "")
+    google_id= id_info.get("sub")
+
+    user = get_user_by_email(session, email)
+
+    if  user is None:
+        user = User(
+            email=email,
+            google_id=google_id
+        )
+        user.profile = UserProfile(full_name=full_name, image_url=picture)
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+    else:
+        if user.google_id is None:
+            raise ValueError("This email is linked to a password")
+
+    return user
+
+    
+
 
