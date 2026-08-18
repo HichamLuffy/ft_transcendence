@@ -24,12 +24,15 @@ services:
   frontend:
     build:
       context: frontend/
+    environment:
+      - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
     volumes:
       - ./frontend/src:/app/src
     develop:
       watch:
         - action: rebuild
           path: ./frontend/package.json
+      
 
   backend:
     build:
@@ -50,6 +53,7 @@ services:
       - SMTP_TLS=${SMTP_TLS}
       - SMTP_SSL=${SMTP_SSL}
       - FRONTEND_URL=https://localhost:8443
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
     volumes:
       - ./backend/alembic:/app/alembic
       - uploads_data:/app/uploads
