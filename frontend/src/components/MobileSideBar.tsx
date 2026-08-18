@@ -10,9 +10,9 @@ function MobileSideBar() {
             <Button
                 variant={"ghost"}
                 onClick={() => setOpen(true)}
-                className='fixed top-2 left-2 z-40 outline bg-background rounded-xs p-2'
+                className='fixed top-2 left-1 z-40   p-2'
             >
-                <Menu />
+                <Menu size={28} strokeWidth={1} />
             </Button>
             <div
                 onClick={() => setOpen(false)}
@@ -20,8 +20,8 @@ function MobileSideBar() {
                     }`}
             />
             <aside
-                className={`fixed top-0 left-0 min-h-screen border-r-2 bg-muted/30
-                     backdrop-blur w-1/2 pt-16 p-1 z-50 transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "-translate-x-full"
+                className={`fixed top-0 left-0 min-h-screen border-r-2 bg-background
+                     backdrop-blur w-3/4 pt-12 rounded-r-2xl  p-1 z-50 transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "-translate-x-full"
                     }`}
             >
                 <Button

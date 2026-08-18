@@ -20,11 +20,16 @@ class User(UserBase, table=True):
 
     id: str = Field(default_factory=generate_id, primary_key=True, max_length=7)
 
-    password_hash: str
+    password_hash: Optional[str] = Field(default=None)
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+
+    google_id: Optional[str] = Field(default=None, unique=True, index=True)
+
+    
     profile: "UserProfile" = Relationship(
         back_populates="user",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
