@@ -6,6 +6,7 @@ import { useAuth } from '@/providers/AuthProvider'
 
 import { useToast } from '@/providers/ToastProvider';
 import ForgotPassword from './ForgotPassword';
+import { GoogleAuthButton } from './GoogleAuthButton';
 
 function LoginForm() {
     const [email, setEmail] = useState("")
@@ -110,6 +111,8 @@ function LoginForm() {
                     </p>
                 </div>
             </form>
+
+            <GoogleAuthButton />
         </Card>
     )
 }

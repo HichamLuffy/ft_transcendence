@@ -1,4 +1,5 @@
 import Button from '@/components/common/Button'
+import { GoogleAuthButton } from '@/components/GoogleAuthButton'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
 import { LogOut } from 'lucide-react'
@@ -25,6 +26,10 @@ function Home() {
           you can try to edit your profile like adding image <Link to={"/onboarding"} className='text-primary'>here</Link>
         </div>
        </div>
+
+       dd
+
+       <GoogleAuthButton />
     </div>
   )
 }

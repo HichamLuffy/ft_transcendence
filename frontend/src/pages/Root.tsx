@@ -1,4 +1,5 @@
 import Button from "@/components/common/Button";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { useToast } from "@/providers/ToastProvider";
 import { Link } from "react-router";
 
@@ -14,6 +15,8 @@ export default function Root() {
         <Link to={"/test"}>protected</Link>
 
         <Button onClick={()=> showToast("Invalid email or password", "success")}>Test toast</Button>
+hh
+        <GoogleAuthButton />
     </div>
   )
 }
