@@ -6,11 +6,21 @@ from app.models.trip_invitation import TripInvitation, InvitationStatus
 from app.models.shared import TimeStamped
 from app.models.friendship import Friendship
 
+from app.models.chat.conversation import Conversation
+from app.models.chat.conversation_member import ConversationMember
+from app.models.chat.message import Message
+from app.models.chat.message_state import MessageState
+
 __all__ = [
     "User", "UserBase", "UserRead", "UserCreate", "Token", "ResetPassword",
     "Trip", "TripBase", "TripRead", "TripCreate",
     "TripMember", "TripRole",
     "TripInvitation", "InvitationStatus",
     "TimeStamped",
-    "Friendship"
+    "Friendship",
+    "Conversation",
+    "ConversationMember",
+    "Message",
+    "MessageState"
+
 ]
