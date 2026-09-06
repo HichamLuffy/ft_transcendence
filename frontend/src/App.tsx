@@ -1,19 +1,52 @@
-import { BrowserRouter, Link, Route, Routes } from "react-router"
-import Home from "./pages/example"
+import { BrowserRouter, Route, Routes } from "react-router"
+import Home from "./pages/Home"
+import { AuthProvider } from "./providers/AuthProvider"
+import ProtectedRoute from "./components/ProtectedRoute"
+import LoginPage from "./pages/LoginPage"
+import AuthLayout from "./components/AuthLayout"
+import RegisterPage from "./pages/RegisterPage"
+import Root from "./pages/Root"
+import { ToastProvider } from "./providers/ToastProvider"
+import AppLayout from "./components/AppLayout"
+import ProfilePage from "./pages/ProfilePage"
+import OnboardingPage from "./pages/OnboardingPage"
+import PasswordPage from "./pages/PasswordPage"
+import NotFound from "./pages/NotFound"
+import TripPage from "./pages/TripPage"
+
+
 
 
 function App() {
   return (
-    <BrowserRouter>
-      <Link to={"/ex"}>
-      see example
-      </Link>
-    <Routes>
-      <Route path="/ex" element={<Home></Home>}>
-      </Route>
-    </Routes>
-    </BrowserRouter>
-    
+    <AuthProvider>
+      <ToastProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Root />} />
+            <Route path="/auth" element={<AuthLayout />}>
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
+              <Route path="new-password" element={<PasswordPage />} />
+            </Route>
+
+            <Route element={<ProtectedRoute />}>
+              <Route path="/onboarding" element={<OnboardingPage />} />
+              <Route element={<AppLayout />}>
+                <Route path="/home" element={<Home />} />
+                <Route path="/profile/:id" element={<ProfilePage />} />
+                <Route path="/test" element={<Root />} />
+                <Route path="/trips/:id" element={<TripPage />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Route>
+
+          </Routes>
+        </BrowserRouter>
+      </ToastProvider>
+
+    </AuthProvider>
+
   )
 }
 

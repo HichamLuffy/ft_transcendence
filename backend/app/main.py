@@ -2,15 +2,16 @@ from fastapi import FastAPI, BackgroundTasks, Request
 from sqlmodel import SQLModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
-
+from fastapi.encoders import jsonable_encoder
 from app.database.db import engine
-from app.routers import users, auth
+from app.routers import users, auth, friends, trips
 import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.services.email import send_email
-
+from app.core.config import FRONTEND_URL
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -26,6 +27,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Backend API", lifespan=lifespan)
 
 
+#No need for them right now
+
+# app.add_middleware(CORSMiddleware,
+#     allow_origins=[FRONTEND_URL],
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"]
+#     )
+
 @app.exception_handler(StarletteHTTPException)
 async def http_exception(request: Request, exc: StarletteHTTPException):
     return JSONResponse(
@@ -38,16 +48,18 @@ async def http_exception(request: Request, exc: StarletteHTTPException):
         }
     )
 
+
+
 @app.exception_handler(RequestValidationError)
 async def invaid_req_exception(request: Request, exc: RequestValidationError):
     return JSONResponse(
         status_code=400,
-        content={
+        content=jsonable_encoder({
             "success": False,
             "message": "Request is invalid",
             "data": None,
             "errors": exc.errors()
-        }
+        })
     )
 
 
@@ -72,3 +84,5 @@ def read_root(bg_tasks: BackgroundTasks):
 
 app.include_router(users.router)
 app.include_router(auth.router)
+app.include_router(friends.router)
+app.include_router(trips.router)

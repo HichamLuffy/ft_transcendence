@@ -25,13 +25,15 @@ services:
   frontend:
     build:
       context: frontend/
+    environment:
+      - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+    volumes:
+      - ./frontend/src:/app/src
     develop:
       watch:
-        - action: sync
-          path: ./frontend/src/
-          target: /app/src
         - action: rebuild
           path: ./frontend/package.json
+      
 
   backend:
     build:
@@ -40,7 +42,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --root-path /api"
     environment:
       - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
@@ -51,15 +53,14 @@ services:
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_TLS=${SMTP_TLS}
       - SMTP_SSL=${SMTP_SSL}
-      - FRONTEND_URL=https://app.localhost:8443
+      - FRONTEND_URL=https://localhost:8443
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
     volumes:
       - ./backend/alembic:/app/alembic
       - uploads_data:/app/uploads
+      - ./backend/app:/app/app
     develop:
       watch:
-        - action: sync
-          path: ./backend/app
-          target: /app/app
         - action: rebuild
           path: ./backend/pyproject.toml
     
