@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
 from sqlmodel import SQLModel
-from app.models import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase
+from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut, SelfPofileRead
 from pydantic import Field
 from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud
+from app.services.friends import get_relation_between
 from app.utils.api_response import APIResponse
 from typing import Annotated, Sequence
 from datetime import timedelta
@@ -11,13 +12,14 @@ from app.core.config import JWT_EXPIRES_IN_MINUTES
 from app.core.security import generate_jwt_token
 
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(prefix="/users", tags=["Users"])
 
 
 
 class UsersPaginated(SQLModel):
-     users: Sequence[UserProfileBase]
-     total: int
+    users: Sequence[ProfileOut]
+    total: int
+    
 
 @router.get("/", response_model=APIResponse[UsersPaginated])
 def get_users(
@@ -28,9 +30,13 @@ def get_users(
     page: Annotated[int, Query()] = 1
                                     ):
         users, count = crud.find_all_users(session, user.id, q, page, page_size)
+
+
+        formatted = [ ProfileOut(id=u.user_id, profile=u) for u in users ] # type: ignore
+        
         return APIResponse(
              message="users fetched successfully",
-             data=UsersPaginated(users=users, total=count)
+             data=UsersPaginated(users=formatted, total=count)
         )
 
 
@@ -67,9 +73,17 @@ def register_user(session: sessionDeps,
     )
 
 
-@router.get("/me", response_model=UserProfile)
+@router.get("/me", response_model=APIResponse[SelfPofileRead])
 def get_my_profile(session: sessionDeps, user: CurrentUser):
-    return user.profile
+
+    self_profile = user.profile.model_dump()
+    self_profile["email"] = user.email
+
+
+    return APIResponse(
+        message=f"user fetched",
+        data=SelfPofileRead(**self_profile)
+    )
 
 
 class ChangePassword(SQLModel):
@@ -84,6 +98,23 @@ def change_password(session: sessionDeps, user: CurrentUser, payload: ChangePass
         return APIResponse(message="password has been changed successfully")
     except ValueError as e:
         raise HTTPException(detail=str(e), status_code=400)
+
+@router.delete("/me/avatar", response_model=APIResponse[UserProfile])
+def delete_my_image(session: sessionDeps, user: CurrentUser):
+    profile = user.profile
+    crud.delete_image(profile.image_url)
+
+    profile.image_url = None
+
+    session.add(profile)
+    session.commit()
+    session.refresh(profile)
+    return APIResponse(
+        message="Image has been deleted",
+        data=profile
+    )
+
+
 
 
 @router.post("/me/logout")
@@ -116,6 +147,27 @@ async def update_profile(session: sessionDeps, user: CurrentUser,
             status_code=400,
             detail=str(e)
         )
+
+
+@router.get("/{user_id}", response_model=APIResponse[ProfileOut])
+def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
+    found_user = crud.get_user_by_id(session, user_id)
+
+    if not found_user:
+        raise HTTPException(
+            status_code=404,
+            detail="User was not found"
+        )
+    return APIResponse(
+        message="user fetched successfully",
+        data=ProfileOut(
+            id=found_user.id,
+            profile=found_user.profile,
+            friendship=get_relation_between(session, user.id, found_user.id)
+        )
+    )
+
+
 
 
 

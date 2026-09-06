@@ -1,0 +1,61 @@
+from fastapi import APIRouter, HTTPException
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail
+from app.dependencies import sessionDeps, CurrentUser
+import app.services.trips as crud
+from app.utils.api_response import APIResponse
+from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate
+
+router = APIRouter(prefix="/trips", tags=["Trips"])
+
+
+@router.post("/", response_model=APIResponse[TripRead])
+def create_trip(session: sessionDeps, user: CurrentUser, trip_in: TripCreate):
+    try:
+        trip = crud.create_trip(session, user.id, trip_in)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return APIResponse(
+        data=TripRead.model_validate(trip),
+        message="trip created!"
+    )
+
+
+@router.get("/", response_model=APIResponse[list[TripRead]])
+def get_user_trips(session: sessionDeps, user: CurrentUser):
+    trips: list[Trip] = crud.get_user_trips(session, user)
+    return APIResponse(
+        data=[TripRead.model_validate(trip) for trip in trips],
+        message="list of trips"
+    )
+
+@router.get("/{trip_id}", response_model=APIResponse[TripDetail])
+def get_trip_by_id(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        trip: TripDetail = crud.get_trip_detail(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(
+        data=trip,
+        message="trip by id"
+    )
+
+@router.post("/{trip_id}/invitations", response_model=APIResponse[TripInvitationRead])
+def create_invitation(session: sessionDeps, user: CurrentUser, trip_id:str, payload: TripInvitationCreate):
+    try:
+        invitation = crud.create_invitation(session, trip_id, user.id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=TripInvitationRead.model_validate(invitation),
+        message="invitation sent"
+    )
+
+
+@router.get("/{trip_id}/invitations", response_model=APIResponse[list[TripInvitationRead]])
+def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        invitations = crud.get_trip_invitations(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=invitations, message="pending invitations")

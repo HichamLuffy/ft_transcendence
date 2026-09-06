@@ -15,7 +15,7 @@ Built as our `ft_transcendence` final project at 1337/42 Khouribga.
 
 | Name | Role | Owns |
 |---|---|---|
-| prizmo | | |
+| prismo | Person 4 | ChatSystem |
 | akkach | | |
 | younes | | |
 | ayoub | | Auth, Profile and friends system |

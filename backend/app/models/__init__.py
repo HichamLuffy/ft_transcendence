@@ -1,9 +1,26 @@
 from app.models.user import User, UserBase, UserRead, UserCreate, Token, ResetPassword
-from app.models.user_profile import UserProfile, UserProfileBase, ProfileUpdate
-from app.models.password_reset import PasswordReset
+
+from app.models.trip import Trip, TripBase, TripRead, TripCreate
+from app.models.trip_member import TripMember, TripRole
+from app.models.trip_invitation import TripInvitation, InvitationStatus
+from app.models.shared import TimeStamped
+from app.models.friendship import Friendship
+
+from app.models.chat.conversation import Conversation
+from app.models.chat.conversation_member import ConversationMember
+from app.models.chat.message import Message
+from app.models.chat.message_state import MessageState
 
 __all__ = [
     "User", "UserBase", "UserRead", "UserCreate", "Token", "ResetPassword",
-    "UserProfile", "UserProfileBase", "ProfileUpdate",
-    "PasswordReset",
+    "Trip", "TripBase", "TripRead", "TripCreate",
+    "TripMember", "TripRole",
+    "TripInvitation", "InvitationStatus",
+    "TimeStamped",
+    "Friendship",
+    "Conversation",
+    "ConversationMember",
+    "Message",
+    "MessageState"
+
 ]

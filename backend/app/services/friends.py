@@ -1,0 +1,132 @@
+
+from sqlmodel import Session, select, col
+from sqlalchemy import or_, and_
+from app.models.user import User
+from app.models.friendship import FriendshipStatus, Friendship, FriendshipItem
+from app.services.users import get_user_by_id
+from sqlalchemy.orm import selectinload
+from typing import Literal
+
+def get_relation_between(session: Session, id1: str, id2: str):
+    query = select(Friendship).where(
+        or_(
+            and_(
+                col(Friendship.requester_id) == id1,
+                col(Friendship.addresse_id) == id2,
+            ),
+            and_(
+                col(Friendship.requester_id) == id2,
+                col(Friendship.addresse_id) == id1,
+            )
+        )
+    )
+    return session.exec(query).first()
+
+
+
+def get_user_frienships(session: Session, id: str, status: FriendshipStatus):
+    query = select(Friendship).where(
+        or_(
+            col(Friendship.requester_id) == id,
+            col(Friendship.addresse_id) == id
+        ),
+        Friendship.status == status
+    ).options(
+        selectinload(Friendship.requester).selectinload(User.profile), # type: ignore
+        selectinload(Friendship.addresse).selectinload(User.profile) # type: ignore
+    )
+
+
+    return session.exec(statement=query).all()
+
+def send_request(session: Session, user: User, addresse: str):
+
+    if user.id == addresse:
+        raise ValueError("You can't friend yourself")
+
+    if not get_user_by_id(session, addresse):
+        raise ValueError("No such user")
+
+    relation = get_relation_between(session, user.id, addresse)
+
+    if not relation:
+        relation = Friendship(
+            requester_id=user.id,
+            addresse_id=addresse
+        )
+    elif relation.status == "accepted":
+        raise ValueError("Already friends")
+    elif relation.requester_id == user.id:
+        raise ValueError("Already requested this user")
+    else:
+        relation.status = "accepted" # type: ignore
+
+    session.add(relation)
+    session.commit()
+    session.refresh(relation)
+    return relation
+
+
+def get_my_friends(session: Session, id: str):
+
+    friendships = get_user_frienships(session, id, FriendshipStatus.ACCEPTED)
+
+    res = []
+
+    for f in friendships:
+        friend = f.addresse if f.requester_id == id else f.requester
+        res.append(
+            FriendshipItem(
+                full_name=friend.profile.full_name,
+                image_url=friend.profile.image_url,
+                friend_id=friend.id,
+                id=f.id
+            )
+        )
+
+    return res
+
+
+def get_requests(session: Session, id: str, dir: Literal["incoming", "outgoing"]):
+    id_field = Friendship.addresse_id if dir == "incoming" else Friendship.requester_id   
+
+
+    query = select(Friendship).where(
+        id_field == id,
+        Friendship.status == FriendshipStatus.PENDING
+    ).options(
+        selectinload(Friendship.addresse).selectinload(User.profile), # type: ignore
+        selectinload(Friendship.requester).selectinload(User.profile) # type: ignore
+    )
+
+    friendships = session.exec(query).all()
+
+    res = []
+
+    for f in friendships:
+        friend = f.requester if f.addresse_id == id else f.addresse
+
+        res.append(
+                FriendshipItem(
+                id=f.id,
+                full_name=friend.profile.full_name,
+                image_url=friend.profile.image_url,
+                friend_id=friend.id
+                    
+                )
+        )
+    return res
+
+
+def delete_friendship(session: Session, user_id: str, friendship_id: int):
+    friendship = session.get(Friendship, friendship_id)
+
+    if not friendship:
+        raise ValueError("No such friendship")
+
+    if friendship.addresse_id != user_id and friendship.requester_id != user_id:
+        raise ValueError("The frienship does not belong to you")
+
+    session.delete(friendship)
+    session.commit()
+    return friendship

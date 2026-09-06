@@ -14,7 +14,7 @@ from app.services.email import send_email, compose_html
 
 from sqlmodel import SQLModel
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["Authentication/Authorization"])
 
 
 
@@ -52,7 +52,31 @@ def login(session: sessionDeps,
     
 
     
+
+@router.post("/google", response_model=APIResponse[None])
+def google_auth(session: sessionDeps, response: Response,  credential: Annotated[str, Body(embed=True)]):
+    try:
+        user = crud.login_with_google(session, credential)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     
+    access_token_expires = timedelta(minutes=JWT_EXPIRES_IN_MINUTES)
+   
+    access_token=generate_jwt_token(user_id=user.id, 
+                                    expires_in=access_token_expires)
+
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        samesite="lax",
+        httponly=True,
+        secure=True,
+        max_age=access_token_expires.seconds,
+        path="/"
+    )
+    return APIResponse(message="google login is successfull")
+    
+
 
 
 class EmailBody(SQLModel):
@@ -68,9 +92,7 @@ def forgot_password(bg_task: BackgroundTasks, session: sessionDeps,
     if user:
         token = crud.create_reset_token(session, user.id)
 
-        reset_url = f"{FRONTEND_URL}/auth/reset?token={token}"
-
-        reset_url = token #TODO: This is just for testing
+        reset_url = f"{FRONTEND_URL}/auth/new-password?token={token}"
 
         bg_task.add_task(
             send_email,
