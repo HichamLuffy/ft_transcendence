@@ -26,6 +26,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const [error, setError] = useState('')
 
   const totalSteps = 3
+  const progress = ((step - 1) / totalSteps) * 100
 
   const resetForm = () => {
     setStep(1)
@@ -46,7 +47,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     setError('')
 
     if (step === 1) {
-      if (name.trim().length < 2) {
+      if (name.trim().length < 6) {
         setError('Trip name must be at least 2 characters.')
         return
       }
@@ -130,7 +131,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           <span>Step {step} of {totalSteps}</span>
 
           <span>
-            {Math.round((step / totalSteps) * 100)}%
+            {Math.round(progress)}%
           </span>
         </div>
 
@@ -138,7 +139,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           <div
             className="h-full rounded-full bg-primary transition-all"
             style={{
-              width: `${(step / totalSteps) * 100}%`,
+              width: `${progress}%`,
             }}
           />
         </div>
