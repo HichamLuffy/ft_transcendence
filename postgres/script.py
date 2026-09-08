@@ -18,7 +18,7 @@ POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD")
 POSTGRES_DB = os.environ.get("POSTGRES_DB")
 
 class placeCategory(base):
-    __tablename__ = 'placeCategory'
+    __tablename__ = 'placecategory'
     name = Column(String)
     id = Column(Integer, primary_key=True)
 
@@ -107,65 +107,6 @@ if __name__ == '__main__':
         index = 0
 
 
-        # for place in data:
-        #     place_idx = place['id']
-        #     place_images = place['images']
-        #     if place_idx not in ids:
-        #         ids.append(place_idx)
-        #     else:
-        #         continue
-        #     if not place_images:
-        #         continue
-        #     for image in place_images:
-        #         if not image:
-        #             continue
-        #         new_image = placeImages(id=index, place_id=place_idx, url=image['url'], small_url=image['small_url'], source=place['cover_photo_url'])
-        #         index += 1
-        #         placeimages_arr.append(new_image)
-        #         session.add(new_image)
-
-
-        # session.flush()
-
-        # ids.clear()
-
-
-        # for place in data:
-        #     place_name = place['name']
-        #     place_latitude = place['latitude']
-        #     place_longitude = place['longitude']
-        #     place_idx = place['id']
-        #     place_category = place['category']
-        #     place_country = place['country']
-
-        #     pl_data = [place_latitude, place_longitude]
-        #     if pl_data not in pl_dup and place_idx not in ids:
-        #         ids.append(place_idx)
-        #         pl_dup.append(pl_data)
-        #     else:
-        #         continue
-            
-        #     category_idx = 0
-        #     country_idx = 0
-        #     cover_image_idx = None
-
-        #     for i in range(len(category_arr)):
-        #         if category_arr[i].name == place_category:
-        #             category_idx = category_arr[i].id
-
-        #     for i in range(len(countries_arr)):
-        #         if countries_arr[i].name == place_country:
-        #             country_idx = countries_arr[i].id
-
-        #     for i in range(len(placeimages_arr)):
-        #         if placeimages_arr[i].place_id == place_idx and (place['cover_photo_url'] == placeimages_arr[i].url or place['cover_photo_url'] == placeimages_arr[i].small_url):
-        #             cover_image_idx = placeimages_arr[i].id
-
-        #     new_place = Places(name=place_name, latitude=place_latitude, longitude=place_longitude, id=place_idx,cover_image_id=cover_image_idx, category_id=category_idx, country_id=country_idx, created_at=datetime.now(timezone.utc))
-        #     # places_arr.append(new_place)
-        #     session.add(new_place)
-            
-
         ids.clear()
         for place in data:
             place_name = place['name']
@@ -229,28 +170,3 @@ if __name__ == '__main__':
 
         session.commit()
     print('all is done')
-    # for i in range(len(places_arr)):
-    #     print(f"name:{places_arr[i].name}, cat_id:{places_arr[i].category_id}, count_id:{places_arr[i].country_id}, lat:{places_arr[i].latitude}, long:{places_arr[i].longitude}, ciid{places_arr[i].cover_image_id}, id:{places_arr[i].id}")
-    #     print()
-    
-    # for i in range(len(category_arr)):
-    #     print(f"name:{category_arr[i].name}, id:{category_arr[i].id}")
-    #     print()
-
-
-    # for place in data:
-    #     place_category = place['category']
-
-    #     # print(category_arr.index(place_category))
-
-    # for i in range(len(category_arr)):
-    #     print(category_arr[i].name)
-
-    # for place in placeimages_arr:
-    #     print(f"{place.source}, {place.id}, {place.place_id}")
-                
-    # print(data[0])
-    # _places = Places()
-    # _placeimages = placeImages()
-    # _country = Country()
-    # _placecategory = placeCategory()
