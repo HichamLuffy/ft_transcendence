@@ -8,6 +8,7 @@ import Button from "@/components/common/Button"
 import { formatDateRange } from "@/lib/utils"
 import { Link } from "react-router"
 import SegmentedControl from "@/components/common/Segmentedcontrol"
+import InviteMemberModal from '@/components/trips/InviteMemberModal'
 
 interface TripMember {
     user_id: string
@@ -56,9 +57,11 @@ function TripPage() {
     const { id } = useParams()
     const [trip, setTrip] = useState<TripDetail | null>(null)
     const [invitations, setInvitations] = useState<TripInvitationRead[]>([])
+    const [inviteModalOpen, setInviteModalOpen] = useState(false)
     const [loading, setLoading] = useState(true)
     const { showToast } = useToast()
     const [activeDay, setActiveDay] = useState("day1")
+    
 
     useEffect(() => {
         if (!id) return
@@ -128,7 +131,12 @@ function TripPage() {
                     </div>
 
                     <div className="p-4 flex items-center gap-2">
-                        <Button variant="primary" shape="pill" className="flex items-center gap-2">
+                        <Button
+                            variant="primary"
+                            shape="pill"
+                            className="flex items-center gap-2"
+                            onClick={() => setInviteModalOpen(true)}
+                            >
                             <UserPlus size={16} />
                             <span>Invite Member</span>
                         </Button>
@@ -200,6 +208,17 @@ function TripPage() {
                     </div>
                 </div>
             </div>
+            <InviteMemberModal
+                open={inviteModalOpen}
+                onClose={() => setInviteModalOpen(false)}
+                tripId={trip.id}
+                tripName={trip.name}
+                tripMemberIds={trip.members.map((member) => member.user_id)}
+                invitedUserIds={invitations.map((invitation) => invitation.invitee_id)}
+                onInvitationSent={() => {
+                    // We will refresh invitations next
+                }}
+            />
         </div>
     )
 }
