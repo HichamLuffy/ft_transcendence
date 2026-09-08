@@ -83,7 +83,7 @@ def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
     
 
 
-def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitation:
+def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitationRead:
     trip = get_trip_by_id(session, trip_id, inviter_id)
     query = select(User).where(User.id == payload.invitee_id)
     invitee: User | None = session.exec(query).first()
@@ -110,7 +110,8 @@ def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: 
     session.add(trip_invitation)
     session.commit()
     session.refresh(trip_invitation)
-    return trip_invitation
+
+    return _invitation_to_read(trip_invitation)
 
 
 def _invitation_to_read(invitation: TripInvitation) -> TripInvitationRead:

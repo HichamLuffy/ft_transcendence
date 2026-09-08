@@ -47,7 +47,7 @@ def create_invitation(session: sessionDeps, user: CurrentUser, trip_id:str, payl
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
-        data=TripInvitationRead.model_validate(invitation),
+        data=invitation,
         message="invitation sent"
     )
 
