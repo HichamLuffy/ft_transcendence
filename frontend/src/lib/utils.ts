@@ -15,6 +15,7 @@ export async function customFetch(path: string, options: RequestInit = {}) {
   const res = await fetch(`/api${path.startsWith("/") ? path : `/${path}`}`, {
     ...options,
     credentials: "include"
+    
   })
 
   // window.dispatchEvent(new Event("auth:unauthorized"))
