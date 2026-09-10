@@ -10,7 +10,7 @@ import CreateMenu from './navigation/CreateMenu'
 function AppLayout() {
   const isMobile = useMobile()
   return (
-    <main className="flex h-screen max-w-[1500px] mx-auto overflow-hidden border-x border-muted shadow-xs">
+    <main className="flex h-screen max-w-[1500px] mx-auto overflow-hidden border-x border-muted">
 
       {isMobile ? <MobileSideBar /> : <DesktopSideBar />}
 
