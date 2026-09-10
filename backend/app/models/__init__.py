@@ -11,6 +11,11 @@ from app.models.chat.conversation_member import ConversationMember
 from app.models.chat.message import Message
 from app.models.chat.message_state import MessageState
 
+from app.models.country import Country
+from app.models.placeCategory import placeCategory
+from app.models.placeImages import placeImage
+from app.models.places import Places
+
 __all__ = [
     "User", "UserBase", "UserRead", "UserCreate", "Token", "ResetPassword",
     "Trip", "TripBase", "TripRead", "TripCreate",
@@ -21,6 +26,9 @@ __all__ = [
     "Conversation",
     "ConversationMember",
     "Message",
-    "MessageState"
-
+    "MessageState",
+    "Country",
+    "placeCategory",
+    "placeImage",
+    "Places"
 ]
