@@ -48,7 +48,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
     if (step === 1) {
       if (name.trim().length < 6) {
-        setError('Trip name must be at least 2 characters.')
+        setError('Trip name must be at least 6 characters.')
         return
       }
 
