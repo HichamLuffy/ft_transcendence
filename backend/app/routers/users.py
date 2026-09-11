@@ -77,7 +77,9 @@ def register_user(session: sessionDeps,
 def get_my_profile(session: sessionDeps, user: CurrentUser):
 
     self_profile = user.profile.model_dump()
+    
     self_profile["email"] = user.email
+    self_profile["is_google_user"] = user.google_id is not None
 
 
     return APIResponse(

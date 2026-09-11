@@ -131,6 +131,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                 <span>Edit profile</span>
             </Button>
             <Modal open={open} onClose={() => setOpen(false)} title='Edit profile'>
+                
                 <div className=''>
                     <div>
                         <h2 className='font-bold text-secondary-foreground text-lg uppercase'>Basic informations</h2>
@@ -218,7 +219,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
 
                     <div className='w-fll h-1 bg-muted/80 my-2'></div>
 
-                    <div>
+                    <div hidden={user?.is_google_user}>
                         <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'> Change password</h2>
                         <div className="p-2 border-l space-y-2">
                             <div className='flex-1 flex flex-col'>

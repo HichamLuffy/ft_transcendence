@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
@@ -59,3 +59,12 @@ def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=invitations, message="pending invitations")
+
+@router.post("/{trip_id}/accept_invitation", response_model=APIResponse[TripMemberRead])
+def accept_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        new_member = crud.accept_invitation(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    return APIResponse(data=new_member,
+                        message="invitation accepted!")

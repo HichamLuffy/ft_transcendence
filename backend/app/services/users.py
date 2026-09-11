@@ -204,6 +204,9 @@ def find_all_users(session: Session, user_id: str, q: str | None, page: int, pag
 
 def update_password(session: Session, user: User, old_password: str, new_password: str):
 
+    if not user.password_hash:
+        raise ValueError("Account is not associated with any password")
+
     if not verify_password(old_password, user.password_hash):
         raise ValueError("Wrong password, you can always reset it")
 

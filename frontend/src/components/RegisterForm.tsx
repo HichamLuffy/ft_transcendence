@@ -84,6 +84,7 @@ function RegisterForm() {
                             Full name <span className='text-destructive' aria-hidden='true'>*</span>
                         </label>
                         <input
+                            minLength={2}
                             id='name'
                             type='name'
                             name='full_name'
