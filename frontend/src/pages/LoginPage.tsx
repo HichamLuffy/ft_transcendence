@@ -1,3 +1,4 @@
+import { GoogleAuthButton } from '@/components/GoogleAuthButton'
 import LoginForm from '@/components/LoginForm'
 import { useAuth } from '@/providers/AuthProvider'
 import { Link } from 'react-router'
@@ -35,6 +36,17 @@ function LoginPage() {
             )
           }
           <LoginForm />
+
+          <div className='flex items-center gap-1'>
+            <div className='h-px bg-secondary flex-1'></div>
+            <div className='font-bold'>OR</div>
+            <div className='h-px bg-secondary flex-1'></div>
+          </div>
+
+          <div className='flex justify-center pt-2'>
+            <GoogleAuthButton />
+          </div>
+        
         </div>
       </div>
     </section>
