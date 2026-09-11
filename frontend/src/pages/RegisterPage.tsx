@@ -1,6 +1,5 @@
-import LoginForm from '@/components/LoginForm'
-import RegisterForm from '@/components/RegisterForm'
-
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
+import RegisterForm from "@/components/RegisterForm";
 
 function RegisterPage() {
   return (
@@ -24,10 +23,20 @@ function RegisterPage() {
       <div className="flex w-full md:w-1/2 xl:w-1/3 items-center justify-center p-8 lg:p-12">
         <div className="w-full max-w-md">
           <RegisterForm />
+
+          <div className="flex items-center gap-1">
+            <div className="h-px bg-secondary flex-1"></div>
+            <div className="font-bold">OR</div>
+            <div className="h-px bg-secondary flex-1"></div>
+          </div>
+
+          <div className="flex justify-center pt-2">
+            <GoogleAuthButton />
+          </div>
         </div>
       </div>
     </section>
-  )
+  );
 }
 
-export default RegisterPage
+export default RegisterPage;
