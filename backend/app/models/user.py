@@ -91,6 +91,7 @@ class SelfPofileRead(UserProfileBase):
     user_id: str | None = None
     updated_at: datetime
     email: str
+    is_google_user: bool
     
 
 class ProfileUpdate(SQLModel):
