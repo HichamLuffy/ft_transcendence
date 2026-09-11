@@ -4,9 +4,6 @@ from datetime import datetime, timezone
 from app.utils.id_generator import generate_id
 from sqlalchemy import Column, String, ForeignKey
 
-# if TYPE_CHECKING:
-#     import 
-
 class Places(SQLModel, table=True):
     __tablename__='places'
     id: Optional[str] = Field(default_factory=generate_id, primary_key=True)
