@@ -6,6 +6,7 @@ import Button from '@/components/common/Button'
 import { customFetch } from '@/lib/utils'
 import { useToast } from '@/providers/ToastProvider'
 
+
 interface Friend {
   friend_id: string | null
   id: number | null
@@ -13,6 +14,16 @@ interface Friend {
   full_name: string | null
 }
 
+interface TripInvitationRead {
+    id: string
+    trip_id: string
+    inviter_id: string
+    invitee_id: string
+    message: string | null
+    status: "pending"
+    invitee_full_name: string
+    invitee_image_url: string | null
+}
 
 
 interface InviteMemberModalProps {
@@ -20,7 +31,7 @@ interface InviteMemberModalProps {
     onClose: () => void
     tripId: string
     tripName: string
-    onInvitationSent: () => void
+    onInvitationSent: (invitation: TripInvitationRead) => void
     tripMemberIds: string[]
     invitedUserIds: string[]
 }
@@ -102,7 +113,7 @@ function InviteMemberModal({
         try {
             setInvitingUserId(friendId)
 
-            await customFetch(`/trips/${tripId}/invitations`, {
+            const response = await customFetch(`/trips/${tripId}/invitations`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -114,7 +125,7 @@ function InviteMemberModal({
             })
 
             showToast('Invitation sent!', 'success')
-            onInvitationSent()
+            onInvitationSent(response.data)
         } catch (err) {
             showToast(
                 err instanceof Error

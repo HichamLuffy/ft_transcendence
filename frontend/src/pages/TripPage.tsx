@@ -92,6 +92,9 @@ function TripPage() {
     }
     const visibleAvatars = trip.members.slice(0, 4)
     const extraCount = trip.members.length - visibleAvatars.length
+    const addInvitation = (invitation: TripInvitationRead) => {
+        setInvitations((current) => [...current, invitation])
+    }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
@@ -215,9 +218,7 @@ function TripPage() {
                 tripName={trip.name}
                 tripMemberIds={trip.members.map((member) => member.user_id)}
                 invitedUserIds={invitations.map((invitation) => invitation.invitee_id)}
-                onInvitationSent={() => {
-                    // We will refresh invitations next
-                }}
+                onInvitationSent={addInvitation}
             />
         </div>
     )
