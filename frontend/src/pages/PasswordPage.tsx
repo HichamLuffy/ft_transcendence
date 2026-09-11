@@ -1,7 +1,7 @@
 import Button from '@/components/common/Button'
 import { useToast } from '@/providers/ToastProvider'
-import { ArrowLeft, CircleSlash } from 'lucide-react'
-import React, { useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 
 
@@ -34,7 +34,7 @@ function PasswordPage() {
                 body:JSON.stringify({password, token})
             })
 
-            const json = await res.json()
+          
 
             if (!res.ok){
                 throw new Error("This link is invalid or expired, please request a new one")

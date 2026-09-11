@@ -9,6 +9,7 @@ export interface User {
     country: string | null,
     bio: string | null
     updated_at: string
+    is_google_user: boolean
 
 }
 
