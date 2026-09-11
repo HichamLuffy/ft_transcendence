@@ -177,6 +177,7 @@ function ProfilePage() {
           <div className='w-28 h-28 md:w-36 md:h-36 overflow-hidden rounded-full border-4 border-background absolute -bottom-14 left-4 md:left-6  bg-background'>
             <img
               src={data.profile.image_url || "/default.png"}
+              referrerPolicy="no-referrer"
               className='w-full h-full object-cover'
               alt={data.profile.full_name}
             />
