@@ -21,7 +21,7 @@ export interface UserProfile {
   country: string | null
 }
 
-interface Friendship {
+export interface Friendship {
   id: number
   status: string
   requester_id: string
