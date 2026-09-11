@@ -50,11 +50,11 @@ export function GoogleAuthButton() {
 
 
       window.google.accounts.id.renderButton(buttonRef.current, {
-        theme: "outline",
-        size: "large",
-        type: "standard",
-        shape: "rectangular",
-        text: "signin_with"
+        // theme: "outline",
+        // size: "large",
+        // type: "standard",
+        // shape: "rectangular",
+        // text: "signin_with"
       });
 
       isInitialized.current = true;
@@ -70,7 +70,7 @@ export function GoogleAuthButton() {
     }, 100);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [handleCredentialResponse]);
 
   return <div ref={buttonRef} style={{ minHeight: "44px" }} />;
 }
