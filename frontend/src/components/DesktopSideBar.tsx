@@ -74,7 +74,7 @@ export default function DesktopSideBar() {
                 />
                 <h5>Messages</h5>
               </div>
-              <div className="bg-destructive text-destructive-foreground rounded-full h-5 aspect-square flex items-center justify-center text-xs ">
+              <div className="bg-[#A8CFFF] text-destructive-foreground rounded-full h-5 aspect-square flex items-center justify-center text-xs ">
                 <h6>5</h6>
               </div>
             </Link>
@@ -94,7 +94,7 @@ export default function DesktopSideBar() {
                 />
                 <h5>Notifications</h5>
               </div>
-              <div className="bg-destructive text-destructive-foreground rounded-full h-5 aspect-square flex items-center justify-center text-xs ">
+              <div className="bg-[#A8CFFF] text-destructive-foreground rounded-full h-5 aspect-square flex items-center justify-center text-xs ">
                 <h6>1</h6>
               </div>
             </Link>
