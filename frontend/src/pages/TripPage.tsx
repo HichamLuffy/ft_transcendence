@@ -40,9 +40,9 @@ interface TripInvitationRead {
 }
 
 const ROLE_BADGE: Record<TripMember["role"], string> = {
-    creator: "bg-indigo-600 text-white",
-    organizer: "bg-teal-500 text-white",
-    member: "bg-blue-500 text-white",
+    creator: "bg-indigo-500/10 text-indigo-700",
+    organizer: "bg-teal-500/10 text-teal-700",
+    member: "bg-blue-500/10 text-blue-700",      
 }
 
 const ROLE_LABEL: Record<TripMember["role"], string> = {
@@ -51,7 +51,7 @@ const ROLE_LABEL: Record<TripMember["role"], string> = {
     member: "Crew member",
 }
 
-const PENDING_BADGE = "bg-amber-100 text-amber-700"
+const PENDING_BADGE = "bg-amber-500/10 text-amber-700" 
 
 function TripPage() {
     const { id } = useParams()
@@ -168,9 +168,9 @@ function TripPage() {
             {/* right column */}
             <div className="md:p-5 space-y-3">
                 {trip.theme_description && (
-                    <div className="bg-primary/80 rounded-md border p-4">
-                        <h1 className="text-xl md:text-2xl font-bold text-[#E8F1FF]">Theme</h1>
-                        <p className="text-[#C9D8F0] text-sm">{trip.theme_description}</p>
+                    <div className="bg-primary/10 border border-primary/20 rounded-md p-4">
+                        <h1 className="text-xl md:text-2xl font-bold text-primary">Theme</h1>
+                        <p className="text-primary/70 text-sm">{trip.theme_description}</p>
                     </div>
                 )}
 
