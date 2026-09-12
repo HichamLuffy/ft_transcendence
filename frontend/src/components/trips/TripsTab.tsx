@@ -166,7 +166,8 @@ function TripsTab({ profileUserId }: TripsTabProps) {
                 </p>
               </div>
               <Button
-                variant="outlineGreen"
+                variant="outline"
+                className="bg-white border border-green-600 text-green-700 hover:bg-green-50 focus-visible:ring-green-500"
                 shape="pill"
                 disabled={acceptingId === inv.id}
                 onClick={() => handleAccept(inv)}
@@ -174,7 +175,8 @@ function TripsTab({ profileUserId }: TripsTabProps) {
                 {acceptingId === inv.id ? "Joining..." : "Accept"}
               </Button>
               <Button
-                variant="outlineRed"
+                variant="outline"
+                className="bg-white border border-red-600 text-red-700 hover:bg-red-50 focus-visible:ring-red-500"
                 shape="pill"
                 disabled={decliningId === inv.id}
                 onClick={() => handleDecline(inv)}
