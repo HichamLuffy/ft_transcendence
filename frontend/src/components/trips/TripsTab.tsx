@@ -30,6 +30,7 @@ function TripsTab({ profileUserId }: TripsTabProps) {
   const [invitations, setInvitations] = useState<MyInvitation[]>([])
   const [loading, setLoading] = useState(true)
   const [acceptingId, setAcceptingId] = useState<string | null>(null)
+  const [decliningId, setDecliningId] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const { showToast } = useToast()
 
@@ -65,12 +66,25 @@ function TripsTab({ profileUserId }: TripsTabProps) {
       setAcceptingId(invitation.id)
       await customFetch(`/trips/${invitation.trip_id}/accept_invitation`, { method: "POST"})
       setInvitations((current) => current.filter((inv) => inv.id !== invitation.id))
-      showToast(`Joined ${invitation.trip_name}!`, "success")
+      showToast(`Joined ${invitation.trip_name}!`, "info")
       
     } catch (err){
       showToast(err instanceof Error ? err.message : "Could not accept invitation", "error")
     } finally {
       setAcceptingId(null)
+    }
+  }
+
+  const handleDecline = async (invitation: MyInvitation) => {
+    try{
+      setDecliningId(invitation.id)
+      await customFetch(`/trips/${invitation.trip_id}/decline_invitation`,{ method: "POST"})
+      setInvitations((current) => current.filter((inv) => inv.id !== invitation.id))
+      showToast(`decline ${invitation.trip_name}!`, "success")
+    } catch (err){
+      showToast(err instanceof Error ? err.message : "Could not decline invitation", "error")
+    }finally {
+      setDecliningId(null)
     }
   }
   
@@ -152,12 +166,20 @@ function TripsTab({ profileUserId }: TripsTabProps) {
                 </p>
               </div>
               <Button
-                variant="primary"
+                variant="outlineGreen"
                 shape="pill"
                 disabled={acceptingId === inv.id}
                 onClick={() => handleAccept(inv)}
               >
                 {acceptingId === inv.id ? "Joining..." : "Accept"}
+              </Button>
+              <Button
+                variant="outlineRed"
+                shape="pill"
+                disabled={decliningId === inv.id}
+                onClick={() => handleDecline(inv)}
+              >
+                {decliningId === inv.id ? "declining..." : "Decline"}
               </Button>
             </div>
           ))}
