@@ -3,7 +3,7 @@ from sqlmodel import update
 from app.models.trip import Trip, TripCreate, TripDetail, TripRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
-from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead
+from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
@@ -169,3 +169,35 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
         full_name=new_member.user.profile.full_name,
         image_url=new_member.user.profile.image_url,
     )
+
+def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
+    result = session.exec(
+        update(TripInvitation).where(
+            TripInvitation.trip_id == trip_id,
+            TripInvitation.invitee_id == invitee_id,
+            TripInvitation.status == InvitationStatus.pending,
+        ).values(status=InvitationStatus.declined, responded_at=datetime.now(timezone.utc))
+    )
+    if result.rowcount == 0:
+        raise ValueError("invitation not found or already responded to")
+    
+    session.commit()
+
+def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]:
+    query = select(TripInvitation).where(
+        TripInvitation.invitee_id == user_id,
+        TripInvitation.status == InvitationStatus.pending,
+    )
+    invitations = session.exec(query).all()
+    return [
+        MyInvitationRead(
+            id=inv.id,
+            trip_id=inv.trip_id,
+            trip_name=inv.trip.name,
+            inviter_full_name=inv.inviter.profile.full_name,
+            inviter_image_url=inv.inviter.profile.image_url,
+            message=inv.message,
+            status=inv.status,
+        )
+        for inv in invitations
+    ]
