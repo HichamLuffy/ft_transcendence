@@ -95,7 +95,7 @@ function Friends() {
 
   return (
     <div className="mt-4">
-      <h3 className="text-4xl font-semibold">Waypoint Is Better With Friends</h3>
+      <h3 className="text-4xl font-semibold">Manage Friends</h3>
       <div className="text-sm  p-1 bg-yellow-500/10 my-2">
             Looking for a new friend? Discover our <Link to={"/search"} className="underline text-primary">search</Link> funcionality.
       </div>
