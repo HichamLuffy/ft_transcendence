@@ -12,8 +12,8 @@ from app.models.chat.message import Message
 from app.models.chat.message_state import MessageState
 
 from app.models.country import Country
-from app.models.placeCategory import placeCategory
-from app.models.placeImages import placeImage
+from app.models.place_category import placeCategory
+from app.models.place_images import placeImage
 from app.models.places import Places
 
 __all__ = [
