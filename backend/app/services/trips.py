@@ -1,12 +1,34 @@
 from sqlmodel import Session, select
 from sqlmodel import update
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
+
+TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
+    "trip:edit": {TripRole.creator, TripRole.organizer},
+    "trip:delete": {TripRole.creator},
+    "member:remove": {TripRole.creator, TripRole.organizer},
+    "role:set": {TripRole.creator},
+    "role:remove": {TripRole.creator},
+    "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
+    "activity:create": {TripRole.creator, TripRole.organizer},
+    "activity:delete": {TripRole.creator, TripRole.organizer},
+}
+
+def require_permission(session: Session, trip_id: str, user_id: str, permission: str) -> TripMember:
+    membership = session.exec(select(TripMember).where(
+        TripMember.trip_id == trip_id,
+        TripMember.user_id == user_id,
+        )).first()
+    if membership is None:
+        raise ValueError("you are not a member of this trip")
+    if membership.role not in TRIP_PERMISSIONS[permission]:
+        raise ValueError ("you do not have permission to perform this action")
+    return membership
 
 def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     """
@@ -58,6 +80,15 @@ def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
     if membership is None:
         raise ValueError("you are not a member of this trip")
     return trip
+
+def get_TripMember_by_id(session: Session, trip_id: str, user_id: str) -> TripMember:
+    membership: TripMember | None = session.exec(select(TripMember).where(
+        TripMember.trip_id == trip_id,
+        TripMember.user_id == user_id,
+        )).first()
+    if membership is None:
+        raise ValueError("user is not found in this trip")
+    return membership
 
 def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
     trip = get_trip_by_id(session, trip_id, user_id)
@@ -201,3 +232,38 @@ def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]
         )
         for inv in invitations
     ]
+
+def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) -> Trip:
+    require_permission(session, trip_id, user_id, "trip:edit")
+    current_trip = get_trip_by_id(session, trip_id, user_id)
+
+    update_data = trip.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(current_trip, field, value)
+
+    if current_trip.end_date < current_trip.start_date:
+        raise ValueError("end date cannot be befor start date")
+    
+    session.add(current_trip)
+    session.commit()
+    session.refresh(current_trip)
+    return current_trip
+
+def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
+    require_permission(session, trip_id, user_id, "trip:delete")
+    trip = get_trip_by_id(session, trip_id, user_id)
+    session.delete(trip)
+    session.commit()
+
+def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target_user_id: str):
+    user: TripMember = require_permission(session, trip_id, user_id, "member:remove")
+    if (user.user_id == target_user_id):
+        raise ValueError("You can't remove yourself dumpass")
+    member_to_remove = get_TripMember_by_id(session, trip_id, target_user_id)
+    if (member_to_remove.role == TripRole.creator):
+        raise ValueError("You can't remove the trip creator")
+    if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
+        raise ValueError("Only the creator can remove an organizer")
+
+    session.delete(member_to_remove)
+    session.commit()
