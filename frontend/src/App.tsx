@@ -15,6 +15,8 @@ import NotFound from "./pages/NotFound"
 import TripPage from "./pages/TripPage"
 import Friends from "./pages/Friends"
 
+import MessagesPage from "./pages/MessagesPage"
+
 
 
 
@@ -38,6 +40,7 @@ function App() {
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/test" element={<Root />} />
                 <Route path="/trips/:id" element={<TripPage />} />
+                <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/friends" element={<Friends />} />
               </Route>
               <Route path="*" element={<NotFound />} />
