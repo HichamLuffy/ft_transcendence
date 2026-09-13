@@ -12,4 +12,5 @@ backend/__pycache__/
 backend/**/*.py[cod]
 backend/.env
 
+.vscode/
 

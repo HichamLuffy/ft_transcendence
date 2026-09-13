@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
-from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate
+from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -27,6 +27,14 @@ def get_user_trips(session: sessionDeps, user: CurrentUser):
     return APIResponse(
         data=[TripRead.model_validate(trip) for trip in trips],
         message="list of trips"
+    )
+
+@router.get("/invitations", response_model=APIResponse[list[MyInvitationRead]])
+def get_my_invitations(session: sessionDeps, user: CurrentUser):
+    invitations = crud.get_my_invitations(session, user.id)
+    return APIResponse(
+        data=invitations,
+        message="your pending invitations"
     )
 
 @router.get("/{trip_id}", response_model=APIResponse[TripDetail])
@@ -59,3 +67,21 @@ def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=invitations, message="pending invitations")
+
+@router.post("/{trip_id}/accept_invitation", response_model=APIResponse[TripMemberRead])
+def accept_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        new_member = crud.accept_invitation(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    return APIResponse(data=new_member,
+                        message="invitation accepted!")
+
+
+@router.post("/{trip_id}/decline_invitation", response_model=APIResponse[None])
+def decline_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        crud.decline_invitation(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    return APIResponse(data=None, message="invitation declined")
