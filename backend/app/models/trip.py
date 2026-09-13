@@ -50,3 +50,9 @@ class TripDetail(TripRead):
 
 class TripCreate(TripBase):
     destination_place_id: str
+
+class TripUpdate(SQLModel):
+    name: str | None = Field(min_length=2, max_length=100)
+    start_date: date | None = None
+    end_date: date | None = None
+    theme_description: str | None = Field(default=None)

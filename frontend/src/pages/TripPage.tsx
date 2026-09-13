@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams, Navigate } from "react-router"
-import { MoreVertical, UserPlus, MessageCircle, Calendar, MapPin } from "lucide-react"
+import { MoreVertical, UserPlus, MessageCircle, Calendar, MapPin, Settings } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Loading from "@/components/Loading"
@@ -137,18 +137,18 @@ function TripPage() {
                         <Button
                             variant="primary"
                             shape="pill"
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-2 hover:scale-101 transition-transform"
                             onClick={() => setInviteModalOpen(true)}
                             >
                             <UserPlus size={16} />
                             <span>Invite Member</span>
                         </Button>
-                        <Button variant="secondary" shape="pill" className="border flex items-center gap-2">
+                        <Button variant="secondary" shape="pill" className="border flex items-center gap-2  hover:scale-101 transition-transform">
                             <MessageCircle size={16} />
                             <span>Open Group Chat</span>
                         </Button>
-                        <Button variant="ghost" aria-label="More options" className="ml-auto">
-                            <MoreVertical size={18} />
+                        <Button variant="ghost" className="ml-auto hover:scale-110 transition-transform">
+                            <Settings size={18} />
                         </Button>
                     </div>
                 </div>
@@ -181,7 +181,7 @@ function TripPage() {
                             <Link
                                 key={m.user_id}
                                 to={`/profile/${m.user_id}`}
-                                className="flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg hover:bg-secondary/50 transition-colors"
+                                className="flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg hover:scale-101 transition-transform hover:bg-secondary/50 transition-colors"
                             >
                                 <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
                                     <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
