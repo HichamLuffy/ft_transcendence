@@ -11,9 +11,9 @@ from app.models.chat.conversation_member import ConversationMember
 from app.models.chat.message import Message
 from app.models.chat.message_state import MessageState
 
-from app.models.country import Country
-from app.models.place_category import placeCategory
-from app.models.place_images import placeImage
+# from app.models.country import Country
+# from app.models.place_category import placeCategory
+from app.models.city import City
 from app.models.places import Places
 
 __all__ = [
@@ -27,8 +27,9 @@ __all__ = [
     "ConversationMember",
     "Message",
     "MessageState",
-    "Country",
-    "placeCategory",
-    "placeImage",
+    # "Country",
+    # "placeCategory",
+    # "placeImage",
+    "City",
     "Places"
 ]
