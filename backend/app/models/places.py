@@ -8,8 +8,9 @@ class Places(SQLModel, table=True):
     __tablename__='places'
     id: Optional[str] = Field(default_factory=generate_id, primary_key=True)
     name: Optional[str] = None
-    category_id: Optional[str] = None
-    country_id: Optional[str] = None
+    category: Optional[str] = None
+    country: Optional[str] = None
+    city: Optional[str] = None
     city_id: Optional[str] = Field(default=None, foreign_key="city.id")
     latitude: Optional[float] = None
     longitude: Optional[float] = None
