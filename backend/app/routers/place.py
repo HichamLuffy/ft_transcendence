@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from app.models.places import Places
 from app.utils.api_response import APIResponse
 from app.services import place as crud
+from app.dependencies import get_db
 
 router = APIRouter(prefix="/places", tags=["places"])
 
@@ -13,8 +14,8 @@ class PlaceCreate(SQLModel):
     longitude: float
     latitude: float
 
-@router.post("/", response_model=APIResponse(places))
-def post_place(place_input: PlaceCreate, session: Session = Depends(get_session)):
+@router.post("/", response_model=Places)
+def post_place(place_input: PlaceCreate, session: Session = Depends(get_db)):
     try:
         new_place = crud.create_place(session=session, name=place_input.name, category_id=place_input.category_id, country_id=place_input.country_id, latitude=place_input.latitude, longitude=place_input.longitude)
     except value as e:
