@@ -74,7 +74,10 @@ function CreateMenu() {
             </Link>
           </div>
         )}
+        
       </div>
+
+      <a href={"/api/docs"} className='font-mono underline'>Visit docs</a>
 
       {/* Create Trip Modal */}
       <CreateTripForm
