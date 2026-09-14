@@ -1,4 +1,4 @@
-import { Loader2, Plus, Search } from "lucide-react";
+import { ArrowRight, ChevronRight, Loader2, Plus, Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import Button from "../common/Button";
 import { Link } from "react-router";
@@ -29,24 +29,24 @@ export interface User {
 function MiniSearchFunctionality() {
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true)
+    setLoading(true);
     const fetchUsers = async () => {
-      
       try {
         const res = await customFetch(`/users/?q=${query}`);
 
         if (!res.success) throw new Error(res.message);
 
         setUsers(res.data.users);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         /* empty */
       }
-      setLoading(false)
+      setLoading(false);
     };
 
     const timeout = setTimeout(fetchUsers, 1500);
@@ -56,12 +56,25 @@ function MiniSearchFunctionality() {
 
   return (
     <div>
-      <h5 className="font-semibold mb-2">New friends</h5>
+      <div className="flex justify-between items-center mb-2">
+        <h5 className="font-semibold">New friends</h5>
+        <Link
+          to={"#"}
+          className="text-xs text-primary mt-1  hover:underline"
+        >
+          Go to advanced search <ChevronRight className="inline" size={16} />
+        </Link>
+      </div>
 
       <div className="flex items-center gap-2 px-2 py-1.5 rounded-md border border-input bg-background text-sm focus-within:ring-1 focus-within:ring-ring mb-3">
-        {
-          loading ? <Loader2 size={16} className="text-muted-foreground shrink-0 animate-spin"/> : <Search size={16} className="text-muted-foreground shrink-0" />
-        }
+        {loading ? (
+          <Loader2
+            size={16}
+            className="text-muted-foreground shrink-0 animate-spin"
+          />
+        ) : (
+          <Search size={16} className="text-muted-foreground shrink-0" />
+        )}
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -72,7 +85,7 @@ function MiniSearchFunctionality() {
       </div>
 
       <div className="space-y-1 ">
-        {users.length > 0 ?
+        {users.length > 0 ? (
           users.map((u) => (
             <div
               key={u.id}
@@ -83,11 +96,12 @@ function MiniSearchFunctionality() {
                   src={u.profile.image_url || "/default.png"}
                   alt={u.profile.full_name}
                   className="w-8 h-8 rounded-full object-cover shrink-0"
+                  referrerPolicy="no-referrer"
                 />
                 <div className="truncate">
-                  <p className="text-sm font-medium leading-none truncate">
+                  <Link to={`/profile/${u.id}`} className="text-sm font-medium leading-none truncate hover:underline">
                     {u.profile.full_name}
-                  </p>
+                  </Link>
                   <p className="text-xs text-muted-foreground truncate mt-0.5">
                     {u.profile.country}
                   </p>
@@ -100,7 +114,10 @@ function MiniSearchFunctionality() {
                   aria-label={`Add ${u.profile.full_name}`}
                   className="p-1 w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all ease-in"
                 >
-                  <Plus size={16} className="text-black dark:text-white block" />
+                  <Plus
+                    size={16}
+                    className="text-black dark:text-white block"
+                  />
                 </Button>
               ) : (
                 <span className="text-xs text-muted-foreground capitalize">
@@ -108,12 +125,13 @@ function MiniSearchFunctionality() {
                 </span>
               )}
             </div>
-          )) : <span className="text-xs text-muted-foreground text-center block">No results found</span>}
-          
+          ))
+        ) : (
+          <span className="text-xs text-muted-foreground text-center block">
+            No results found
+          </span>
+        )}
       </div>
-      <Link to={"#"} className="text-sm underline text-primary mt-1 float-end">
-        Go to advanced search
-      </Link>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
 import React, { useEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -7,9 +8,10 @@ interface ModalProps {
   open: boolean,
   onClose: () => void,
   title?: string
+  className?: string
 }
 
-function Modal({ children, open, onClose, title }: ModalProps) {
+function Modal({ children, open, onClose, title, className }: ModalProps) {
   useEffect(() => {
     if (!open) return;
     const original = document.body.style.overflow;
@@ -42,7 +44,7 @@ function Modal({ children, open, onClose, title }: ModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? "modal-title" : undefined}
-          className="relative z-10 w-full max-w-4xl rounded border bg-background p-6  animate-slide-in max-h-full overflow-y-auto"
+          className={cn("relative z-10 w-full max-w-4xl rounded border bg-background p-6  animate-slide-in max-h-full overflow-y-auto", className)}
         > 
           <button
             onClick={onClose}
