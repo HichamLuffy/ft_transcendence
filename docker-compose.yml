@@ -2,7 +2,7 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    build: ./postgres
+    # build: ./postgres
     container_name: database
 
     restart: unless-stopped
