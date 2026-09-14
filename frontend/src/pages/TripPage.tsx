@@ -9,6 +9,8 @@ import { formatDateRange } from "@/lib/utils"
 import { Link } from "react-router"
 import SegmentedControl from "@/components/common/Segmentedcontrol"
 import InviteMemberModal from '@/components/trips/InviteMemberModal'
+import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
+import { useAuth } from "@/providers/AuthProvider"
 
 interface TripMember {
     user_id: string
@@ -55,9 +57,11 @@ const PENDING_BADGE = "bg-amber-500/10 text-amber-700"
 
 function TripPage() {
     const { id } = useParams()
+    const { user: currentUser } = useAuth()
     const [trip, setTrip] = useState<TripDetail | null>(null)
     const [invitations, setInvitations] = useState<TripInvitationRead[]>([])
     const [inviteModalOpen, setInviteModalOpen] = useState(false)
+    const [settingsModalOpen, setSettingsModalOpen] = useState(false)
     const [loading, setLoading] = useState(true)
     const { showToast } = useToast()
     const [activeDay, setActiveDay] = useState("day1")
@@ -147,7 +151,11 @@ function TripPage() {
                             <MessageCircle size={16} />
                             <span>Open Group Chat</span>
                         </Button>
-                        <Button variant="ghost" className="ml-auto hover:scale-110 transition-transform">
+                        <Button 
+                            variant="ghost"
+                            className="ml-auto hover:scale-110 transition-transform"
+                            onClick={ () => setSettingsModalOpen(true)}
+                            >
                             <Settings size={18} />
                         </Button>
                     </div>
@@ -219,6 +227,43 @@ function TripPage() {
                 tripMemberIds={trip.members.map((member) => member.user_id)}
                 invitedUserIds={invitations.map((invitation) => invitation.invitee_id)}
                 onInvitationSent={addInvitation}
+            />
+            <TripSettingsModal
+                open={settingsModalOpen}
+                onClose={() => setSettingsModalOpen(false)}
+                trip={trip}
+                currentUserId={currentUser?.user_id ?? ""}
+                currentUserRole={
+                    trip.members.find(
+                        (member) => member.user_id === currentUser?.user_id
+                    )?.role ?? "member"
+                }
+                onTripUpdated={(updatedTrip) => {
+                    setTrip((current) =>
+                        current
+                            ? {
+                                ...current,
+                                ...updatedTrip,
+                            }
+                            : current
+                    )
+                }}
+                onMemberRemoved={(userId) => {
+                    setTrip((current) =>
+                        current
+                            ? {
+                                ...current,
+                                members: current.members.filter(
+                                    (member) => member.user_id !== userId
+                                ),
+                            }
+                            : current
+                    )
+                }}
+                onTripDeleted={() => {
+                    setSettingsModalOpen(false)
+                    window.location.href = "/home"
+                }}
             />
         </div>
     )
