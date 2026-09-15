@@ -67,6 +67,11 @@ function TripPage() {
     const { showToast } = useToast()
     const [activeDay, setActiveDay] = useState("day1")
     const navigate = useNavigate()
+    const roleOrder: Record<TripMember["role"], number> ={
+        creator: 0,
+        organizer: 1,
+        member: 2,
+    }
 
     useEffect(() => {
         if (!id) return
@@ -100,6 +105,9 @@ function TripPage() {
     const addInvitation = (invitation: TripInvitationRead) => {
         setInvitations((current) => [...current, invitation])
     }
+    const sortedMembers = [...trip.members].sort(
+        (a, b) => roleOrder[a.role] - roleOrder[b.role]
+    )
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
@@ -186,7 +194,7 @@ function TripPage() {
                 <div className="bg rounded-md border p-4">
                     <h2 className="font-semibold text-sm text-muted-foreground mb-3">CREW MEMBERS</h2>
                     <div className="space-y-3">
-                        {trip.members.map((m) => (
+                        {sortedMembers.map((m) => (
                             <Link
                                 key={m.user_id}
                                 to={`/profile/${m.user_id}`}
@@ -256,6 +264,20 @@ function TripPage() {
                                 ...current,
                                 members: current.members.filter(
                                     (member) => member.user_id !== userId
+                                ),
+                            }
+                            : current
+                    )
+                }}
+                onMemberRoleUpdated={(updatedMember) => {
+                    setTrip((current) =>
+                        current
+                            ? {
+                                ...current,
+                                members: current.members.map((member) =>
+                                    member.user_id === updatedMember.user_id
+                                        ? updatedMember
+                                        : member
                                 ),
                             }
                             : current
