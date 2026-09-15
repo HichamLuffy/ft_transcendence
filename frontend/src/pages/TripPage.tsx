@@ -108,6 +108,37 @@ function TripPage() {
     const sortedMembers = [...trip.members].sort(
         (a, b) => roleOrder[a.role] - roleOrder[b.role]
     )
+    const ROLE_TEXT: Record<TripMember["role"], string> = {
+        creator: "text-indigo-700",
+        organizer: "text-teal-700",
+        member: "text-blue-700",
+    }
+    const creator = sortedMembers.filter((m) => m.role === "creator")
+    const organizers = sortedMembers.filter((m) => m.role === "organizer")
+    const crewMembers = sortedMembers.filter((m) => m.role === "member")
+    const MemberList = ({ members }: { members: TripMember[] }) => (
+        <div className="space-y-2">
+            {members.map((m) => (
+                <Link
+                    key={m.user_id}
+                    to={`/profile/${m.user_id}`}
+                    className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-secondary/50 hover:zoom-101 transition:transform transition-colors`}
+                >
+                    <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
+                        <img
+                            src={m.image_url || "/default.png"}
+                            className="w-full h-full object-cover"
+                            alt={m.full_name}
+                        />
+                    </div>
+
+                    <p className="text-sm font-medium truncate flex-1">
+                        {m.full_name}
+                    </p>
+                </Link>
+            ))}
+        </div>
+    )
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
@@ -191,42 +222,40 @@ function TripPage() {
                     </div>
                 )}
 
-                <div className="bg rounded-md border p-4">
-                    <h2 className="font-semibold text-sm text-muted-foreground mb-3">CREW MEMBERS</h2>
-                    <div className="space-y-3">
-                        {sortedMembers.map((m) => (
-                            <Link
-                                key={m.user_id}
-                                to={`/profile/${m.user_id}`}
-                                className="flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg hover:scale-101 transition-transform hover:bg-secondary/50 transition-colors"
-                            >
-                                <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
-                                    <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
-                                </div>
-                                <p className="text-sm font-medium truncate flex-1">{m.full_name}</p>
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${ROLE_BADGE[m.role]}`}>
-                                    {ROLE_LABEL[m.role]}
-                                </span>
-                            </Link>
-                        ))}
+                
+                    <div className="bg rounded-md border p-4">
+                        <div className="space-y-5">
 
-                        {invitations.map((inv) => (
-                            <Link
-                                key={inv.id}
-                                to={`/profile/${inv.invitee_id}`}
-                                className="flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg hover:bg-secondary/50 transition-colors opacity-70"
-                            >
-                                <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
-                                    <img src={inv.invitee_image_url || "/default.png"} className="w-full h-full object-cover" alt={inv.invitee_full_name} />
+                            {creator.length > 0 && (
+                                <div>
+                                    <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                        CREATOR · {creator.length}
+                                    </h2>
+                                    <MemberList members={creator} />
                                 </div>
-                                <p className="text-sm font-medium truncate flex-1">{inv.invitee_full_name}</p>
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${PENDING_BADGE}`}>
-                                    Pending
-                                </span>
-                            </Link>
-                        ))}
+                            )}
+
+                            {organizers.length > 0 && (
+                                <div>
+                                    <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                        ORGANIZERS · {organizers.length}
+                                    </h2>
+                                    <MemberList members={organizers} />
+                                </div>
+                            )}
+
+                            {crewMembers.length > 0 && (
+                                <div>
+                                    <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                        CREW MEMBERS · {crewMembers.length}
+                                    </h2>
+                                    <MemberList members={crewMembers} />
+                                </div>
+                            )}
+
+                        </div>
                     </div>
-                </div>
+                
             </div>
             <InviteMemberModal
                 open={inviteModalOpen}
