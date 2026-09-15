@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { act, useState } from "react";
 import { Trash2, UserMinus, X } from "lucide-react";
 import Modal from "@/components/common/Modal"
 import Button from "@/components/common/Button"
@@ -32,6 +32,7 @@ interface TripSettingsModalProps {
     currentUserId: string
     currentUserRole: TripRole
     onTripUpdated: (trip: TripSettingsTrip) => void
+    onMemberRoleUpdated: (member: TripMember) => void
     onMemberRemoved: (userId: string) => void
     onTripDeleted: () => void
 }
@@ -51,6 +52,7 @@ function TripSettingsModal ({
     currentUserId,
     currentUserRole,
     onTripUpdated,
+    onMemberRoleUpdated,
     onMemberRemoved,
     onTripDeleted,
 }: TripSettingsModalProps) {
@@ -66,6 +68,7 @@ function TripSettingsModal ({
 
     // member section state
     const [removingId, setRemovingId] = useState<string | null>(null)
+    const [changingRoleId, setChangingRoleId] = useState<string | null>(null)
 
     // danger zone state
     const [deleteConfirmText, setDeleteConfirmText] = useState("")
@@ -79,6 +82,12 @@ function TripSettingsModal ({
         onClose()
     }
 
+    function canChangeRole(actingRole: TripRole, targetRole: TripRole): boolean {
+        if (targetRole == "creator") return false
+        if (targetRole == "organizer") return actingRole === "creator"
+        return actingRole === "creator" || actingRole === "organizer"
+    }
+    
     const handleSaveOverview = async () => {
         try {
             setSavingOverview(true)
@@ -128,7 +137,36 @@ function TripSettingsModal ({
         }
     }
 
+    const handleChangeRole = async (
+        member: TripMember,
+        newRole: TripRole
+    ) => {
+        if (member.role === newRole) return
+        try {
+            setChangingRoleId(member.user_id)
+            const res = await customFetch(`/trips/${trip.id}/members/${member.user_id}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        role: newRole,
+                    }),
+                }
+            )
+            onMemberRoleUpdated(res.data)
+            showToast(`${member.full_name} is now ${newRole === "member" ? "a crew member" : newRole}`, "success")
+        } catch (err) {
+            showToast(err instanceof Error ? err.message: "Could not change member role", "error")
+        } finally {
+            setChangingRoleId(null)
+        }
+    }
+
     const deleteConfirmed = deleteConfirmText.trim() === trip.name
+
+
 
     return (
         <Modal open={open} onClose={handleClose} title={`${trip.name} settings`}>
@@ -260,7 +298,28 @@ function TripSettingsModal ({
                                                         <span className="text-muted-foreground font-normal"> (you)</span>
                                                     )}
                                                 </p>
-                                                <p className="text-xs text-muted-foreground capitalize">{member.role}</p>
+                                                <div className="flex items-center gap-2">
+                                                    {canChangeRole(currentUserRole, member.role) ? (
+                                                        <select
+                                                            value={member.role}
+                                                            disabled={changingRoleId === member.user_id}
+                                                            onChange={(e) =>
+                                                                handleChangeRole(
+                                                                    member,
+                                                                    e.target.value as TripRole
+                                                                )
+                                                            }
+                                                            className="text-xs text-muted-foreground bg-transparent border-none outline-none cursor-pointer disabled:opacity-50"
+                                                        >
+                                                            <option value="organizer">Organizer</option>
+                                                            <option value="member">Crew member</option>
+                                                        </select>
+                                                    ) : (
+                                                        <p className="text-xs text-muted-foreground capitalize">
+                                                            {member.role === "member" ? "Crew member" : member.role}
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </div>
                                             {showRemove && (
                                                 <Button
