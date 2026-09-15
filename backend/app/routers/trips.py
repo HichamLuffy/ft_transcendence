@@ -4,6 +4,7 @@ from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
+from app.models.trip_member import TripRoleUpdate, TripRole
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -109,3 +110,11 @@ def remove_member_from_trip(session: sessionDeps, user: CurrentUser, trip_id: st
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=None, message="member removed from the trip")
+
+@router.put("/{trip_id}/members/{target_user_id}", response_model=APIResponse[TripMemberRead])
+def set_Tripmember_role(session: sessionDeps, trip_id: str, user: CurrentUser, target_user_id: str, payload: TripRole):
+    try:
+        target = crud.set_Tripmember_role(session, trip_id, user.id, target_user_id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=target, message="member role has been updated")
