@@ -118,7 +118,7 @@ function TripSettingsModal ({
     const handleDeleteTrip = async () => {
         try {
             setDeleting(true)
-            await customFetch(`trips/${trip.id}`, { method: "DELETE" })
+            await customFetch(`/trips/${trip.id}`, { method: "DELETE" })
             showToast("Trip deleted", "success")
             onTripDeleted()
         } catch (err) {

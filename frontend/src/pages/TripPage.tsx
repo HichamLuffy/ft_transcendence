@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useParams, Navigate } from "react-router"
+import { useParams, Navigate, useNavigate } from "react-router"
 import { MoreVertical, UserPlus, MessageCircle, Calendar, MapPin, Settings } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
@@ -11,6 +11,7 @@ import SegmentedControl from "@/components/common/Segmentedcontrol"
 import InviteMemberModal from '@/components/trips/InviteMemberModal'
 import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
 import { useAuth } from "@/providers/AuthProvider"
+
 
 interface TripMember {
     user_id: string
@@ -65,7 +66,7 @@ function TripPage() {
     const [loading, setLoading] = useState(true)
     const { showToast } = useToast()
     const [activeDay, setActiveDay] = useState("day1")
-    
+    const navigate = useNavigate()
 
     useEffect(() => {
         if (!id) return
@@ -262,7 +263,7 @@ function TripPage() {
                 }}
                 onTripDeleted={() => {
                     setSettingsModalOpen(false)
-                    window.location.href = "/home"
+                    navigate("/home")
                 }}
             />
         </div>
