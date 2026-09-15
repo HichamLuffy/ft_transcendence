@@ -2,7 +2,7 @@ import { ArrowRight, ChevronRight, Loader2, Plus, Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import Button from "../common/Button";
 import { Link } from "react-router";
-import { customFetch } from "@/lib/utils";
+import { cn, customFetch } from "@/lib/utils";
 
 export interface UserProfile {
   full_name: string;
@@ -36,7 +36,7 @@ function MiniSearchFunctionality() {
     setLoading(true);
     const fetchUsers = async () => {
       try {
-        const res = await customFetch(`/users/?q=${query}`);
+        const res = await customFetch(`/users/?q=${query}&page_size=5`);
 
         if (!res.success) throw new Error(res.message);
 
@@ -120,7 +120,7 @@ function MiniSearchFunctionality() {
                   />
                 </Button>
               ) : (
-                <span className="text-xs text-muted-foreground capitalize">
+                <span className={cn("text-[10px] font-semibold text-muted-foreground capitalize", u.friendship.status == "accepted" ? "text-green-800" : "text-yellow-700" )}>
                   {u.friendship.status}
                 </span>
               )}

@@ -1,4 +1,5 @@
 import Card from '@/components/common/Card'
+import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 
 function NotFound() {
@@ -8,7 +9,7 @@ function NotFound() {
             <h1 className='text-2xl font-bold'>404 Not Found</h1>
             <p className='text-secondary-foreground'>The page you are looking for does not exist
                  or has been removed</p>
-            <Link to={"/home"} className='underline font-bold text-sm text-primary'>Go Home</Link>
+            <Link to={"/home"} className='underline font-bold text-sm text-primary'><ArrowLeft className='inline' size={16} /> Go Home</Link>
         </Card>
     </section>
   )
