@@ -1,8 +1,10 @@
-from sqlmodel import Session, select, col, func
+from sqlmodel import Session, select, col, func, or_, and_
 
 from app.models.user import( UserRead, User, UserCreate, UserProfile,
                              PasswordReset, ResetPassword, ProfileUpdate,
                              UserSettings)
+
+from app.models.friendship import Friendship
 
 from app.core.security import hash_password, verify_password
 import uuid
@@ -182,19 +184,74 @@ async def update_profile(session: Session, user :User, payload: ProfileUpdate, i
     session.refresh(profile)
     return profile
 
-    
+
+# def find_all_users(session: Session, current_user_id: str, q: str | None, page: int, page_size: int):
+#     base_query = select(UserProfile).where(UserProfile.user_id != current_user_id)
+
+#     if q and q.strip():
+#         pattern = f"%{q.strip()}%"
+#         base_query = base_query.where(col(UserProfile.full_name).ilike(pattern))
+
+#     count_query = select(func.count()).select_from(base_query.subquery())
+#     total_count = session.exec(count_query).one()
+
+#     offset = (page - 1) * page_size
+
+#     join_condition = or_(
+#         and_(
+#             Friendship.requester_id == current_user_id,
+#             Friendship.addresse_id == UserProfile.user_id,
+#         ),
+#         and_(
+#             Friendship.addresse_id == current_user_id,
+#             Friendship.requester_id == UserProfile.user_id,
+#         ),
+#     )
+
+#     query = (
+#         select(UserProfile, Friendship)
+#         .where(UserProfile.user_id != current_user_id)
+#         .outerjoin(Friendship, join_condition)
+#     )
+
+#     if q and q.strip():
+#         query = query.where(col(UserProfile.full_name).ilike(pattern))
+
+#     results = session.exec(query.offset(offset).limit(page_size)).all()
+
+#     return results, total_count
+
+
 def find_all_users(session: Session, user_id: str, q: str | None, page: int, page_size: int):
-    query = select(UserProfile).where(UserProfile.user_id != user_id)
+    base_query = select(UserProfile).where(UserProfile.user_id != user_id)
 
     if q and q.strip():
         pattern = f"%{q.strip()}%"
-        query = query.where(col(UserProfile.full_name).ilike(pattern))
+        base_query = base_query.where(col(UserProfile.full_name).ilike(pattern))
 
-    count_query = select(func.count()).select_from(query.subquery())
+    count_query = select(func.count()).select_from(base_query.subquery())
 
     total_count = session.exec(count_query).one()
 
     offset = (page - 1) * page_size
+
+    join_condition = or_(
+       and_(
+            Friendship.requester_id == user_id,
+            Friendship.addresse_id == UserProfile.user_id,
+        ),
+        and_(
+            Friendship.addresse_id == user_id,
+            Friendship.requester_id == UserProfile.user_id,
+        ),
+    )
+
+    query = select(UserProfile, Friendship).where(UserProfile.user_id != user_id).outerjoin(Friendship, join_condition)
+
+
+    if q and q.strip():
+        query = query.where(col(UserProfile.full_name).ilike(pattern))
+    
 
     users = session.exec(query.offset(offset).limit(page_size)).all()
 
