@@ -112,9 +112,9 @@ def remove_member_from_trip(session: sessionDeps, user: CurrentUser, trip_id: st
     return APIResponse(data=None, message="member removed from the trip")
 
 @router.put("/{trip_id}/members/{target_user_id}", response_model=APIResponse[TripMemberRead])
-def set_Tripmember_role(session: sessionDeps, trip_id: str, user: CurrentUser, target_user_id: str, payload: TripRole):
+def set_Tripmember_role(session: sessionDeps, trip_id: str, user: CurrentUser, target_user_id: str, payload: TripRoleUpdate):
     try:
-        target = crud.set_Tripmember_role(session, trip_id, user.id, target_user_id, payload)
+        target = crud.set_Tripmember_role(session, trip_id, user.id, target_user_id, payload.role)
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=target, message="member role has been updated")
