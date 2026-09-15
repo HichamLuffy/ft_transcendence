@@ -6,7 +6,8 @@ import { sendFriendRequest, deleteFriendship } from "@/lib/friend-crud";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "../Loading";
-import { Info, UserX } from "lucide-react";
+import { Info, UserMinus } from "lucide-react";
+import ButtonAreYouSure from "../common/ButtonAreYouSure";
 
 interface FriendshipItem {
   friend_id: string;
@@ -17,8 +18,8 @@ interface FriendshipItem {
 
 function EmptyState({ message = "No results found" }: { message?: string }) {
   return (
-    <div className="flex flex-col h-full items-center justify-center p-6 text-center">
-      <div className="text-muted-foreground bg-muted w-fit p-3 rounded-sm border border-border flex items-center justify-center mb-3">
+    <div className="flex gap-2 flex-col h-full items-center justify-center p-6 text-center">
+      <div className="text-muted-foreground  flex items-center justify-center">
         <Info size={28} />
       </div>
       <p className="text-sm font-medium text-muted-foreground">{message}</p>
@@ -61,6 +62,8 @@ function FriendsTracker() {
         if (!res.success) throw new Error(res.message);
 
         setFriends(res.data);
+
+        // setFriends(prev => [...prev, {friend_id: "IIIJ", full_name: "Jhon", "id": 1, "image_url": "image"} ])
       } catch (err) {
         showToast(
           err instanceof Error ? err.message : "Error fetching friends",
@@ -137,7 +140,10 @@ function FriendsTracker() {
         )}
         {friends.map((f) => {
           return (
-            <div key={f.id} className="flex  p-2 items-center justify-between bg-muted/5">
+            <div
+              key={f.id}
+              className="flex  p-2 items-center justify-between bg-muted/5"
+            >
               <div className="flex gap-2  items-center">
                 <div className="h-12 w-12 rounded-full overflow-hidden">
                   <img
@@ -161,13 +167,16 @@ function FriendsTracker() {
               </div>
               <div className="flex gap-1">
                 {tab == "friends" ? (
-                  <Button
+                  <ButtonAreYouSure
                     size={"sm"}
-                    variant={"danger"}
+                    variant={"outline"}
+                    className="text-destructive border-destructive"
                     onClick={() => buttonAction(f, "remove")}
+                    description={"This action cannot be undone. To be friends again, you will need to send a new request. Do you want to proceed?"}
+                    title={`Remove ${f.full_name} from friends list?`}
                   >
-                    Unfriend
-                  </Button>
+                   Unfriend
+                  </ButtonAreYouSure>
                 ) : tab == "requests" ? (
                   <>
                     <Button
@@ -188,7 +197,7 @@ function FriendsTracker() {
                 ) : (
                   <Button
                     size={"sm"}
-                    variant={"danger"}
+                    variant={"outline"}
                     onClick={() => buttonAction(f, "remove")}
                   >
                     Cancel

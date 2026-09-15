@@ -77,7 +77,7 @@ function ButtonAreYouSure({
             </Button>
             <Button
               type="button"
-              variant={variant}
+              variant={"danger"}
               disabled={loading}
               onClick={handleConfirm}
             >
