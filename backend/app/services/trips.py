@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
     "trip:delete": {TripRole.creator},
+    "trip:leave": {TripRole.organizer, TripRole.member},
     "member:remove": {TripRole.creator, TripRole.organizer},
     "role:set": {TripRole.creator},
     "role:remove": {TripRole.creator},
@@ -287,3 +288,8 @@ def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_use
         full_name=target.user.profile.full_name,
         image_url=target.user.profile.image_url,
     )
+
+def leave_trip(session: Session, trip_id: str, user_id: str):
+    tripMember = require_permission(session, trip_id, user_id,"trip:leave")
+    session.delete(tripMember)
+    session.commit()

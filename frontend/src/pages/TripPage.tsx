@@ -316,6 +316,10 @@ function TripPage() {
                     setSettingsModalOpen(false)
                     navigate("/home")
                 }}
+                onTripleave={() => {
+                    setSettingsModalOpen(false)
+                    navigate("/home")
+                }}
             />
         </div>
     )
