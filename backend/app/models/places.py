@@ -24,21 +24,25 @@ class PlacesBase(SQLModel):
     country: Optional[str] = None
     images: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     city: Optional[str] = None
+    tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     
 
 class Places(PlacesBase, table=True):
     __tablename__='places'
     id: Optional[str] = Field(default_factory=generate_id, primary_key=True)
     city_id: Optional[str] = Field(default=None, foreign_key="city.id")
-    name: Optional[str] = None
+    name: Optional[str] =  Field(default=None, max_length=72, min_length=3)
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
     review_count: Optional[int] = None
     avg_rating: Optional[int] = None
 
+# class PlacesRead(Places): this couldnt work cuz when we inherit from a Table=True class SQLmodel tries to rebuild data members that are in the class inherited from and from any parent class it has. here it crashes cuz it tries to create the images data member in PlacesBase and there is no list[str] type in SQL
+#     pass
+
 class PlacesRead(PlacesBase):
-    id: Optional[str] = Field(default_factory=generate_id, primary_key=True)
+    id: Optional[str] = None
     name: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
