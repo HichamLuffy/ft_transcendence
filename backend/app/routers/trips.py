@@ -118,3 +118,12 @@ def set_Tripmember_role(session: sessionDeps, trip_id: str, user: CurrentUser, t
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=target, message="member role has been updated")
+
+
+@router.delete("/{trip_id}/leave", response_model=APIResponse[None])
+def leave_trip(session: sessionDeps, trip_id: str, user:CurrentUser):
+    try:
+        crud.leave_trip(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code="403", detail=str(e))
+    return APIResponse(data=None, message="you just leave the trip")
