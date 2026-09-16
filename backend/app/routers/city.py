@@ -1,0 +1,35 @@
+from sqlmodel import SQLModel
+from fastapi import HTTPException, APIRouter
+from app.utils.api_response import APIResponse
+from typing import Optional
+from app.dependencies import sessionDeps
+from app.services import city as crud
+
+router = APIRouter(prefix="/city", tags=["city"])
+
+class imageUrls(SQLModel):
+    url: Optional[str] = None
+    small_url: Optional[str] = None
+
+
+class CityGet(SQLModel):
+    name: str
+    category: str
+    country: str
+    latitude: float
+    longitude: float
+    tags: list[str]
+    images: list[imageUrls]
+
+@router.get("/{city_id}", response_model=APIResponse[CityGet])
+def get_city(city_id: str, session: sessionDeps):
+    try:
+        city_got = crud.get_city_by_id(ident=city_id, session=session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not city_got:
+        raise HTTPException(status_code=404, detail=str("Not Found"))
+    return APIResponse(
+        data=city_got,
+        message="city got"
+    )
