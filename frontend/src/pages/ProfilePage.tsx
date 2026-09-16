@@ -21,6 +21,7 @@ import { EditProfileButton } from "@/components/EditProfileButton";
 
 import Tabs from "@/components/common/Tabs";
 import { IncomingRequests } from "@/components/ProfilePageComponents";
+import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
 
 export interface UserProfile {
   full_name: string;
@@ -146,15 +147,19 @@ function FriendshipButton({
   } else {
     return (
       <div className="flex gap-2">
-        <Button
+        <ButtonAreYouSure
           disabled={loading}
           onClick={async () => await removeFriend("undfriend")}
           className="border flex items-center gap-2 rounded-full"
           variant="danger"
+          description={
+            "This action cannot be undone. To be friends again, you will need to send a new request. Do you want to proceed?"
+          }
+          // title={`?`}
         >
           <UserMinus2 size={16} />
           <span>Unfriend</span>
-        </Button>
+        </ButtonAreYouSure>
         <Button
           className="border flex items-center gap-2 rounded-full"
           variant="secondary"
@@ -309,7 +314,7 @@ function ProfilePage() {
       </div>
 
       <div className="p-2 w-1/4 max-md:hidden">
-         <IncomingRequests />
+        <IncomingRequests />
       </div>
     </div>
   );

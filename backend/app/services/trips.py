@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
     "trip:delete": {TripRole.creator},
+    "trip:leave": {TripRole.organizer, TripRole.member},
     "member:remove": {TripRole.creator, TripRole.organizer},
     "role:set": {TripRole.creator},
     "role:remove": {TripRole.creator},
@@ -266,4 +267,29 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
         raise ValueError("Only the creator can remove an organizer")
 
     session.delete(member_to_remove)
+    session.commit()
+
+def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_user_id: str, new_role: TripRole) -> TripMemberRead:
+    user: TripMember = require_permission(session, trip_id, user_id, "role:set")
+    if (user.user_id == target_user_id):
+        raise ValueError ("You can't change role of yourself")
+    target = get_TripMember_by_id(session, trip_id, target_user_id)
+    if (target.role == TripRole.creator):
+        raise ValueError("You can't change creator's role")
+    if (target.role == TripRole.organizer and user.role != TripRole.creator):
+        raise ValueError("Only the creator can change an organizer's role")
+    target.role = new_role
+    session.commit()
+    session.refresh(target)
+    return TripMemberRead(
+        user_id=target.user_id,
+        role=target.role,
+        joined_at=target.joined_at,
+        full_name=target.user.profile.full_name,
+        image_url=target.user.profile.image_url,
+    )
+
+def leave_trip(session: Session, trip_id: str, user_id: str):
+    tripMember = require_permission(session, trip_id, user_id,"trip:leave")
+    session.delete(tripMember)
     session.commit()
