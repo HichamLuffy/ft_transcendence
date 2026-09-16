@@ -25,8 +25,8 @@ class PlaceGet(SQLModel):
 #         message="place added"
 #     )
 
-@router.get("/", responce_model=PlacesRead)
-def get_place(place_input: PlaceGet, session: Session = Depends(get_db())):
+@router.get("/", response_model=PlacesRead)
+def get_place(place_input: PlaceGet, session: Session = Depends(get_db)):
     try:
         place_read = crud.fetch_place_by_id(session=Session, id=place_input.id)
     except value as e:
