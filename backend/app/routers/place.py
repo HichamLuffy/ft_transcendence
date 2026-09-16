@@ -1,9 +1,9 @@
-from sqlmodel import Session, SQLModel
-from fastapi import APIRouter, Depends, HTTPException
+from sqlmodel import SQLModel
+from fastapi import APIRouter, HTTPException
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
-from app.dependencies import get_db, sessionDeps
+from app.dependencies import sessionDeps
 
 router = APIRouter(prefix="/places", tags=["places"])
 
@@ -39,7 +39,7 @@ def post_place(place_input: crud.PlacePost, session: sessionDeps):
     )
 
 @router.get("/{place_id}", response_model=APIResponse[PlacesRead])
-def get_place(place_id: str, session: Session = Depends(get_db)):
+def get_place(place_id: str, session: sessionDeps):
     try:
         place_read = crud.fetch_place_by_id(session=session, ident=place_id)
     except ValueError as e:
