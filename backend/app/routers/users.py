@@ -26,13 +26,13 @@ def get_users(
     session: sessionDeps,
     user: CurrentUser,
     q: Annotated[str | None, Query(description="optional search query", max_length=25)] = None,
-    page_size: Annotated[int, Query(le=100)] = 10,
-    page: Annotated[int, Query()] = 1
+    page_size: Annotated[int, Query(le=100, gt=0)] = 10,
+    page: Annotated[int, Query(gt=0)] = 1
                                     ):
         users, count = crud.find_all_users(session, user.id, q, page, page_size)
 
 
-        formatted = [ ProfileOut(id=u.user_id, profile=u) for u in users ] # type: ignore
+        formatted = [ ProfileOut(id=profile.user_id, profile=profile, friendship=friendship) for profile, friendship in users ] # type: ignore
         
         return APIResponse(
              message="users fetched successfully",
