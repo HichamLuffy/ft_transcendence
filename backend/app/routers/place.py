@@ -1,36 +1,51 @@
 from sqlmodel import Session, SQLModel
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
-from app.dependencies import get_db
+from app.dependencies import get_db, sessionDeps
 
 router = APIRouter(prefix="/places", tags=["places"])
 
 class PlaceGet(SQLModel):
     name: str
-    category_id: None
-    country_id: None
+    category: None
+    country: None
     longitude: float
     latitude: float
+    tags: list[str]
 
-# @router.post("/", response_model=Places)
-# def post_place(place_input: PlaceCreate, session: Session = Depends(get_db)):
-#     try:
-#         new_place = crud.create_place(session=session, name=place_input.name, category_id=place_input.category_id, country_id=place_input.country_id, latitude=place_input.latitude, longitude=place_input.longitude)
-#     except value as e:
-#         raise HTTPException(status_code=400, detail=str(e))
-#     return APIResponse(
-#         data=new_place,
-#         message="place added"
-#     )
+# class PlacePost(SQLModel):
+#     name: str
+#     category: str
+#     country: str
+#     latitude: float
+#     longitude: float
+#     tags: list[str]
+#     city: str
+#     images: list[str]
+#     cover_photo_url: str
 
-@router.get("/", response_model=PlacesRead)
-def get_place(place_input: PlaceGet, session: Session = Depends(get_db)):
+
+@router.post("/", response_model=APIResponse[Places])
+def post_place(place_input: crud.PlacePost, session: sessionDeps):
     try:
-        place_read = crud.fetch_place_by_id(session=Session, id=place_input.id)
-    except value as e:
+        new_place = crud.create_place(session=session, input_place=place_input)
+    except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=new_place,
+        message="place added"
+    )
+
+@router.get("/{place_id}", response_model=APIResponse[PlacesRead])
+def get_place(place_id: str, session: Session = Depends(get_db)):
+    try:
+        place_read = crud.fetch_place_by_id(session=session, ident=place_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not place_read:
+        raise HTTPException(status_code=404, detail=str("Not Found"))
     return APIResponse(
         data=place_read,
         message="place_got"
