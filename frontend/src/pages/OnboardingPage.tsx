@@ -8,17 +8,16 @@ import {
   Coffee,
   Flower2,
   Landmark,
-  Loader2,
   Mountain,
-  Plus,
   TreePine,
   Umbrella,
   Upload,
   Utensils,
   Map,
+  Check,
 } from "lucide-react";
-import { useState } from "react";
-import { Navigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router";
 
 const countries: string[] = [
   "Afghanistan",
@@ -266,14 +265,14 @@ function UserStyle({ onNext }: ProfileStepProps) {
     <div>
       <h5 className="font-bold text-secondary-foreground">
         Select the travel styles and places you love most to customize your
-        journey. ({selected.length}/5 selected)
+        journey. ({selected.length}/3 selected)
       </h5>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 mt-6">
         {CATEGORIES.map((category) => {
           const Icon = category.icon;
           const isSelected = selected.includes(category.name);
-          const isDisabled = !isSelected && selected.length >= 5;
+          const isDisabled = !isSelected && selected.length >= 3;
 
           return (
             <button
@@ -318,12 +317,13 @@ function UserStyle({ onNext }: ProfileStepProps) {
           Skip
         </Button>
         <Button
+          disabled={selected.length == 0}
           type="submit"
         //   disabled={loading}
         //   onClick={async () => await handleSubmit}
         >
-          Next
-          <ArrowRight size={16} />
+          Finish
+        
         </Button>
       </div>
     </div>
@@ -338,12 +338,21 @@ const TOTAL_STEPS = 2;
 
 function OnboardingPage() {
   const [step, setStep] = useState(1);
+  const naviagte = useNavigate()
+
+  useEffect(()=>
+    {
+      if (step > 2) {
+        naviagte("/home", {replace: true})
+      }
+
+  }, [step])
 
   return (
     <main className="h-screen flex items-center justify-center p-1 relative overflow-hidden">
       <section
         className="md:w-1/2 flex flex-col w-full 
-            gap-4 p-4  z-10   
+            gap-4 p-10  z-10   
             max-w-xl border border-primary/30 shadow-sm shadow-secondary/5  rounded bg-secondary/5 "
       >
         <div className="text-center">
