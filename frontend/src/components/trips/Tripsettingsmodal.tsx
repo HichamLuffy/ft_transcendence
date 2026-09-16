@@ -1,5 +1,5 @@
 import { act, useState } from "react";
-import { Trash2, UserMinus, X } from "lucide-react";
+import { Trash2, UserMinus, X, LogOut } from "lucide-react";
 import Modal from "@/components/common/Modal"
 import Button from "@/components/common/Button"
 import { customFetch } from "@/lib/utils"
@@ -35,6 +35,7 @@ interface TripSettingsModalProps {
     onMemberRoleUpdated: (member: TripMember) => void
     onMemberRemoved: (userId: string) => void
     onTripDeleted: () => void
+    onTripleave: () => void
 }
 
 type Section = "overview" | "members" | "danger"
@@ -54,6 +55,7 @@ function TripSettingsModal ({
     onTripUpdated,
     onMemberRoleUpdated,
     onMemberRemoved,
+    onTripleave,
     onTripDeleted,
 }: TripSettingsModalProps) {
     const [section, setSection] = useState<Section>("overview")
@@ -73,6 +75,8 @@ function TripSettingsModal ({
     // danger zone state
     const [deleteConfirmText, setDeleteConfirmText] = useState("")
     const [deleting, setDeleting] = useState(false)
+    const [leaveConfirm, setleaeConfirm] = useState("")
+    const [leaving, setLeaving] = useState(false)
 
     const canEdit = currentUserRole === "creator" || currentUserRole === "organizer"
     const isCreator = currentUserRole === "creator"
@@ -81,6 +85,9 @@ function TripSettingsModal ({
         setDeleteConfirmText("")
         onClose()
     }
+    const canLeave =
+        currentUserRole === "organizer" ||
+        currentUserRole === "member"
 
     function canChangeRole(actingRole: TripRole, targetRole: TripRole): boolean {
         if (targetRole == "creator") return false
@@ -137,6 +144,19 @@ function TripSettingsModal ({
         }
     }
 
+    const handleLeaveTrip = async () => {
+        try {
+            setLeaving(true)
+            await customFetch(`/trips/${trip.id}/leave`, { method: "Delete"})
+            showToast("You leave the trip", "success")
+            onTripleave()
+        } catch (err) {
+            showToast(err instanceof Error ? err.message: "you can't leve this trip", "error")
+        } finally {
+            setLeaving(false)
+        }
+    }
+
     const handleChangeRole = async (
         member: TripMember,
         newRole: TripRole
@@ -189,7 +209,7 @@ function TripSettingsModal ({
                     >
                         Members
                     </button>
-                    {isCreator && (
+                    {(isCreator || canLeave) && (
                         <>
                             <div className="my-2 border-t" />
                             <button
@@ -339,40 +359,74 @@ function TripSettingsModal ({
                         </div>
                     )}
  
-                    {section === "danger" && isCreator && (
+                    {section === "danger" && (
                         <div className="space-y-4 max-w-md">
-                            <h3 className="text-sm font-semibold text-red-600 uppercase tracking-wide">Danger Zone</h3>
-                            <div className="border border-red-500/30 rounded-lg p-4 space-y-3">
-                                <div>
-                                    <p className="text-sm font-medium">Delete this trip</p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        This permanently deletes the trip, its members, and all invitations. This
-                                        cannot be undone.
-                                    </p>
+                            <h3 className="text-sm font-semibold text-red-600 uppercase tracking-wide">
+                                Danger Zone
+                            </h3>
+
+                            {/* Creator can delete */}
+                            {isCreator && (
+                                <div className="border border-red-500/30 rounded-lg p-4 space-y-3">
+                                    <div>
+                                        <p className="text-sm font-medium">Delete this trip</p>
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            This permanently deletes the trip, its members, and all invitations.
+                                            This cannot be undone.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs text-muted-foreground">
+                                            Type <span className="font-semibold text-foreground">{trip.name}</span> to confirm
+                                        </label>
+
+                                        <input
+                                            value={deleteConfirmText}
+                                            onChange={(e) => setDeleteConfirmText(e.target.value)}
+                                            className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-red-500"
+                                        />
+                                    </div>
+
+                                    <Button
+                                        variant="danger"
+                                        shape="pill"
+                                        className="gap-1.5 w-full justify-center"
+                                        disabled={!deleteConfirmed || deleting}
+                                        onClick={handleDeleteTrip}
+                                    >
+                                        <Trash2 size={14} />
+                                        {deleting ? "Deleting..." : "Delete trip permanently"}
+                                    </Button>
                                 </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-xs text-muted-foreground">
-                                        Type <span className="font-semibold text-foreground">{trip.name}</span> to confirm
-                                    </label>
-                                    <input
-                                        value={deleteConfirmText}
-                                        onChange={(e) => setDeleteConfirmText(e.target.value)}
-                                        className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-red-500"
-                                    />
+                            )}
+
+                            {/* Organizer/member can leave */}
+                            {canLeave && (
+                                <div className="border border-red-500/30 rounded-lg p-4 space-y-3">
+                                    <div>
+                                        <p className="text-sm font-medium">Leave this trip</p>
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                            You will leave this trip and lose access to it.
+                                        </p>
+                                    </div>
+
+                                    <Button
+                                        variant="danger"
+                                        shape="pill"
+                                        className="gap-1.5 w-full justify-center"
+                                        disabled={leaving}
+                                        onClick={handleLeaveTrip}
+                                    >
+                                        <LogOut size={18} />
+                                        {leaving ? "Leaving..." : "Leave trip"}
+                                    </Button>
                                 </div>
-                                <Button
-                                    variant="danger"
-                                    shape="pill"
-                                    className="gap-1.5 w-full justify-center"
-                                    disabled={!deleteConfirmed || deleting}
-                                    onClick={handleDeleteTrip}
-                                >
-                                    <Trash2 size={14} />
-                                    {deleting ? "Deleting..." : "Delete trip permanently"}
-                                </Button>
-                            </div>
+                            )}
                         </div>
                     )}
+                   
+                    
                 </div>
  
                 
