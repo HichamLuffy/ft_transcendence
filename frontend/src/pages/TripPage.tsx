@@ -144,58 +144,77 @@ function TripPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
             {/* main column */}
             <div className="lg:col-span-2 space-y-4">
-                <div className="border overflow-hidden">
+                <div className="">
                     <div className="relative w-full h-56 bg-muted">
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
-                        <div className="absolute bottom-5 right-5 flex space-x-2">
-                            {visibleAvatars.map((m) => (
+                        <div className="absolute bottom-11 right-5 flex">
+                            {visibleAvatars.map((m, index) => (
                                 <div
                                     key={m.user_id}
                                     title={m.full_name}
-                                    className="w-8 h-8 rounded-full border-2 border-white overflow-hidden bg-accent"
+                                    className={`w-9 h-9 rounded-full border-2 border-white overflow-hidden bg-accent ${
+                                        index > 0 ? "-ml-3" : ""
+                                    }`}
                                 >
-                                    <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
+                                    <img
+                                        src={m.image_url || "/default.png"}
+                                        className="w-full h-full object-cover"
+                                        alt={m.full_name}
+                                    />
                                 </div>
                             ))}
+
                             {extraCount > 0 && (
-                                <div className="w-8 h-8 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
+                                <div className="-ml-3 w-9 h-9 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
                                     +{extraCount}
                                 </div>
                             )}
                         </div>
 
-                        <div className="absolute bottom-4 left-4 text-white">
-                            <h1 className="text-xl md:text-2xl font-bold">{trip.name}</h1>
+                        <div className="absolute bottom-11 left-4 text-white">
+                            <h1 className="text-xl md:text-2xl font-bold">
+                                {trip.name}
+                            </h1>
+
                             <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
                                 <MapPin size={14} />
                                 <span>Destination</span>
                                 <span className="mx-1">-</span>
                                 <Calendar size={14} />
-                                <span>{formatDateRange(trip.start_date, trip.end_date)}</span>
+                                <span>
+                                    {formatDateRange(trip.start_date, trip.end_date)}
+                                </span>
                             </div>
                         </div>
                     </div>
 
-                    <div className="p-4 flex items-center gap-2">
+                    {/* Floating action bar */}
+                    <div className="relative z-10 -mt-9 mx-12 rounded-2xl border bg-background shadow-2xs px-4 py-3 flex items-center gap-2">
                         <Button
                             variant="primary"
                             shape="pill"
                             className="flex items-center gap-2 hover:scale-101 transition-transform"
                             onClick={() => setInviteModalOpen(true)}
-                            >
+                        >
                             <UserPlus size={16} />
                             <span>Invite Member</span>
                         </Button>
-                        <Button variant="secondary" shape="pill" className="border flex items-center gap-2  hover:scale-101 transition-transform">
+
+                        <Button
+                            variant="secondary"
+                            shape="pill"
+                            className="border flex items-center gap-2 hover:scale-101 transition-transform"
+                        >
                             <MessageCircle size={16} />
                             <span>Open Group Chat</span>
                         </Button>
-                        <Button 
+
+                        <Button
                             variant="ghost"
                             className="ml-auto hover:scale-110 transition-transform"
-                            onClick={ () => setSettingsModalOpen(true)}
-                            >
+                            onClick={() => setSettingsModalOpen(true)}
+                        >
                             <Settings size={18} />
                         </Button>
                     </div>

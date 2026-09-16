@@ -4,7 +4,7 @@ import Modal from "@/components/common/Modal"
 import Button from "@/components/common/Button"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
-
+import ButtonAreYouSure from "../common/ButtonAreYouSure";
 
 export type TripRole = "creator" | "organizer" | "member"
 
@@ -75,7 +75,6 @@ function TripSettingsModal ({
     // danger zone state
     const [deleteConfirmText, setDeleteConfirmText] = useState("")
     const [deleting, setDeleting] = useState(false)
-    const [leaveConfirm, setleaeConfirm] = useState("")
     const [leaving, setLeaving] = useState(false)
 
     const canEdit = currentUserRole === "creator" || currentUserRole === "organizer"
@@ -411,7 +410,7 @@ function TripSettingsModal ({
                                         </p>
                                     </div>
 
-                                    <Button
+                                    <ButtonAreYouSure
                                         variant="danger"
                                         shape="pill"
                                         className="gap-1.5 w-full justify-center"
@@ -420,7 +419,7 @@ function TripSettingsModal ({
                                     >
                                         <LogOut size={18} />
                                         {leaving ? "Leaving..." : "Leave trip"}
-                                    </Button>
+                                    </ButtonAreYouSure>
                                 </div>
                             )}
                         </div>
