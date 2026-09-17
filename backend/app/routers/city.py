@@ -4,6 +4,7 @@ from app.utils.api_response import APIResponse
 from typing import Optional
 from app.dependencies import sessionDeps
 from app.services import city as crud
+from app.models.city import City
 
 router = APIRouter(prefix="/city", tags=["city"])
 
@@ -32,4 +33,15 @@ def get_city(city_id: str, session: sessionDeps):
     return APIResponse(
         data=city_got,
         message="city got"
+    )
+
+@router.post("/", response_model=APIResponse[City])
+def post_city(city_post: crud.PostCity, session: sessionDeps):
+    try:
+        new_city = crud.create_city(input_city=city_post, session=session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=new_city,
+        message="city added"
     )
