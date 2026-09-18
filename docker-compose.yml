@@ -99,8 +99,34 @@ services:
 
 
 
-    
-  
+  realtime_service:
+    build:
+      context: ./realtime/app/
+      dockerfile: Dockerfile
+    image: realtime_service:0.1
+    container_name: realtime_service
+    ports:
+      - "8000:8000"
+    restart: on-failure
+    networks:
+      - public-net
+    # environment:
+      # - REDIS_HOST=redis   
+
 volumes:
   postgres_data:
   uploads_data:
+
+
+
+networks:
+  backend_net:
+    internal: true
+    driver: bridge
+  frontend_net:
+    driver: bridge
+    internal: true
+  public-net:
+    driver: bridge
+
+
