@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chat Room</title>
+    </head>
+    <body>
+        <h1>Trip Chat</h1>
+
+        <!-- 1. Connection Section -->
+        <div id="connection-section">
+            <h3>Enter Conversation ID to Connect</h3>
+            <form onsubmit="connectChat(event)">
+                <input type="text" id="chatId" placeholder="e.g. room-123" autocomplete="off"/>
+                <button type="submit">Connect</button>
+            </form>
+        </div>
+
+        <hr>
+
+        <!-- 2. Chat Section (Hidden or disabled conceptually until connected) -->
+        <h2>Connected Room: <span id="ws-id">Not Connected</span></h2>
+        
+        <form onsubmit="sendMessage(event)">
+            <input type="text" id="messageText" placeholder="Type a message..." autocomplete="off"/>
+            <button type="submit">Send</button>
+        </form>
+
+        <ul id='messages'>
+        </ul>
+
+        <script>
+            let ws = null;
+
+            // Function to handle manual connection using the custom chat_id
+            function connectChat(event) {
+                event.preventDefault();
+                
+                var chatIdInput = document.getElementById("chatId");
+                var chatId = chatIdInput.value.trim();
+
+                if (!chatId) {
+                    alert("Please enter a valid Conversation ID");
+                    return;
+                }
+
+                // If a connection already exists, close it before opening a new one
+                if (ws !== null) {
+                    ws.close();
+                }
+
+                // Hit your specific backend endpoint: @app.websocket("/ws/chat/{chat_id}")
+                ws = new WebSocket(`ws://localhost:8000/ws/chat/${chatId}`);
+
+                // Update UI to show current room
+                document.querySelector("#ws-id").textContent = chatId;
+
+                // Handle incoming messages from the server
+                ws.onmessage = function(event) {
+                    var messages = document.getElementById('messages');
+                    var message = document.createElement('li');
+                    var content = document.createTextNode(event.data);
+                    message.appendChild(content);
+                    messages.appendChild(message);
+                };
+
+                ws.onopen = function() {
+                    console.log("Successfully connected to chat ID: " + chatId);
+                };
+
+                ws.onclose = function() {
+                    console.log("Disconnected from chat room.");
+                };
+            }
+
+            // Function to send a message through the active socket
+            function sendMessage(event) {
+                event.preventDefault();
+
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    alert("You must connect to a chat room first!");
+                    return;
+                }
+
+                var input = document.getElementById("messageText");
+                
+                // Structured JSON payload
+                var payload = {
+                    type: "chat_message",
+                    message: input.value
+                };
+
+                // Send JSON string to the server
+                ws.send(JSON.stringify(payload));
+                
+                input.value = '';
+            }
+        </script>
+    </body>
+</html>
