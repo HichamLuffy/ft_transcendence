@@ -15,6 +15,7 @@ from app.models.chat.message_state import MessageState
 # from app.models.place_category import placeCategory
 from app.models.city import City
 from app.models.places import Places
+from app.models.trip_activities import TripActivity, TripActivityCreate, TripActivityRead, TripActivityBase
 
 __all__ = [
     "User", "UserBase", "UserRead", "UserCreate", "Token", "ResetPassword",
@@ -31,5 +32,6 @@ __all__ = [
     # "placeCategory",
     # "placeImage",
     "City",
-    "Places"
+    "Places",
+    "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead" 
 ]
