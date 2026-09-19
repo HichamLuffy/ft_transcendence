@@ -1,10 +1,11 @@
 from fastapi import FastAPI, BackgroundTasks, Request
+from realtime.app import notification
 from sqlmodel import SQLModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
 from fastapi.encoders import jsonable_encoder
 from app.database.db import engine
-from app.routers import users, auth, friends, trips, notification
+from app.routers import users, auth, friends, trips
 import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
