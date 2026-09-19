@@ -1,0 +1,39 @@
+why use this COPY ./requirements.txt /code/requirements.txt
+   
+
+
+Now I want to  design the class for chat and notification
+for sperator the 
+
+  # TODO:  file handler
+    # TODO:  sends binary data.
+    # TODO:  serializes and sends JSON.
+    # TODO:
+    # TODO:
+    # TODO:
+    # TODO:
+    # TODO:
+    # TODO:
+    # TODO:
+    # TODO:
+
+
+I have question about the starting the connection the  webscoket 
+client1 send to  client2
+what is diffencet between send to one to one and one to many
+like client1 to client2 or client1 ot group
+
+You have users
+You have posts
+You have comments
+You have users you are following
+You have notifications
+
+CREATE TABLE Notifications(
+   id int not null auto_increment,
+   generated date default getDate(),
+   text string //and other meta-data
+   isRead bit not null default 0
+)
+
+
