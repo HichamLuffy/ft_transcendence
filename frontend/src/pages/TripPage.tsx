@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
-import { useParams, Navigate } from "react-router"
-import { MoreVertical, UserPlus, MessageCircle, Calendar, MapPin } from "lucide-react"
+import { useParams, Navigate, useNavigate } from "react-router"
+import { MoreVertical, UserPlus, MessageCircle, Calendar, MapPin, Settings } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Loading from "@/components/Loading"
@@ -9,6 +9,9 @@ import { formatDateRange } from "@/lib/utils"
 import { Link } from "react-router"
 import SegmentedControl from "@/components/common/Segmentedcontrol"
 import InviteMemberModal from '@/components/trips/InviteMemberModal'
+import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
+import { useAuth } from "@/providers/AuthProvider"
+
 
 interface TripMember {
     user_id: string
@@ -40,9 +43,9 @@ interface TripInvitationRead {
 }
 
 const ROLE_BADGE: Record<TripMember["role"], string> = {
-    creator: "bg-indigo-600 text-white",
-    organizer: "bg-teal-500 text-white",
-    member: "bg-blue-500 text-white",
+    creator: "bg-indigo-500/10 text-indigo-700",
+    organizer: "bg-teal-500/10 text-teal-700",
+    member: "bg-blue-500/10 text-blue-700",      
 }
 
 const ROLE_LABEL: Record<TripMember["role"], string> = {
@@ -51,17 +54,24 @@ const ROLE_LABEL: Record<TripMember["role"], string> = {
     member: "Crew member",
 }
 
-const PENDING_BADGE = "bg-amber-100 text-amber-700"
+const PENDING_BADGE = "bg-amber-500/10 text-amber-700" 
 
 function TripPage() {
     const { id } = useParams()
+    const { user: currentUser } = useAuth()
     const [trip, setTrip] = useState<TripDetail | null>(null)
     const [invitations, setInvitations] = useState<TripInvitationRead[]>([])
     const [inviteModalOpen, setInviteModalOpen] = useState(false)
+    const [settingsModalOpen, setSettingsModalOpen] = useState(false)
     const [loading, setLoading] = useState(true)
     const { showToast } = useToast()
     const [activeDay, setActiveDay] = useState("day1")
-    
+    const navigate = useNavigate()
+    const roleOrder: Record<TripMember["role"], number> ={
+        creator: 0,
+        organizer: 1,
+        member: 2,
+    }
 
     useEffect(() => {
         if (!id) return
@@ -95,60 +105,117 @@ function TripPage() {
     const addInvitation = (invitation: TripInvitationRead) => {
         setInvitations((current) => [...current, invitation])
     }
+    const sortedMembers = [...trip.members].sort(
+        (a, b) => roleOrder[a.role] - roleOrder[b.role]
+    )
+    const ROLE_TEXT: Record<TripMember["role"], string> = {
+        creator: "text-indigo-700",
+        organizer: "text-teal-700",
+        member: "text-blue-700",
+    }
+    const creator = sortedMembers.filter((m) => m.role === "creator")
+    const organizers = sortedMembers.filter((m) => m.role === "organizer")
+    const crewMembers = sortedMembers.filter((m) => m.role === "member")
+    const MemberList = ({ members }: { members: TripMember[] }) => (
+        <div className="space-y-2">
+            {members.map((m) => (
+                <Link
+                    key={m.user_id}
+                    to={`/profile/${m.user_id}`}
+                    className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-secondary/50 hover:zoom-101 transition:transform transition-colors`}
+                >
+                    <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
+                        <img
+                            src={m.image_url || "/default.png"}
+                            className="w-full h-full object-cover"
+                            alt={m.full_name}
+                        />
+                    </div>
+
+                    <p className="text-sm font-medium truncate flex-1">
+                        {m.full_name}
+                    </p>
+                </Link>
+            ))}
+        </div>
+    )
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
             {/* main column */}
             <div className="lg:col-span-2 space-y-4">
-                <div className="border overflow-hidden">
+                <div className="">
                     <div className="relative w-full h-56 bg-muted">
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
-                        <div className="absolute bottom-5 right-5 flex space-x-2">
-                            {visibleAvatars.map((m) => (
+                        <div className="absolute bottom-11 right-5 flex">
+                            {visibleAvatars.map((m, index) => (
                                 <div
                                     key={m.user_id}
                                     title={m.full_name}
-                                    className="w-8 h-8 rounded-full border-2 border-white overflow-hidden bg-accent"
+                                    className={`w-9 h-9 rounded-full border-2 border-white overflow-hidden bg-accent ${
+                                        index > 0 ? "-ml-3" : ""
+                                    }`}
                                 >
-                                    <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
+                                    <img
+                                        src={m.image_url || "/default.png"}
+                                        className="w-full h-full object-cover"
+                                        alt={m.full_name}
+                                    />
                                 </div>
                             ))}
+
                             {extraCount > 0 && (
-                                <div className="w-8 h-8 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
+                                <div className="-ml-3 w-9 h-9 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
                                     +{extraCount}
                                 </div>
                             )}
                         </div>
 
-                        <div className="absolute bottom-4 left-4 text-white">
-                            <h1 className="text-xl md:text-2xl font-bold">{trip.name}</h1>
+                        <div className="absolute bottom-11 left-4 text-white">
+                            <h1 className="text-xl md:text-2xl font-bold">
+                                {trip.name}
+                            </h1>
+
                             <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
                                 <MapPin size={14} />
                                 <span>Destination</span>
                                 <span className="mx-1">-</span>
                                 <Calendar size={14} />
-                                <span>{formatDateRange(trip.start_date, trip.end_date)}</span>
+                                <span>
+                                    {formatDateRange(trip.start_date, trip.end_date)}
+                                </span>
                             </div>
                         </div>
                     </div>
 
-                    <div className="p-4 flex items-center gap-2">
+                    {/* Floating action bar */}
+                    <div className="relative z-10 -mt-9 mx-12 rounded-2xl border bg-background shadow-2xs px-4 py-3 flex items-center gap-2">
                         <Button
                             variant="primary"
                             shape="pill"
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-2 hover:scale-101 transition-transform"
                             onClick={() => setInviteModalOpen(true)}
-                            >
+                        >
                             <UserPlus size={16} />
                             <span>Invite Member</span>
                         </Button>
-                        <Button variant="secondary" shape="pill" className="border flex items-center gap-2">
+
+                        <Button
+                            variant="secondary"
+                            shape="pill"
+                            className="border flex items-center gap-2 hover:scale-101 transition-transform"
+                        >
                             <MessageCircle size={16} />
                             <span>Open Group Chat</span>
                         </Button>
-                        <Button variant="ghost" aria-label="More options" className="ml-auto">
-                            <MoreVertical size={18} />
+
+                        <Button
+                            variant="ghost"
+                            className="ml-auto hover:scale-110 transition-transform"
+                            onClick={() => setSettingsModalOpen(true)}
+                        >
+                            <Settings size={18} />
                         </Button>
                     </div>
                 </div>
@@ -168,48 +235,46 @@ function TripPage() {
             {/* right column */}
             <div className="md:p-5 space-y-3">
                 {trip.theme_description && (
-                    <div className="bg-primary/80 rounded-md border p-4">
-                        <h1 className="text-xl md:text-2xl font-bold text-[#E8F1FF]">Theme</h1>
-                        <p className="text-[#C9D8F0] text-sm">{trip.theme_description}</p>
+                    <div className="bg-primary/10 border border-primary/20 rounded-md p-4">
+                        <h1 className="text-xl md:text-2xl font-bold text-primary">Theme</h1>
+                        <p className="text-primary/70 text-sm">{trip.theme_description}</p>
                     </div>
                 )}
 
-                <div className="bg rounded-md border p-4">
-                    <h2 className="font-semibold text-sm text-muted-foreground mb-3">CREW MEMBERS</h2>
-                    <div className="space-y-3">
-                        {trip.members.map((m) => (
-                            <Link
-                                key={m.user_id}
-                                to={`/profile/${m.user_id}`}
-                                className="flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg hover:bg-secondary/50 transition-colors"
-                            >
-                                <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
-                                    <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
-                                </div>
-                                <p className="text-sm font-medium truncate flex-1">{m.full_name}</p>
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${ROLE_BADGE[m.role]}`}>
-                                    {ROLE_LABEL[m.role]}
-                                </span>
-                            </Link>
-                        ))}
+                
+                    <div className="bg rounded-md border p-4">
+                        <div className="space-y-5">
 
-                        {invitations.map((inv) => (
-                            <Link
-                                key={inv.id}
-                                to={`/profile/${inv.invitee_id}`}
-                                className="flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg hover:bg-secondary/50 transition-colors opacity-70"
-                            >
-                                <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
-                                    <img src={inv.invitee_image_url || "/default.png"} className="w-full h-full object-cover" alt={inv.invitee_full_name} />
+                            {creator.length > 0 && (
+                                <div>
+                                    <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                        CREATOR · {creator.length}
+                                    </h2>
+                                    <MemberList members={creator} />
                                 </div>
-                                <p className="text-sm font-medium truncate flex-1">{inv.invitee_full_name}</p>
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${PENDING_BADGE}`}>
-                                    Pending
-                                </span>
-                            </Link>
-                        ))}
+                            )}
+
+                            {organizers.length > 0 && (
+                                <div>
+                                    <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                        ORGANIZERS · {organizers.length}
+                                    </h2>
+                                    <MemberList members={organizers} />
+                                </div>
+                            )}
+
+                            {crewMembers.length > 0 && (
+                                <div>
+                                    <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                        CREW MEMBERS · {crewMembers.length}
+                                    </h2>
+                                    <MemberList members={crewMembers} />
+                                </div>
+                            )}
+
+                        </div>
                     </div>
-                </div>
+                
             </div>
             <InviteMemberModal
                 open={inviteModalOpen}
@@ -219,6 +284,61 @@ function TripPage() {
                 tripMemberIds={trip.members.map((member) => member.user_id)}
                 invitedUserIds={invitations.map((invitation) => invitation.invitee_id)}
                 onInvitationSent={addInvitation}
+            />
+            <TripSettingsModal
+                open={settingsModalOpen}
+                onClose={() => setSettingsModalOpen(false)}
+                trip={trip}
+                currentUserId={currentUser?.user_id ?? ""}
+                currentUserRole={
+                    trip.members.find(
+                        (member) => member.user_id === currentUser?.user_id
+                    )?.role ?? "member"
+                }
+                onTripUpdated={(updatedTrip) => {
+                    setTrip((current) =>
+                        current
+                            ? {
+                                ...current,
+                                ...updatedTrip,
+                            }
+                            : current
+                    )
+                }}
+                onMemberRemoved={(userId) => {
+                    setTrip((current) =>
+                        current
+                            ? {
+                                ...current,
+                                members: current.members.filter(
+                                    (member) => member.user_id !== userId
+                                ),
+                            }
+                            : current
+                    )
+                }}
+                onMemberRoleUpdated={(updatedMember) => {
+                    setTrip((current) =>
+                        current
+                            ? {
+                                ...current,
+                                members: current.members.map((member) =>
+                                    member.user_id === updatedMember.user_id
+                                        ? updatedMember
+                                        : member
+                                ),
+                            }
+                            : current
+                    )
+                }}
+                onTripDeleted={() => {
+                    setSettingsModalOpen(false)
+                    navigate("/home")
+                }}
+                onTripleave={() => {
+                    setSettingsModalOpen(false)
+                    navigate("/home")
+                }}
             />
         </div>
     )

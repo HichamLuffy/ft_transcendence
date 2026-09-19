@@ -1,12 +1,35 @@
 from sqlmodel import Session, select
 from sqlmodel import update
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
-from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead
+from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
+
+TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
+    "trip:edit": {TripRole.creator, TripRole.organizer},
+    "trip:delete": {TripRole.creator},
+    "trip:leave": {TripRole.organizer, TripRole.member},
+    "member:remove": {TripRole.creator, TripRole.organizer},
+    "role:set": {TripRole.creator},
+    "role:remove": {TripRole.creator},
+    "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
+    "activity:create": {TripRole.creator, TripRole.organizer},
+    "activity:delete": {TripRole.creator, TripRole.organizer},
+}
+
+def require_permission(session: Session, trip_id: str, user_id: str, permission: str) -> TripMember:
+    membership = session.exec(select(TripMember).where(
+        TripMember.trip_id == trip_id,
+        TripMember.user_id == user_id,
+        )).first()
+    if membership is None:
+        raise ValueError("you are not a member of this trip")
+    if membership.role not in TRIP_PERMISSIONS[permission]:
+        raise ValueError ("you do not have permission to perform this action")
+    return membership
 
 def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     """
@@ -58,6 +81,15 @@ def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
     if membership is None:
         raise ValueError("you are not a member of this trip")
     return trip
+
+def get_TripMember_by_id(session: Session, trip_id: str, user_id: str) -> TripMember:
+    membership: TripMember | None = session.exec(select(TripMember).where(
+        TripMember.trip_id == trip_id,
+        TripMember.user_id == user_id,
+        )).first()
+    if membership is None:
+        raise ValueError("user is not found in this trip")
+    return membership
 
 def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
     trip = get_trip_by_id(session, trip_id, user_id)
@@ -169,3 +201,95 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
         full_name=new_member.user.profile.full_name,
         image_url=new_member.user.profile.image_url,
     )
+
+def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
+    result = session.exec(
+        update(TripInvitation).where(
+            TripInvitation.trip_id == trip_id,
+            TripInvitation.invitee_id == invitee_id,
+            TripInvitation.status == InvitationStatus.pending,
+        ).values(status=InvitationStatus.declined, responded_at=datetime.now(timezone.utc))
+    )
+    if result.rowcount == 0:
+        raise ValueError("invitation not found or already responded to")
+    
+    session.commit()
+
+def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]:
+    query = select(TripInvitation).where(
+        TripInvitation.invitee_id == user_id,
+        TripInvitation.status == InvitationStatus.pending,
+    )
+    invitations = session.exec(query).all()
+    return [
+        MyInvitationRead(
+            id=inv.id,
+            trip_id=inv.trip_id,
+            trip_name=inv.trip.name,
+            inviter_full_name=inv.inviter.profile.full_name,
+            inviter_image_url=inv.inviter.profile.image_url,
+            message=inv.message,
+            status=inv.status,
+        )
+        for inv in invitations
+    ]
+
+def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) -> Trip:
+    require_permission(session, trip_id, user_id, "trip:edit")
+    current_trip = get_trip_by_id(session, trip_id, user_id)
+
+    update_data = trip.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(current_trip, field, value)
+
+    if current_trip.end_date < current_trip.start_date:
+        raise ValueError("end date cannot be befor start date")
+    
+    session.add(current_trip)
+    session.commit()
+    session.refresh(current_trip)
+    return current_trip
+
+def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
+    require_permission(session, trip_id, user_id, "trip:delete")
+    trip = get_trip_by_id(session, trip_id, user_id)
+    session.delete(trip)
+    session.commit()
+
+def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target_user_id: str):
+    user: TripMember = require_permission(session, trip_id, user_id, "member:remove")
+    if (user.user_id == target_user_id):
+        raise ValueError("You can't remove yourself dumpass")
+    member_to_remove = get_TripMember_by_id(session, trip_id, target_user_id)
+    if (member_to_remove.role == TripRole.creator):
+        raise ValueError("You can't remove the trip creator")
+    if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
+        raise ValueError("Only the creator can remove an organizer")
+
+    session.delete(member_to_remove)
+    session.commit()
+
+def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_user_id: str, new_role: TripRole) -> TripMemberRead:
+    user: TripMember = require_permission(session, trip_id, user_id, "role:set")
+    if (user.user_id == target_user_id):
+        raise ValueError ("You can't change role of yourself")
+    target = get_TripMember_by_id(session, trip_id, target_user_id)
+    if (target.role == TripRole.creator):
+        raise ValueError("You can't change creator's role")
+    if (target.role == TripRole.organizer and user.role != TripRole.creator):
+        raise ValueError("Only the creator can change an organizer's role")
+    target.role = new_role
+    session.commit()
+    session.refresh(target)
+    return TripMemberRead(
+        user_id=target.user_id,
+        role=target.role,
+        joined_at=target.joined_at,
+        full_name=target.user.profile.full_name,
+        image_url=target.user.profile.image_url,
+    )
+
+def leave_trip(session: Session, trip_id: str, user_id: str):
+    tripMember = require_permission(session, trip_id, user_id,"trip:leave")
+    session.delete(tripMember)
+    session.commit()
