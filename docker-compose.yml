@@ -99,17 +99,17 @@ services:
 
 
 
-  realtime_service:
-    build:
-      context: ./realtime/app/
-      dockerfile: Dockerfile
-    image: realtime_service:0.1
-    container_name: realtime_service
-    ports:
-      - "8000:8000"
-    restart: on-failure
-    networks:
-      - public-net
+  # realtime_service:
+  #   build:
+  #     context: ./realtime/app/
+  #     dockerfile: Dockerfile
+  #   image: realtime_service:0.1
+  #   container_name: realtime_service
+  #   ports:
+  #     - "8000:8000"
+  #   restart: on-failure
+  #   networks:
+  #     - public-net
     # environment:
       # - REDIS_HOST=redis   
 
