@@ -10,6 +10,15 @@ if TYPE_CHECKING:
     from app.models.trip import Trip
     from app.models.user import User
 
+class ActivityCategory(str, Enum):
+    food = "food"
+    sightseeing = "sightseeing"
+    transport = "transport"
+    lodging = "lodging"
+    entertainment = "entertainment"
+    other = "other"
+
+
 class TripActivityBase(SQLModel):
     day_number: int
     time: time
