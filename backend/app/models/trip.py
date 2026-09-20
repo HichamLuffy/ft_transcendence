@@ -7,6 +7,7 @@ from app.utils.id_generator import generate_id
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
     from app.models.trip_invitation import TripInvitation
+    from app.models.trip_activities import TripActivity
 
 
 class TripBase(SQLModel):
@@ -32,6 +33,10 @@ class Trip(TripBase, table=True):
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
     invitations: list["TripInvitation"] = Relationship(
+        back_populates="trip",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
+    activities: list["TripActivity"] = Relationship(
         back_populates="trip",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
