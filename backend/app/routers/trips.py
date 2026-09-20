@@ -5,6 +5,7 @@ import app.services.trips as crud
 from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
 from app.models.trip_member import TripRoleUpdate, TripRole
+from app.models.trip_activities import TripActivityRead, TripActivityCreate
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -29,6 +30,21 @@ def get_user_trips(session: sessionDeps, user: CurrentUser):
         data=[TripRead.model_validate(trip) for trip in trips],
         message="list of trips"
     )
+
+
+
+@router.post("/activity/create", response_model=APIResponse[TripActivityRead])
+def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, playload: TripActivityCreate):
+    try:
+        activity = crud.create_trip_activity(session, user.id, trip_id, playload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=TripActivityRead.model_validate(activity),
+        message="activity created!"
+    )
+
+
 
 @router.get("/invitations", response_model=APIResponse[list[MyInvitationRead]])
 def get_my_invitations(session: sessionDeps, user: CurrentUser):
