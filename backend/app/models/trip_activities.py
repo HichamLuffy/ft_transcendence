@@ -42,7 +42,7 @@ class TripActivity(TripActivityBase, table=True):
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-    trip: "Trip" = Relationship(back_populates="activities")
+    trip: "Trip" = Relationship(back_populates="trip_activities")
     suggested_by: "User" = Relationship()
     place: "Places | None" = Relationship()
 
