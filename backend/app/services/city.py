@@ -1,0 +1,44 @@
+from app.dependencies import sessionDeps
+from sqlmodel import select, SQLModel
+from app.models.city import City
+from app.dependencies import sessionDeps
+from typing import Optional
+
+
+class CityImages(SQLModel):
+    url: str
+    small_url: str
+
+
+class PostCity(SQLModel):
+    name: str
+    category: str
+    country: str
+    latitude: float
+    longitude: float
+    tags: Optional[list[str]] = None
+    images: Optional[list[CityImages]] = None
+    cover_photo_url: Optional[str] = None
+
+def create_city(input_city: PostCity, session: sessionDeps):
+    images_collection = [img.model_dump() for img in input_city.images]
+    if input_city.cover_photo_url:
+        images_collection = [{"url": input_city.cover_photo_url}] + images_collection
+    new_city = City(
+        category=input_city.category,
+        country=input_city.country,
+        images=images_collection,
+        name=input_city.name,
+        latitude=input_city.latitude,
+        longitude=input_city.longitude,
+        tags=input_city.tags
+        )
+    session.add(new_city)
+    session.commit()
+    session.refresh(new_city)
+    return new_city
+
+def get_city_by_id(ident: str, session: sessionDeps):
+    city_got = session.exec(select(City).where(ident == City.id)).first()
+    return city_got
+
