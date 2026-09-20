@@ -75,15 +75,15 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
-@router.websocket("/ws/notification/{notification_id}")
-async def websocket_endpoint(websocket_: WebSocket, client_id: int):
-    notificatio:Notificatio = Notificatio()
-    await manager.connect(websocket_)
-    try:
-        while True:
-            data = await websocket_.receive_text()
-            await manager.send_push_notification(f"Sending push alert to user{client_id} New Item (o_O)")
-            await manager.send_personal_message(f"notification : {notificatio.new_friend()}", websocket_)
-    except WebSocketDisconnect:
-        manager.disconnect(websocket_)
-        await manager.broadcast(f"Client #{client_id} left the chat")
+# @router.websocket("/ws/notification/{notification_id}")
+# async def websocket_endpoint(websocket_: WebSocket, client_id: int):
+#     notificatio:Notificatio = Notificatio()
+#     await manager.connect(websocket_)
+#     try:
+#         while True:
+#             data = await websocket_.receive_text()
+#             await manager.send_push_notification(f"Sending push alert to user{client_id} New Item (o_O)")
+#             await manager.send_personal_message(f"notification : {notificatio.new_friend()}", websocket_)
+#     except WebSocketDisconnect:
+#         manager.disconnect(websocket_)
+#         await manager.broadcast(f"Client #{client_id} left the chat")

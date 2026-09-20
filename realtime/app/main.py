@@ -71,4 +71,4 @@ async def websocket_endpoint(websocket_: WebSocket, chat_id: str):
         await manager.broadcast(f"Client #{chat_id} left the chat", websocket_, chat_id)
 
 
-   
+app.include_router(notification.router)
