@@ -7,6 +7,8 @@ from app.models.trip_invitation import TripInvitation, TripInvitationCreate, Inv
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
+from app.models.trip_activities import TripActivityCreate, TripActivity
+from app.models.places import Places
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -293,3 +295,31 @@ def leave_trip(session: Session, trip_id: str, user_id: str):
     tripMember = require_permission(session, trip_id, user_id,"trip:leave")
     session.delete(tripMember)
     session.commit()
+
+
+
+## Activity section
+
+def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:
+    member = require_permission(session, trip_id, user_id, "activity:create")
+    if (bool(activity.place_id) == bool(activity.place_name)):
+        raise ValueError("provide either place_id or place_name, not both")
+    if activity.place_id:
+        place = session.get(Places, activity.place_id)
+        if place is None:
+            raise ValueError("place not found")
+        trip = session.get(Trip, trip_id)
+        if place.city_id and place.city_id != trip.destination_place_id:
+            raise ValueError("place is not in this trip's destination city")
+
+    new_activity = TripActivity.model_validate(
+        activity,
+        update={
+            "trip_id": trip_id,
+            "suggested_by_id": member.user_id,
+        },
+    )
+    session.add(new_activity)
+    session.commit()
+    session.refresh(new_activity)
+    return new_activity
