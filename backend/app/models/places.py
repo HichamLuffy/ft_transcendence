@@ -40,7 +40,7 @@ class Places(PlacesBase, table=True):
 
 # class PlacesRead(Places): this couldnt work cuz when we inherit from a Table=True class SQLmodel tries to rebuild data members that are in the class inherited from and from any parent class it has. here it crashes cuz it tries to create the images data member in PlacesBase and there is no list[str] type in SQL
 #     pass
-
+# city: placeBase = city_id.name
 class PlacesRead(PlacesBase):
     id: Optional[str] = None
     name: Optional[str] = None
