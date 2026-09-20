@@ -80,9 +80,9 @@ export default function DesktopSideBar() {
             </Link>
 
             <Link
-              to={"/messages"}
+              to={"/notifiacations"}
               className={`flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
-                isActiveLink("/messages")
+                isActiveLink("/notifiacations")
                   ? "bg-secondary text-black font-medium"
                   : "text-muted-black hover:bg-secondary/50 hover:text-foreground"
               }`}
@@ -120,9 +120,9 @@ export default function DesktopSideBar() {
             </Link>
 
             <Link
-              to={"/messages"}
+              to={"/bucket_list"}
               className={`flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
-                isActiveLink("/messages")
+                isActiveLink("/bucket_list")
                   ? "bg-secondary text-black font-medium"
                   : "text-muted-black hover:bg-secondary/50 hover:text-foreground"
               }`}
