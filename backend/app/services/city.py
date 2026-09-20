@@ -42,3 +42,6 @@ def get_city_by_id(ident: str, session: sessionDeps):
     city_got = session.exec(select(City).where(ident == City.id)).first()
     return city_got
 
+def get_all_cities(session: sessionDeps):
+    cities = list(session.exec(select(City)))
+    return cities

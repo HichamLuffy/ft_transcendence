@@ -1,8 +1,8 @@
-from sqlmodel import Session, select, SQLModel
+from sqlmodel import select, SQLModel
 from typing import Optional
 from app.models.places import Places
 from app.models.city import City
-from sqlalchemy.exc import IntegrityError
+from app.dependencies import sessionDeps
 
 class imageItem(SQLModel):
     url: Optional[str] = None
@@ -20,7 +20,7 @@ class PlacePost(SQLModel):
     images: list[imageItem]
     cover_photo_url: Optional[str] = None
 
-def create_place(session: Session, input_place: PlacePost):
+def create_place(session: sessionDeps, input_place: PlacePost):
     images_collection = [img.model_dump() for img in input_place.images]
     if input_place.cover_photo_url:
         images_collection = [{"url": input_place.cover_photo_url}] + images_collection
@@ -34,6 +34,10 @@ def create_place(session: Session, input_place: PlacePost):
     session.refresh(new_place)
     return new_place
 
-def fetch_place_by_id(session: Session, ident: str):
+def fetch_place_by_id(session: sessionDeps, ident: str):
     place = session.exec(select(Places).where(Places.id == ident)).first()
     return place
+
+def get_places(session: sessionDeps):
+    cities = list(session.exec(select(Places)))
+    return cities
