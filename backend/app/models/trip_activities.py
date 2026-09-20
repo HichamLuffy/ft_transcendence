@@ -4,12 +4,13 @@ from enum import Enum
 from typing import TYPE_CHECKING
 from sqlmodel import SQLModel, Field, Relationship
 from sqlalchemy import Column, JSON
- 
+from typing import Optional
 from app.utils.id_generator import generate_id
  
 if TYPE_CHECKING:
     from app.models.trip import Trip
     from app.models.user import User
+    from app.models.places import Places
 
 class ActivityCategory(str, Enum):
     food = "food"
@@ -44,7 +45,7 @@ class TripActivity(TripActivityBase, table=True):
 
     trip: "Trip" = Relationship(back_populates="activities")
     suggested_by: "User" = Relationship()
-    place: "Places | None" = Relationship()
+    place: Optional["Places"] = Relationship()
 
 class TripActivityCreate(SQLModel):
     day_number: int = Field(ge=1)
