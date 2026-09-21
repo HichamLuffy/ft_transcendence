@@ -39,7 +39,7 @@ const conversations:ConversationData[] = [
     id: "3",
     image: "/images/bob.jpg",
     title: "Bob",
-    lastMessage: "Thanks!",
+    lastMessage: "hi",
     unreadCount: 991,
   },
 ]
@@ -97,10 +97,7 @@ function MessagesPage() {
                 </section>
 
                 {selectedConversation ? (
-                    <ChatArea
-                        conversation={selectedConversation}
-                        onBack={() => setSelectedConversationId(null)}
-                    />
+                    <ChatArea conversation={selectedConversation}  />
                 ) : (
                     <section className="hidden flex-1 items-center justify-center bg-blue-50 md:flex">
                         <p className="text-sm text-muted-foreground">Select a conversation</p>

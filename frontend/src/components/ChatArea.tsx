@@ -1,5 +1,5 @@
-import { ArrowLeft, Send } from "lucide-react"
-import { useState } from "react"
+import { Send } from "lucide-react"
+import { useState, useEffect } from "react"
 import type { FormEvent } from "react"
 import type { ConversationData } from "@/components/Conversation"
 
@@ -10,10 +10,6 @@ type ChatMessage = {
     time: string
 }
 
-type ChatAreaProps = {
-    conversation: ConversationData
-    onBack?: () => void
-}
 
 const initialMessages: Record<string, ChatMessage[]> = {
     "1": [
@@ -26,16 +22,19 @@ const initialMessages: Record<string, ChatMessage[]> = {
     ],
 }
 
-function ChatArea({ conversation, onBack }: ChatAreaProps) {
-    const [messages, setMessages] = useState<ChatMessage[]>(
-        () => initialMessages[conversation.id] ?? [],
-    )
+function ChatArea({ conversation }: { conversation: ConversationData }) {
+    
+    
+    const [messages, setMessages] = useState<ChatMessage[]>([])
+    useEffect(()=> {
+        setMessages(initialMessages[conversation.id] ?? [])
+    }, [conversation])
+
     const [draft, setDraft] = useState("")
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const text = draft.trim()
-
         if (!text) return
 
         setMessages((currentMessages) => [
@@ -53,17 +52,6 @@ function ChatArea({ conversation, onBack }: ChatAreaProps) {
     return (
         <section className="flex h-screen min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-blue-50">
             <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3">
-                {onBack && (
-                    <button
-                        type="button"
-                        onClick={onBack}
-                        aria-label="Back to conversations"
-                        className="rounded-md p-2 hover:bg-blue-50 md:hidden"
-                    >
-                        <ArrowLeft size={18} />
-                    </button>
-                )}
-
                 <img
                     src={conversation.image}
                     alt=""
