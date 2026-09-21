@@ -3,6 +3,7 @@ from typing import Optional
 from app.models.places import Places
 from app.models.city import City
 from app.dependencies import sessionDeps
+from app.models.trip_activities import ActivityCategory
 
 class imageItem(SQLModel):
     url: Optional[str] = None
@@ -41,3 +42,17 @@ def fetch_place_by_id(session: sessionDeps, ident: str):
 def get_places(session: sessionDeps):
     cities = list(session.exec(select(Places)))
     return cities
+
+def add_point(session, place_id, category, amount):
+    if not place_id:
+        raise ValueError('invalid place_id')
+    Place = session.get(Places, place_id)
+    if not Place:
+        raise ValueError('Place doesnt exist')
+    cat = ActivityCategory(category).value
+    if cat == 'other':
+        return
+    scores = dict(Place.category_scores or {})
+    scores[cat] = max(0, scores.get(cat) + amount)
+    Place.category_scores = scores
+
