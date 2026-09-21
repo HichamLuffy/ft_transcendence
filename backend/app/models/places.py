@@ -3,7 +3,7 @@ from sqlmodel import SQLModel, Field
 from datetime import datetime, timezone
 from app.utils.id_generator import generate_id
 from sqlalchemy import Column, JSON
-
+from app.services.top_category import top_category 
 # class Places(SQLModel, table=True):
 #     __tablename__='places'
 #     id: Optional[str] = Field(default_factory=generate_id, primary_key=True)
@@ -20,11 +20,12 @@ from sqlalchemy import Column, JSON
 #     created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class PlacesBase(SQLModel):
-    category: Optional[str] = None
     country: Optional[str] = None
     images: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     city: Optional[str] = None
     tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
+    category_scores: dict[str, int] = Field(default_factory=dict, sa_column=Column(JSON, server_default="{}"),)
+    top_category: Optional[str] = Field(default_factory=top_category)
     
 
 class Places(PlacesBase, table=True):
