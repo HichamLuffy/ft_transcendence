@@ -2,23 +2,17 @@ import { Send } from "lucide-react"
 import { useState, useEffect } from "react"
 import type { FormEvent } from "react"
 import type { ConversationData } from "@/components/Conversation"
-
-type ChatMessage = {
-    id: string
-    text: string
-    sender: "me" | "them"
-    time: string
-}
+import Message, {type ChatMessage} from "@/components/messge"
 
 
 const initialMessages: Record<string, ChatMessage[]> = {
     "1": [
-        { id: "1", text: "Hey! Are we still meeting tomorrow?", sender: "them", time: "10:24" },
-        { id: "2", text: "Yes, that works perfectly.", sender: "me", time: "10:26" },
-        { id: "3", text: "Great, see you then!", sender: "them", time: "10:27" },
+        { id: "1", text: "Hey! Are we still meeting tomorrow?", sender: "them", time: "10:24", status: "received" },
+        { id: "2", text: "Yes, that works perfectly.", sender: "me", time: "10:26", status: "read" },
+        { id: "3", text: "Great, see you then!", sender: "them", time: "10:27", status: "received" },
     ],
     "2": [
-        { id: "4", text: "Thanks!", sender: "them", time: "Yesterday" },
+        { id: "4", text: "Thanks!", sender: "them", time: "Yesterday", status: "received" },
     ],
 }
 
@@ -44,6 +38,7 @@ function ChatArea({ conversation }: { conversation: ConversationData }) {
                 text,
                 sender: "me",
                 time: "Now",
+                status: "sending",
             },
         ])
         setDraft("")
@@ -72,22 +67,7 @@ function ChatArea({ conversation }: { conversation: ConversationData }) {
                     </p>
                 ) : (
                     messages.map((message) => (
-                        <div
-                            key={message.id}
-                            className={`flex ${message.sender === "me" ? "justify-end" : "justify-start"}`}
-                        >
-                            <div
-                                className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm shadow-sm ${message.sender === "me"
-                                    ? "rounded-br-sm bg-primary text-primary-foreground"
-                                    : "rounded-bl-sm bg-white text-foreground"
-                                    }`}
-                            >
-                                <p>{message.text}</p>
-                                <p className="mt-1 text-right text-[10px] opacity-70">
-                                    {message.time}
-                                </p>
-                            </div>
-                        </div>
+                        <Message key={message.id} message={message} />
                     ))
                 )}
             </div>
