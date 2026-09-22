@@ -29,4 +29,13 @@ class MessageState(SQLModel, table=True):
 
     message: "Message" = Relationship(back_populates="state")
 
+class MessageStateCreate(SQLModel):
+    message_id: str 
+
+class MessageStateRead(SQLModel):
+    id: str
+    user_id: str
+    message_id: str
+    delivered_at: datetime | None
+    read_at: datetime | None 
 
