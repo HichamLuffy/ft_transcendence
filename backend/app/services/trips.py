@@ -7,8 +7,9 @@ from app.models.trip_invitation import TripInvitation, TripInvitationCreate, Inv
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
-from app.models.trip_activities import TripActivityCreate, TripActivity
+from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead
 from app.models.places import Places
+from app.models.user import UserProfile
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -264,7 +265,7 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
         raise ValueError("You can't remove yourself dumpass")
     member_to_remove = get_TripMember_by_id(session, trip_id, target_user_id)
     if (member_to_remove.role == TripRole.creator):
-        raise ValueError("You can't remove the trip creator")
+        raise ValueError("You can't remove the trip cget_reator")
     if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
         raise ValueError("Only the creator can remove an organizer")
 
@@ -322,4 +323,49 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
     session.add(new_activity)
     session.commit()
     session.refresh(new_activity)
-    return new_activity
+    user: User = session.get(User, member.user_id)
+    return TripActivityRead(
+        **new_activity.model_dump(),
+        suggested_by_full_name=user.profile.full_name,
+        suggested_by_image_url=user.profile.image_url,
+    )
+
+def get_trip_activities(session: Session, user_id: str, trip_id: str) -> list[TripActivityRead]:
+    is_user_in_trip(session, trip_id, user_id)
+
+    query = select(TripActivity).where(
+        TripActivity.trip_id == trip_id
+    )
+
+    activities = session.exec(query).all()
+
+    result = []
+
+    for activity in activities:
+
+        profile = session.exec(
+            select(UserProfile).where(
+                UserProfile.user_id == activity.suggested_by_id
+            )
+        ).first()
+
+        result.append(
+            TripActivityRead(
+                id=activity.id,
+                trip_id=activity.trip_id,
+                day_number=activity.day_number,
+                time=activity.time,
+                title=activity.title,
+                description=activity.description,
+                category=activity.category,
+                tags=activity.tags,
+                place_id=activity.place_id,
+                place_name=activity.place_name,
+                created_at=activity.created_at,
+                suggested_by_id=activity.suggested_by_id,
+                suggested_by_full_name=profile.full_name,
+                suggested_by_image_url=profile.image_url,
+            )
+        )
+
+    return result
