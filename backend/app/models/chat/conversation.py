@@ -35,9 +35,10 @@ class Conversation(SQLModel, table=True):
     members: list["ConversationMember"] = Relationship(back_populates="conversation")
 
 
-class ConversationCreate(SQLModel):
-    name: str 
-    type: ConversationType
+class ConversationPairCreate(SQLModel):
+    receiver: str
+    init_msg: str
+
 
 class ConversationRead(SQLModel):
     id: str
