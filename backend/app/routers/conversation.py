@@ -1,0 +1,54 @@
+from fastapi import HTTPException, APIRouter
+from app.models.chat.conversation import Conversation, ConversationRead, ConversationPairCreate
+from app.dependencies import sessionDeps, CurrentUser
+from app.utils.api_response import APIResponse
+import app.services.chat.conversation as crud
+from app.models.chat.message import Message, MessageRead
+from sqlmodel import select
+
+router = APIRouter(prefix="/chat", tags=["chat"])
+
+
+@router.post("/conversation_pair", response_model=APIResponse[ConversationRead])
+def conversation_create(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
+    try:
+        conv = crud.create_pair_conversation(payload, session, user)
+    except ValueError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
+    return APIResponse(
+        data=ConversationRead.model_validate(conv),
+        message="conversation created"
+    )
+
+
+@router.get("/conversations", response_model=APIResponse[list[ConversationRead]])
+def get_conversations(session: sessionDeps):
+    conversations = session.exec(select(Conversation)).all()
+    conversation_reads = [
+        ConversationRead.model_validate(conv)
+        for conv in conversations
+    ]
+    return APIResponse(data=conversation_reads, message="ok")
+
+
+@router.delete('/conversation', response_model=APIResponse)
+def delete_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser):
+    try:
+        crud.delete_conversation(conversation_id, session)
+    except ValueError as e:
+        return APIResponse(message=str(e))
+    return APIResponse(message=conversation_id+ " got deleted successfuly")
+
+
+@router.get('/messages', response_model=APIResponse[list[MessageRead]])
+def get_messages(conversation_id:str, session:sessionDeps):
+    try:
+        messages = crud.get_messages(conversation_id, session)
+        return APIResponse(message="ok", data=messages)
+    except ValueError as e:
+        return APIResponse(message=str(e))
+
+
+
+
