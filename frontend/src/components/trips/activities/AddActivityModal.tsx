@@ -43,7 +43,8 @@ function AddActivityModal({ open, onClose, tripId, dayCount, defaultDay, onCreat
         try {
             const res = await customFetch(`/trips/${tripId}/activity/create`, {
                 method: "POST",
-                body: {
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
                     day_number: dayNumber,
                     time: `${time}:00`,
                     title,
@@ -52,7 +53,7 @@ function AddActivityModal({ open, onClose, tripId, dayCount, defaultDay, onCreat
                     tags: [],
                     place_id: null,
                     place_name: placeName || null,
-                },
+                }),
             })
 
             onCreated(res.data)
