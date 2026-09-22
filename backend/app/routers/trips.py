@@ -33,7 +33,7 @@ def get_user_trips(session: sessionDeps, user: CurrentUser):
 
 
 
-@router.post("{trip_id}/activity/create", response_model=APIResponse[list[TripActivityRead]])
+@router.post("/{trip_id}/activity/create", response_model=APIResponse[TripActivityRead])
 def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, playload: TripActivityCreate):
     try:
         activity = crud.create_trip_activity(session, user.id, trip_id, playload)
@@ -44,10 +44,10 @@ def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, 
         message="activity created!"
     )
 
-@router.get("{trip_id}/activities", response_model=APIResponse[list[TripActivityRead]])
-def get_trip_activities(session: sessionDeps, user: CurrentUser, trip_id: str):
+@router.get("/{trip_id}/activities", response_model=APIResponse[list[TripActivityRead]])
+def get_trip_activities(session: sessionDeps, user: CurrentUser, trip_id: str, day: int | None = None):
     try:
-        activity = crud.get_trip_activities(session, user.id, trip_id)
+        activity = crud.get_trip_activities(session, user.id, trip_id, day)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(

@@ -303,8 +303,8 @@ def leave_trip(session: Session, trip_id: str, user_id: str):
 
 def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:
     member = require_permission(session, trip_id, user_id, "activity:create")
-    if (bool(activity.place_id) == bool(activity.place_name)):
-        raise ValueError("provide either place_id or place_name, not both")
+    # if activity.place_id and activity.place_name:
+    #     raise ValueError("provide either place_id or place_name, not both")
     if activity.place_id:
         place = session.get(Places, activity.place_id)
         if place is None:
@@ -330,25 +330,31 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
         suggested_by_image_url=user.profile.image_url,
     )
 
-def get_trip_activities(session: Session, user_id: str, trip_id: str) -> list[TripActivityRead]:
-    is_user_in_trip(session, trip_id, user_id)
+def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int | None = None) -> list[TripActivityRead]:
+    if not is_user_in_trip(session, trip_id, user_id):
+        raise ValueError("you are not a member of this trip")
 
-    query = select(TripActivity).where(
-        TripActivity.trip_id == trip_id
+    query = (
+        select(TripActivity, UserProfile)
+        .join(
+            UserProfile,
+            UserProfile.user_id == TripActivity.suggested_by_id
+        )
+        .where(
+            TripActivity.trip_id == trip_id
+        )
     )
 
-    activities = session.exec(query).all()
+    if day is not None:
+        query = query.where(
+            TripActivity.day_number == day
+        )
+
+    rows = session.exec(query).all()
 
     result = []
 
-    for activity in activities:
-
-        profile = session.exec(
-            select(UserProfile).where(
-                UserProfile.user_id == activity.suggested_by_id
-            )
-        ).first()
-
+    for activity, profile in rows:
         result.append(
             TripActivityRead(
                 id=activity.id,
