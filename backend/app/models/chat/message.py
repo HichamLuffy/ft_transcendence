@@ -34,7 +34,6 @@ class Message(SQLModel, table=True):
 
 class MessageCreate(SQLModel):
     conversation_id: str = Field(min_length=1, max_length=7)
-    sender_id: str = Field(min_length=1, max_length=7)
     content: str = Field(min_length=1, max_length=1024)
 
 class MessageRead(SQLModel):
