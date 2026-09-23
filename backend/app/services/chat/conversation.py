@@ -20,13 +20,14 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
         raise ValueError("Failed to register conversation")
 
 
-    # create_conversation_member(ConversationMemberCreate(user_id=payload.receiver, conversation_id=conv.id), session)
-    create_conversation_member(ConversationMemberCreate(user_id=user.id, conversation_id=conv.id), session)
+    try:
+        create_conversation_member(ConversationMemberCreate(user_id=payload.receiver, conversation_id=conv.id), session)
+        create_conversation_member(ConversationMemberCreate(user_id=user.id, conversation_id=conv.id), session)
+    except ValueError as e:
+        delete_conversation(conv.id, session)
+        raise e
 
-    msg = create_message(MessageCreate(conversation_id=conv.id, sender_id=user.id, content=payload.init_msg), session)
-
-    # create_msg_state(MessageStateCreate(message_id=msg.id), conv.id, session)
-
+    create_message(MessageCreate(conversation_id=conv.id, sender_id=user.id, content=payload.init_msg), session)
 
     return conv
 
@@ -37,7 +38,7 @@ def create_conversation_member(payload: ConversationMemberCreate, session: sessi
     user = session.get(User, payload.user_id)
     # print (user, "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
     if not user:
-        raise ValueError("Failed to register ConversationMember")
+        raise ValueError("Failed to register ConversationMember '"+ payload.user_id)
 
     member = ConversationMember.model_validate(payload)
 
@@ -46,14 +47,17 @@ def create_conversation_member(payload: ConversationMemberCreate, session: sessi
     session.refresh(member)
 
     if not member:
-        raise ValueError("Failed to register ConversationMember")
+        raise ValueError("Failed to register ConversationMember '"+ payload.user_id)
     
     return member
 
 
-def create_message(payload: MessageCreate, session: sessionDeps)-> Message :
+def create_message(payload: MessageCreate, session: sessionDeps, user: CurrentUser) :
 
-    msg = Message.model_validate(payload)
+    if not is_conversation_member(payload.conversation_id,session, user):
+        raise ValueError("User is not member of the conversation")
+
+    msg = Message.model_validate(payload, update={"sender_id":user.id})
 
     session.add(msg)
     session.commit()
@@ -62,10 +66,11 @@ def create_message(payload: MessageCreate, session: sessionDeps)-> Message :
     if not msg:
         raise ValueError("Failed to register Message")
 
-    return msg
+    create_msg_state(MessageStateCreate(message_id=msg.id), msg.conversation_id, session)
 
 
-def create_msg_state(payload: MessageStateCreate, conversation_id: str, session: sessionDeps) -> MessageState :
+
+def create_msg_state(payload: MessageStateCreate, conversation_id: str, session: sessionDeps) :
     members = session.get(Conversation, conversation_id).members
 
     if members is None:
@@ -79,7 +84,6 @@ def create_msg_state(payload: MessageStateCreate, conversation_id: str, session:
         if not state:
             raise ValueError("Failed to register MessageState")
 
-    return state
 
 
 
@@ -103,14 +107,25 @@ def delete_conversation(conversation_id: str, session: sessionDeps):
 
 
 def get_messages(conversation_id: str, session: sessionDeps)-> list[MessageRead] :
-    conv = session.get(Conversation, conversation_id)
+    # conv = session.get(Conversation, conversation_id)
 
-    if conv is None:
+
+    messages = session.exec(select(Message).where(Conversation.id == conversation_id)).all()
+
+    if messages is None:
         raise ValueError("Conversation Not Found")
 
     return [
         MessageRead.model_validate(msg)
-        for msg in conv.messages
+        for msg in messages
     ]
+
+
+def is_conversation_member(conversation_id: str, session:sessionDeps, user:CurrentUser):
+    return session.exec(select(ConversationMember)
+                        .where(
+                            ConversationMember.conversation_id == conversation_id, 
+                            ConversationMember.user_id == user.id
+                            ))
 
 

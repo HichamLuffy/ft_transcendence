@@ -1,10 +1,11 @@
-from fastapi import HTTPException, APIRouter
+from fastapi import HTTPException, APIRouter, Query
 from app.models.chat.conversation import Conversation, ConversationRead, ConversationPairCreate
 from app.dependencies import sessionDeps, CurrentUser
 from app.utils.api_response import APIResponse
 import app.services.chat.conversation as crud
-from app.models.chat.message import Message, MessageRead
+from app.models.chat.message import Message, MessageRead, MessageCreate
 from sqlmodel import select
+from typing import Annotated
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -42,13 +43,22 @@ def delete_conversation(conversation_id: str, session: sessionDeps, user: Curren
 
 
 @router.get('/messages', response_model=APIResponse[list[MessageRead]])
-def get_messages(conversation_id:str, session:sessionDeps):
+def get_messages(conversation_id:str,session:sessionDeps):
     try:
-        messages = crud.get_messages(conversation_id, session)
+        messages = crud.get_messages(conversation_id , session)
         return APIResponse(message="ok", data=messages)
     except ValueError as e:
         return APIResponse(message=str(e))
 
+
+@router.post('/message', response_model=APIResponse[MessageRead])
+def post_message(payload: MessageCreate, session:sessionDeps, user:CurrentUser):
+    try:
+        msg = crud.create_message(payload, session, user)
+        return APIResponse(message="Message Sent", data=msg)
+    except ValueError as e:
+        return HTTPException(status_code=500, detail=str(e))
+    
 
 
 
