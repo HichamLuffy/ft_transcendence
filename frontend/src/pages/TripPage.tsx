@@ -11,7 +11,7 @@ import SegmentedControl from "@/components/common/Segmentedcontrol"
 import InviteMemberModal from '@/components/trips/InviteMemberModal'
 import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
 import { useAuth } from "@/providers/AuthProvider"
-
+import TripActivities from "@/components/trips/activities/TripActivities"
 
 interface TripMember {
     user_id: string
@@ -219,15 +219,16 @@ function TripPage() {
                         </Button>
                     </div>
                 </div>
-                <div className="flex justify-end">
-                    <SegmentedControl
-                        options={[
-                            { value: "day1", label: "Day 1" },
-                            { value: "day2", label: "Day 2" },
-                            { value: "day3", label: "Day 3" },
-                        ]}
-                        value={activeDay}
-                        onChange={setActiveDay}
+                <div className="rounded-md space-y-4 px-4">
+                    <TripActivities
+                        tripId={trip.id}
+                        startDate={trip.start_date}
+                        endDate={trip.end_date}
+                        canAddActivity={
+                            ["creator", "organizer"].includes(
+                                trip.members.find((m) => m.user_id === currentUser?.user_id)?.role ?? ""
+                            )
+                        }
                     />
                 </div>
             </div>
