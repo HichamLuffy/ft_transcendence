@@ -71,10 +71,13 @@ function AddActivityModal({ open, onClose, tripId, dayCount, defaultDay, onCreat
     }
 
     return (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-            <div className="bg-background rounded-xl p-5 w-full max-w-md space-y-3">
-                <h2 className="text-lg font-semibold">Add Activity</h2>
-
+        <Modal
+            open={open}
+            onClose={onClose}
+            title="Add Activity"
+            className="max-w-md"
+            >
+            <div className="space-y-3">
                 <div className="flex gap-2">
                     <select
                         value={dayNumber}
@@ -132,7 +135,7 @@ function AddActivityModal({ open, onClose, tripId, dayCount, defaultDay, onCreat
                     </Button>
                 </div>
             </div>
-        </div>
+        </Modal>
     )
 }
 
