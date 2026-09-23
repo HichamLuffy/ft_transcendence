@@ -64,7 +64,6 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity }: TripActi
                     days={daysWithActivities}
                     activeDay={activeDay ?? 0}
                     onChange={setActiveDay}
-                    startDate={startDate}
                 />
             </div>
             <div className="bg-background rounded-md border p-4 space-y-4" >
