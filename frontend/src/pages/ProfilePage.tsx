@@ -23,6 +23,8 @@ import Tabs from "@/components/common/Tabs";
 import { IncomingRequests } from "@/components/ProfilePageComponents";
 import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
 import { TRAVEL_STYLE_MAP } from "@/lib/statics";
+import StartChatting from "@/components/StartChatting";
+
 
 export interface UserProfile {
   full_name: string;
@@ -169,6 +171,7 @@ function FriendshipButton({
           <MessageCircle size={16} />
           <span>Chat</span>
         </Button>
+        <StartChatting user_id={otherUser} />
       </div>
     );
   }
