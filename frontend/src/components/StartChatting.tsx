@@ -7,39 +7,30 @@ import { useNavigate } from "react-router";
 import Card from "./common/Card";
 
 
-function StartChatting({full_name}: {full_name: string})
+function StartChatting({user_id}: {user_id: string})
 {
     const {showToast} = useToast()
     const navigate = useNavigate()
-
-    const [user_id, setUser_id] = useState<string | null>(null)
     const [isOpen, setIsOpen] = useState<boolean>(false);
-
-
-    useEffect(() => {
-        async function getUserId() {
-            const response = await customFetch(`/users/?q=${full_name}&page_size=1`)
-            const user = response.data.users?.find((user) => user.profile.full_name === full_name)
-            if (!user)
+    const [conversation_id, setConversationId] = useState<string | undefined>(undefined);
+    // const [user_id, setUser_id] = useState<string | null>(null)
+    useEffect(()=>{
+        async function getConversation(){
+            try
             {
-                showToast("user not found", "error")
-                // return ;
+                const res =  await customFetch(`chat/conversation_pair/check/?user_id=${user_id}`)
+                setConversationId(res.data)       
             }
-            else
+            catch
             {
-                showToast(`user found \"${user.id}\"`, 'success')
-                setUser_id(user.id)
+                setConversationId("None")
+                // showToast("Try to start a conversation", "info")
             }
+        
         }
-
-        getUserId()
-    }, [])
-
-    // const response =  customFetch(`/users/q=${full_name}&page_size=1`)
-    // // const real_user = response.data.users.find((user) => user.full_name == full_name);
-    // // if (!real_user){
-    // //     showToast("User Not Found", "error")
-    // // }
+        if (!conversation_id)
+            getConversation()
+    })
         
 
     async function startChat(e: React.FormEvent<HTMLFormElement>){
@@ -50,11 +41,9 @@ function StartChatting({full_name}: {full_name: string})
         {
             return
         }
-        console.log(message)
         try
         {
-
-            const response = customFetch('/chat/conversation_pair', {
+            await customFetch('/chat/conversation_pair', {
                 method: "POST",
                 headers:{
                     'content-type':'application/json'
@@ -63,7 +52,8 @@ function StartChatting({full_name}: {full_name: string})
                     receiver: user_id,
                     init_msg: message
                 })})
-            console.log(response)
+            showToast("Conversation Created", "success")
+            
             navigate('/messages')
         }
         catch
@@ -74,22 +64,16 @@ function StartChatting({full_name}: {full_name: string})
 
 
 
-
-    if (!user_id)
-        return   
-        <div>
-            <h1>loading ...</h1>
-        </div>
-
     return (
         <div>
             {
                 !isOpen ?
-                <Button onClick={()=>setIsOpen(true)}>Chat</Button>
+                <Button onClick={()=>{
+                    conversation_id && conversation_id != "None" ? navigate(`/messages/?conversation_id=${conversation_id}`) : setIsOpen(true);
+                }}>{conversation_id && conversation_id != "None" ? "Send Msg" : "Start Chat"}</Button>
                 :
-                
                 <Card className="w-100 h-20">
-                    <button type="button" onClick={()=>setIsOpen(false)} className="justify-end" >X</button>   
+                    <button type="button" onClick={()=>setIsOpen(false)} className="justify-end" >Close</button>   
                     <form onSubmit={startChat}>
                         <input type="text" name="message" placeholder="Enter a message" />
                         <Button type="submit">send</Button>
