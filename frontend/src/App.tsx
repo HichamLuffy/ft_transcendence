@@ -41,6 +41,7 @@ function App() {
                 <Route path="/test" element={<Root />} />
                 <Route path="/trips/:id" element={<TripPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
+                <Route path="/messages/draft/:user_id" element={<MessagesPage/>} />
                 <Route path="/friends" element={<Friends />} />
               </Route>
               <Route path="*" element={<NotFound />} />
