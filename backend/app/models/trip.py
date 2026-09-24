@@ -18,6 +18,7 @@ class TripBase(SQLModel):
     start_date: date
     end_date: date
     theme_description: str | None = Field(default=None)
+    is_public: bool = Field(default=False)
 
 
 class Trip(TripBase, table=True):
@@ -61,3 +62,14 @@ class TripUpdate(SQLModel):
     start_date: date | None = None
     end_date: date | None = None
     theme_description: str | None = Field(default=None)
+    is_public: bool | None = None
+
+class TripPublicRead(SQLModel):
+    id: str
+    name: str
+    start_date: date
+    end_date: date
+    theme_description: str | None
+    destination_place_id: str
+    created_at: datetime
+    member_count: int
