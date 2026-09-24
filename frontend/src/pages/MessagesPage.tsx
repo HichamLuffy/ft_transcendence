@@ -89,7 +89,6 @@ function MessagesPage() {
 
     return (
         <div>
-            <StartChatting full_name="bbb"/>
             <main className="h-screen overflow-hidden bg-blue-50 md:flex">
                 <section className="flex min-h-screen w-full flex-col border-r border-blue-100 bg-white md:block md:w-80" >
                     <header className="border-b border-blue-100 px-4 pb-4 pt-5">
