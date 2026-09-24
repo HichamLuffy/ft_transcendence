@@ -21,7 +21,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [themeDescription, setThemeDescription] = useState('')
-
+  const [is_public, setIspublic] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -36,6 +36,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     setEndDate('')
     setThemeDescription('')
     setError('')
+    setIspublic(false)
   }
 
   const handleClose = () => {
@@ -95,6 +96,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           start_date: startDate,
           end_date: endDate,
           theme_description: themeDescription.trim() || null,
+          is_public: is_public,
         }),
       })
 
@@ -188,6 +190,29 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               className="text-sm font-medium"
             >
               Destination
+            </label>
+
+            <input
+              id="destination"
+              type="text"
+              value={destinationPlaceId}
+              onChange={(e) => setDestinationPlaceId(e.target.value)}
+              placeholder="Japan"
+              className="
+                h-11 w-full rounded-lg border
+                bg-background px-3
+                outline-none
+                transition-colors
+                focus:border-primary
+              "
+            />
+          </div>
+          <div className="space-y-2">
+            <label
+              htmlFor="destination"
+              className="text-sm font-medium"
+            >
+              Public?
             </label>
 
             <input

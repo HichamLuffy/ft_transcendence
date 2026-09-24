@@ -65,7 +65,6 @@ function TripPage() {
     const [settingsModalOpen, setSettingsModalOpen] = useState(false)
     const [loading, setLoading] = useState(true)
     const { showToast } = useToast()
-    const [activeDay, setActiveDay] = useState("day1")
     const navigate = useNavigate()
     const roleOrder: Record<TripMember["role"], number> ={
         creator: 0,

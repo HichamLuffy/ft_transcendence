@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
@@ -63,6 +63,19 @@ def get_my_invitations(session: sessionDeps, user: CurrentUser):
         data=invitations,
         message="your pending invitations"
     )
+
+@router.get("/search", response_model=APIResponse[list[TripRead]])
+def search_trips(session: sessionDeps, user: CurrentUser, q: str | None = None, page: int = 1, page_size: int = 10):
+    trips, total = crud.search_public_trips(session, q, page, page_size)
+    return APIResponse(data=[TripRead.model_validate(t) for t in trips], message="public trips")
+
+@router.get("/{trip_id}/public", response_model=APIResponse[TripPublicRead])
+def get_public_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        trip = crud.get_public_trip_detail(session, trip_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(data=trip, message="trip details")
 
 @router.get("/{trip_id}", response_model=APIResponse[TripDetail])
 def get_trip_by_id(session: sessionDeps, user: CurrentUser, trip_id: str):
