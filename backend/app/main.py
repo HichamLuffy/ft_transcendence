@@ -12,6 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.services.email import send_email
 from app.core.config import FRONTEND_URL
+
+from pydantic import ValidationError
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -35,6 +37,18 @@ app = FastAPI(title="Backend API", lifespan=lifespan)
 #     allow_methods=["*"],
 #     allow_headers=["*"]
 #     )
+
+@app.exception_handler(ValidationError)
+async def pydantic_validation_exception_handler(request: Request, exc: ValidationError):
+    return JSONResponse(
+        status_code=400,
+        content=jsonable_encoder({
+            "success": False,
+            "message": "The input is not valid, see errors for more details. Visit docs for more details",
+            "data": None,
+            "errors": exc.errors()
+        })
+    )
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception(request: Request, exc: StarletteHTTPException):
