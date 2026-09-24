@@ -24,27 +24,10 @@ import { IncomingRequests } from "@/components/ProfilePageComponents";
 import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
 import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 import StartChatting from "@/components/StartChatting";
+import type { Friendship, APIData } from "@/lib/dtos";
 
 
-export interface UserProfile {
-  full_name: string;
-  bio: string | null;
-  image_url: string | null;
-  country: string | null;
-  travel_style: string[] | null;
-}
 
-export interface Friendship {
-  id: number;
-  status: string;
-  requester_id: string;
-  addresse_id: string;
-}
-
-interface APIData {
-  profile: UserProfile;
-  friendship: Friendship | null;
-}
 
 function FriendshipButton({
   friendship,
