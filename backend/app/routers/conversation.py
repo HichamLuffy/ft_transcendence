@@ -60,5 +60,11 @@ def post_message(payload: MessageCreate, session:sessionDeps, user:CurrentUser):
         return HTTPException(status_code=500, detail=str(e))
     
 
-
-
+@router.get('/conversation/check', response_model=APIResponse)
+def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUser):
+    try:
+        res = crud.does_conversation_exist_between_pair(user_id, user, session)
+        return APIResponse(message="OK", data=res)
+    except ValueError as e:
+        return HTTPException(status_code="500", detail=str(e))
+    return APIResponse(message="OK", data="None")

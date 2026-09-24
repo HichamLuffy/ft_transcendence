@@ -18,7 +18,9 @@ function StartChatting({user_id}: {user_id: string})
         async function getConversation(){
             try
             {
-                const res =  await customFetch(`chat/conversation_pair/check/?user_id=${user_id}`)
+                const res =  await customFetch(`/chat/conversation/check?user_id=${user_id}`, {
+                    method:"GET"}
+                )
                 setConversationId(res.data)       
             }
             catch
