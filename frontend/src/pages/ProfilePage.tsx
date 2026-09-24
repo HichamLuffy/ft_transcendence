@@ -1,7 +1,7 @@
 import Loading from "@/components/Loading";
 import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
-import { customFetch } from "@/lib/utils";
+import { cn, customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import {
   Check,
@@ -22,12 +22,14 @@ import { EditProfileButton } from "@/components/EditProfileButton";
 import Tabs from "@/components/common/Tabs";
 import { IncomingRequests } from "@/components/ProfilePageComponents";
 import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
+import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 
 export interface UserProfile {
   full_name: string;
   bio: string | null;
   image_url: string | null;
   country: string | null;
+  travel_style: string[] | null;
 }
 
 export interface Friendship {
@@ -241,9 +243,6 @@ function ProfilePage() {
             <div className="max-w-sm flex flex-col gap-2">
               <h1 className="text-xl md:text-2xl font-bold tracking-tight flex items-center gap-4">
                 {data.profile.full_name}
-                <span className="text-xs py-1 px-4 bg-primary/5 border border-primary/90 rounded-full block text-primary">
-                  Explorer
-                </span>
               </h1>
               {data.profile.country && (
                 <div className="flex items-center text-muted-foreground gap-1 text-sm">
@@ -295,7 +294,26 @@ function ProfilePage() {
             </div>
           </div>
 
-          <div className="mt-6  rounded-2xl p-6">
+          <div className="p-1 md:p-4">
+            <h6 className="font-bold text-muted-foreground text-sm">Travel style</h6>
+            <div className="flex gap-1 mt-2">
+              {data.profile.travel_style?.map((style) => (
+                <span
+                  className={cn(
+                    "text-xs py-1 px-4 rounded-full block font-medium",
+                  )}
+                  style={{
+                    backgroundColor: `color-mix(in srgb, ${TRAVEL_STYLE_MAP[style]?.color} 25%, transparent)`,
+                    color: TRAVEL_STYLE_MAP[style]?.color,
+                  }}
+                >
+                  {style}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4   md:p-6">
             <Tabs
               tabs={[
                 { value: "trips", label: "Trips" },

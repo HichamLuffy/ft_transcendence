@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
+from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response, Body
 from sqlmodel import SQLModel
-from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut, SelfPofileRead
-from pydantic import Field
+from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut, SelfPofileRead, TravelStyle
+from pydantic import Field, ValidationError
 from app.dependencies import sessionDeps, CurrentUser 
 import app.services.users as crud
 from app.services.friends import get_relation_between
@@ -126,12 +126,26 @@ def logout(response: Response, user: CurrentUser):
 
 
 
+VALID_STYLES_DESC = ", ".join([f"\"{style.value}\"" for style in TravelStyle])
+
 def profile_update_parser(
         full_name: Annotated[str | None, Form()] = None,
         bio: Annotated[str | None, Form()] = None,
-        country: Annotated[str|None, Form()] = None
+        country: Annotated[str | None, Form()] = None,
+        travel_style: Annotated[str | None, Form(description=f"Comma-separated. Choose from: {VALID_STYLES_DESC}")] = None
         ):
-    return ProfileUpdate(full_name=full_name, bio=bio, country=country)
+
+    styles = None
+
+    if travel_style:
+        try:
+            parsed_styles = [TravelStyle(s.strip()) for s in travel_style.split(",") if s.strip()]
+            styles = list(dict.fromkeys(parsed_styles))
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid travel style option, check docs for more details")
+    return ProfileUpdate(full_name=full_name, bio=bio, country=country, travel_style=styles)
+
+
 
 
 @router.patch("/me", response_model=APIResponse[UserProfile])

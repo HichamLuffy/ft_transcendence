@@ -121,7 +121,7 @@ def reset_password(session: Session, req: ResetPassword ):
     
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/jpg"}
 UPLOAD_DIR = Path("/app/uploads")
-MAX_FILE_SIZE = 3 * 1024 * 1024 * 1024 # 3MB
+MAX_FILE_SIZE = 3 * 1024 * 1024 # 3MB
 
 async def upload_image_and_get_url(image: UploadFile):
     if image.content_type  not in ALLOWED_TYPES:
