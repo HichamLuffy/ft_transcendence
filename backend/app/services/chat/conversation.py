@@ -27,7 +27,7 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
         delete_conversation(conv.id, session)
         raise e
 
-    create_message(MessageCreate(conversation_id=conv.id, sender_id=user.id, content=payload.init_msg), session)
+    create_message(MessageCreate(conversation_id=conv.id, sender_id=user.id, content=payload.init_msg), session, user)
 
     return conv
 
