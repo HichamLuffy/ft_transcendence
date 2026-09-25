@@ -16,6 +16,7 @@ import TripPage from "./pages/TripPage"
 import Friends from "./pages/Friends"
 
 import MessagesPage from "./pages/MessagesPage"
+import Test from "./pages/test"
 
 
 
@@ -38,14 +39,13 @@ function App() {
               <Route element={<AppLayout />}>
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
-                <Route path="/test" element={<Root />} />
                 <Route path="/trips/:id" element={<TripPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
+                <Route path="/test" element={<Test />} />
                 <Route path="/friends" element={<Friends />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Route>
-
           </Routes>
         </BrowserRouter>
       </ToastProvider>
