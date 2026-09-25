@@ -6,15 +6,11 @@ import { sendFriendRequest, deleteFriendship } from "@/lib/friend-crud";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "../Loading";
-import { Info, UserMinus } from "lucide-react";
+import { Info } from "lucide-react";
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
+import type { FriendshipItem } from "@/lib/dtos";
 
-interface FriendshipItem {
-  friend_id: string;
-  id: number;
-  image_url: string | null;
-  full_name: string;
-}
+
 
 function EmptyState({ message = "No results found" }: { message?: string }) {
   return (
