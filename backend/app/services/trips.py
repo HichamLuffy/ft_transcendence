@@ -1,5 +1,5 @@
 from sqlmodel import Session, select
-from sqlmodel import update, col
+from sqlmodel import update, col, func
 from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
@@ -313,7 +313,7 @@ def search_public_trips(session: Session, q: str | None, page: int, page_size: i
     count_query = select(func.count()).select_from(base_query.subquery())
     total_count = session.exec(count_query).one()
     offset = (page - 1) * page_size
-    trips = session.exec(base_query.offset(offset).limit(page_size).all())
+    trips = session.exec(base_query.offset(offset).limit(page_size)).all()
     return trips, total_count
 
 def get_public_trip_detail(session: Session, trip_id: str) -> TripPublicRead:
@@ -323,9 +323,21 @@ def get_public_trip_detail(session: Session, trip_id: str) -> TripPublicRead:
     if not trip.is_public:
         raise ValueError("This trip is private")
 
+    members = [
+        TripMemberRead(
+            user_id=m.user_id,
+            role=m.role,
+            joined_at=m.joined_at,
+            full_name=m.user.profile.full_name,
+            image_url=m.user.profile.image_url,
+        )
+        for m in trip.members
+    ]
+
     return TripPublicRead(
         **TripRead.model_validate(trip).model_dump(exclude={"conversation_id"}),
-        member_count=len(trip.members),
+        member_count=len(members),
+        members=members,
     )
 
 ## Activity section
@@ -360,7 +372,10 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
     )
 
 def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int | None = None) -> list[TripActivityRead]:
-    if not is_user_in_trip(session, trip_id, user_id):
+    trip = session.get(Trip, trip_id)
+    if trip is None:
+        raise ValueError("trip not found")
+    if not is_user_in_trip(session, trip_id, user_id) and not trip.is_public:
         raise ValueError("you are not a member of this trip")
 
     query = (
