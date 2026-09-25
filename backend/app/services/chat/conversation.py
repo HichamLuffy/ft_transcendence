@@ -1,4 +1,4 @@
-from app.models.chat.conversation import ConversationPairCreate, Conversation, ConversationRead
+from app.models.chat.conversation import ConversationPairCreate, Conversation, ConversationRead, ConversationType
 from app.dependencies import sessionDeps
 from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate, ConversationMemberRead
 from fastapi import HTTPException
@@ -7,8 +7,11 @@ from app.models.chat.message import Message, MessageCreate, MessageRead
 from app.models.chat.message_state import MessageState, MessageStateCreate
 from sqlmodel import select
 from app.models.user import User
+from sqlalchemy import func
 
 def create_pair_conversation(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
+
+
 
     conv = Conversation()
 
@@ -129,3 +132,14 @@ def is_conversation_member(conversation_id: str, session:sessionDeps, user:Curre
                             ))
 
 
+def does_conversation_exist_between_pair(otherUserId: str, user: CurrentUser, session: sessionDeps):
+    return session.exec(select(ConversationMember.conversation_id)
+                       .join(Conversation)
+                       .where(Conversation.type == ConversationType.pair, 
+                              ConversationMember.user_id.in_([otherUserId, user.id]))
+                       .group_by(ConversationMember.conversation_id)
+                        .having(
+                            func.count(func.distinct(ConversationMember.user_id)) == 2
+                        )).first()
+    
+    print(">>>>>>>>>>>>>>>>>>>[", res.first(), "]<<<<<<<<<<<<<<<<<<<<<<<<<<")
