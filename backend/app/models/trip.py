@@ -73,3 +73,4 @@ class TripPublicRead(SQLModel):
     destination_place_id: str
     created_at: datetime
     member_count: int
+    members: list[TripMemberRead] = []
