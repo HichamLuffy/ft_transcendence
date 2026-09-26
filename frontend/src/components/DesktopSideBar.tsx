@@ -5,6 +5,7 @@ import {
   LogOutIcon,
   Luggage,
   MapPin,
+  Plane,
   MessageCircle,
   Save,
   Users2,
@@ -61,16 +62,15 @@ export default function DesktopSideBar() {
           <div className="mt-2 space-y-1">
             <Link
               to={"/messages"}
-              className={`flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
+              className={`group flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
                 isActiveLink("/messages")
                   ? "bg-secondary text-black font-medium"
-                  : "text-muted-black hover:bg-secondary/50 hover:text-foreground"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
               }`}
             >
               <div className="flex items-center gap-2">
                 <MessageCircle
-                  className="w-4 h-4"
-                  style={{ color: "#A8CFFF" }}
+                  className="w-5 h-5 text-[var(--accent-light)] transition-colors duration-200 group-hover:text-[var(--accent-deep)]"
                 />
                 <h5>Messages</h5>
               </div>
@@ -78,19 +78,31 @@ export default function DesktopSideBar() {
                 <h6>5</h6>
               </div>
             </Link>
+            <Link
+              to={"/Trips"}
+              className={`group flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
+                isActiveLink("/Trips")
+                ? "bg-secondary text-black font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
+            >
+              <div className="flex -tems-center gap-2">
+                <Plane className="w-5 h-5 text-[var(--accent-light)] transition-colors duration-200 group-hover:text-[var(--accent-deep)]"/>
+                <h5>Trips</h5>
+              </div>
+            </Link>
 
             <Link
               to={"/notifiacations"}
-              className={`flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
+              className={`group flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
                 isActiveLink("/notifiacations")
                   ? "bg-secondary text-black font-medium"
-                  : "text-muted-black hover:bg-secondary/50 hover:text-foreground"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
               }`}
             >
               <div className="flex items-center gap-2">
                 <Bell
-                  className="w-4 h-4"
-                  style={{ color: "#A8CFFF" }}
+                  className="w-5 h-5 text-[var(--accent-light)] transition-colors duration-200 group-hover:text-[var(--accent-deep)]"
                 />
                 <h5>Notifications</h5>
               </div>
@@ -101,16 +113,15 @@ export default function DesktopSideBar() {
 
              <Link
               to={"/friends"}
-              className={`flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
+              className={`group flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
                 isActiveLink("/friends")
                   ? "bg-secondary text-black font-medium"
-                  : "text-muted-black hover:bg-secondary/50 hover:text-foreground"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
               }`}
             >
               <div className="flex items-center gap-2">
                 <Users2
-                  className="w-4 h-4"
-                  style={{ color: "#A8CFFF" }}
+                  className="w-5 h-5 text-[var(--accent-light)] transition-colors duration-200 group-hover:text-[var(--accent-deep)]"
                 />
                 <h5>Friends</h5>
               </div>
@@ -121,16 +132,15 @@ export default function DesktopSideBar() {
 
             <Link
               to={"/bucket_list"}
-              className={`flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
+              className={`group flex items-center gap-2 justify-between p-2 rounded-sm transition-colors ${
                 isActiveLink("/bucket_list")
                   ? "bg-secondary text-black font-medium"
-                  : "text-muted-black hover:bg-secondary/50 hover:text-foreground"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
               }`}
             >
               <div className="flex items-center gap-2">
                 <Bookmark
-                  className="w-4 h-4"
-                  style={{ color: "#A8CFFF" }}
+                  className="w-5 h-5 text-[var(--accent-light)] transition-colors duration-200 group-hover:text-[var(--accent-deep)]"
                 />
                 <h5>Bucket list</h5>
               </div>
