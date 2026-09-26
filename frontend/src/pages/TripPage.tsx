@@ -165,7 +165,9 @@ function TripPage() {
             <div className="lg:col-span-2 border-r space-y-4">
 
             <div className="relative w-full h-56 bg-muted">
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186" alt="Japan" className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+
 
                 {isMember && (
                 <div className="absolute bottom-11 right-5 flex">
@@ -200,7 +202,7 @@ function TripPage() {
 
                 <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
                     <MapPin size={14} />
-                    <span>Destination</span>
+                    <span>{trip.destination_place_id}</span>
 
                     <span className="mx-1">-</span>
 
