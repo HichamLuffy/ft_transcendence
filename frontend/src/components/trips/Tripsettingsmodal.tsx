@@ -5,6 +5,7 @@ import Button from "@/components/common/Button"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
+import { Lock, Globe } from "lucide-react"
 
 export type TripRole = "creator" | "organizer" | "member"
 
@@ -23,6 +24,7 @@ export interface TripSettingsTrip {
     end_date: string
     theme_description: string | null
     members: TripMember[]
+    is_public: boolean
 }
  
 interface TripSettingsModalProps {
@@ -67,6 +69,7 @@ function TripSettingsModal ({
     const [endDate, setEndDate] = useState(trip.end_date)
     const [themeDescription, setThemeDescription] = useState(trip.theme_description || "")
     const [savingOverview, setSavingOverview] = useState(false)
+    const [isPublic, setIsPublic] = useState(trip.is_public)
 
     // member section state
     const [removingId, setRemovingId] = useState<string | null>(null)
@@ -105,6 +108,7 @@ function TripSettingsModal ({
                     start_date: startDate,
                     end_date: endDate,
                     theme_description: themeDescription.trim() || null,
+                    is_public: isPublic,
                 }),
             })
             onTripUpdated(res.data)
@@ -276,7 +280,38 @@ function TripSettingsModal ({
                                     className="w-full resize-none rounded-lg border bg-background p-3 text-sm outline-none focus:border-primary disabled:opacity-60"
                                 />
                             </div>
- 
+
+                            <div className="flex items-center justify-between rounded-xl border px-4 py-3">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                                        {isPublic ? <Globe className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
+                                    </div>
+                                    <div>
+                                        <p className="font-medium">{isPublic ? "Public" : "Private"}</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {isPublic ? "Anyone can search for and view this trip" : "Only members can see this trip"}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={isPublic}
+                                    disabled={!canEdit}
+                                    onClick={() => setIsPublic(!isPublic)}
+                                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
+                                        isPublic ? "bg-black" : "bg-gray-300"
+                                    }`}
+                                >
+                                    <span
+                                        className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                                            isPublic ? "translate-x-5" : "translate-x-0"
+                                        }`}
+                                    />
+                                </button>
+                            </div>
+                            
                             {canEdit ? (
                                 <div className="flex justify-end pt-2">
                                     <Button variant="primary" shape="pill" disabled={savingOverview} onClick={handleSaveOverview}>
