@@ -3,6 +3,8 @@ import { useState, useEffect } from "react"
 import type { FormEvent } from "react"
 import type { ConversationData } from "@/components/Conversation"
 import Message, {type ChatMessage} from "@/components/messge"
+import { useParams, useNavigate } from "react-router"
+import { useToast } from "@/providers/ToastProvider"
 
 
 const initialMessages: Record<string, ChatMessage[]> = {
@@ -16,9 +18,28 @@ const initialMessages: Record<string, ChatMessage[]> = {
     ],
 }
 
+
+
 function ChatArea({ conversation }: { conversation: ConversationData }) {
+
+    // check if this is draft Conversation
+    const { user_id } = useParams()
+
+    // // get the other user by username
+    // const user = initUsers.users.find((u) => u.username === username)
     
-    
+    // // does the other user exist
+    // if (user === undefined)
+    // {
+    //     // navigate("/messages");
+        
+    // }
+    console.log(">>>>>>>", user_id)
+
+
+    // 
+
+
     const [messages, setMessages] = useState<ChatMessage[]>([])
     useEffect(()=> {
         setMessages(initialMessages[conversation.id] ?? [])

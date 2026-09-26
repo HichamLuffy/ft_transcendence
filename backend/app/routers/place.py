@@ -50,3 +50,16 @@ def get_place(place_id: str, session: sessionDeps):
         data=place_read,
         message="place_got"
     )
+
+@router.get("/", response_model=APIResponse[list])
+def get_all(session: sessionDeps):
+    try:
+        places_list = crud.get_places(session=session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not places_list:
+        raise HTTPException(status_code=404, detail="database is empty")
+    return APIResponse(
+        data=places_list,
+        message="data got"
+    )

@@ -1,8 +1,13 @@
 
 import Conversation, { type ConversationData } from "@/components/Conversation"
 import ChatArea from "@/components/ChatArea"
+import StartChatting from "@/components/StartChatting";
 import { Search, MessageCircle } from "lucide-react"
 import { useState } from "react";
+import Button from "@/components/common/Button";
+import { useNavigate, useParams } from "react-router";
+import { customFetch } from "@/lib/utils";
+import { useToast } from "@/providers/ToastProvider";
 
 
 // const conversations: ConversationProps[] = [{
@@ -46,6 +51,10 @@ const conversations:ConversationData[] = [
 
 
 function MessagesPage() {
+    const navigate = useNavigate()
+    const { username } = useParams()
+    const {showToast} = useToast()
+    // console.log(username);
     const [selectedConversatioId, setSelectedConversationId] = useState<string | null>(null);
     const [search, setSearch] = useState("")
     const selectedConversation = conversations.find(
@@ -57,7 +66,29 @@ function MessagesPage() {
             .includes(search.toLowerCase()),
     )
 
+
+    // async function startChat (e: React.FormEvent<HTMLFormElement>){ // change this to a component in the feature
+    //     e.preventDefault();
+
+    //     const username = new FormData(e.currentTarget).get("username")
+    //     const response = await customFetch(`/users/?q=${username}&page_size=1`)
+    //     const real_user = response.data.users?.find((user) => user.profile.full_name === username)
+    //     if (real_user)
+    //     {
+
+    //         // existing conversation ?
+            
+    //         // go to a conversation draft template
+    //         console.log(real_user)  
+    //         navigate(`/messages/draft/${real_user.id}`)
+    //     }
+    //     else
+    //         showToast("username doesn't exist", "error")
+    // }
+
+
     return (
+        <div>
             <main className="h-screen overflow-hidden bg-blue-50 md:flex">
                 <section className="flex min-h-screen w-full flex-col border-r border-blue-100 bg-white md:block md:w-80" >
                     <header className="border-b border-blue-100 px-4 pb-4 pt-5">
@@ -77,7 +108,7 @@ function MessagesPage() {
                                 onChange={(event) => setSearch(event.target.value)}
                                 placeholder="Search conversations"
                                 className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-                            />
+                                />
                         </label>
                     </header>
                     <div className="flex-1 overflow-y-auto">
@@ -85,7 +116,7 @@ function MessagesPage() {
                             <Conversation 
                             key={conversation.id}
                             {...conversation}
-                            onSelect={() => setSelectedConversationId(conversation.id)}
+                            onSelect={function(){ setSelectedConversationId(conversation.id); navigate("/messages")}}
                             selected={conversation.id === selectedConversatioId}
                             />
                         )) : (
@@ -107,6 +138,7 @@ function MessagesPage() {
                 <Conversation id="2" image="test" title="test" lastMessage="this is a message" unreadCount={1} onSelect={(conv) => console.log(conv)}/>
                 <Conversation id="3" image="test" title="test" lastMessage="this is a message" unreadCount={99} onSelect={(conv) => console.log(conv)}/> */}
             </main>
+        </div>
 
     )
     

@@ -1,15 +1,32 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
 from pydantic import EmailStr
-from sqlmodel import SQLModel, Field, Relationship
+from sqlmodel import SQLModel, Field, Relationship, Column, JSON
+from enum import Enum
+
+
 
 from app.utils.id_generator import generate_id
+
+
+
 
 
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
     from app.models.friendship import Friendship
 
+
+class TravelStyle(str, Enum):
+  PHOTOGRAPHY = "Photography"
+  ADVENTURE = "Adventure"
+  CITY_EXPLORATION = "City Exploration"
+  CHILL_AND_RELAX = "Chill & Relax"
+  HISTORY_AND_HERITAGE = "History & Heritage"
+  NATURE_AND_WILDLIFE = "Nature & Wildlife"
+  FOOD_AND_CULINARY = "Food & Culinary"
+  BEACH_GETAWAYS = "Beach Getaways"
+  WELLNESS_AND_RETREAT = "Wellness & Retreat"
 
 class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True)
@@ -73,6 +90,8 @@ class UserProfileBase(SQLModel):
     bio: str | None = Field(default=None, max_length=120)
     image_url: str | None = Field(default=None)
     country: str | None = Field(default=None)
+    travel_style: list[TravelStyle] | None = Field(default=None, sa_column=Column(JSON), max_length=3)
+
 
 
 class UserProfile(UserProfileBase, table=True):
@@ -98,6 +117,7 @@ class ProfileUpdate(SQLModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=32)
     bio: str | None = Field(default=None, max_length=120)
     country: str | None = Field(default=None, max_length=32)
+    travel_style: list[TravelStyle] | None = Field(default=None, max_length=3)
 
 
 """

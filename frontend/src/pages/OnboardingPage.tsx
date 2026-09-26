@@ -1,4 +1,5 @@
 import Button from "@/components/common/Button";
+import { COUNTRIES, TRAVEL_STYLES } from "@/lib/statics";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -14,39 +15,23 @@ import {
   Upload,
   Utensils,
   Map,
-  Check,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
 
-const countries: string[] = [
-  "Afghanistan",
-  "Albania",
-  "Algeria",
-  "Argentina",
-  "Australia",
-  "Austria",
-  "Belgium",
-  "Brazil",
-  "Canada",
-  "Chile",
-  "China",
-  "Colombia",
-  "Denmark",
-  "Egypt",
-  "Finland",
-  "France",
-  "Germany",
-  "Greece",
-  "India",
-  "Indonesia",
-  "Italy",
-  "Japan",
-  "Mexico",
-  "Morocco",
-  "Netherlands",
-  "Other",
-];
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+
+
+const iconMap = {
+  Camera,
+  Mountain,
+  Map,
+  Coffee,
+  Landmark,
+  TreePine,
+  Utensils,
+  Umbrella,
+  Flower2,
+};
 
 interface ProfileStepProps {
   onNext: () => void;
@@ -166,7 +151,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
             className="text border py-2 px-3 rounded  bg-white"
           >
             <option value="none">No selection</option>
-            {countries.map((c) => (
+            {COUNTRIES.map((c) => (
               <option value={c} key={c}>
                 {c}
               </option>
@@ -205,61 +190,48 @@ function ProfileStep({ onNext }: ProfileStepProps) {
   );
 }
 
-export const CATEGORIES = [
-  {
-    name: "Photography",
-    color: "#a855f7",
-    icon: Camera,
-  },
-  {
-    name: "Adventure",
-    color: "#ef4444",
-    icon: Mountain,
-  },
-  {
-    name: "City Exploration",
-    color: "#f59e0b",
-    icon: Map,
-  },
-  {
-    name: "Chill & Relax",
-    color: "#06b6d4",
-    icon: Coffee,
-  },
-  {
-    name: "History & Heritage",
-    color: "#8b5cf6",
-    icon: Landmark,
-  },
-  {
-    name: "Nature & Wildlife",
-    color: "#22c55e",
-    icon: TreePine,
-  },
-  {
-    name: "Food & Culinary",
-    color: "#f97316",
-    icon: Utensils,
-  },
-  {
-    name: "Beach Getaways",
-    color: "#3b82f6",
-    icon: Umbrella,
-  },
-  {
-    name: "Wellness & Retreat",
-    color: "#ec4899",
-    icon: Flower2,
-  },
-];
+
+
+
 function UserStyle({ onNext }: ProfileStepProps) {
   const [selected, setSelected] = useState<string[]>([]);
+
+  const {showToast} = useToast();
 
   const toggleSelection = (name: string) => {
     setSelected((prev) =>
       prev.includes(name) ? prev.filter((n) => n != name) : [...prev, name],
     );
   };
+
+
+  const handleSubmit = async () => {
+    
+    try{
+      const joined = selected.join(", ")
+      console.log(joined);
+
+      const form_data = new FormData()
+
+      form_data.set("travel_style", joined)
+
+      const res = await fetch("/api/users/me", {
+        method: "PATCH",
+        credentials: "include",
+        body: form_data,
+      });
+
+      const json = await res.json();
+
+      if (!json.success) {
+        throw new Error(json.message || "Could not update profile");
+      }
+      onNext();
+    }
+    catch(err){
+      showToast(err instanceof Error ? err.message : "Could not update profile", "error")
+    }
+  }
 
   return (
     <div>
@@ -269,8 +241,8 @@ function UserStyle({ onNext }: ProfileStepProps) {
       </h5>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 mt-6">
-        {CATEGORIES.map((category) => {
-          const Icon = category.icon;
+        {TRAVEL_STYLES.map((category) => {
+          const Icon = iconMap[category.icon as keyof typeof iconMap];
           const isSelected = selected.includes(category.name);
           const isDisabled = !isSelected && selected.length >= 3;
 
@@ -318,9 +290,9 @@ function UserStyle({ onNext }: ProfileStepProps) {
         </Button>
         <Button
           disabled={selected.length == 0}
-          type="submit"
+          // type="submit"
         //   disabled={loading}
-        //   onClick={async () => await handleSubmit}
+          onClick={async () => await handleSubmit()}
         >
           Finish
         
@@ -330,9 +302,9 @@ function UserStyle({ onNext }: ProfileStepProps) {
   );
 }
 
-function LaterStep() {
-  return <Navigate to={"/home"} />;
-}
+// function LaterStep() {
+//   return <Navigate to={"/home"} />;
+// }
 
 const TOTAL_STEPS = 2;
 
