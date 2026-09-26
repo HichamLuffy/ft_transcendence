@@ -219,9 +219,9 @@ export default function DesktopSideBar() {
               </div> */}
             </Link>
             <Link
-              to={"/profile"}
+              to={`/profile/${user?.user_id}`}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
-                isActiveLink("/bucket_list")
+                isActiveLink(`/profile/${user?.user_id}`)
                   ? "bg-[var(--tint)] text-foreground font-medium"
                   : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
               }`}
@@ -229,16 +229,14 @@ export default function DesktopSideBar() {
               <div className="flex items-center gap-2">
                 <User
                   className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${
-                    isActiveLink("/bucket_list")
+                    isActiveLink(`/profile/${user?.user_id}`)
                     ? "text-[var(--accent-deep)]"
                     : "text-[var(--accent-light)] transition-colors duration-200"
                   }`}
                 />
+                
                 <h5 className="text-base">Profile</h5>
               </div>
-              {/* <div className="bg-  text-destructive- rounded h-5 aspect-square flex items-center justify-center text-xs ">
-                <h6>4</h6>
-              </div> */}
             </Link>
 
             {/* {shortcuts.map(({ to, label, icon: Icon }) => {
