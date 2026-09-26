@@ -159,155 +159,233 @@ function TripPage() {
     )
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
-            <div className="lg:col-span-2 space-y-4">
-                <div className="">
-                    <div className="relative w-full h-56 bg-muted">
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 min-h-full">
 
-                        {isMember && (
-                            <div className="absolute bottom-11 right-5 flex">
-                                {visibleAvatars.map((m, index) => (
-                                    <div
-                                        key={m.user_id}
-                                        title={m.full_name}
-                                        className={`w-9 h-9 rounded-full border-2 border-white overflow-hidden bg-accent ${index > 0 ? "-ml-3" : ""}`}
-                                    >
-                                        <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
-                                    </div>
-                                ))}
-                                {extraCount > 0 && (
-                                    <div className="-ml-3 w-9 h-9 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
-                                        +{extraCount}
-                                    </div>
-                                )}
-                            </div>
-                        )}
+            {/* LEFT SIDE */}
+            <div className="lg:col-span-2 border-r space-y-4">
 
-                        <div className="absolute bottom-11 left-4 text-white">
-                            <h1 className="text-xl md:text-2xl font-bold">{trip.name}</h1>
-                            <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
-                                <MapPin size={14} />
-                                <span>Destination</span>
-                                <span className="mx-1">-</span>
-                                <Calendar size={14} />
-                                <span>{formatDateRange(trip.start_date, trip.end_date)}</span>
-                            </div>
-                            {!isMember && (
-                                <p className="text-xs text-white/70 mt-1">{memberCount} members · Public trip</p>
-                            )}
-                        </div>
+            <div className="relative w-full h-56 bg-muted">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+
+                {isMember && (
+                <div className="absolute bottom-11 right-5 flex">
+                    {visibleAvatars.map((m, index) => (
+                    <div
+                        key={m.user_id}
+                        title={m.full_name}
+                        className={`w-9 h-9 rounded-full border-2 border-white overflow-hidden bg-accent ${
+                        index > 0 ? "-ml-3" : ""
+                        }`}
+                    >
+                        <img
+                        src={m.image_url || "/default.png"}
+                        className="w-full h-full object-cover"
+                        alt={m.full_name}
+                        />
                     </div>
+                    ))}
 
-                    {/* Floating action bar — different for members vs non-members */}
-                    <div className="relative z-10 -mt-9 mx-12 rounded-2xl border bg-background shadow-2xs px-4 py-3 flex items-center gap-2">
-                        {isMember ? (
-                            <>
-                                <Button variant="primary" shape="pill" className="flex items-center gap-2 hover:scale-101 transition-transform" onClick={() => setInviteModalOpen(true)}>
-                                    <UserPlus size={16} />
-                                    <span>Invite Member</span>
-                                </Button>
-                                <Button variant="secondary" shape="pill" className="border flex items-center gap-2 hover:scale-101 transition-transform">
-                                    <MessageCircle size={16} />
-                                    <span>Open Group Chat</span>
-                                </Button>
-                                <Button variant="ghost" className="ml-auto hover:scale-110 transition-transform" onClick={() => setSettingsModalOpen(true)}>
-                                    <Settings size={18} />
-                                </Button>
-                            </>
-                        ) : (
-                            <Button
-                                variant="primary"
-                                shape="pill"
-                                className="flex items-center gap-2 hover:scale-101 transition-transform"
-                                onClick={() => navigate(`/trips/create?destination=${trip.destination_place_id}`)}
-                            >
-                                <MapPin size={16} />
-                                <span>Create trip to same destination</span>
-                            </Button>
-                        )}
+                    {extraCount > 0 && (
+                    <div className="-ml-3 w-9 h-9 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
+                        +{extraCount}
                     </div>
+                    )}
+                </div>
+                )}
+
+                <div className="absolute bottom-11 left-4 text-white">
+                <h1 className="text-xl md:text-2xl font-bold">
+                    {trip.name}
+                </h1>
+
+                <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
+                    <MapPin size={14} />
+                    <span>Destination</span>
+
+                    <span className="mx-1">-</span>
+
+                    <Calendar size={14} />
+                    <span>
+                    {formatDateRange(trip.start_date, trip.end_date)}
+                    </span>
                 </div>
 
-                <div className="rounded-md space-y-4 px-4">
-                    <TripActivities
-                        tripId={trip.id}
-                        startDate={trip.start_date}
-                        endDate={trip.end_date}
-                        canAddActivity={canAddActivity}
-                    />
+                {!isMember && (
+                    <p className="text-xs text-white/70 mt-1">
+                    {memberCount} members · Public trip
+                    </p>
+                )}
                 </div>
             </div>
 
-            <div className="md:p-5 space-y-3">
+            {/* ACTION BAR */}
+            <div className="relative z-10 -mt-9 mx-12 rounded-2xl border bg-background shadow-2xs px-4 py-3 flex items-center gap-2">
+                {isMember ? (
+                <>
+                    <Button
+                    variant="primary"
+                    shape="pill"
+                    className="flex items-center gap-2 hover:scale-101 transition-transform"
+                    onClick={() => setInviteModalOpen(true)}
+                    >
+                    <UserPlus size={16} />
+                    <span>Invite Member</span>
+                    </Button>
+
+                    <Button
+                    variant="secondary"
+                    shape="pill"
+                    className="border flex items-center gap-2 hover:scale-101 transition-transform"
+                    >
+                    <MessageCircle size={16} />
+                    <span>Open Group Chat</span>
+                    </Button>
+
+                    <Button
+                    variant="ghost"
+                    className="ml-auto hover:scale-110 transition-transform"
+                    onClick={() => setSettingsModalOpen(true)}
+                    >
+                    <Settings size={18} />
+                    </Button>
+                </>
+                ) : (
+                <Button
+                    variant="primary"
+                    shape="pill"
+                    className="flex items-center gap-2 hover:scale-101 transition-transform"
+                    onClick={() =>
+                    navigate(
+                        `/trips/create?destination=${trip.destination_place_id}`
+                    )
+                    }
+                >
+                    <MapPin size={16} />
+                    <span>Create trip to same destination</span>
+                </Button>
+                )}
+            </div>
+
+            {/* ACTIVITIES */}
+            <div className="rounded-md space-y-4 px-4">
+                <TripActivities
+                tripId={trip.id}
+                startDate={trip.start_date}
+                endDate={trip.end_date}
+                canAddActivity={canAddActivity}
+                />
+            </div>
+            </div>
+
+            {/* RIGHT SIDE */}
+            <div className="p-5 space-y-3 bg-[#f8fafc]">
                 {trip.theme_description && (
                     <div className="bg-primary/10 border border-primary/20 rounded-md p-4">
-                        <h1 className="text-xl md:text-2xl font-bold text-primary">Theme</h1>
-                        <p className="text-primary/70 text-sm">{trip.theme_description}</p>
+                        <h1 className="text-xl md:text-2xl font-bold text-primary">
+                            Theme
+                        </h1>
+
+                        <p className="text-primary/70 text-sm">
+                            {trip.theme_description}
+                        </p>
                     </div>
                 )}
-                <div className="bg rounded-md border p-4">
+
+                <div className="rounded-md border p-4 bg-white">
                     <div className="space-y-5">
-                        {creator.length > 0 && (
-                            <div>
-                                <h2 className="font-semibold text-xs text-muted-foreground mb-2">CREATOR · {creator.length}</h2>
-                                <MemberList members={creator} />
-                            </div>
-                        )}
-                        {organizers.length > 0 && (
-                            <div>
-                                <h2 className="font-semibold text-xs text-muted-foreground mb-2">ORGANIZERS · {organizers.length}</h2>
-                                <MemberList members={organizers} />
-                            </div>
-                        )}
-                        {crewMembers.length > 0 && (
-                            <div>
-                                <h2 className="font-semibold text-xs text-muted-foreground mb-2">CREW MEMBERS · {crewMembers.length}</h2>
-                                <MemberList members={crewMembers} />
-                            </div>
-                        )}
+
+                    {creator.length > 0 && (
+                        <div>
+                        <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                            CREATOR · {creator.length}
+                        </h2>
+
+                        <MemberList members={creator} />
+                        </div>
+                    )}
+
+                    {organizers.length > 0 && (
+                        <div>
+                        <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                            ORGANIZERS · {organizers.length}
+                        </h2>
+
+                        <MemberList members={organizers} />
+                        </div>
+                    )}
+
+                    {crewMembers.length > 0 && (
+                        <div>
+                        <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                            CREW MEMBERS · {crewMembers.length}
+                        </h2>
+
+                        <MemberList members={crewMembers} />
+                        </div>
+                    )}
+
                     </div>
                 </div>
             </div>
 
+            {/* MODALS */}
             {isMember && (
-                <>
-                    <InviteMemberModal
-                        open={inviteModalOpen}
-                        onClose={() => setInviteModalOpen(false)}
-                        tripId={trip.id}
-                        tripName={trip.name}
-                        tripMemberIds={members.map((m) => m.user_id)}
-                        invitedUserIds={invitations.map((inv) => inv.invitee_id)}
-                        onInvitationSent={addInvitation}
-                    />
-                    <TripSettingsModal
-                        open={settingsModalOpen}
-                        onClose={() => setSettingsModalOpen(false)}
-                        trip={trip as TripDetail & { is_public: boolean }}
-                        currentUserId={currentUser?.user_id ?? ""}
-                        currentUserRole={currentUserRole}
-                        onTripUpdated={(updatedTrip) => setTrip((c) => (c ? { ...c, ...updatedTrip } : c))}
-                        onMemberRemoved={(userId) =>
-                            setTrip((c) => (c && isMember ? { ...(c as TripDetail), members: (c as TripDetail).members.filter((m) => m.user_id !== userId) } : c))
+            <>
+                <InviteMemberModal
+                open={inviteModalOpen}
+                onClose={() => setInviteModalOpen(false)}
+                tripId={trip.id}
+                tripName={trip.name}
+                tripMemberIds={members.map((m) => m.user_id)}
+                invitedUserIds={invitations.map((inv) => inv.invitee_id)}
+                onInvitationSent={addInvitation}
+                />
+
+                <TripSettingsModal
+                open={settingsModalOpen}
+                onClose={() => setSettingsModalOpen(false)}
+                trip={trip as TripDetail & { is_public: boolean }}
+                currentUserId={currentUser?.user_id ?? ""}
+                currentUserRole={currentUserRole}
+                onTripUpdated={(updatedTrip) =>
+                    setTrip((c) => (c ? { ...c, ...updatedTrip } : c))
+                }
+                onMemberRemoved={(userId) =>
+                    setTrip((c) =>
+                    c && isMember
+                        ? {
+                            ...(c as TripDetail),
+                            members: (c as TripDetail).members.filter(
+                            (m) => m.user_id !== userId
+                            ),
                         }
-                        onMemberRoleUpdated={(updatedMember) =>
-                            setTrip((c) =>
-                                c && isMember
-                                    ? { ...(c as TripDetail), members: (c as TripDetail).members.map((m) => (m.user_id === updatedMember.user_id ? updatedMember : m)) }
-                                    : c
-                            )
+                        : c
+                    )
+                }
+                onMemberRoleUpdated={(updatedMember) =>
+                    setTrip((c) =>
+                    c && isMember
+                        ? {
+                            ...(c as TripDetail),
+                            members: (c as TripDetail).members.map((m) =>
+                            m.user_id === updatedMember.user_id
+                                ? updatedMember
+                                : m
+                            ),
                         }
-                        onTripDeleted={() => {
-                            setSettingsModalOpen(false)
-                            navigate("/home")
-                        }}
-                        onTripleave={() => {
-                            setSettingsModalOpen(false)
-                            navigate("/home")
-                        }}
-                    />
-                </>
+                        : c
+                    )
+                }
+                onTripDeleted={() => {
+                    setSettingsModalOpen(false)
+                    navigate("/home")
+                }}
+                onTripleave={() => {
+                    setSettingsModalOpen(false)
+                    navigate("/home")
+                }}
+                />
+            </>
             )}
         </div>
     )
