@@ -25,7 +25,7 @@ class PlacesBase(SQLModel):
     city: Optional[str] = None
     tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     category_scores: dict[str, int] = Field(default_factory=dict, sa_column=Column(JSON, server_default="{}"),)
-    top_category: Optional[str] = Field(default_factory=top_category)
+    top_category: Optional[str] = Field(default=None)
     
 
 class Places(PlacesBase, table=True):

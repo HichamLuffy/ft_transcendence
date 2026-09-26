@@ -7,8 +7,9 @@ from app.models.trip_invitation import TripInvitation, TripInvitationCreate, Inv
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
-from app.models.trip_activities import TripActivityCreate, TripActivity
+from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead
 from app.models.places import Places
+from app.models.user import UserProfile
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -264,7 +265,7 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
         raise ValueError("You can't remove yourself dumpass")
     member_to_remove = get_TripMember_by_id(session, trip_id, target_user_id)
     if (member_to_remove.role == TripRole.creator):
-        raise ValueError("You can't remove the trip creator")
+        raise ValueError("You can't remove the trip cget_reator")
     if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
         raise ValueError("Only the creator can remove an organizer")
 
@@ -302,8 +303,8 @@ def leave_trip(session: Session, trip_id: str, user_id: str):
 
 def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:
     member = require_permission(session, trip_id, user_id, "activity:create")
-    if (bool(activity.place_id) == bool(activity.place_name)):
-        raise ValueError("provide either place_id or place_name, not both")
+    # if activity.place_id and activity.place_name:
+    #     raise ValueError("provide either place_id or place_name, not both")
     if activity.place_id:
         place = session.get(Places, activity.place_id)
         if place is None:
@@ -322,4 +323,55 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
     session.add(new_activity)
     session.commit()
     session.refresh(new_activity)
-    return new_activity
+    user: User = session.get(User, member.user_id)
+    return TripActivityRead(
+        **new_activity.model_dump(),
+        suggested_by_full_name=user.profile.full_name,
+        suggested_by_image_url=user.profile.image_url,
+    )
+
+def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int | None = None) -> list[TripActivityRead]:
+    if not is_user_in_trip(session, trip_id, user_id):
+        raise ValueError("you are not a member of this trip")
+
+    query = (
+        select(TripActivity, UserProfile)
+        .join(
+            UserProfile,
+            UserProfile.user_id == TripActivity.suggested_by_id
+        )
+        .where(
+            TripActivity.trip_id == trip_id
+        )
+    )
+
+    if day is not None:
+        query = query.where(
+            TripActivity.day_number == day
+        )
+
+    rows = session.exec(query).all()
+
+    result = []
+
+    for activity, profile in rows:
+        result.append(
+            TripActivityRead(
+                id=activity.id,
+                trip_id=activity.trip_id,
+                day_number=activity.day_number,
+                time=activity.time,
+                title=activity.title,
+                description=activity.description,
+                category=activity.category,
+                tags=activity.tags,
+                place_id=activity.place_id,
+                place_name=activity.place_name,
+                created_at=activity.created_at,
+                suggested_by_id=activity.suggested_by_id,
+                suggested_by_full_name=profile.full_name,
+                suggested_by_image_url=profile.image_url,
+            )
+        )
+
+    return result

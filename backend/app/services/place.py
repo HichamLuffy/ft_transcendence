@@ -4,6 +4,7 @@ from app.models.places import Places
 from app.models.city import City
 from app.dependencies import sessionDeps
 from app.models.trip_activities import ActivityCategory
+from app.services.top_category import top_category
 
 class imageItem(SQLModel):
     url: Optional[str] = None
@@ -23,9 +24,12 @@ class PlacePost(SQLModel):
 
 def create_place(session: sessionDeps, input_place: PlacePost):
     images_collection = [img.model_dump() for img in input_place.images]
+    existence_test = session.exec(select(Places).where(Places.name == input_place.name)).first()
+    if existence_test:
+        raise ValueError("place already exists")
     if input_place.cover_photo_url:
         images_collection = [{"url": input_place.cover_photo_url}] + images_collection
-    city_selected = session.exec(select(City).where(City.id == input_place.city)).first()
+    city_selected = session.exec(select(City).where(City.name == input_place.city)).first()
     if not city_selected:
         raise ValueError('couldnt fill city_id')
     else:
@@ -55,4 +59,7 @@ def add_point(session, place_id, category, amount):
     scores = dict(Place.category_scores or {})
     scores[cat] = max(0, scores.get(cat) + amount)
     Place.category_scores = scores
+    Place.category = top_category(scores)
+    session.add(Place)
+    session.commit()
 

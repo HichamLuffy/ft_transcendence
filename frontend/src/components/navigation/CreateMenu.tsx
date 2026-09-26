@@ -77,7 +77,7 @@ function CreateMenu() {
         
       </div>
 
-      <a href={"/api/docs"} className='font-mono underline'>Visit docs</a>
+      <a href={"/api/docs"} target='_blank' className='font-mono underline '>Swagger UI</a>
 
       {/* Create Trip Modal */}
       <CreateTripForm
