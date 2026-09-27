@@ -28,6 +28,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                 const path = "/chat/messages?conversation_id=" + conv_id;
                 const convData = await customFetch(`chat/conversation?id=${conv_id}`)
                 const msgData = await customFetch(path);
+                const status_patch = await customFetch(`chat/messages/state?conversation_id=${conv_id}&state=read`, {method:'PATCH'})
                 setMessages(msgData.data);
                 setConv(convData.data)
                 // console.log("msg Data >>>>",  msgData.data);
@@ -49,12 +50,12 @@ function ChatArea({ conv_id }: { conv_id: string }) {
         event.preventDefault()
         const text = draft.trim()
         if (!text) return
-        const newMsg : ChatMessage = {id:"111", content: text, sender_id: user_id, created_at:"now", status:"sending" }
+        const newMsg : ChatMessage = {id:crypto.randomUUID(), content: text, sender_id: user_id, created_at:"now", status:"sending" }
         setMessages((currentMessages) => [...currentMessages, newMsg])
         setDraft("")
         try
         {
-
+            // need more improvement in UX
             const res = await customFetch("/chat/message", {
                 method:"POST",
                 headers:{
@@ -65,7 +66,16 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                     conversation_id:conv_id,
                 })
             })
-            // console.log(res)
+
+            setMessages(function(messages){
+                const newMessages = messages.map(
+                    function(msg){
+                        if (msg.id == newMsg.id)
+                            msg.status = "sending"
+                        return msg
+                })
+               return newMessages
+            })
         }
         catch
         {
@@ -79,7 +89,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
             <Button onClick={fetchMessages}>Load</Button>
             <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3">
                 <img
-                    src={conv ? conv.image : ""}
+                    src={conv ? conv.image : "test"}
                     alt=""
                     className="size-10 rounded-full object-cover"
                 />
