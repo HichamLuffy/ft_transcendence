@@ -35,7 +35,7 @@ function Message({ message }: { message: ChatMessage }) {
             >
                 <p>{message.content}</p>
                 <p className={`mt-1 ${message.sender_id === user_id ? "text-right" : "text-left"} text-[10px] opacity-70`}>
-                    {message.created_at}  {message.sender_id === user_id ? message.status : ""}
+                    {message.created_at} {message.sender_id === user_id && message.status}
                 </p>
             </div>
         </div>
