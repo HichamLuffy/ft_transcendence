@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import Modal from '@/components/common/Modal'
 import Button from '@/components/common/Button'
+import { Lock, Globe } from "lucide-react"
 
 interface CreateTripFormProps {
   open: boolean
@@ -21,7 +22,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [themeDescription, setThemeDescription] = useState('')
-
+  const [is_public, setIspublic] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -36,6 +37,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     setEndDate('')
     setThemeDescription('')
     setError('')
+    setIspublic(false)
   }
 
   const handleClose = () => {
@@ -95,6 +97,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           start_date: startDate,
           end_date: endDate,
           theme_description: themeDescription.trim() || null,
+          is_public: is_public,
         }),
       })
 
@@ -204,6 +207,69 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                 focus:border-primary
               "
             />
+          </div>
+          <div className="rounded-xl px-4 py-3">
+            <h3 className="text-xl font-semibold mb-4">
+              Visibility
+            </h3>
+
+            <div className="space-y-2">
+              {/* Public */}
+              <button
+                type="button"
+                onClick={() => setIspublic(true)}
+                className="w-full flex items-center gap-3 p-3 text-left"
+              >
+                <div
+                  className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                    is_public
+                      ? "border-[var(--accent)]"
+                      : "border-gray-300"
+                  }`}
+                >
+                  {is_public && (
+                    <div className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+                  )}
+                </div>
+
+                <div>
+                  <p className="font-medium text-gray-900">
+                    Public
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Anyone can see this trip
+                  </p>
+                </div>
+              </button>
+
+              {/* Private */}
+              <button
+                type="button"
+                onClick={() => setIspublic(false)}
+                className="w-full flex items-center gap-3 p-3 text-left"
+              >
+                <div
+                  className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                    !is_public
+                      ? "border-[var(--accent)]"
+                      : "border-gray-300"
+                  }`}
+                >
+                  {!is_public && (
+                    <div className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+                  )}
+                </div>
+
+                <div>
+                  <p className="font-medium text-gray-900">
+                    Private
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Only you and trip members can see this trip
+                  </p>
+                </div>
+              </button>
+            </div>
           </div>
         </div>
       )}
