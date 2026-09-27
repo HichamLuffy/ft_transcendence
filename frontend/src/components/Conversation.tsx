@@ -87,7 +87,7 @@ function Conversation({onSelect, id}: Conv_params)
             <h1>name: {info && info.name} </h1>
             <h1>lastMessage: {info && info.lastMessage} </h1>
             <h1>unreadCount: {info && info.unreadCount} </h1>
-            {<h1>members: {info && info.members.map((m:string)=> (<p>{m}</p>))}</h1>}
+            {<h1>members: {info && info.members.map((m:string)=> (<p key={m}>{m}</p>))}</h1>}
         </button>
     )
 
