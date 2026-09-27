@@ -1,6 +1,6 @@
 from sqlmodel import Session, select
-from sqlmodel import update
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate
+from sqlmodel import update, col, func
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
@@ -21,6 +21,7 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
     "activity:create": {TripRole.creator, TripRole.organizer},
     "activity:delete": {TripRole.creator, TripRole.organizer},
+    "trip:visibility": {TripRole.creator},
 }
 
 def require_permission(session: Session, trip_id: str, user_id: str, permission: str) -> TripMember:
@@ -242,6 +243,9 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) 
     current_trip = get_trip_by_id(session, trip_id, user_id)
 
     update_data = trip.model_dump(exclude_unset=True)
+    if "is_public" in update_data:
+        require_permission(session, trip_id, user_id, "trip:visibility")
+
     for field, value in update_data.items():
         setattr(current_trip, field, value)
 
@@ -298,6 +302,65 @@ def leave_trip(session: Session, trip_id: str, user_id: str):
     session.commit()
 
 
+## search trips
+def search_public_trips(session: Session, q: str | None, page: int, page_size: int) -> tuple[list[Trip], int]:
+    base_query = select(Trip).where(Trip.is_public == True)
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        base_query = base_query.where(col(Trip.name).ilike(pattern))
+        # add destination name matching once Places/City search exists
+    
+    count_query = select(func.count()).select_from(base_query.subquery())
+    total_count = session.exec(count_query).one()
+    offset = (page - 1) * page_size
+    trips = session.exec(base_query.offset(offset).limit(page_size)).all()
+    return trips, total_count
+
+def get_public_trip_detail(session: Session, trip_id: str) -> TripPublicRead:
+    trip = session.get(Trip, trip_id)
+    if trip is None:
+        raise ValueError("trip not found")
+    if not trip.is_public:
+        raise ValueError("This trip is private")
+
+    members = [
+        TripMemberRead(
+            user_id=m.user_id,
+            role=m.role,
+            joined_at=m.joined_at,
+            full_name=m.user.profile.full_name,
+            image_url=m.user.profile.image_url,
+        )
+        for m in trip.members
+    ]
+
+    return TripPublicRead(
+        **TripRead.model_validate(trip).model_dump(exclude={"conversation_id"}),
+        member_count=len(members),
+        members=members,
+    )
+
+def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
+    now = datetime.now(timezone.utc)
+
+    query = (
+        select(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            TripMember.user_id == user_id,
+            Trip.start_date >= now,
+        )
+        .order_by(Trip.start_date.asc())
+        .limit(1)
+    )
+
+    trip = session.exec(query).first()
+
+    if trip is None:
+        raise ValueError("no upcoming trip")
+
+    return TripRead.model_validate(trip)
+
 
 ## Activity section
 
@@ -331,7 +394,10 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
     )
 
 def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int | None = None) -> list[TripActivityRead]:
-    if not is_user_in_trip(session, trip_id, user_id):
+    trip = session.get(Trip, trip_id)
+    if trip is None:
+        raise ValueError("trip not found")
+    if not is_user_in_trip(session, trip_id, user_id) and not trip.is_public:
         raise ValueError("you are not a member of this trip")
 
     query = (
