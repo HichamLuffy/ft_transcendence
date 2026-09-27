@@ -82,12 +82,15 @@ function Conversation({onSelect, id}: Conv_params)
     }, [])
 
     return (
-        <button type="button" onClick={() => onSelect(id)}  className="group relative  w-full items-center gap-3 border-b border-blue-100/70 px-4 py-3.5 text-left transition-colors">
-            <h1>id: {info && info.id} </h1>
-            <h1>name: {info && info.name} </h1>
-            <h1>lastMessage: {info && info.lastMessage} </h1>
-            <h1>unreadCount: {info && info.unreadCount} </h1>
-            {<h1>members: {info && info.members.map((m:string)=> (<p key={m}>{m}</p>))}</h1>}
+        <button type="button" onClick={() => onSelect(id)}  className="flex  w-full items-center gap-3  px-4 py-3 text-left">
+            <img src={info && info.image}></img>
+            <div>
+            <h1>{info && info.name} </h1>
+            {/* <h1>id: {info && info.id} </h1> */}
+            <p>{info && info.lastMessage} </p>
+            {/* {<h1>members: {info && info.members.map((m:string)=> (<p key={m}>{m}</p>))}</h1>} */}
+            </div>
+            <span className="ml-auto">{info && info.unreadCount > 0 && info.unreadCount > 9 ? "+9" : info?.unreadCount }</span>
         </button>
     )
 

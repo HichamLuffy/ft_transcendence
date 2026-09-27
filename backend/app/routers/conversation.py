@@ -56,9 +56,9 @@ def delete_conversation(conversation_id: str, session: sessionDeps, user: Curren
 
 
 @router.get('/messages', response_model=APIResponse[list[MessageRead]])
-def get_messages(conversation_id:str,session:sessionDeps):
+def get_messages(conversation_id:str,session:sessionDeps, user:CurrentUser):
     try:
-        messages = crud.get_messages(conversation_id , session)
+        messages = crud.get_messages(conversation_id , session, user)
         return APIResponse(message="ok", data=messages)
     except ValueError as e:
         return APIResponse(message=str(e))
@@ -67,7 +67,7 @@ def get_messages(conversation_id:str,session:sessionDeps):
 @router.post('/message', response_model=APIResponse[MessageRead])
 def post_message(payload: MessageCreate, session:sessionDeps, user:CurrentUser):
     try:
-        msg = crud.create_message(payload, session, user)
+        msg: MessageRead = crud.create_message(payload, session, user)
         # msg2 = msg.model_validate(MessageRead)
         # print("88888888888888888888888888888888888888888888888888888", msg2)
         return APIResponse(message="Message Sent", data=msg)
@@ -82,4 +82,14 @@ def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUse
         return APIResponse(message="OK", data=res)
     except ValueError as e:
         raise HTTPException(status_code="404", detail=str(e))
+
+@router.patch("/messages/state", response_model=APIResponse[str])
+def update_message_state(conversation_id: str, state: str, session: sessionDeps, user: CurrentUser):
+    if state != "deliverd" and state != "read":
+        raise HTTPException(status_code=400, detail="Invalid Request")
+    try:
+        res = crud.update_message_state(conversation_id, state, session, user)
+        return APIResponse(message="ok", data=res)
+    except HTTPException as e:
+        raise e
 

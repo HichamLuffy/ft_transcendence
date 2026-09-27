@@ -41,4 +41,5 @@ class MessageRead(SQLModel):
     conversation_id: str
     sender_id: str
     created_at: datetime
+    status:str
     content: str
