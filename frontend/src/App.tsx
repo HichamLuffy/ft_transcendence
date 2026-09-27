@@ -42,7 +42,7 @@ function App() {
                 <Route path="/test" element={<Root />} />
                 <Route path="/trips/:id" element={<TripPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
-                <Route path="/messages/:conversation_id" element={<MessagesPage/>} />
+                <Route path="/messages/:id" element={<MessagesPage/>} />
                 <Route path="/friends" element={<Friends />} />
                 <Route path="/Trips" element={<TripsPage />} />
               </Route>

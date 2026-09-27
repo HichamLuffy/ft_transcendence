@@ -3,11 +3,12 @@ import Conversation, { type ConversationData } from "@/components/Conversation"
 import ChatArea from "@/components/ChatArea"
 import StartChatting from "@/components/StartChatting";
 import { Search, MessageCircle } from "lucide-react"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "@/components/common/Button";
 import { useNavigate, useParams } from "react-router";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
+import {type Conv_params} from "@/components/Conversation"
 
 
 // const conversations: ConversationProps[] = [{
@@ -24,47 +25,63 @@ import { useToast } from "@/providers/ToastProvider";
 //     const [conversations: list[ConversationData], updateList] = useState() 
 // }
 
-const conversations:ConversationData[] = [
-    {
-    id: "1",
-    image: "/images/alice.jpg",
-    title: "Alice",
-    lastMessage: "See you tomorrow!",
-    unreadCount: 3,
+// const conversations:ConversationData[] = [
+//     {
+//     id: "1",
+//     image: "/images/alice.jpg",
+//     title: "Alice",
+//     lastMessage: "See you tomorrow!",
+//     unreadCount: 3,
 
-  },
-  {
-    id: "2",
-    image: "/images/bob.jpg",
-    title: "Bob",
-    lastMessage: "Thanks!",
-    unreadCount: 0,
-  },
-  {
-    id: "3",
-    image: "/images/bob.jpg",
-    title: "Bob",
-    lastMessage: "hi",
-    unreadCount: 991,
-  },
-]
+//   },
+//   {
+//     id: "2",
+//     image: "/images/bob.jpg",
+//     title: "Bob",
+//     lastMessage: "Thanks!",
+//     unreadCount: 0,
+//   },
+//   {
+//     id: "3",
+//     image: "/images/bob.jpg",
+//     title: "Bob",
+//     lastMessage: "hi",
+//     unreadCount: 991,
+//   },
+// ]
+
+// type ConversationInfo = {
+//     id:string,
+//     title:string,
+//     image:string,
+//     lastMessage:string
+//     unreadCount:number
+// }
 
 
 function MessagesPage() {
     const navigate = useNavigate()
-    const { username } = useParams()
-    const {showToast} = useToast()
+    const {id} = useParams()
+    // console.log(id);
+    const [conversation_ids, setConversationIds] = useState<string[]>([]);
+
     // console.log(username);
     const [selectedConversatioId, setSelectedConversationId] = useState<string | null>(null);
     const [search, setSearch] = useState("")
-    const selectedConversation = conversations.find(
-        (conversation) => conversation.id === selectedConversatioId,
-    )
-    const filteredConversations = conversations.filter((conversation) =>
-        `${conversation.title} ${conversation.lastMessage}`
-            .toLowerCase()
-            .includes(search.toLowerCase()),
-    )
+    
+    // const filteredConversations = conversations.filter((conversation) =>
+    //     `${conversation.title} ${conversation.lastMessage}`
+    //         .toLowerCase()
+    //         .includes(search.toLowerCase()),
+    // )
+
+    useEffect(()=>{
+        async function updateConversations(){
+            const res = await customFetch('/chat/conversation_ids');
+            setConversationIds(res.data);
+        }
+        updateConversations();
+    }, [])
 
 
     // async function startChat (e: React.FormEvent<HTMLFormElement>){ // change this to a component in the feature
@@ -112,28 +129,38 @@ function MessagesPage() {
                         </label>
                     </header>
                     <div className="flex-1 overflow-y-auto">
-                        {filteredConversations.length > 0 ? filteredConversations.map((conversation) => (
-                            <Conversation 
-                            key={conversation.id}
-                            {...conversation}
-                            onSelect={function(){ setSelectedConversationId(conversation.id); navigate("/messages")}}
-                            selected={conversation.id === selectedConversatioId}
-                            />
-                        )) : (
-                            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                                No conversations found
-                            </p>
-                        )}
+                        
+                            {conversation_ids.length > 0 
+                            ? conversation_ids.map(
+                                (conv_id: string) => (
+                                    <Conversation key={conv_id} onSelect={(id)=>{navigate(`/messages/${id}`)}} id={conv_id} /> 
+                                )
+                            )
+   
+                            : 
+                            (
+                                <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                                    No conversations found
+                                </p>
+                            )}
                     </div>
                 </section>
+                {id ? 
+                    <ChatArea conv_id={id}/>
 
-                {selectedConversation ? (
+                : 
+                    <section className="hidden flex-1 items-center justify-center bg-blue-50 md:flex">
+                        <p className="text-sm text-muted-foreground">Select a conversation</p>
+                    </section>
+                }
+
+                {/* {selectedConversation ? (
                     <ChatArea conversation={selectedConversation}  />
                 ) : (
                     <section className="hidden flex-1 items-center justify-center bg-blue-50 md:flex">
                         <p className="text-sm text-muted-foreground">Select a conversation</p>
                     </section>
-                )}
+                )} */}
                 {/* <Conversation id="1" image="test" title="test" lastMessage="this is a message" unreadCount={3} onSelect={(conv) => console.log(conv)}/>
                 <Conversation id="2" image="test" title="test" lastMessage="this is a message" unreadCount={1} onSelect={(conv) => console.log(conv)}/>
                 <Conversation id="3" image="test" title="test" lastMessage="this is a message" unreadCount={99} onSelect={(conv) => console.log(conv)}/> */}
