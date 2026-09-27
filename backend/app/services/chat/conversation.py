@@ -1,4 +1,4 @@
-from app.models.chat.conversation import ConversationPairCreate, Conversation, ConversationRead, ConversationType
+from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, ConversationType
 from app.dependencies import sessionDeps
 from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate, ConversationMemberRead
 from fastapi import HTTPException
@@ -10,8 +10,6 @@ from app.models.user import User
 from sqlalchemy import func
 
 def create_pair_conversation(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
-
-
 
     conv = Conversation()
 
@@ -57,7 +55,11 @@ def create_conversation_member(payload: ConversationMemberCreate, session: sessi
 
 def create_message(payload: MessageCreate, session: sessionDeps, user: CurrentUser) :
 
-    if not is_conversation_member(payload.conversation_id,session, user):
+    conv = session.get(Conversation, payload.conversation_id)
+    if not conv:
+        raise ValueError("Conversation Not Found")
+    
+    if not is_conversation_member(payload.conversation_id, session, user):
         raise ValueError("User is not member of the conversation")
 
     msg = Message.model_validate(payload, update={"sender_id":user.id})
@@ -70,7 +72,7 @@ def create_message(payload: MessageCreate, session: sessionDeps, user: CurrentUs
         raise ValueError("Failed to register Message")
 
     create_msg_state(MessageStateCreate(message_id=msg.id), msg.conversation_id, session)
-
+    return msg
 
 
 def create_msg_state(payload: MessageStateCreate, conversation_id: str, session: sessionDeps) :
@@ -142,4 +144,72 @@ def does_conversation_exist_between_pair(otherUserId: str, user: CurrentUser, se
                             func.count(func.distinct(ConversationMember.user_id)) == 2
                         )).first()
     
-    print(">>>>>>>>>>>>>>>>>>>[", res.first(), "]<<<<<<<<<<<<<<<<<<<<<<<<<<")
+
+
+def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
+    conv = session.get(Conversation, id)
+
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation Not found")
+
+    lastMessage = session.exec(select(Message.content)
+                                            .where(Message.conversation_id == conv.id)
+                                            .order_by(Message.created_at.desc())
+                                            .limit(1)).first()
+
+
+    unreadCount = len(session.exec(select(MessageState.message_id)
+                                    .join(Message)
+                                    .where(MessageState.user_id == user.id, 
+                                            MessageState.read_at == None, 
+                                            Message.conversation_id == conv.id)
+                                    ).all())
+
+    members: list[str] = []
+
+    for member in conv.members:
+        if (member.user_id != user.id):
+            members.append(member.user_id) 
+    if conv.type == ConversationType.pair:
+        conv.name = session.get(User, members[0]).profile.full_name # what if conversation contains one memeber or no members ?
+
+    data: t_conversation = t_conversation  (id=conv.id,
+                                            name=conv.name,
+                                            type=conv.type,
+                                            image="makaynch",
+                                            lastMessage=lastMessage,
+                                            unreadCount=unreadCount,
+                                            members=members )
+    
+    return data
+
+    # conversations = session.exec(select(Conversation)
+    #                     .join(ConversationMember)
+    #                     .where(ConversationMember.user_id == user.id)
+    #                     ).all()
+    # res: list[t_conversation] = []
+
+    # for conv in conversations:
+    #     lastMessage = session.exec(select(Message.content)
+    #                                     .where(Message.conversation_id == conv.id)
+    #                                     .order_by(Message.created_at.desc())
+    #                                     .limit(1)).first()
+        
+
+    #     data: t_conversation = t_conversation  ( 
+    #                                     id=conv.id,
+    #                                     name=conv.name,
+    #                                     type=conv.type,
+    #                                     image="makaynch",
+    #                                     lastMessage=lastMessage,
+    #                                     unreadCount=unreadCount,
+    #                                     members=members )
+    #     res.append(data)
+
+    # return res
+
+
+def fetch_conversation_ids(user: CurrentUser, session: sessionDeps):
+    return session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id))
+
+        

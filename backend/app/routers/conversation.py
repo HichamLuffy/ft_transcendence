@@ -1,5 +1,5 @@
 from fastapi import HTTPException, APIRouter, Query
-from app.models.chat.conversation import Conversation, ConversationRead, ConversationPairCreate
+from app.models.chat.conversation import t_conversation, ConversationRead, ConversationPairCreate
 from app.dependencies import sessionDeps, CurrentUser
 from app.utils.api_response import APIResponse
 import app.services.chat.conversation as crud
@@ -23,14 +23,27 @@ def conversation_create(payload: ConversationPairCreate, session: sessionDeps, u
     )
 
 
-@router.get("/conversations", response_model=APIResponse[list[ConversationRead]])
-def get_conversations(session: sessionDeps):
-    conversations = session.exec(select(Conversation)).all()
-    conversation_reads = [
-        ConversationRead.model_validate(conv)
-        for conv in conversations
-    ]
-    return APIResponse(data=conversation_reads, message="ok")
+
+@router.get("/conversation", response_model=APIResponse[t_conversation])
+def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
+
+    try:
+        conversation = crud.get_conversation(id, session, user)
+        return APIResponse(data=conversation, message="ok")
+    except ValueError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    # print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>", conversations, "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+    # conv = session.exec(select())
+    # conversation_reads = [
+    #     ConversationRead.model_validate(conv)
+    #     for conv in conversations
+    # ]
+
+@router.get("/conversation_ids", response_model=APIResponse[list[str]])
+def get_conversation_ids(user: CurrentUser, session: sessionDeps):
+    return APIResponse(data=crud.fetch_conversation_ids(user, session), message="ok")
+
+
 
 
 @router.delete('/conversation', response_model=APIResponse)
@@ -55,9 +68,11 @@ def get_messages(conversation_id:str,session:sessionDeps):
 def post_message(payload: MessageCreate, session:sessionDeps, user:CurrentUser):
     try:
         msg = crud.create_message(payload, session, user)
+        # msg2 = msg.model_validate(MessageRead)
+        # print("88888888888888888888888888888888888888888888888888888", msg2)
         return APIResponse(message="Message Sent", data=msg)
     except ValueError as e:
-        return HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e))
     
 
 @router.get('/conversation/check', response_model=APIResponse)
@@ -66,5 +81,5 @@ def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUse
         res = crud.does_conversation_exist_between_pair(user_id, user, session)
         return APIResponse(message="OK", data=res)
     except ValueError as e:
-        return HTTPException(status_code="500", detail=str(e))
-    return APIResponse(message="OK", data="None")
+        raise HTTPException(status_code="404", detail=str(e))
+
