@@ -20,7 +20,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
 
-    console.log(conv_id)
+    // console.log(conv_id)
 
      async function fetchMessages() {
             try
@@ -30,8 +30,8 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                 const msgData = await customFetch(path);
                 setMessages(msgData.data);
                 setConv(convData.data)
-                console.log("msg Data >>>>",  msgData.data);
-                console.log("conv Data >>>>",  convData.data);
+                // console.log("msg Data >>>>",  msgData.data);
+                // console.log("conv Data >>>>",  convData.data);
             }
             catch{
 
@@ -65,7 +65,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                     conversation_id:conv_id,
                 })
             })
-            console.log(res)
+            // console.log(res)
         }
         catch
         {
