@@ -1,4 +1,6 @@
 
+import { useAuth } from "@/providers/AuthProvider"
+
 export const MessageStatus = {
     Sending: "Sending",
     Sent: "sent",
@@ -9,31 +11,31 @@ export const MessageStatus = {
 
 export type ChatMessage = {
     id: string,
-    text: string,
-    sender: "me" | "them",
-    time: string,
+    content: string,
+    sender_id: string,
+    created_at: string,
     status: string
 }
 
 function Message({ message }: { message: ChatMessage }) {
-
+    const user_id = useAuth().user?.user_id
     return (
         <div
             key={message.id}
-            className={`flex ${message.sender === "me" ? "justify-end" : "justify-start"}`}
+            className={`flex ${message.sender_id === user_id ? "justify-end" : "justify-start"}`}
         >
             <div>
                 {/* dropdown */}
             </div>
             <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm shadow-sm ${message.sender === "me"
+                className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm shadow-sm ${message.sender_id === user_id
                     ? "rounded-br-sm bg-primary text-primary-foreground"
                     : "rounded-bl-sm bg-white text-foreground"
                     }`}
             >
-                <p>{message.text}</p>
-                <p className={`mt-1 ${message.sender === "me" ? "text-right" : "text-left"} text-[10px] opacity-70`}>
-                    {message.time}  {message.sender === "me" ? message.status : ""}
+                <p>{message.content}</p>
+                <p className={`mt-1 ${message.sender_id === user_id ? "text-right" : "text-left"} text-[10px] opacity-70`}>
+                    {message.created_at}  {message.sender_id === user_id ? message.status : ""}
                 </p>
             </div>
         </div>
