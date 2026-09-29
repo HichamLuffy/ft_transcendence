@@ -7,7 +7,7 @@ from app.models.trip_invitation import TripInvitation, TripInvitationCreate, Inv
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
-from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead
+from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead, TripActivityUpdate
 from app.models.places import Places
 from app.models.user import UserProfile
 
@@ -21,6 +21,7 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
     "activity:create": {TripRole.creator, TripRole.organizer},
     "activity:delete": {TripRole.creator, TripRole.organizer},
+    "activity:edit": {TripRole.creator, TripRole.organizer},
     "trip:visibility": {TripRole.creator},
 }
 
@@ -441,3 +442,43 @@ def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int |
         )
 
     return result
+
+def get_activity_by_id(session: Session, trip_id: str, activitie_id: str) -> TripActivity:
+    query = select(TripActivity).where(
+        TripActivity.trip_id == trip_id,
+        TripActivity.id == activitie_id
+    )
+    activitie = session.exec(query).first()
+    if activitie is None:
+        raise ValueError("activity not found")
+    return activitie
+
+def delete_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str):
+    require_permission(session, trip_id, user_id, "activity:delete")
+    activity: TripActivity = get_activity_by_id(session, trip_id, activity_id)
+    session.delete(activity)
+    session.commit()
+
+def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str, activity: TripActivityUpdate) -> TripActivity:
+    require_permission(session, trip_id, user_id, "activity:edit")
+    current_activity = get_activity_by_id(session, trip_id, activity_id)
+
+    update_data = activity.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(current_activity, field, value)
+
+    if current_activity.place_id:
+        place = session.get(Places, current_activity.place_id)
+        if place is None:
+            raise ValueError("place not found")
+        trip = session.get(Trip, trip_id)
+        if trip is None:
+            raise ValueError("trip not found")
+        if place.city_id and place.city_id != trip.destination_place_id:
+            raise ValueError("place is not in this trip's destination city")
+
+    session.add(current_activity)
+    session.commit()
+    session.refresh(current_activity)
+    return current_activity
+    
