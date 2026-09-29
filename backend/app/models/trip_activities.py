@@ -72,3 +72,12 @@ class TripActivityRead(SQLModel):
     suggested_by_id: str
     suggested_by_full_name: str
     suggested_by_image_url: str | None
+
+class TripActivityUpdate(SQLModel):
+    time: time | None
+    title: str | None
+    description: str | None
+    category: str | None
+    tags: list[str] | None
+    place_id: str | None
+    place_name: str| None
