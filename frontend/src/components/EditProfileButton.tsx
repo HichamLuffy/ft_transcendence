@@ -132,13 +132,13 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
             </Button>
             <Modal open={open} onClose={() => setOpen(false)} title='Edit profile'>
                 
-                <div className=''>
-                    <div>
+                <div className='space-y-4'>
+                    <div className="border-b-4 pb-2">
                         <h2 className='font-bold text-secondary-foreground text-lg uppercase'>Basic informations</h2>
-                        <form className='p-2 space-y-2 border-l' onSubmit={handleSubmit}>
+                        <form className='p-2 space-y-2 border-' onSubmit={handleSubmit}>
                             <div className='flex gap-2'>
                                 <div className='w-22 h-22 overflow-hidden rounded'>
-                                    <img src={imagePreview || profile.image_url || "/default.png"} alt="" className='w-full h-full object-cover' />
+                                    <img src={imagePreview || profile.image_url || "/default.png"} alt="" className='w-full h-full object-cover' referrerPolicy="no-referrer" />
                                 </div>
                                 <div className='flex flex-col justify-center gap-2'>
                                     <label htmlFor="upload-image" className='block bg-primary cursor-pointer text-primary-foreground text-center rounded-sm p-1 text-sm font-bold'><Upload /></label>
@@ -189,6 +189,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                                     About
                                 </label>
                                 <input
+                                    required
                                     type="text"
                                     defaultValue={profile.bio || ""}
                                     className='w-full p-1 rounded-sm bg-secondary/25 block focus:outline h-10 border border-secondary/30 font-light'
@@ -199,7 +200,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                             </div>
 
                             <div className='flex-1 flex flex-col'>
-                                <label htmlFor="email" className='block text-sm text-muted-foreground flex items-center gap-1'>
+                                <label htmlFor="email" className=' text-sm text-muted-foreground flex items-center gap-1'>
                                     <span className='block'>Email</span><Lock className='' size={12} />
                                 </label>
                                 <input
@@ -217,11 +218,16 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                         </form>
                     </div>
 
-                    <div className='w-fll h-1 bg-muted/80 my-2'></div>
+                    {/* <div className='w-fll h-1 bg-muted/80 my-2'></div> */}
 
-                    <div hidden={user?.is_google_user}>
+                    <div >
                         <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'> Change password</h2>
-                        <div className="p-2 border-l space-y-2">
+
+                        <div hidden={!user?.is_google_user} className="text-amber-900 bg-amber-900/5 p-2 rounded-xs text-sm font-light">
+                            This account uses Google for authentication, so its password cannot be changed.
+                        </div>
+
+                        <div className="p-2  space-y-2" hidden={user?.is_google_user}>
                             <div className='flex-1 flex flex-col'>
                                 <label htmlFor="old-password" className='block text-sm text-muted-foreground'>
                                     Current password
