@@ -1,6 +1,6 @@
 from sqlmodel import Session, select
 from sqlmodel import update, col, func
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead, TripPublicListRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
@@ -109,6 +109,27 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
         for m in trip.members
     ]
     return TripDetail(**TripRead.model_validate(trip).model_dump(), members=members)
+
+def get_trips(session: Session) -> list[TripPublicListRead]:
+    trips = session.exec(
+        select(Trip)
+        .where(Trip.is_public == True)
+        .order_by(Trip.start_date.asc())
+    ).all()
+
+    return [
+        TripPublicListRead(
+            id=trip.id,
+            name=trip.name,
+            start_date=trip.start_date,
+            end_date=trip.end_date,
+            theme_description=trip.theme_description,
+            destination_place_id=trip.destination_place_id,
+            created_at=trip.created_at,
+            member_count=len(trip.members),
+        )
+        for trip in trips
+    ]
 
 
 def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
