@@ -208,12 +208,12 @@ function ProfilePage() {
         <div className=" overflow-hidden">
           <div
             className="w-full h-48 md:h-64 relative bg-muted "
-            // style={{
-            //   backgroundImage: "url('https://loveincstatic.blob.core.windows.net/loveexploring/2020/Marrakech-full-guide/1Jemaa-el-Fna.jpg')",
-            //   backgroundSize: 'cover',
-            //   backgroundPosition: 'center',
-            //   backgroundRepeat: 'no-repeat',
-            // }}
+            style={{
+              backgroundImage: "url('https://cdn.intra.42.fr/coalition/cover/73/BiosBG.jpg')",
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }}
           >
             <div className="w-28 h-28 md:w-36 md:h-36 overflow-hidden rounded-full border-4 border-background absolute -bottom-14 left-4 md:left-6  bg-background">
               <img
@@ -280,7 +280,7 @@ function ProfilePage() {
             </div>
           </div>
 
-          <div className="p-1 md:p-4">
+          <div className="p-1 md:p-4" hidden={data.profile.travel_style?.length === 0}>
             <h6 className="font-bold text-muted-foreground text-sm">Travel style</h6>
             <div className="flex gap-1 mt-2">
               {data.profile.travel_style?.map((style) => (

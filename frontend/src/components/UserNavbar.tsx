@@ -23,6 +23,7 @@ function UserNavbar() {
                 <Link to={`/profile/${user?.user_id}`}>
                 <img
                     src={user?.image_url || "/default.png"}
+                    referrerPolicy="no-referrer"
                     alt={user?.full_name ? `${user.full_name}'s avatar` : "User avatar"}
                     className='w-full h-full object-cover'
                 />

@@ -51,12 +51,13 @@ def login(session: sessionDeps,
     
     
 
-    
+class GoogleAuthRes(SQLModel):
+    is_new_user: bool    
 
-@router.post("/google", response_model=APIResponse[None])
+@router.post("/google", response_model=APIResponse[GoogleAuthRes])
 def google_auth(session: sessionDeps, response: Response,  credential: Annotated[str, Body(embed=True)]):
     try:
-        user = crud.login_with_google(session, credential)
+        user, is_new_user = crud.login_with_google(session, credential)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     
@@ -74,7 +75,7 @@ def google_auth(session: sessionDeps, response: Response,  credential: Annotated
         max_age=access_token_expires.seconds,
         path="/"
     )
-    return APIResponse(message="google login is successfull")
+    return APIResponse(message="google login is successfull", data=GoogleAuthRes(is_new_user=is_new_user))
     
 
 

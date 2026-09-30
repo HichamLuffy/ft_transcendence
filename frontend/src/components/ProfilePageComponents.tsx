@@ -43,6 +43,7 @@ export function IncomingRequests() {
               <img
                 src={request.image_url || "/default.png"}
                 alt={request.full_name}
+                
                 referrerPolicy="no-referrer"
                 className="w-8 h-8 rounded-full"
               />

@@ -1,14 +1,17 @@
 import { useMobile } from '@/hooks/useMobile'
-import { MapPin } from 'lucide-react'
-import { Outlet } from 'react-router'
+import { Navigate, Outlet } from 'react-router'
 import DesktopSideBar from './DesktopSideBar'
 import MobileSideBar from './MobileSideBar'
-import UserNavbar from './UserNavbar'
-import DesktopNavLinks from './navigation/DesktopNavLinks'
-import CreateMenu from './navigation/CreateMenu'
+import { useEffect } from 'react'
 
 function AppLayout() {
   const isMobile = useMobile()
+
+
+ if (localStorage.getItem("need_onboarding") === "true") {
+      return <Navigate to={"/onboarding"} />
+    }
+
   return (
     <main className="bg-white flex h-screen max-w-[1500px] mx-auto overflow-hidden ">
 
