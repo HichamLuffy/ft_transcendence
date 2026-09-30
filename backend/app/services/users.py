@@ -295,6 +295,7 @@ def login_with_google(session: Session, credential: str):
     picture = id_info.get("picture", "")
     google_id= id_info.get("sub")
 
+    is_new_user = False
     user = get_user_by_email(session, email)
 
     if  user is None:
@@ -306,11 +307,13 @@ def login_with_google(session: Session, credential: str):
         session.add(user)
         session.commit()
         session.refresh(user)
+
+        is_new_user = True
     else:
         if user.google_id is None:
             raise ValueError("This email is linked to a password")
 
-    return user
+    return user, is_new_user
 
     
 
