@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
@@ -29,6 +29,17 @@ def get_user_trips(session: sessionDeps, user: CurrentUser):
     return APIResponse(
         data=[TripRead.model_validate(trip) for trip in trips],
         message="list of trips"
+    )
+
+@router.get("/tripslist", response_model=APIResponse[list[TripPublicListRead]])
+def get_trips(session: sessionDeps):
+    try:
+        trips = crud.get_trips(session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=trips,
+        message="trip list"
     )
 
 

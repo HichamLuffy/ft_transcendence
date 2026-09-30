@@ -1,26 +1,34 @@
 import { useAuth } from "@/providers/AuthProvider";
 import TripCard, { type Trip } from "@/components/trips/TripCard";
-import { useState } from "react";
+import { act, useState } from "react";
 import { useEffect } from "react";
 import { customFetch } from "@/lib/utils";
 import Loading from "@/components/Loading";
 import { Search } from 'lucide-react'
 import { useNavigate } from "react-router";
+import Tabs from "@/components/common/Tabs";
+import { useToast } from "@/providers/ToastProvider";
 
 function Home() {
   const { user } = useAuth();
-  const [upcomingTrip, setUpcomingTrip] = useState<Trip | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('')
 
+  const [upcomingTrip, setUpcomingTrip] = useState<Trip | null>(null);
+  const [trips, setTrips] = useState<Trip[]>([])
+
+  const [loading, setLoading] = useState(true);
+  const [tripsLoading, setTripsLoading] = useState(true);
+
+  const [search, setSearch] = useState('')
+  const [tab, setTab] = useState<"trips" | "places">("places")
   
+  const { showToast } = useToast()
+
   useEffect(() => {
     const fetchupcomingTrip = async () => {
       try {
         setLoading(true)
         const res = await customFetch("/trips/upcoming")
         setUpcomingTrip(res.data)
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) { /* empty */ } finally {
         setLoading(false)
       }
@@ -28,6 +36,23 @@ function Home() {
     fetchupcomingTrip()
   }, [user])
 
+  useEffect(() => {
+    if (tab != "trips") return;
+    const fetchTrips = async () => {
+      try {
+        setTripsLoading(true);
+        const res = await customFetch("/trips/tripslist");
+        setTrips(res.data || []);
+      } catch (err) {
+        showToast("failt to fetch trips", "error");
+        setTrips([])
+
+      } finally {
+        setTripsLoading(false)
+      }
+    };
+    fetchTrips();
+  }, [tab]);
 
 
 
@@ -40,8 +65,75 @@ function Home() {
 
         {/* LEFT SIDE */}
         <div className="lg:col-span-2 border-r space-y-4">
-          left side
+          <div className="flex border-b">
+            {[
+              { value: "places", label: "Places" },
+              { value: "trips", label: "Trips" },
+            ].map((item) => (
+              <button
+                key={item.value}
+                onClick={() => setTab(item.value as "trips" | "places")}
+                className={`
+                  relative flex-1 py-4 text-sm font-medium
+                  transition-colors
+                  ${
+                    tab === item.value
+                      ? "text-black hover:bg-gray-50 hover:text-gray-900"
+                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                  }
+                `}
+              >
+                {item.label}
+
+                {tab === item.value && (
+                  <span
+                    className="
+                      absolute bottom-0 left-1/2
+                      h-1 w-16
+                      -translate-x-1/2
+                      rounded-full
+                      bg-[var(--accent-deep)]
+                    "
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+            {/* tab content */}
+            <div className="p-5">
+
+          {tab === "places" && (
+            <div className="text-center py-10 text-muted-foreground">
+              Places coming soon...
+            </div>
+            )}
+
+            {tab === "trips" && (
+              <>
+                {tripsLoading ? (
+                  <Loading
+                    className="h-40"
+                    message="Loading trips"
+                  />
+                ) : trips.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground">
+                    No public trips found.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {trips.map((trip) => (
+                      <TripCard
+                        key={trip.id}
+                        trip={trip}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
         </div>
+      </div>
 
         {/* RIGHT SIDE */}
         <div className="p-5 space-y-3 bg-[#f8fafc]">
