@@ -1,13 +1,13 @@
 from sqlmodel import Session, select
 from sqlmodel import update, col, func
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead, TripPublicListRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
 import datetime
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
-from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead
+from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead, TripActivityUpdate
 from app.models.places import Places
 from app.models.user import UserProfile
 
@@ -21,6 +21,7 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
     "activity:create": {TripRole.creator, TripRole.organizer},
     "activity:delete": {TripRole.creator, TripRole.organizer},
+    "activity:edit": {TripRole.creator, TripRole.organizer},
     "trip:visibility": {TripRole.creator},
 }
 
@@ -108,6 +109,27 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
         for m in trip.members
     ]
     return TripDetail(**TripRead.model_validate(trip).model_dump(), members=members)
+
+def get_trips(session: Session) -> list[TripPublicListRead]:
+    trips = session.exec(
+        select(Trip)
+        .where(Trip.is_public == True)
+        .order_by(Trip.start_date.asc())
+    ).all()
+
+    return [
+        TripPublicListRead(
+            id=trip.id,
+            name=trip.name,
+            start_date=trip.start_date,
+            end_date=trip.end_date,
+            theme_description=trip.theme_description,
+            destination_place_id=trip.destination_place_id,
+            created_at=trip.created_at,
+            member_count=len(trip.members),
+        )
+        for trip in trips
+    ]
 
 
 def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
@@ -441,3 +463,43 @@ def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int |
         )
 
     return result
+
+def get_activity_by_id(session: Session, trip_id: str, activitie_id: str) -> TripActivity:
+    query = select(TripActivity).where(
+        TripActivity.trip_id == trip_id,
+        TripActivity.id == activitie_id
+    )
+    activitie = session.exec(query).first()
+    if activitie is None:
+        raise ValueError("activity not found")
+    return activitie
+
+def delete_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str):
+    require_permission(session, trip_id, user_id, "activity:delete")
+    activity: TripActivity = get_activity_by_id(session, trip_id, activity_id)
+    session.delete(activity)
+    session.commit()
+
+def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str, activity: TripActivityUpdate) -> TripActivity:
+    require_permission(session, trip_id, user_id, "activity:edit")
+    current_activity = get_activity_by_id(session, trip_id, activity_id)
+
+    update_data = activity.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(current_activity, field, value)
+
+    if current_activity.place_id:
+        place = session.get(Places, current_activity.place_id)
+        if place is None:
+            raise ValueError("place not found")
+        trip = session.get(Trip, trip_id)
+        if trip is None:
+            raise ValueError("trip not found")
+        if place.city_id and place.city_id != trip.destination_place_id:
+            raise ValueError("place is not in this trip's destination city")
+
+    session.add(current_activity)
+    session.commit()
+    session.refresh(current_activity)
+    return current_activity
+    

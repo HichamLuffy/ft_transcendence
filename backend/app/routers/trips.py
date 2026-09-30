@@ -1,11 +1,11 @@
 from fastapi import APIRouter, HTTPException
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
 from app.models.trip_member import TripRoleUpdate, TripRole
-from app.models.trip_activities import TripActivityRead, TripActivityCreate
+from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -29,6 +29,17 @@ def get_user_trips(session: sessionDeps, user: CurrentUser):
     return APIResponse(
         data=[TripRead.model_validate(trip) for trip in trips],
         message="list of trips"
+    )
+
+@router.get("/tripslist", response_model=APIResponse[list[TripPublicListRead]])
+def get_trips(session: sessionDeps):
+    try:
+        trips = crud.get_trips(session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=trips,
+        message="trip list"
     )
 
 
@@ -144,7 +155,7 @@ def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: 
         updated_trip = crud.update_trip(session, trip_id, user.id, payload)
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
-    return APIResponse(data=TripRead.model_validate(updated_trip), message="invitation declined")
+    return APIResponse(data=TripRead.model_validate(updated_trip), message="Trip updated")
 
 @router.delete("/{trip_id}", response_model=APIResponse[None])
 def delete_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
@@ -178,3 +189,20 @@ def leave_trip(session: sessionDeps, trip_id: str, user:CurrentUser):
     except ValueError as e:
         raise HTTPException(status_code="403", detail=str(e))
     return APIResponse(data=None, message="you just leave the trip")
+
+
+@router.delete("/{trip_id}/activity/{activity_id}/delete", response_model=APIResponse[None])
+def delete_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, activity_id: str):
+    try:
+        crud.delete_trip_activity(session, user.id, trip_id, activity_id)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=None, message="Activity deleted")
+
+@router.patch("/{trip_id}/activity/{activity_id}", response_model=APIResponse[TripActivityRead])
+def update_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, activity_id: str, payload: TripActivityUpdate):
+    try:
+        updated_activity = crud.update_trip_activity(session, user.id, trip_id, activity_id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=TripActivityRead.model_validate(updated_activity), message="activity updated")
