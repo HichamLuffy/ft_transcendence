@@ -1,33 +1,35 @@
-import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
 import { useAuth } from "@/providers/AuthProvider";
 import TripCard, { type Trip } from "@/components/trips/TripCard";
 import { useState } from "react";
 import { useEffect } from "react";
 import { customFetch } from "@/lib/utils";
-import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
-import MiniSearchFunctionality from "@/components/friends/MiniSearchFunctionality";
-import { Search, UserPlus } from 'lucide-react'
+import { Search } from 'lucide-react'
+import { useNavigate } from "react-router";
 
 function Home() {
   const { user } = useAuth();
   const [upcomingTrip, setUpcomingTrip] = useState<Trip | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('')
+
+  
   useEffect(() => {
     const fetchupcomingTrip = async () => {
       try {
         setLoading(true)
         const res = await customFetch("/trips/upcoming")
         setUpcomingTrip(res.data)
-      } catch (err) {
-        
-      } finally {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      } catch (err) { /* empty */ } finally {
         setLoading(false)
       }
     }
     fetchupcomingTrip()
   }, [user])
+
+
+
 
   if (loading) {
     return <Loading className="h-40" message="Loading upcoming trip" />
