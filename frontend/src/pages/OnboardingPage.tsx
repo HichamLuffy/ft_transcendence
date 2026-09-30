@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 
 
 const iconMap = {
@@ -284,10 +284,10 @@ function UserStyle({ onNext }: ProfileStepProps) {
         })}
       </div>
 
-       <div className="flex justify-between w-full mt-6">
-        <Button variant={"ghost"} type="button" onClick={onNext}>
+       <div className="flex justify-end w-full mt-6">
+        {/* <Button variant={"ghost"} type="button" onClick={onNext}>
           Skip
-        </Button>
+        </Button> */}
         <Button
           disabled={selected.length == 0}
           // type="submit"
@@ -315,10 +315,15 @@ function OnboardingPage() {
   useEffect(()=>
     {
       if (step > 2) {
+        localStorage.removeItem("need_onboarding");
         naviagte("/home", {replace: true})
       }
 
   }, [step])
+
+  if (!localStorage.getItem("need_onboarding")){
+    return <Navigate to={"/home"}/>
+  }
 
   return (
     <main className="h-screen flex items-center justify-center p-1 relative overflow-hidden">
