@@ -72,3 +72,13 @@ class TripActivityRead(SQLModel):
     suggested_by_id: str
     suggested_by_full_name: str
     suggested_by_image_url: str | None
+
+class TripActivityUpdate(SQLModel):
+    day_number: Optional[int] = None
+    time_update: Optional[time] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    tags: Optional[list[str]] = None
+    place_id: Optional[str] = None
+    place_name: Optional[str] = None
