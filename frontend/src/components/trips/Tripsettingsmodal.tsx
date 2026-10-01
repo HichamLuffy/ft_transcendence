@@ -6,6 +6,9 @@ import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
 import { Lock, Globe } from "lucide-react"
+import ActivityCard from "./activities/activvityCard";
+import { tripDayCount, dayDateLabel, type TripActivity } from "./activities/types"
+import ActivitiesSettings from "./activities/activitysettings";
 
 export type TripRole = "creator" | "organizer" | "member"
 
@@ -40,7 +43,7 @@ interface TripSettingsModalProps {
     onTripleave: () => void
 }
 
-type Section = "overview" | "members" | "danger"
+type Section = "overview" | "members" | "activities" | "danger"
 
 function canRemove(actingRole: TripRole, targetRole: TripRole): boolean {
     if (targetRole === "creator") return false
@@ -74,6 +77,9 @@ function TripSettingsModal ({
     // member section state
     const [removingId, setRemovingId] = useState<string | null>(null)
     const [changingRoleId, setChangingRoleId] = useState<string | null>(null)
+
+    // activities section state
+
 
     // danger zone state
     const [deleteConfirmText, setDeleteConfirmText] = useState("")
@@ -211,6 +217,14 @@ function TripSettingsModal ({
                         }`}
                     >
                         Members
+                    </button>
+                    <button
+                        onClick={() => setSection("activities")}
+                        className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                            section === "activities" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
+                        }`}
+                    >
+                        Activities
                     </button>
                     {(isCreator || canLeave) && (
                         <>
@@ -392,7 +406,14 @@ function TripSettingsModal ({
                             </div>
                         </div>
                     )}
- 
+                    {section === "activities" && (
+                        <ActivitiesSettings 
+                            tripId={trip.id}
+                            startDate={trip.start_date}
+                            endDate={trip.end_date}
+                            canEdit={canEdit}
+                            />
+                    )}
                     {section === "danger" && (
                         <div className="space-y-4 max-w-md">
                             <h3 className="text-sm font-semibold text-red-600 uppercase tracking-wide">

@@ -17,7 +17,7 @@ interface AuthContextType {
     user: User | null,
     loading: boolean,
     login: (email: string, password: string) => Promise<void>;
-    google_login: (credential: string) => Promise<void>;
+    google_login: (credential: string) => Promise<boolean>;
     register: (full_name: string, email: string, password: string) => Promise<void>;
     logout: () => Promise<void>
 }
@@ -84,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     const google_login = async (credential: string) => {
-        await customFetch("/auth/google", {
+        const r = await customFetch("/auth/google", {
             method: 'POST',
             headers: {
                 "Content-Type": "application/json"
@@ -92,7 +92,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             body: JSON.stringify({ credential: credential })
         })
 
+        console.log("log from ayoub ", r);
+        
+
         await fetchCurrUser()
+        return r?.data?.is_new_user || false;
 
     }
 
@@ -102,6 +106,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (window.google) {
             window.google.accounts.id.disableAutoSelect();
         }
+
+        localStorage.clear()
     }
 
 

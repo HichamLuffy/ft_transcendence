@@ -23,10 +23,15 @@ export function GoogleAuthButton() {
   const location = useLocation()
   const from = (location.state as { from?: Location })?.from?.pathname || "/home"
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const handleCredentialResponse = async (response: GoogleCredentialResponse) => {
     if (!response.credential) return;
     try{
-      await google_login(response.credential)
+      const new_user = await google_login(response.credential)
+
+      if (new_user){
+        localStorage.setItem("need_onboarding", "true")
+      }
 
       navigate(from, {replace: true})
     }
