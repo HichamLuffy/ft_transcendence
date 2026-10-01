@@ -340,6 +340,28 @@ def get_public_trip_detail(session: Session, trip_id: str) -> TripPublicRead:
         members=members,
     )
 
+def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
+    now = datetime.now(timezone.utc)
+
+    query = (
+        select(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            TripMember.user_id == user_id,
+            Trip.start_date >= now,
+        )
+        .order_by(Trip.start_date.asc())
+        .limit(1)
+    )
+
+    trip = session.exec(query).first()
+
+    if trip is None:
+        raise ValueError("no upcoming trip")
+
+    return TripRead.model_validate(trip)
+
+
 ## Activity section
 
 def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:

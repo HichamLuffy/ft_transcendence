@@ -28,10 +28,11 @@ function TripCard({ trip }: TripCardProps) {
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className="group block bg rounded-2xl border overflow-hidden
+      className="group block bg-white rounded-2xl border overflow-hidden
                  hover:border-primary/40 transition-colors"
     >
       <div className="relative w-full h-40 bg-muted">
+        <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186" alt="Japan" className="w-full h-full object-cover" />
         <span
           className={`absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-semibold text-white ${
             upcoming ? "bg-blue-600" : "bg-gray-500/80"

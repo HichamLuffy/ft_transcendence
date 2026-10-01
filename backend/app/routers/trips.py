@@ -69,6 +69,18 @@ def search_trips(session: sessionDeps, user: CurrentUser, q: str | None = None, 
     trips, total = crud.search_public_trips(session, q, page, page_size)
     return APIResponse(data=[TripRead.model_validate(t) for t in trips], message="public trips")
 
+@router.get("/upcoming", response_model=APIResponse[TripRead])
+def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
+    try:
+        upcoming_trip = crud.get_upcoming_trip(session, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(
+        data=upcoming_trip,
+        message="upcoming trip"
+    )
+
+
 @router.get("/{trip_id}/public", response_model=APIResponse[TripPublicRead])
 def get_public_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
     try:
