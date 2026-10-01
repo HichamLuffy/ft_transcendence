@@ -8,7 +8,7 @@ import ButtonAreYouSure from "../common/ButtonAreYouSure";
 import { Lock, Globe } from "lucide-react"
 import ActivityCard from "./activities/activvityCard";
 import { tripDayCount, dayDateLabel, type TripActivity } from "./activities/types"
-
+import ActivitiesSettings from "./activities/activitysettings";
 
 export type TripRole = "creator" | "organizer" | "member"
 
@@ -407,7 +407,12 @@ function TripSettingsModal ({
                         </div>
                     )}
                     {section === "activities" && (
-                        <div>hello activitie</div>
+                        <ActivitiesSettings 
+                            tripId={trip.id}
+                            startDate={trip.start_date}
+                            endDate={trip.end_date}
+                            canEdit={canEdit}
+                            />
                     )}
                     {section === "danger" && (
                         <div className="space-y-4 max-w-md">
