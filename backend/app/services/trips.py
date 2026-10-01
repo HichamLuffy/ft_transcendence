@@ -480,7 +480,7 @@ def delete_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     session.delete(activity)
     session.commit()
 
-def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str, activity: TripActivityUpdate) -> TripActivity:
+def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str, activity: TripActivityUpdate) -> TripActivityRead:
     require_permission(session, trip_id, user_id, "activity:edit")
     current_activity = get_activity_by_id(session, trip_id, activity_id)
 
@@ -501,5 +501,10 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     session.add(current_activity)
     session.commit()
     session.refresh(current_activity)
-    return current_activity
-    
+
+    user: User = session.get(User, current_activity.suggested_by_id)
+    return TripActivityRead(
+        **current_activity.model_dump(),
+        suggested_by_full_name=user.profile.full_name,
+        suggested_by_image_url=user.profile.image_url,
+    )
