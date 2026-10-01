@@ -1,81 +1,101 @@
-import { Send } from "lucide-react"
+import { Currency, Send } from "lucide-react"
 import { useState, useEffect } from "react"
 import type { FormEvent } from "react"
-import type { ConversationData } from "@/components/Conversation"
+import type { ConversationInfo } from "@/components/Conversation"
 import Message, {type ChatMessage} from "@/components/messge"
 import { useParams, useNavigate } from "react-router"
 import { useToast } from "@/providers/ToastProvider"
-
-
-const initialMessages: Record<string, ChatMessage[]> = {
-    "1": [
-        { id: "1", text: "Hey! Are we still meeting tomorrow?", sender: "them", time: "10:24", status: "received" },
-        { id: "2", text: "Yes, that works perfectly.", sender: "me", time: "10:26", status: "read" },
-        { id: "3", text: "Great, see you then!", sender: "them", time: "10:27", status: "received" },
-    ],
-    "2": [
-        { id: "4", text: "Thanks!", sender: "them", time: "Yesterday", status: "received" },
-    ],
-}
+import { customFetch } from "@/lib/utils"
+import Button from "./common/Button"
+import { useAuth } from "@/providers/AuthProvider"
 
 
 
-function ChatArea({ conversation }: { conversation: ConversationData }) {
+
+
+function ChatArea({ conv_id }: { conv_id: string }) {
 
     // check if this is draft Conversation
-    const { user_id } = useParams()
-
-    // // get the other user by username
-    // const user = initUsers.users.find((u) => u.username === username)
-    
-    // // does the other user exist
-    // if (user === undefined)
-    // {
-    //     // navigate("/messages");
-        
-    // }
-    console.log(">>>>>>>", user_id)
-
-
-    // 
-
-
+    const  user_id  = useAuth().user?.user_id
+    const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
+
+    // console.log(conv_id)
+
+     async function fetchMessages() {
+            try
+            {
+                const path = "/chat/messages?conversation_id=" + conv_id;
+                const convData = await customFetch(`chat/conversation?id=${conv_id}`)
+                const msgData = await customFetch(path);
+                const status_patch = await customFetch(`chat/messages/state?conversation_id=${conv_id}&state=read`, {method:'PATCH'})
+                setMessages(msgData.data);
+                setConv(convData.data)
+                // console.log("msg Data >>>>",  msgData.data);
+                // console.log("conv Data >>>>",  convData.data);
+            }
+            catch{
+
+            }
+        }
+
     useEffect(()=> {
-        setMessages(initialMessages[conversation.id] ?? [])
-    }, [conversation])
+         
+        fetchMessages()
+    }, [])
 
     const [draft, setDraft] = useState("")
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const text = draft.trim()
         if (!text) return
-
-        setMessages((currentMessages) => [
-            ...currentMessages,
-            {
-                id: crypto.randomUUID(),
-                text,
-                sender: "me",
-                time: "Now",
-                status: "sending",
-            },
-        ])
+        const newMsg : ChatMessage = {id:crypto.randomUUID(), content: text, sender_id: user_id, created_at:"now", status:"sending" }
+        setMessages((currentMessages) => [...currentMessages, newMsg])
         setDraft("")
+        try
+        {
+            // need more improvement in UX
+            const res = await customFetch("/chat/message", {
+                method:"POST",
+                headers:{
+                    'Content-Type':"application/json",
+                },
+                body: JSON.stringify({
+                    content:text,
+                    conversation_id:conv_id,
+                })
+            })
+
+            setMessages(function(messages){
+                const newMessages = messages.map(
+                    function(msg){
+                        if (msg.id == newMsg.id)
+                            msg.status = "sending"
+                        return msg
+                })
+               return newMessages
+            })
+        }
+        catch
+        {
+
+        }
+
     }
 
     return (
         <section className="flex h-screen min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-blue-50">
+            <Button onClick={fetchMessages}>Load</Button>
             <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3">
                 <img
-                    src={conversation.image}
+                    src={conv ? conv.image : "test"}
                     alt=""
                     className="size-10 rounded-full object-cover"
                 />
                 <div className="min-w-0">
                     <h1 className="truncate font-semibold text-foreground">
-                        {conversation.title}
+                        {conv ? conv.name : "none"}
                     </h1>
                     <p className="text-xs text-muted-foreground">Conversation</p>
                 </div>

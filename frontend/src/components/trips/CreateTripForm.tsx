@@ -208,40 +208,69 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               "
             />
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3">
-            <div className="flex items-center gap-3">
-                <p className="mt-1 text-sm text-muted-foreground flex items-center gap-1">
-                  {is_public ? <Globe size={14} /> : <Lock size={14} />}
-                  {is_public ? "Public trip" : "Private trip"}
-                </p>
+          <div className="rounded-xl px-4 py-3">
+            <h3 className="text-xl font-semibold mb-4">
+              Visibility
+            </h3>
+
+            <div className="space-y-2">
+              {/* Public */}
+              <button
+                type="button"
+                onClick={() => setIspublic(true)}
+                className="w-full flex items-center gap-3 p-3 text-left"
+              >
+                <div
+                  className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                    is_public
+                      ? "border-[var(--accent)]"
+                      : "border-gray-300"
+                  }`}
+                >
+                  {is_public && (
+                    <div className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+                  )}
+                </div>
 
                 <div>
-                    <p className="font-medium text-gray-900">
-                        {is_public ? "Public" : "Private"}
-                    </p>
-
-                    <p className="text-sm text-gray-500">
-                        {is_public ? "Anyone can see this trip" : "Only you can see this trip"}
-                    </p>
+                  <p className="font-medium text-gray-900">
+                    Public
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Anyone can see this trip
+                  </p>
                 </div>
-            </div>
+              </button>
 
-            <button
+              {/* Private */}
+              <button
                 type="button"
-                role="switch"
-                aria-checked={is_public}
-                onClick={() => setIspublic(!is_public)}
-                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                    is_public ? "bg-black" : "bg-gray-300"
-                }`}
-            >
-                <span
-                    className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-                        is_public ? "translate-x-5" : "translate-x-0"
-                    }`}
-                />
-            </button>
-        </div>
+                onClick={() => setIspublic(false)}
+                className="w-full flex items-center gap-3 p-3 text-left"
+              >
+                <div
+                  className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                    !is_public
+                      ? "border-[var(--accent)]"
+                      : "border-gray-300"
+                  }`}
+                >
+                  {!is_public && (
+                    <div className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+                  )}
+                </div>
+
+                <div>
+                  <p className="font-medium text-gray-900">
+                    Private
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Only you and trip members can see this trip
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
