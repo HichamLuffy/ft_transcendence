@@ -1,10 +1,10 @@
-import { Currency, Send } from "lucide-react"
-import { useState, useEffect } from "react"
+import {Send } from "lucide-react"
+import { useState, useEffect} from "react"
 import type { FormEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
 import Message, {type ChatMessage} from "@/components/messge"
 import { useParams, useNavigate } from "react-router"
-import { useToast } from "@/providers/ToastProvider"
+
 import { customFetch } from "@/lib/utils"
 import Button from "./common/Button"
 import { useAuth } from "@/providers/AuthProvider"
@@ -19,8 +19,8 @@ function ChatArea({ conv_id }: { conv_id: string }) {
     const  user_id  = useAuth().user?.user_id
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
-
-    // console.log(conv_id)
+    const [draft, setDraft] = useState("")
+    
 
      async function fetchMessages() {
             try
@@ -28,7 +28,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                 const path = "/chat/messages?conversation_id=" + conv_id;
                 const convData = await customFetch(`chat/conversation?id=${conv_id}`)
                 const msgData = await customFetch(path);
-                const status_patch = await customFetch(`chat/messages/state?conversation_id=${conv_id}&state=read`, {method:'PATCH'})
+                const status_patch = await customFetch(`chat/conversation/last_read_at?conversation_id=${conv_id}`, {method:'PATCH'})
                 setMessages(msgData.data);
                 setConv(convData.data)
                 // console.log("msg Data >>>>",  msgData.data);
@@ -40,11 +40,9 @@ function ChatArea({ conv_id }: { conv_id: string }) {
         }
 
     useEffect(()=> {
-         
         fetchMessages()
     }, [])
 
-    const [draft, setDraft] = useState("")
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
