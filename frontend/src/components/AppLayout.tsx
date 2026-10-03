@@ -13,7 +13,7 @@ function AppLayout() {
     }
 
   return (
-    <main className="bg-white  h-screen max-w-[1500px] mx-auto overflow-hidden ">
+    <main className="bg-white  h-screen max-w-[1500px] lg:flex mx-auto overflow-hidden ">
 
       {isMobile ? <MobileSideBar /> : <DesktopSideBar />}
 
