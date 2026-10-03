@@ -5,7 +5,7 @@
 
 
 :root {
-  --background: oklch(100% 0.00011 271.152);
+  --background: #f8fafc;
   --foreground: oklch(0.2795 0.0368 260.0310);
   --card: oklch(0.9699 0.0013 106.4238);
   --card-foreground: oklch(0.2795 0.0368 260.0310);
