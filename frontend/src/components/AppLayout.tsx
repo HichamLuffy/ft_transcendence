@@ -13,24 +13,11 @@ function AppLayout() {
     }
 
   return (
-    <main className="bg-white flex h-screen max-w-[1500px] mx-auto overflow-hidden ">
+    <main className="bg-white  h-screen max-w-[1500px] lg:flex mx-auto overflow-hidden ">
 
       {isMobile ? <MobileSideBar /> : <DesktopSideBar />}
 
       <section className="flex flex-1 flex-col overflow-y-auto">
-
-        {/* <header className="flex items-center justify-end border-b bg-background/50 p-4 md:justify-between">
-        <div className='flex gap-2'>
-
-        </div>
-          <div className="flex items-center gap-3">
-            <UserNavbar />
-
-            
-          </div>
-
-        </header> */}
-
         <section className="flex-1">
           <Outlet />
         </section>
