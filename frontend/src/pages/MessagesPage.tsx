@@ -17,7 +17,7 @@ function MessagesPage() {
     const navigate = useNavigate()
     const {id} = useParams()
     // console.log(id);
-    const [conversation_ids, setConversationIds] = useState<string[]>([]);
+    const [conversations, setConversationIds] = useState([]);
 
     
     const [search, setSearch] = useState("")
@@ -25,7 +25,7 @@ function MessagesPage() {
 
     useEffect(()=>{
         async function updateConversations(){
-            const res = await customFetch('/chat/conversation_ids');
+            const res = await customFetch('/chat/conversations');
             setConversationIds(res.data);
         }
         updateConversations();
@@ -58,21 +58,19 @@ function MessagesPage() {
                                 />
                         </label>
                     </header>
-                    <div className="flex-1 overflow-y-auto">
-                        
-                            {conversation_ids.length > 0 
-                            ? conversation_ids.map(
-                                (conv_id: string) => (
-                                    <Conversation key={conv_id} onSelect={(id)=>{navigate(`/messages/${id}`)}} id={conv_id} /> 
-                                )
+                    <div className="flex-1 overflow-y-auto">  
+                        {conversations.length > 0 
+                        ? conversations.map(
+                            (conv: string) => (
+                                <Conversation key={conv.id} onSelect={(id)=>{navigate(`/messages/${id}`)}} id={conv.id} /> 
                             )
-   
-                            : 
-                            (
-                                <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                                    No conversations found
-                                </p>
-                            )}
+                        )
+                        : 
+                        (
+                            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                                No conversations found
+                            </p>
+                        )}
                     </div>
                 </section>
                 {id ? 
