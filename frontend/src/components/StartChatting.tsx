@@ -71,7 +71,7 @@ function StartChatting({user_id}: {user_id: string})
             {
                 !isOpen ?
                 <Button onClick={()=>{
-                    conversation_id && conversation_id != "None" ? navigate(`/messages/?conversation_id=${conversation_id}`) : setIsOpen(true);
+                    conversation_id && conversation_id != "None" ? navigate(`/messages/${conversation_id}`) : setIsOpen(true);
                 }}>{conversation_id && conversation_id != "None" ? "Send Msg" : "Start Chat"}</Button>
                 :
                 <Card className="w-100 h-20">

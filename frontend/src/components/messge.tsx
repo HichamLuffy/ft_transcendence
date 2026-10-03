@@ -1,20 +1,12 @@
 
 import { useAuth } from "@/providers/AuthProvider"
 
-export const MessageStatus = {
-    Sending: "Sending",
-    Sent: "sent",
-    Delivered: "delivered",
-    Read: "read"
-}
-
 
 export type ChatMessage = {
     id: string,
     content: string,
     sender_id: string,
     created_at: string,
-    status: string
 }
 
 function Message({ message }: { message: ChatMessage }) {
@@ -35,8 +27,7 @@ function Message({ message }: { message: ChatMessage }) {
             >
                 <p>{message.content}</p>
                 <p className={`mt-1 ${message.sender_id === user_id ? "text-right" : "text-left"} text-[10px] opacity-70`}>
-                    {message.created_at} {message.sender_id === user_id && message.status}
-                </p>
+                    {message.created_at}</p>
             </div>
         </div>
     )

@@ -7,12 +7,12 @@ from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from app.models.chat.message_state import MessageState
+# from app.models.chat.message_state import MessageState
 from app.utils.id_generator import generate_id
 
 if TYPE_CHECKING:
     from app.models.chat.conversation import Conversation
-    from app.models.chat.message_state import MessageState
+    # from app.models.chat.message_state import MessageState
 
 
 class Message(SQLModel, table=True):
@@ -29,7 +29,7 @@ class Message(SQLModel, table=True):
     content: str = Field(max_length=1024)
 
     conversation: "Conversation" = Relationship(back_populates="messages")
-    state : list["MessageState"] = Relationship(back_populates="message")
+#    state : list["MessageState"] = Relationship(back_populates="message")
 
 
 class MessageCreate(SQLModel):
@@ -41,5 +41,4 @@ class MessageRead(SQLModel):
     conversation_id: str
     sender_id: str
     created_at: datetime
-    status:str
     content: str
