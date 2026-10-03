@@ -24,13 +24,10 @@ def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
 
 
 
-@router.get("/conversation_ids", response_model=APIResponse[list[str]])
-def get_conversation_ids(user: CurrentUser, session: sessionDeps):
-    data : list[str] = crud.fetch_conversation_ids(user, session)
+@router.get("/conversations", response_model=APIResponse[list[ConversationRead]])
+def get_conversations(user: CurrentUser, session: sessionDeps):
+    data : list[ConversationRead] = crud.fetch_conversations(user, session)
     return APIResponse(data=data, message="ok")
-
-
-
 
 
 

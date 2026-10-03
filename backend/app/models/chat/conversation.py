@@ -39,6 +39,11 @@ class ConversationPairCreate(SQLModel):
     receiver: str
     init_msg: str
 
+class ConversationGroupCreate(SQLModel):
+    name: str
+    trip_id: str
+    members: list[str]
+
 
 class ConversationRead(SQLModel):
     id: str

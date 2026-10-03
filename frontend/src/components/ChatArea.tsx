@@ -3,8 +3,6 @@ import { useState, useEffect} from "react"
 import type { FormEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
 import Message, {type ChatMessage} from "@/components/messge"
-import { useParams, useNavigate } from "react-router"
-
 import { customFetch } from "@/lib/utils"
 import Button from "./common/Button"
 import { useAuth } from "@/providers/AuthProvider"
@@ -17,9 +15,11 @@ function ChatArea({ conv_id }: { conv_id: string }) {
 
     // check if this is draft Conversation
     const  user_id  = useAuth().user?.user_id
+    
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
+
     
 
      async function fetchMessages() {
@@ -31,8 +31,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                 const status_patch = await customFetch(`chat/conversation/last_read_at?conversation_id=${conv_id}`, {method:'PATCH'})
                 setMessages(msgData.data);
                 setConv(convData.data)
-                // console.log("msg Data >>>>",  msgData.data);
-                // console.log("conv Data >>>>",  convData.data);
+
             }
             catch{
 
@@ -41,7 +40,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
 
     useEffect(()=> {
         fetchMessages()
-    }, [])
+    }, [conv_id])
 
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -87,6 +86,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
             <Button onClick={fetchMessages}>Load</Button>
             <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3">
                 <img
+                    referrerPolicy="no-"
                     src={conv ? conv.image : "test"}
                     alt=""
                     className="size-10 rounded-full object-cover"
