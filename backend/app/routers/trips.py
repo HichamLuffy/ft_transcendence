@@ -205,4 +205,4 @@ def update_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, 
         updated_activity = crud.update_trip_activity(session, user.id, trip_id, activity_id, payload)
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
-    return APIResponse(data=TripActivityRead.model_validate(updated_activity), message="activity updated")
+    return APIResponse(data=updated_activity, message="activity updated")
