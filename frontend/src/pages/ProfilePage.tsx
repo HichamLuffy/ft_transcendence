@@ -280,7 +280,7 @@ function ProfilePage() {
             </div>
           </div>
 
-          <div className="p-1 md:p-4" hidden={data.profile.travel_style?.length === 0}>
+          <div className="p-1 md:p-4" hidden={!data.profile.travel_style}>
             <h6 className="font-bold text-muted-foreground text-sm">Travel style</h6>
             <div className="flex gap-1 mt-2">
               {data.profile.travel_style?.map((style) => (
