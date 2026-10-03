@@ -111,25 +111,24 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
     return TripDetail(**TripRead.model_validate(trip).model_dump(), members=members)
 
 def get_trips(session: Session) -> list[TripPublicListRead]:
-    trips = session.exec(
-        select(Trip)
-        .where(Trip.is_public == True)
-        .order_by(Trip.start_date.asc())
-    ).all()
+    trips = session.exec(select(Trip).where(Trip.is_public == True)).all()
 
-    return [
-        TripPublicListRead(
-            id=trip.id,
-            name=trip.name,
-            start_date=trip.start_date,
-            end_date=trip.end_date,
-            theme_description=trip.theme_description,
-            destination_place_id=trip.destination_place_id,
-            created_at=trip.created_at,
-            member_count=len(trip.members),
+    result = []
+    for trip in trips:
+        creator_membership = next((m for m in trip.members if m.role == TripRole.creator), None)
+        if creator_membership is None:
+            continue  # defensive — shouldn't happen given your one-creator-per-trip constraint
+
+        result.append(
+            TripPublicListRead(
+                **TripRead.model_validate(trip).model_dump(exclude={"conversation_id"}),
+                member_count=len(trip.members),
+                creator_full_name=creator_membership.user.profile.full_name,
+                creator_image_url=creator_membership.user.profile.image_url,
+                member_avatars=[m.user.profile.image_url for m in trip.members[:5]],
+            )
         )
-        for trip in trips
-    ]
+    return result
 
 
 def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
