@@ -25,7 +25,9 @@ class ConversationMember(SQLModel, table=True):
 
     joined_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-    last_read : str | None = Field(foreign_key="messages.id", max_length=7, default=None)
+    last_message : str | None = Field(foreign_key="messages.id", max_length=7, default=None)
+
+    last_read_at : datetime | None = Field(default=datetime.min)
 
     conversation: "Conversation" = Relationship(back_populates="members")
 
