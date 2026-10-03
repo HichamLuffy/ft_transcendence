@@ -8,12 +8,13 @@ import { Search } from 'lucide-react'
 import { useNavigate } from "react-router";
 import Tabs from "@/components/common/Tabs";
 import { useToast } from "@/providers/ToastProvider";
+import TripFeedCard, { type TripFeedItem } from "@/components/trips/TripPostCard";
 
 function Home() {
   const { user } = useAuth();
 
   const [upcomingTrip, setUpcomingTrip] = useState<Trip | null>(null);
-  const [trips, setTrips] = useState<Trip[]>([])
+  const [trips, setTrips] = useState<TripFeedItem[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [tripsLoading, setTripsLoading] = useState(true);
@@ -100,7 +101,7 @@ function Home() {
             ))}
           </div>
             {/* tab content */}
-            <div className="p-5">
+            <div className="">
 
           {tab === "places" && (
             <div className="text-center py-10 text-muted-foreground">
@@ -110,27 +111,21 @@ function Home() {
 
             {tab === "trips" && (
               <>
-                {tripsLoading ? (
-                  <Loading
-                    className="h-40"
-                    message="Loading trips"
-                  />
-                ) : trips.length === 0 ? (
-                  <div className="text-center py-10 text-muted-foreground">
-                    No public trips found.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {trips.map((trip) => (
-                      <TripCard
-                        key={trip.id}
-                        trip={trip}
-                      />
-                    ))}
-                  </div>
-                )}
+                  {tripsLoading ? (
+                      <Loading className="h-40" message="Loading trips" />
+                  ) : trips.length === 0 ? (
+                      <div className="text-center py-10 text-muted-foreground">
+                          No public trips found.
+                      </div>
+                  ) : (
+                      <div className="flex flex-col ">
+                          {trips.map((trip) => (
+                              <TripFeedCard key={trip.id} trip={trip} />
+                          ))}
+                      </div>
+                  )}
               </>
-            )}
+          )}
 
         </div>
       </div>

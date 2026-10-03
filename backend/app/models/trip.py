@@ -85,3 +85,6 @@ class TripPublicListRead(SQLModel):
     destination_place_id: str
     created_at: datetime
     member_count: int
+    creator_full_name: str
+    creator_image_url: str | None
+    member_avatars: list[str | None] = []
