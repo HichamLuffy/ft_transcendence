@@ -1,7 +1,6 @@
 
 
-def top_category(self):
-    scores = self.category_scores
+def top_category(scores: dict[str, int]):
     if not scores:
         return None
     top = max(scores, key=lambda k: (scores[k], k))

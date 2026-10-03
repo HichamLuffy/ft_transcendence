@@ -1,5 +1,6 @@
 from typing import Optional
 from sqlmodel import SQLModel, Field
+from pydantic import field_validator
 from datetime import datetime, timezone
 from app.utils.id_generator import generate_id
 from sqlalchemy import Column, JSON
@@ -25,7 +26,7 @@ class PlacesBase(SQLModel):
     city: Optional[str] = None
     tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     category_scores: dict[str, int] = Field(default_factory=dict, sa_column=Column(JSON, server_default="{}"),)
-    top_category: Optional[str] = Field(default_factory=top_category)
+    top_category: Optional[str] = Field(default=None)
     
 
 class Places(PlacesBase, table=True):
@@ -42,11 +43,30 @@ class Places(PlacesBase, table=True):
 # class PlacesRead(Places): this couldnt work cuz when we inherit from a Table=True class SQLmodel tries to rebuild data members that are in the class inherited from and from any parent class it has. here it crashes cuz it tries to create the images data member in PlacesBase and there is no list[str] type in SQL
 #     pass
 # city: placeBase = city_id.name
+class PlaceImage(SQLModel):
+    url: Optional[str] = None
+    small_url: Optional[str] = None
+
+
 class PlacesRead(PlacesBase):
+    # PlacesBase declares images as list[str], but what is actually stored (see
+    # create_place and the dataset) is a list of {url, small_url} objects. Reading
+    # a place with photos therefore failed response validation (HTTP 500) and the
+    # frontend showed "This place doesn't exist". Override the type for reads only;
+    # the Places table column is JSON, so no migration is needed.
+    images: list[PlaceImage] = Field(default_factory=list)
     id: Optional[str] = None
     name: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+
+    @field_validator("images", mode="before")
+    @classmethod
+    def _normalize_images(cls, v):
+        # Tolerate NULL and legacy rows that stored plain URL strings.
+        if v is None:
+            return []
+        return [{"url": i} if isinstance(i, str) else i for i in v]
 
 
 # from typing import Optional
@@ -87,4 +107,3 @@ class PlacesRead(PlacesBase):
 # #     latitude: Optional[float] = None
 # #     longitude: Optional[float] = None
 # #     # category:
-

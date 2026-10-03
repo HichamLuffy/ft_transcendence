@@ -1,13 +1,8 @@
 import {
   Bell,
   Bookmark,
-  BookMarkedIcon,
-  LogOutIcon,
-  Luggage,
-  MapPin,
   Plane,
   MessageCircle,
-  Save,
   Users2,
   User,
   Search,
