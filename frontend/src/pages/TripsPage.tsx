@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import TripCard, { type Trip } from "@/components/trips/TripCard";
 import Loading from "@/components/Loading";
 import { customFetch } from "@/lib/utils";
-
+import TripPostCard from "@/components/trips/TripPostCard";
 
 function TripsPage() {
     const [search, setSearch] = useState("")
