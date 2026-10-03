@@ -9,7 +9,7 @@ from app.models.friendship import Friendship
 from app.models.chat.conversation import Conversation
 from app.models.chat.conversation_member import ConversationMember
 from app.models.chat.message import Message
-from app.models.chat.message_state import MessageState
+# from app.models.chat.message_state import MessageState
 
 # from app.models.country import Country
 # from app.models.place_category import placeCategory
