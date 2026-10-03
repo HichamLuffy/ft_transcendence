@@ -17,7 +17,7 @@ import PlaceCard, { type Place } from "@/components/places/PlaceCard";
 
 const REGIONS = ["All", "Europe", "Asia", "Africa", "America", "Popular", "Trending"];
 
-function Home() {
+function searchPage() {
   const { showToast } = useToast();
   const [places, setPlaces] = useState<Place[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +28,7 @@ function Home() {
     const fetchPlaces = async () => {
       try {
         setLoading(true);
-        const res = await customFetch("/places/"); // confirm this path against your backend
+        const res = await customFetch("/places/");
         setPlaces(res.data || []);
       } catch (err) {
         showToast(err instanceof Error ? err.message : "Could not fetch places", "error");
@@ -57,7 +57,7 @@ function Home() {
   return (
     <div className="flex gap-6 p-6">
       <div className="min-w-0 flex-1">
-        <h1 className="text-2xl font-bold">Discover</h1>
+        <h1 className="text-2xl font-bold">Search</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Find your next adventure from curated community destinations.
         </p>
@@ -129,4 +129,4 @@ function Home() {
   );
 }
 
-export default Home;
+export default searchPage;
