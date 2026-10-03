@@ -16,7 +16,6 @@ from datetime import datetime
 def create_pair_conversation(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
 
     conv : Conversation = Conversation()
-    print("000000000000000000000000000000000000000000000000000000000000000000")
     session.add(conv)
     session.commit()
     session.refresh(conv)
@@ -36,6 +35,10 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
     return  ConversationRead.model_validate(conv)
 
 
+# def create_group_conversation(payload: ConversationGroupCreate, session: sessionDeps, user: CurrentUser):
+#     conv: Conversation = Conversation(type=ConversationType.group, name=payload.name)
+
+
 def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser) -> t_conversation :
     conv = session.get(Conversation, conversation_id)
 
@@ -53,8 +56,7 @@ def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUs
                                     .limit(1)).first()
 
         
-
-        me  = session.exec(select(ConversationMember).where(ConversationMember.user_id == user.id, ConversationMember.conversation_id == conversation_id)).first()
+        me  = get_my_conversation_membership(conversation_id, user, session)
         
         
         unreadCount = len(session.exec(select(Message)
@@ -66,25 +68,22 @@ def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUs
         
     except:
         raise HTTPException(status_code=500, detail="Failed to get Conversation")
-    
-    members: list[str] = []
 
-    for member in conv.members:
-        if (member.user_id != user.id):
-            members.append(member.user_id)
+
+    other = session.get(User, get_other_pair_conv_member(conversation_id, user, session).user_id)
 
     if conv.type == ConversationType.pair:
-        conv.name = session.get(User, members[0]).profile.full_name # what if conversation contains one memeber or no members ?
+        conv.name = other.profile.full_name
 
-    data: t_conversation = t_conversation  (id=conv.id,
-                                            name=conv.name,
-                                            type=conv.type,
-                                            image="tal mnb3d",
-                                            lastMessage=lastMessage.content,
-                                            unreadCount=unreadCount,
-                                            members=members )
     
-    return data
+
+    return t_conversation  (id=conv.id,
+                            name=conv.name,
+                            type=conv.type,
+                            image=other.profile.image_url,
+                            lastMessage=lastMessage.content,
+                            unreadCount=unreadCount,
+                            members=[member.user_id for member in conv.members])
 
 
 def delete_conversation(conversation_id: str, session: sessionDeps):
@@ -109,26 +108,16 @@ def delete_conversation(conversation_id: str, session: sessionDeps):
 
 
 
-def fetch_conversation_ids(user: CurrentUser, session: sessionDeps) -> list[str] :
+def fetch_conversations(user: CurrentUser, session: sessionDeps) -> list[ConversationRead] :
     try:
-        conv_ips : list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id))
+        conversations : list[Conversation] = session.exec(select(Conversation).join(ConversationMember.conversation).where(ConversationMember.user_id == user.id)).all()
     except:
         raise HTTPException(status_code=500, detail="failed to fetch conversations IDs")
 
-    return conv_ips
+    # print("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&",conversations,"&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
+    return [ ConversationRead.model_validate(conv) for conv in conversations ]
 
 
-def patch_last_read_at(conversation_id: str, user: CurrentUser, session: sessionDeps):
-    conv: Conversation = session.get(Conversation, conversation_id)
-    if not conv:
-        raise HTTPException(status_code=404, detail="Conversation Not Found")
-    if not is_conversation_member(conversation_id, session, user):
-        raise HTTPException(status_code=403, detail="User is not a Member")
-    try:
-        session.exec(update(ConversationMember).where(ConversationMember.user_id == user.id).values(last_read_at=datetime.now()))
-        session.commit()
-    except:
-        raise HTTPException(status_code=500, detail="failed to set last_read_at")
 
 
 # ------------ ConversationMember ----------------------------
@@ -164,6 +153,17 @@ def get_conversation_members(conversation_id: str, session: sessionDeps, user:Cu
             for member in conv.members]
 
 
+def patch_last_read_at(conversation_id: str, user: CurrentUser, session: sessionDeps):
+    conv: Conversation = session.get(Conversation, conversation_id)
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation Not Found")
+    if not is_conversation_member(conversation_id, session, user):
+        raise HTTPException(status_code=403, detail="User is not a Member")
+    try:
+        session.exec(update(ConversationMember).where(ConversationMember.user_id == user.id).values(last_read_at=datetime.now()))
+        session.commit()
+    except:
+        raise HTTPException(status_code=500, detail="failed to set last_read_at")
 
 
 
@@ -184,12 +184,17 @@ def create_message(payload: MessageCreate, session: sessionDeps, user: CurrentUs
         raise HTTPException(status_code=400, detail="Invalid request")
 
 
-    session.add(msg)
-    session.commit()
-    session.refresh(msg)
+    try:
+        session.add(msg)
+        session.commit()
+        session.refresh(msg)
 
-    if not msg:
+        session.exec(update(Conversation).where(Conversation.id == conv.id).values(updated_at = datetime.now()))
+    except:
+        session.rollback()
         raise HTTPException(status_code=500, detail="Failed to register Message")
+
+    
 
     return MessageRead.model_validate(msg, update={"status":"sent"})
 
@@ -234,8 +239,25 @@ def does_conversation_exist_between_pair(otherUserId: str, user: CurrentUser, se
                         )).first()
 
 
+def get_other_pair_conv_member(conversation_id: str, user: CurrentUser, session: sessionDeps):
+    conv : Conversation = session.get(Conversation, conversation_id)
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation Not Found")
+    if len(conv.members) != 2:
+        raise HTTPException(status_code=500, detail="Conversation Members Count is not right")
+    other_member = [member for member in conv.members if member.user_id != user.id]
+    return other_member.pop()
 
 
+def get_my_conversation_membership(conversation_id: str, user: CurrentUser, session: sessionDeps) -> ConversationMember:
+    conv = session.get(Conversation, conversation_id)
+    if not conv:
+        return None
+
+    return session.exec(select(ConversationMember)
+                        .where(ConversationMember.conversation_id == conversation_id, 
+                               ConversationMember.user_id == user.id)
+                        ).first()
 
 # ----------------- all ------------------ there is no net !!!!!!!!!!!!!!!! 
 
