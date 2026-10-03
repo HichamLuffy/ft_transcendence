@@ -11,52 +11,6 @@ import { useToast } from "@/providers/ToastProvider";
 import {type Conv_params} from "@/components/Conversation"
 
 
-// const conversations: ConversationProps[] = [{
-//     id:"1",
-//     image:"test",
-//     title:"alice",
-//     lastMessage:"hello world",
-//     unreadCount:99
-
-// }]
-
-// function ConversationsSideBar()
-// {
-//     const [conversations: list[ConversationData], updateList] = useState() 
-// }
-
-// const conversations:ConversationData[] = [
-//     {
-//     id: "1",
-//     image: "/images/alice.jpg",
-//     title: "Alice",
-//     lastMessage: "See you tomorrow!",
-//     unreadCount: 3,
-
-//   },
-//   {
-//     id: "2",
-//     image: "/images/bob.jpg",
-//     title: "Bob",
-//     lastMessage: "Thanks!",
-//     unreadCount: 0,
-//   },
-//   {
-//     id: "3",
-//     image: "/images/bob.jpg",
-//     title: "Bob",
-//     lastMessage: "hi",
-//     unreadCount: 991,
-//   },
-// ]
-
-// type ConversationInfo = {
-//     id:string,
-//     title:string,
-//     image:string,
-//     lastMessage:string
-//     unreadCount:number
-// }
 
 
 function MessagesPage() {
@@ -65,15 +19,9 @@ function MessagesPage() {
     // console.log(id);
     const [conversation_ids, setConversationIds] = useState<string[]>([]);
 
-    // console.log(username);
-    const [selectedConversatioId, setSelectedConversationId] = useState<string | null>(null);
+    
     const [search, setSearch] = useState("")
     
-    // const filteredConversations = conversations.filter((conversation) =>
-    //     `${conversation.title} ${conversation.lastMessage}`
-    //         .toLowerCase()
-    //         .includes(search.toLowerCase()),
-    // )
 
     useEffect(()=>{
         async function updateConversations(){
@@ -84,28 +32,10 @@ function MessagesPage() {
     }, [])
 
 
-    // async function startChat (e: React.FormEvent<HTMLFormElement>){ // change this to a component in the feature
-    //     e.preventDefault();
-
-    //     const username = new FormData(e.currentTarget).get("username")
-    //     const response = await customFetch(`/users/?q=${username}&page_size=1`)
-    //     const real_user = response.data.users?.find((user) => user.profile.full_name === username)
-    //     if (real_user)
-    //     {
-
-    //         // existing conversation ?
-            
-    //         // go to a conversation draft template
-    //         console.log(real_user)  
-    //         navigate(`/messages/draft/${real_user.id}`)
-    //     }
-    //     else
-    //         showToast("username doesn't exist", "error")
-    // }
-
 
     return (
         <div>
+
             <main className="h-screen overflow-hidden bg-blue-50 md:flex">
                 <section className="flex min-h-screen w-full flex-col border-r border-blue-100 bg-white md:block md:w-80" >
                     <header className="border-b border-blue-100 px-4 pb-4 pt-5">
