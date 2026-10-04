@@ -44,7 +44,7 @@ function Conversation({onSelect, id}: Conv_params)
             <img referrerPolicy="no-referrer" src={info && info.image} className="size-12 rounded-full object-cover"></img>
             <div>
             <h1>{info && info.name} </h1>
-            <p>{info && info.lastMessage} </p>
+            <p>{info && info.lastMessage === "" ? "..." : info?.lastMessage} </p>
             </div>
             <span className="ml-auto">{info && (info.unreadCount == 0 ? "" : (info.unreadCount > 9 ? "+9" : info.unreadCount)) }</span>
         </button>
