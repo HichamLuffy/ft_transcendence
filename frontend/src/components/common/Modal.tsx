@@ -34,7 +34,7 @@ function Modal({ children, open, onClose, title, className }: ModalProps) {
 
   return (
     createPortal(
-      <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-100 flex items-center justify-center md:p-4 ">
         <div
           onClick={onClose}
           className="absolute inset-0 bg-black/50 animate-slide-in"
@@ -44,7 +44,8 @@ function Modal({ children, open, onClose, title, className }: ModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? "modal-title" : undefined}
-          className={cn("relative z-10 w-full max-w-4xl rounded border bg-background p-6  animate-slide-in max-h-full overflow-y-auto", className)}
+          className={cn("relative z-10 w-full max-w-4xl rounded border bg-background p-6  \
+            max-md:h-full max-md:w-full animate-slide-in max-h-full overflow-y-auto", className)}
         > 
           <button
             onClick={onClose}
