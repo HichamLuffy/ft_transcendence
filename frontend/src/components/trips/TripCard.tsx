@@ -24,7 +24,6 @@ function isUpcoming(startDate: string) {
 
 function TripCard({ trip }: TripCardProps) {
   const upcoming = isUpcoming(trip.start_date)
-
   return (
     <Link
       to={`/trips/${trip.id}`}

@@ -97,16 +97,16 @@ function TripFeedCard({ trip }: TripFeedCardProps) {
         </div>
 
         {/* Full-width image, like a post photo */}
-        <div className="relative w-full aspect-[16/10] bg-muted">
+        <div className="bg-white relative w-full aspect-[16/10] bg-muted">
           <img
-            src="https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+            src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70"
             alt={trip.name}
-            className="w-full h-full object-cover"
+            className=" w-full h-full p-3 object-cover rounded-4xl"
           />
         </div>
 
         {/* Footer — member stack, like a like/comment bar */}
-        <div className="flex items-center justify-between px-4 py-3.5">
+        <div className="flex items-center justify-between pt-0 px-4 py-3.5">
           <div className="flex items-center">
             {visibleAvatars.map((url, index) => (
               <div
