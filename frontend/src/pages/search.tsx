@@ -45,6 +45,21 @@ function parseCoords(lat: string, lng: string): [number, number] | null {
   return [la, lo];
 }
 
+// The list endpoints answer 404 {"message": "database is empty"} when a table has
+// no rows, and customFetch turns any non-OK response into a thrown Error. For this
+// page an empty table is normal (e.g. no places yet), so treat it as an empty list.
+const EMPTY_LIST_MESSAGE = "database is empty";
+
+async function fetchList(path: string): Promise<Place[]> {
+  try {
+    const res = await customFetch(path);
+    return res?.data ?? [];
+  } catch (err) {
+    if (err instanceof Error && err.message === EMPTY_LIST_MESSAGE) return [];
+    throw err;
+  }
+}
+
 const jsonPost = (body: unknown): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -66,12 +81,10 @@ function SearchPage() {
 
   // Fetches places + cities and merges them into one list of cards.
   const loadAll = useCallback(async () => {
-    const [placesRes, citiesRes] = await Promise.all([
-      customFetch("/places/"),
-      customFetch("/city/"),
+    const [placesData, citiesData] = await Promise.all([
+      fetchList("/places/"),
+      fetchList("/city/"),
     ]);
-    const placesData: Place[] = placesRes?.data ?? [];
-    const citiesData: Place[] = citiesRes?.data ?? [];
     setCities(citiesData.map((c) => ({ id: c.id, name: c.name })));
     setPlaces([...placesData, ...citiesData]);
   }, []);
@@ -100,6 +113,15 @@ function SearchPage() {
       return matchesSearch && matchesRegion;
     });
   }, [places, search, region]);
+
+  // Called after a successful POST: if only the reload fails, say so (the item IS saved).
+  const refresh = async () => {
+    try {
+      await loadAll();
+    } catch {
+      showToast("Saved, but the list could not be refreshed. Reload the page.", "error");
+    }
+  };
 
   const setCityField =
     (key: keyof typeof emptyCityForm) => (e: ChangeEvent<HTMLInputElement>) =>
@@ -134,7 +156,7 @@ function SearchPage() {
       );
       showToast("City added", "success");
       setCityForm(emptyCityForm);
-      await loadAll();
+      await refresh();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not add city", "error");
     } finally {
@@ -170,7 +192,7 @@ function SearchPage() {
       );
       showToast("Place added", "success");
       setPlaceForm(emptyPlaceForm);
-      await loadAll();
+      await refresh();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not add place", "error");
     } finally {
