@@ -61,7 +61,7 @@ function MessagesPage() {
                     <div className="flex-1 overflow-y-auto">  
                         {conversations.length > 0 
                         ? conversations.map(
-                            (conv: string) => (
+                            (conv) => (
                                 <Conversation key={conv.id} onSelect={(id)=>{navigate(`/messages/${id}`)}} id={conv.id} /> 
                             )
                         )
