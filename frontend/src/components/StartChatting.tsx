@@ -45,7 +45,7 @@ function StartChatting({user_id}: {user_id: string})
         }
         try
         {
-            await customFetch('/chat/conversation_pair', {
+            const res = await customFetch('/chat/conversation_pair', {
                 method: "POST",
                 headers:{
                     'content-type':'application/json'
@@ -56,7 +56,7 @@ function StartChatting({user_id}: {user_id: string})
                 })})
             showToast("Conversation Created", "success")
             
-            navigate('/messages')
+            navigate(`/messages/${res.data.id}`)
         }
         catch
         {
