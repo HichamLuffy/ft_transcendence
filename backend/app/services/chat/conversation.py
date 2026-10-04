@@ -11,7 +11,9 @@ from pydantic import BaseModel
 from datetime import datetime
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
-from app.services.trips import get_trip_by_id
+from typing import TYPE_CHECKING
+
+
 
 # ------------ Conversation ---------------------------
 
@@ -37,10 +39,10 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
     return  ConversationRead.model_validate(conv)
 
 
-def create_group_conversation(trip_id: str, session: sessionDeps, user_id: str) -> ConversationRead:
+def create_group_conversation(trip_id: str, session: sessionDeps, user_id: str, trip: Trip) -> ConversationRead:
 
     #---------------
-    trip: Trip = get_trip_by_id(session, trip_id, user_id)
+    
     user_ids: list[str] = [tm.user_id for tm in trip.members]
 
     #-----------------
