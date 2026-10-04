@@ -10,6 +10,8 @@ from sqlalchemy.exc import IntegrityError
 from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead, TripActivityUpdate
 from app.models.places import Places
 from app.models.user import UserProfile
+from app.services.chat.conversation import create_group_conversation
+
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -42,9 +44,10 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     """
     if trip_in.end_date < trip_in.start_date:
         raise ValueError("end date cannot be before start date")
-    db_trip = Trip.model_validate(
+    db_trip: Trip = Trip.model_validate(
         trip_in,
         update={"created_by": user_id},
+        
     )
 
     session.add(db_trip)
@@ -55,12 +58,14 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
         user_id=user_id,
         role=TripRole.creator,
     )
+    
 
     session.add(creator_membership)
     session.commit()
 
     session.refresh(db_trip)
-
+    conversation = create_group_conversation(db_trip.id, session, user_id, db_trip)
+    session.exec(update(Trip).where(Trip.id == db_trip.id).values(conversation_id=conversation.id))
     return db_trip
 
 
