@@ -24,13 +24,10 @@ def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
 
 
 
-@router.get("/conversation_ids", response_model=APIResponse[list[str]])
-def get_conversation_ids(user: CurrentUser, session: sessionDeps):
-    data : list[str] = crud.fetch_conversation_ids(user, session)
+@router.get("/conversations", response_model=APIResponse[list[ConversationRead]])
+def get_conversations(user: CurrentUser, session: sessionDeps):
+    data : list[ConversationRead] = crud.fetch_conversations(user, session)
     return APIResponse(data=data, message="ok")
-
-
-
 
 
 
@@ -61,6 +58,10 @@ def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUse
     return APIResponse(message="OK", data=conv)
 
 
+@router.post("/conversation_group", response_model=APIResponse[ConversationRead])
+def create_group_conversation(trip_id: str, session: sessionDeps, user: CurrentUser):
+    conv = crud.create_group_conversation(trip_id, session, user.id)
+    return APIResponse(message="ok", data=conv)
 
 # this to bottom is just for dev
 

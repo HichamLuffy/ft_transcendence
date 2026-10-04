@@ -45,3 +45,16 @@ def post_city(city_post: crud.PostCity, session: sessionDeps):
         data=new_city,
         message="city added"
     )
+
+@router.get("/", response_model=APIResponse[list])
+def get_all(session: sessionDeps):
+    try:
+        all_cities = crud.get_all_cities(session=session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not all_cities:
+        raise HTTPException(status_code=404, detail="database is empty")
+    return APIResponse(
+        data=all_cities,
+        message="all cities got"
+    )
