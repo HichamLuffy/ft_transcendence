@@ -9,7 +9,9 @@ from app.models.user import User
 from sqlalchemy import func
 from pydantic import BaseModel
 from datetime import datetime
-
+from app.models.trip import Trip
+from app.models.trip_member import TripMember
+from app.services.trips import get_trip_by_id
 
 # ------------ Conversation ---------------------------
 
@@ -35,8 +37,32 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
     return  ConversationRead.model_validate(conv)
 
 
-# def create_group_conversation(payload: ConversationGroupCreate, session: sessionDeps, user: CurrentUser):
-#     conv: Conversation = Conversation(type=ConversationType.group, name=payload.name)
+def create_group_conversation(trip_id: str, session: sessionDeps, user_id: str) -> ConversationRead:
+
+    #---------------
+    trip: Trip = get_trip_by_id(session, trip_id, user_id)
+    user_ids: list[str] = [tm.user_id for tm in trip.members]
+
+    #-----------------
+
+    conv: Conversation = Conversation(type=ConversationType.group, name=trip.name)
+
+    try:
+        session.add(conv)
+        session.commit()
+        session.refresh(conv)
+    except:
+        session.rollback()
+        raise HTTPException(status_code=500, detail="Failed to register group conversation")
+    try:
+        for id in user_ids:
+            session.add(ConversationMember(conversation_id=conv.id, user_id=id))
+        session.commit()
+    except:
+        raise HTTPException(status_code=500, detail="Failed to register group conversation")    
+    
+    return ConversationRead.model_validate(conv)
+
 
 
 def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser) -> t_conversation :
