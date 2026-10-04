@@ -9,7 +9,9 @@ from app.models.user import User
 from sqlalchemy import func
 from pydantic import BaseModel
 from datetime import datetime
-
+from app.models.trip import Trip
+from app.models.trip_member import TripMember
+from app.services.trips import get_trip_by_id
 
 # ------------ Conversation ---------------------------
 
@@ -35,8 +37,33 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
     return  ConversationRead.model_validate(conv)
 
 
-# def create_group_conversation(payload: ConversationGroupCreate, session: sessionDeps, user: CurrentUser):
-#     conv: Conversation = Conversation(type=ConversationType.group, name=payload.name)
+def create_group_conversation(trip_id: str, session: sessionDeps, user_id: str) -> ConversationRead:
+
+    #---------------
+    trip: Trip = get_trip_by_id(session, trip_id, user_id)
+    user_ids: list[str] = [tm.user_id for tm in trip.members]
+
+    #-----------------
+
+    conv: Conversation = Conversation(type=ConversationType.group, name=trip.name)
+
+    try:
+        session.add(conv)
+        session.commit()
+        session.refresh(conv)
+    except:
+        session.rollback()
+        raise HTTPException(status_code=500, detail="Failed to register group conversation")
+    try:
+        for id in user_ids:
+            session.add(ConversationMember(conversation_id=conv.id, user_id=id))
+        session.commit()
+    except:
+        session.delete(conv);
+        raise HTTPException(status_code=500, detail="Failed to register group conversation")    
+    
+    return ConversationRead.model_validate(conv)
+
 
 
 def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser) -> t_conversation :
@@ -50,11 +77,13 @@ def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUs
 
     try:
 
-        lastMessage = session.exec(select(Message)
+        message = session.exec(select(Message)
                                     .where(Message.conversation_id == conv.id)
                                     .order_by(Message.created_at.desc())
                                     .limit(1)).first()
-
+        last_message = ""
+        if (message):
+            last_message = message.content
         
         me  = get_my_conversation_membership(conversation_id, user, session)
         
@@ -69,19 +98,20 @@ def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUs
     except:
         raise HTTPException(status_code=500, detail="Failed to get Conversation")
 
-
-    other = session.get(User, get_other_pair_conv_member(conversation_id, user, session).user_id)
+    image_url: str = ""
 
     if conv.type == ConversationType.pair:
+        other = session.get(User, get_other_pair_conv_member(conversation_id, user, session).user_id)
+        image_url = other.profile.image_url
         conv.name = other.profile.full_name
-
     
+
 
     return t_conversation  (id=conv.id,
                             name=conv.name,
                             type=conv.type,
-                            image=other.profile.image_url,
-                            lastMessage=lastMessage.content,
+                            image=image_url,
+                            lastMessage=last_message,
                             unreadCount=unreadCount,
                             members=[member.user_id for member in conv.members])
 
@@ -258,6 +288,14 @@ def get_my_conversation_membership(conversation_id: str, user: CurrentUser, sess
                         .where(ConversationMember.conversation_id == conversation_id, 
                                ConversationMember.user_id == user.id)
                         ).first()
+
+
+# def does_trip_have_conversation(trip_id: str, session: sessionDeps, user: CurrentUser):
+#     try:
+#         trip: Trip = get_trip_by_id(session, trip_id, user)
+        
+#     except ValueError as e:
+#         return False
 
 # ----------------- all ------------------ there is no net !!!!!!!!!!!!!!!! 
 
