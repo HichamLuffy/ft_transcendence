@@ -41,7 +41,7 @@ function Conversation({onSelect, id}: Conv_params)
 
     return (
         <button type="button" onClick={() => onSelect(id)}  className="flex  w-full items-center gap-3  px-4 py-3 text-left">
-            <img referrerPolicy="no-referrer" src={info && info.image} className="size-12 rounded-full object-cover"></img>
+            <img referrerPolicy="no-referrer" src={info && info.image || "/default.png"} className="size-12 rounded-full object-cover"></img>
             <div>
             <h1>{info && info.name} </h1>
             <p>{info && info.lastMessage === "" ? "..." : info?.lastMessage} </p>
