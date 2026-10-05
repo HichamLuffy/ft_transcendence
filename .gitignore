@@ -14,3 +14,5 @@ backend/.env
 
 .vscode/
 
+backend/app/seed_data.py
+backend/app/cities_places_seed_data.json
