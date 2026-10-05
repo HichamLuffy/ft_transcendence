@@ -11,7 +11,7 @@ from app.models.trip_activities import TripActivityCreate, TripActivity, TripAct
 from app.models.places import Places
 from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation
-
+from app.models.city import City
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -39,15 +39,17 @@ def require_permission(session: Session, trip_id: str, user_id: str, permission:
     return membership
 
 def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
-    """
-    creates a trip: first trip member role = creator in one transaction
-    """
     if trip_in.end_date < trip_in.start_date:
         raise ValueError("end date cannot be before start date")
-    db_trip: Trip = Trip.model_validate(
+
+    city = session.get(City, trip_in.destination_city_id)
+
+    if not city:
+        raise ValueError("destination city not found")
+
+    db_trip = Trip.model_validate(
         trip_in,
         update={"created_by": user_id},
-        
     )
 
     session.add(db_trip)
@@ -58,15 +60,24 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
         user_id=user_id,
         role=TripRole.creator,
     )
-    
 
     session.add(creator_membership)
     session.commit()
 
     session.refresh(db_trip)
+
     conversation = create_group_conversation(session, user_id, db_trip)
-    session.exec(update(Trip).where(Trip.id == db_trip.id).values(conversation_id=conversation.id))
+
+    session.exec(
+        update(Trip)
+        .where(Trip.id == db_trip.id)
+        .values(conversation_id=conversation.id)
+    )
+
     session.commit()
+
+    session.refresh(db_trip)
+
     return db_trip
 
 
