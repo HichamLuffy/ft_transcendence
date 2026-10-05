@@ -238,6 +238,7 @@ function TripPage() {
                     variant="secondary"
                     shape="pill"
                     className="border flex items-center gap-2 hover:scale-101 transition-transform"
+                    onClick={()=> navigate(`/messages/${trip.conversation_id}`)}
                     >
                     <MessageCircle size={16} />
                     <span>Open Group Chat</span>

@@ -64,8 +64,9 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     session.commit()
 
     session.refresh(db_trip)
-    conversation = create_group_conversation(db_trip.id, session, user_id, db_trip)
+    conversation = create_group_conversation(session, user_id, db_trip)
     session.exec(update(Trip).where(Trip.id == db_trip.id).values(conversation_id=conversation.id))
+    session.commit()
     return db_trip
 
 
