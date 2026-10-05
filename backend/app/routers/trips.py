@@ -135,6 +135,7 @@ def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
 def accept_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
     try:
         new_member = crud.accept_invitation(session, trip_id, user.id)
+        
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
     return APIResponse(data=new_member,

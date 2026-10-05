@@ -83,11 +83,10 @@ function ChatArea({ conv_id }: { conv_id: string }) {
 
     return (
         <section className="flex h-screen min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-blue-50">
-            <Button onClick={fetchMessages}>Load</Button>
             <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3">
                 <img
-                    referrerPolicy="no-"
-                    src={conv ? conv.image : "test"}
+                    referrerPolicy="no-referrer"
+                    src={conv && conv?.image || "/default.png"}
                     alt=""
                     className="size-10 rounded-full object-cover"
                 />
