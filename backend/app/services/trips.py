@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead, TripActivityUpdate
 from app.models.places import Places
 from app.models.user import UserProfile
-from app.services.chat.conversation import create_group_conversation
+from app.services.chat.conversation import create_group_conversation, add_new_member_to_group
 from app.models.city import City
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
@@ -236,6 +236,12 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
         session.rollback()
         raise ValueError("user is already a member of this trip")
     session.refresh(new_member)
+    conversation_id: str = session.get(Trip, trip_id).conversation_id
+    try:
+        add_new_member_to_group(new_member.user_id, conversation_id, session)
+    except:
+        # HICHAM fix this
+        print("--------------------failed--------------------")
     return TripMemberRead(
         user_id=new_member.user_id,
         role=new_member.role,
