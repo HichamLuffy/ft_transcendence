@@ -1,0 +1,948 @@
+[
+  {
+    "name": "Agadir",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 30.427755,
+    "longitude": -9.598107,
+    "tags": [
+      "beach",
+      "surfing",
+      "atlantic",
+      "amazigh culture",
+      "souss-massa",
+      "food",
+      "nightlife"
+    ],
+    "images": [],
+    "places": [
+      {
+        "name": "Agadir Oufella",
+        "category": "sightseeing",
+        "latitude": 30.4294,
+        "longitude": -9.6242,
+        "tags": [
+          "kasbah",
+          "historic",
+          "landmark",
+          "panoramic views",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Old%20map%20with%20location%20of%20Agadir%20Oufella.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Agadir Marina",
+        "category": "transport",
+        "latitude": 30.42239,
+        "longitude": -9.61751,
+        "tags": [
+          "marina",
+          "boats",
+          "harbor",
+          "waterfront",
+          "yachting"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Fishing Port",
+        "category": "transport",
+        "latitude": 30.424491,
+        "longitude": -9.628001,
+        "tags": [
+          "fishing port",
+          "harbor",
+          "boats",
+          "seafood",
+          "waterfront"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2010-12-14%20Morocco%20Agadir%20fishing%20port%20shipyard%201.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Museum of Amazigh Culture",
+        "category": "sightseeing",
+        "latitude": 30.41604,
+        "longitude": -9.59713,
+        "tags": [
+          "museum",
+          "amazigh",
+          "berber culture",
+          "heritage",
+          "artifacts"
+        ],
+        "images": []
+      },
+      {
+        "name": "Olhão Garden",
+        "category": "outdoor",
+        "latitude": 30.424603,
+        "longitude": -9.59708,
+        "tags": [
+          "garden",
+          "park",
+          "portuguese heritage",
+          "walking",
+          "culture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jardin%20d%27Olhao.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Ibn Zaidoun Garden",
+        "category": "outdoor",
+        "latitude": 30.41918,
+        "longitude": -9.59275,
+        "tags": [
+          "park",
+          "garden",
+          "walking",
+          "jogging",
+          "family"
+        ],
+        "images": []
+      },
+      {
+        "name": "Vallée des Oiseaux",
+        "category": "outdoor",
+        "latitude": 30.41963,
+        "longitude": -9.60213,
+        "tags": [
+          "park",
+          "zoo",
+          "birds",
+          "animals",
+          "family",
+          "walking"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Beach",
+        "category": "outdoor",
+        "latitude": 30.410753,
+        "longitude": -9.604345,
+        "tags": [
+          "beach",
+          "ocean",
+          "swimming",
+          "sunset",
+          "walking",
+          "surfing"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Plage%20d%27Agadir.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Anza Beach",
+        "category": "outdoor",
+        "latitude": 30.44948,
+        "longitude": -9.661578,
+        "tags": [
+          "beach",
+          "surfing",
+          "ocean",
+          "fishing",
+          "coast"
+        ],
+        "images": []
+      },
+      {
+        "name": "La Médina d'Agadir",
+        "category": "sightseeing",
+        "latitude": 30.37849,
+        "longitude": -9.57245,
+        "tags": [
+          "medina",
+          "amazigh architecture",
+          "crafts",
+          "heritage",
+          "museum",
+          "shopping"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk El Had",
+        "category": "shopping",
+        "latitude": 30.41278,
+        "longitude": -9.57959,
+        "tags": [
+          "souk",
+          "market",
+          "shopping",
+          "handicrafts",
+          "spices",
+          "clothing",
+          "food"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Art Museum",
+        "category": "sightseeing",
+        "latitude": 30.4167,
+        "longitude": -9.6,
+        "tags": [
+          "museum",
+          "art",
+          "moroccan art",
+          "amazigh heritage",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Musée de la Reconstruction d'Agadir",
+        "category": "sightseeing",
+        "latitude": 30.423,
+        "longitude": -9.62,
+        "tags": [
+          "museum",
+          "earthquake history",
+          "1960 earthquake",
+          "heritage",
+          "history"
+        ],
+        "images": []
+      },
+      {
+        "name": "Al Inbiâat Stadium",
+        "category": "entertainment",
+        "latitude": 30.419,
+        "longitude": -9.597,
+        "tags": [
+          "stadium",
+          "football",
+          "sports",
+          "events",
+          "hassania agadir"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Riu Palace Tikida Agadir",
+        "category": "lodging",
+        "latitude": 30.40796,
+        "longitude": -9.60039,
+        "tags": [
+          "hotel",
+          "resort",
+          "beachfront",
+          "pool",
+          "spa",
+          "all inclusive"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Riu Tikida Beach",
+        "category": "lodging",
+        "latitude": 30.40209,
+        "longitude": -9.5994,
+        "tags": [
+          "hotel",
+          "resort",
+          "beachfront",
+          "spa",
+          "adults only"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Argana",
+        "category": "lodging",
+        "latitude": 30.41343,
+        "longitude": -9.59821,
+        "tags": [
+          "hotel",
+          "pool",
+          "spa",
+          "city center",
+          "resort"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hôtel Timoulay & Spa Agadir",
+        "category": "lodging",
+        "latitude": 30.39672,
+        "longitude": -9.59394,
+        "tags": [
+          "hotel",
+          "spa",
+          "pool",
+          "founty",
+          "wellness"
+        ],
+        "images": []
+      },
+      {
+        "name": "Sofitel Agadir Royal Bay Resort",
+        "category": "lodging",
+        "latitude": 30.3931344,
+        "longitude": -9.596515,
+        "tags": [
+          "hotel",
+          "luxury",
+          "resort",
+          "beachfront",
+          "spa",
+          "pool"
+        ],
+        "images": []
+      },
+      {
+        "name": "Sofitel Agadir Thalassa Sea & Spa",
+        "category": "lodging",
+        "latitude": 30.39161,
+        "longitude": -9.59819,
+        "tags": [
+          "hotel",
+          "spa",
+          "thalasso",
+          "wellness",
+          "beachfront",
+          "luxury"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Club Almoggar Garden Beach",
+        "category": "lodging",
+        "latitude": 30.42381,
+        "longitude": -9.61046,
+        "tags": [
+          "hotel",
+          "beachfront",
+          "garden",
+          "pool",
+          "family"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Tildi & Spa",
+        "category": "lodging",
+        "latitude": 30.42342485,
+        "longitude": -9.6062994,
+        "tags": [
+          "hotel",
+          "spa",
+          "pool",
+          "city center",
+          "sea views"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hôtel Royal Atlas",
+        "category": "lodging",
+        "latitude": 30.41199,
+        "longitude": -9.59693,
+        "tags": [
+          "hotel",
+          "luxury",
+          "pool",
+          "spa",
+          "beachfront"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Royal Decameron Tafoukt",
+        "category": "lodging",
+        "latitude": 30.41086,
+        "longitude": -9.59641,
+        "tags": [
+          "hotel",
+          "resort",
+          "beachfront",
+          "pool",
+          "all inclusive"
+        ],
+        "images": []
+      },
+      {
+        "name": "Kenzi Europa",
+        "category": "lodging",
+        "latitude": 30.40704,
+        "longitude": -9.59757,
+        "tags": [
+          "hotel",
+          "pool",
+          "spa",
+          "city center",
+          "beach access"
+        ],
+        "images": []
+      },
+      {
+        "name": "Kenzi Farah Europa",
+        "category": "lodging",
+        "latitude": 30.4173,
+        "longitude": -9.60258,
+        "tags": [
+          "hotel",
+          "city center",
+          "pool",
+          "spa",
+          "beach access"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Sindibad",
+        "category": "lodging",
+        "latitude": 30.4247,
+        "longitude": -9.59298,
+        "tags": [
+          "hotel",
+          "budget",
+          "talborjt",
+          "city center"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Aferni",
+        "category": "lodging",
+        "latitude": 30.42454,
+        "longitude": -9.60155,
+        "tags": [
+          "hotel",
+          "city center",
+          "budget",
+          "talborjt"
+        ],
+        "images": []
+      },
+      {
+        "name": "Atlantic Palm Beach",
+        "category": "lodging",
+        "latitude": 30.40163,
+        "longitude": -9.59126,
+        "tags": [
+          "hotel",
+          "founty",
+          "pool",
+          "beach access",
+          "apartments"
+        ],
+        "images": []
+      },
+      {
+        "name": "Atlas Amadil Beach",
+        "category": "lodging",
+        "latitude": 30.40323,
+        "longitude": -9.59997,
+        "tags": [
+          "hotel",
+          "beachfront",
+          "resort",
+          "pool",
+          "family"
+        ],
+        "images": []
+      },
+      {
+        "name": "Labranda Amadil Beach",
+        "category": "lodging",
+        "latitude": 30.40336,
+        "longitude": -9.60018,
+        "tags": [
+          "hotel",
+          "beachfront",
+          "resort",
+          "pool",
+          "family"
+        ],
+        "images": []
+      },
+      {
+        "name": "Pure Passion",
+        "category": "food",
+        "latitude": 30.4224334,
+        "longitude": -9.6186831,
+        "tags": [
+          "restaurant",
+          "seafood",
+          "mediterranean",
+          "fine dining",
+          "marina",
+          "romantic"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mezzo Mezzo",
+        "category": "food",
+        "latitude": 30.41606,
+        "longitude": -9.59542,
+        "tags": [
+          "restaurant",
+          "italian",
+          "pasta",
+          "pizza",
+          "dinner"
+        ],
+        "images": []
+      },
+      {
+        "name": "La Scala",
+        "category": "food",
+        "latitude": 30.4085619,
+        "longitude": -9.5987285,
+        "tags": [
+          "restaurant",
+          "seafood",
+          "italian",
+          "mediterranean",
+          "fine dining",
+          "piano bar"
+        ],
+        "images": []
+      },
+      {
+        "name": "Blacksmith Agadir",
+        "category": "food",
+        "latitude": 30.4227,
+        "longitude": -9.6018,
+        "tags": [
+          "restaurant",
+          "moroccan",
+          "pizza",
+          "burgers",
+          "cafe"
+        ],
+        "images": []
+      },
+      {
+        "name": "Coup de Foudre",
+        "category": "food",
+        "latitude": 30.407,
+        "longitude": -9.601,
+        "tags": [
+          "restaurant",
+          "fine dining",
+          "international",
+          "moroccan",
+          "sea view",
+          "cabaret"
+        ],
+        "images": []
+      },
+      {
+        "name": "Le Flore",
+        "category": "food",
+        "latitude": 30.407,
+        "longitude": -9.605,
+        "tags": [
+          "restaurant",
+          "seafood",
+          "mediterranean",
+          "waterfront",
+          "dinner"
+        ],
+        "images": []
+      },
+      {
+        "name": "VANISCA Restaurant",
+        "category": "food",
+        "latitude": 30.402,
+        "longitude": -9.593,
+        "tags": [
+          "restaurant",
+          "family",
+          "moroccan",
+          "international",
+          "dinner"
+        ],
+        "images": []
+      },
+      {
+        "name": "Zanzibar Restaurant - Bar & Terrace",
+        "category": "food",
+        "latitude": 30.40209,
+        "longitude": -9.5994,
+        "tags": [
+          "restaurant",
+          "bar",
+          "terrace",
+          "international",
+          "nightlife"
+        ],
+        "images": []
+      },
+      {
+        "name": "Ma Poêle Smoke House",
+        "category": "food",
+        "latitude": 30.421,
+        "longitude": -9.598,
+        "tags": [
+          "restaurant",
+          "bbq",
+          "steak",
+          "pizza",
+          "grill",
+          "smokehouse"
+        ],
+        "images": []
+      },
+      {
+        "name": "BB's Restaurant Agadir",
+        "category": "food",
+        "latitude": 30.417,
+        "longitude": -9.602,
+        "tags": [
+          "restaurant",
+          "mediterranean",
+          "breakfast",
+          "cafe",
+          "family"
+        ],
+        "images": []
+      },
+      {
+        "name": "Carrefour Market Agadir",
+        "category": "shopping",
+        "latitude": 30.4259944,
+        "longitude": -9.5926181,
+        "tags": [
+          "supermarket",
+          "groceries",
+          "shopping",
+          "food",
+          "daily essentials"
+        ],
+        "images": []
+      },
+      {
+        "name": "Carrefour Market Rue Yacoub El Mansour",
+        "category": "shopping",
+        "latitude": 30.41406,
+        "longitude": -9.59347,
+        "tags": [
+          "supermarket",
+          "groceries",
+          "shopping",
+          "food",
+          "daily essentials"
+        ],
+        "images": []
+      },
+      {
+        "name": "Sela Park Agadir",
+        "category": "shopping",
+        "latitude": 30.389,
+        "longitude": -9.527,
+        "tags": [
+          "shopping mall",
+          "shops",
+          "restaurants",
+          "fashion",
+          "family"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Souk Market",
+        "category": "shopping",
+        "latitude": 30.4129,
+        "longitude": -9.57984,
+        "tags": [
+          "market",
+          "souk",
+          "handicrafts",
+          "souvenirs",
+          "clothing",
+          "food"
+        ],
+        "images": []
+      },
+      {
+        "name": "Uniprix Agadir",
+        "category": "shopping",
+        "latitude": 30.418,
+        "longitude": -9.597,
+        "tags": [
+          "supermarket",
+          "groceries",
+          "shopping",
+          "daily essentials"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk Leather / Fruit Market",
+        "category": "shopping",
+        "latitude": 30.413,
+        "longitude": -9.58,
+        "tags": [
+          "market",
+          "leather",
+          "fruit",
+          "shopping",
+          "local products"
+        ],
+        "images": []
+      },
+      {
+        "name": "Papagayo Nightclub",
+        "category": "nightlife",
+        "latitude": 30.40209,
+        "longitude": -9.5994,
+        "tags": [
+          "nightclub",
+          "dance",
+          "dj",
+          "late night",
+          "hotel nightlife"
+        ],
+        "images": []
+      },
+      {
+        "name": "Naya Club Agadir",
+        "category": "nightlife",
+        "latitude": 30.419,
+        "longitude": -9.598,
+        "tags": [
+          "nightclub",
+          "dance",
+          "dj",
+          "late night"
+        ],
+        "images": []
+      },
+      {
+        "name": "So Lounge Agadir",
+        "category": "nightlife",
+        "latitude": 30.392,
+        "longitude": -9.598,
+        "tags": [
+          "lounge",
+          "nightlife",
+          "music",
+          "cocktails",
+          "late night"
+        ],
+        "images": []
+      },
+      {
+        "name": "The Club Agadir",
+        "category": "nightlife",
+        "latitude": 30.414,
+        "longitude": -9.602,
+        "tags": [
+          "nightclub",
+          "fine dining",
+          "live music",
+          "dj",
+          "late night"
+        ],
+        "images": []
+      },
+      {
+        "name": "Cinéma Sahara",
+        "category": "entertainment",
+        "latitude": 30.4241,
+        "longitude": -9.5928,
+        "tags": [
+          "cinema",
+          "movies",
+          "entertainment",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Cinéma Rialto",
+        "category": "entertainment",
+        "latitude": 30.424,
+        "longitude": -9.596,
+        "tags": [
+          "cinema",
+          "movies",
+          "entertainment"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Dolphin World",
+        "category": "entertainment",
+        "latitude": 30.4594,
+        "longitude": -9.6654,
+        "tags": [
+          "dolphins",
+          "family",
+          "animal show",
+          "entertainment",
+          "marine life"
+        ],
+        "images": []
+      },
+      {
+        "name": "DaniaLand Amusement Park",
+        "category": "entertainment",
+        "latitude": 30.39,
+        "longitude": -9.56,
+        "tags": [
+          "water park",
+          "amusement park",
+          "slides",
+          "family",
+          "entertainment"
+        ],
+        "images": []
+      },
+      {
+        "name": "Xtreme Park",
+        "category": "entertainment",
+        "latitude": 30.43,
+        "longitude": -9.58,
+        "tags": [
+          "amusement park",
+          "family",
+          "rides",
+          "entertainment"
+        ],
+        "images": []
+      },
+      {
+        "name": "Supratours Agadir",
+        "category": "transport",
+        "latitude": 30.4178,
+        "longitude": -9.5931,
+        "tags": [
+          "bus",
+          "coach",
+          "intercity",
+          "travel",
+          "tickets"
+        ],
+        "images": []
+      },
+      {
+        "name": "Supratours Bus Station Agadir",
+        "category": "transport",
+        "latitude": 30.42032,
+        "longitude": -9.56044,
+        "tags": [
+          "bus station",
+          "coach",
+          "intercity",
+          "transport"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Taxi",
+        "category": "transport",
+        "latitude": 30.427755,
+        "longitude": -9.598107,
+        "tags": [
+          "taxi",
+          "local transport",
+          "city transfer"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mon Tours Transport Touristique Agadir",
+        "category": "transport",
+        "latitude": 30.418,
+        "longitude": -9.598,
+        "tags": [
+          "tourist transport",
+          "taxi",
+          "airport transfer",
+          "private transfer"
+        ],
+        "images": []
+      },
+      {
+        "name": "Cars Services Agadir",
+        "category": "transport",
+        "latitude": 30.41670036,
+        "longitude": -9.60000038,
+        "tags": [
+          "car rental",
+          "rental cars",
+          "transport",
+          "tourism"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Cable Car",
+        "category": "sightseeing",
+        "latitude": 30.428,
+        "longitude": -9.624,
+        "tags": [
+          "cable car",
+          "panoramic views",
+          "mountain",
+          "ocean views",
+          "attraction"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agadir Corniche",
+        "category": "outdoor",
+        "latitude": 30.414,
+        "longitude": -9.603,
+        "tags": [
+          "corniche",
+          "waterfront",
+          "walking",
+          "sunset",
+          "ocean views",
+          "cycling"
+        ],
+        "images": []
+      },
+      {
+        "name": "Marina Agadir Waterfront",
+        "category": "outdoor",
+        "latitude": 30.424,
+        "longitude": -9.621,
+        "tags": [
+          "waterfront",
+          "walking",
+          "boats",
+          "ocean views",
+          "sunset"
+        ],
+        "images": []
+      },
+      {
+        "name": "Jardin Talborjt",
+        "category": "outdoor",
+        "latitude": 30.419,
+        "longitude": -9.589,
+        "tags": [
+          "park",
+          "garden",
+          "walking",
+          "green space",
+          "family"
+        ],
+        "images": []
+      }
+    ]
+  }
+]
