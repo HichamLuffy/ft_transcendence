@@ -26,7 +26,10 @@ class Trip(TripBase, table=True):
 
     id: str = Field(default_factory=generate_id, primary_key=True, max_length=7)
     created_by: str = Field(foreign_key="users.id", max_length=7)
-    destination_place_id: str = Field(max_length=7)
+    destination_city_id: str = Field(
+        foreign_key="city.id",
+        max_length=7,
+    )
     conversation_id: str | None = Field(default=None, max_length=7)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     members: list["TripMember"] = Relationship(
@@ -47,7 +50,7 @@ class Trip(TripBase, table=True):
 class TripRead(TripBase):
     id: str
     created_by: str
-    destination_place_id: str
+    destination_city_id: str
     conversation_id: str | None
     created_at: datetime
 
@@ -55,7 +58,7 @@ class TripDetail(TripRead):
     members: list[TripMemberRead] = []
 
 class TripCreate(TripBase):
-    destination_place_id: str
+    destination_city_id: str
 
 class TripUpdate(SQLModel):
     name: str | None = Field(min_length=2, max_length=100)
@@ -70,7 +73,7 @@ class TripPublicRead(SQLModel):
     start_date: date
     end_date: date
     theme_description: str | None
-    destination_place_id: str
+    destination_city_id: str
     created_at: datetime
     member_count: int
     members: list[TripMemberRead] = []
@@ -82,7 +85,7 @@ class TripPublicListRead(SQLModel):
     start_date: date
     end_date: date
     theme_description: str | None
-    destination_place_id: str
+    destination_city_id: str
     created_at: datetime
     member_count: int
     creator_full_name: str
