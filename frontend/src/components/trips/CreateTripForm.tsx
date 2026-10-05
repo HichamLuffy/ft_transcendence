@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Globe, Lock, MapPin, Check } from 'lucide-react'
+
 import Modal from '@/components/common/Modal'
 import Button from '@/components/common/Button'
-import { Lock, Globe } from "lucide-react"
 
 interface CreateTripFormProps {
   open: boolean
@@ -13,31 +14,152 @@ interface Trip {
   id: string
 }
 
+interface City {
+  id: string
+  name: string
+  country: string
+  category?: string
+  latitude?: number
+  longitude?: number
+  tags?: string[]
+  images?: {
+    url?: string
+    small_url?: string
+  }[]
+}
+
 function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const navigate = useNavigate()
 
   const [step, setStep] = useState(1)
+
   const [name, setName] = useState('')
-  const [destinationPlaceId, setDestinationPlaceId] = useState('')
+
+  // Text currently inside the destination input
+  const [destinationQuery, setDestinationQuery] = useState('')
+
+  // The actual city selected by the user
+  const [selectedCity, setSelectedCity] = useState<City | null>(null)
+
+  // All cities fetched from the existing city endpoint
+  const [allCities, setAllCities] = useState<City[]>([])
+  const [loadingCities, setLoadingCities] = useState(false)
+
+  const [showCitySuggestions, setShowCitySuggestions] = useState(false)
+
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [themeDescription, setThemeDescription] = useState('')
-  const [is_public, setIspublic] = useState(false)
+  const [is_public, setIsPublic] = useState(false)
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const destinationRef = useRef<HTMLDivElement>(null)
+
   const totalSteps = 3
-  const progress = ((step - 1) / totalSteps) * 100
+  const progress = ((step - 1) / (totalSteps - 1)) * 100
+
+  /*
+   * Fetch all cities when the form opens.
+   *
+   * Your friend's existing endpoint is:
+   * GET /api/city/
+   */
+  useEffect(() => {
+    if (!open) return
+
+    const fetchCities = async () => {
+      setLoadingCities(true)
+
+      try {
+        const response = await fetch('/api/city/', {
+          method: 'GET',
+          credentials: 'include',
+        })
+
+        const result = await response.json()
+
+        if (!response.ok) {
+          throw new Error(
+            result.detail || 'Failed to load cities.',
+          )
+        }
+
+        setAllCities(result.data ?? [])
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Failed to load cities.',
+        )
+      } finally {
+        setLoadingCities(false)
+      }
+    }
+
+    fetchCities()
+  }, [open])
+
+  /*
+   * Close city suggestions when clicking outside.
+   */
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        destinationRef.current &&
+        !destinationRef.current.contains(event.target as Node)
+      ) {
+        setShowCitySuggestions(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
+
+  /*
+   * Filter cities locally.
+   *
+   * Example:
+   * "aga" -> Agadir
+   * "mar" -> Marrakech
+   * "cas" -> Casablanca
+   */
+  const filteredCities =
+    destinationQuery.trim().length >= 1
+      ? allCities
+          .filter((city) => {
+            const query = destinationQuery
+              .trim()
+              .toLowerCase()
+
+            const cityName = city.name?.toLowerCase() ?? ''
+            const country = city.country?.toLowerCase() ?? ''
+
+            return (
+              cityName.includes(query) ||
+              country.includes(query)
+            )
+          })
+          .slice(0, 8)
+      : []
 
   const resetForm = () => {
     setStep(1)
     setName('')
-    setDestinationPlaceId('')
+    setDestinationQuery('')
+    setSelectedCity(null)
+    setShowCitySuggestions(false)
     setStartDate('')
     setEndDate('')
     setThemeDescription('')
     setError('')
-    setIspublic(false)
+    setIsPublic(false)
+    setLoading(false)
   }
 
   const handleClose = () => {
@@ -45,17 +167,49 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     onClose()
   }
 
+  const handleCitySelect = (city: City) => {
+    setSelectedCity(city)
+    setDestinationQuery(city.name)
+    setShowCitySuggestions(false)
+    setError('')
+  }
+
+  const handleDestinationChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const value = event.target.value
+
+    setDestinationQuery(value)
+    setShowCitySuggestions(true)
+    setError('')
+
+    /*
+     * Once the user changes the text manually,
+     * the previous selection is no longer valid.
+     */
+    if (
+      selectedCity &&
+      value !== selectedCity.name
+    ) {
+      setSelectedCity(null)
+    }
+  }
+
   const handleNext = () => {
     setError('')
 
     if (step === 1) {
-      if (name.trim().length < 6) {
-        setError('Trip name must be at least 6 characters.')
+      if (name.trim().length < 2) {
+        setError(
+          'Trip name must be at least 2 characters.',
+        )
         return
       }
 
-      if (!destinationPlaceId.trim()) {
-        setError('Please enter a destination.')
+      if (!selectedCity) {
+        setError(
+          'Please select a destination city from the suggestions.',
+        )
         return
       }
     }
@@ -67,7 +221,9 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
       }
 
       if (endDate < startDate) {
-        setError('End date cannot be before start date.')
+        setError(
+          'End date cannot be before start date.',
+        )
         return
       }
     }
@@ -82,6 +238,27 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
   const handleSubmit = async () => {
     setError('')
+
+    if (!selectedCity) {
+      setError('Please select a destination city.')
+      setStep(1)
+      return
+    }
+
+    if (!startDate || !endDate) {
+      setError('Please select both dates.')
+      setStep(2)
+      return
+    }
+
+    if (endDate < startDate) {
+      setError(
+        'End date cannot be before start date.',
+      )
+      setStep(2)
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -91,20 +268,38 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
+
         body: JSON.stringify({
           name: name.trim(),
-          destination_place_id: destinationPlaceId.trim(),
+
+          /*
+           * IMPORTANT:
+           *
+           * We send the selected city's ID.
+           *
+           * Example:
+           * "x7K92ab"
+           *
+           * NOT:
+           * "Agadir"
+           */
+          destination_city_id: selectedCity.id,
+
           start_date: startDate,
           end_date: endDate,
-          theme_description: themeDescription.trim() || null,
-          is_public: is_public,
+          theme_description:
+            themeDescription.trim() || null,
+          is_public,
         }),
       })
 
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.detail || 'Failed to create trip.')
+        throw new Error(
+          result.detail ||
+            'Failed to create trip.',
+        )
       }
 
       const trip: Trip = result.data
@@ -115,7 +310,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Something went wrong while creating the trip.'
+          : 'Something went wrong while creating the trip.',
       )
     } finally {
       setLoading(false)
@@ -131,7 +326,9 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
       {/* Progress */}
       <div className="mb-8">
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>Step {step} of {totalSteps}</span>
+          <span>
+            Step {step} of {totalSteps}
+          </span>
 
           <span>
             {Math.round(progress)}%
@@ -140,7 +337,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-primary transition-all duration-300"
             style={{
               width: `${progress}%`,
             }}
@@ -148,7 +345,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
         </div>
       </div>
 
-      {/* Step 1 */}
+      {/* STEP 1 */}
       {step === 1 && (
         <div className="space-y-6">
           <div>
@@ -157,10 +354,11 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
             </h3>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Give your trip a name and choose the destination.
+              Give your trip a name and choose your destination city.
             </p>
           </div>
 
+          {/* Trip name */}
           <div className="space-y-2">
             <label
               htmlFor="trip-name"
@@ -174,7 +372,8 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Summer in Japan"
+              placeholder="Summer in Morocco"
+              maxLength={100}
               className="
                 h-11 w-full rounded-lg border
                 bg-background px-3
@@ -185,7 +384,11 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
             />
           </div>
 
-          <div className="space-y-2">
+          {/* Destination */}
+          <div
+            ref={destinationRef}
+            className="relative space-y-2"
+          >
             <label
               htmlFor="destination"
               className="text-sm font-medium"
@@ -193,23 +396,150 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               Destination
             </label>
 
-            <input
-              id="destination"
-              type="text"
-              value={destinationPlaceId}
-              onChange={(e) => setDestinationPlaceId(e.target.value)}
-              placeholder="Japan"
-              className="
-                h-11 w-full rounded-lg border
-                bg-background px-3
-                outline-none
-                transition-colors
-                focus:border-primary
-              "
-            />
+            <div className="relative">
+              <MapPin
+                size={18}
+                className="
+                  absolute left-3 top-1/2
+                  -translate-y-1/2
+                  text-muted-foreground
+                "
+              />
+
+              <input
+                id="destination"
+                type="text"
+                value={destinationQuery}
+                onChange={handleDestinationChange}
+                onFocus={() => {
+                  if (
+                    destinationQuery.trim().length > 0
+                  ) {
+                    setShowCitySuggestions(true)
+                  }
+                }}
+                placeholder={
+                  loadingCities
+                    ? 'Loading cities...'
+                    : 'Search for a city...'
+                }
+                autoComplete="off"
+                disabled={loadingCities}
+                className={`
+                  h-11 w-full rounded-lg border
+                  bg-background pl-10 pr-10
+                  outline-none
+                  transition-colors
+                  focus:border-primary
+                  disabled:cursor-not-allowed
+                  disabled:opacity-60
+                  ${
+                    selectedCity
+                      ? 'border-green-500'
+                      : ''
+                  }
+                `}
+              />
+
+              {selectedCity && (
+                <Check
+                  size={18}
+                  className="
+                    absolute right-3 top-1/2
+                    -translate-y-1/2
+                    text-green-600
+                  "
+                />
+              )}
+            </div>
+
+            {/* Selected city confirmation */}
+            {selectedCity && (
+              <div className="flex items-center gap-2 text-sm text-green-600">
+                <Check size={15} />
+
+                <span>
+                  {selectedCity.name},{' '}
+                  {selectedCity.country}
+                </span>
+              </div>
+            )}
+
+            {/* City suggestions */}
+            {showCitySuggestions &&
+              !selectedCity &&
+              destinationQuery.trim().length > 0 && (
+                <div
+                  className="
+                    absolute left-0 right-0 top-full z-50 mt-2
+                    overflow-hidden rounded-xl border
+                    bg-background shadow-lg
+                  "
+                >
+                  {loadingCities ? (
+                    <div className="px-4 py-4 text-sm text-muted-foreground">
+                      Loading cities...
+                    </div>
+                  ) : filteredCities.length > 0 ? (
+                    <div className="max-h-64 overflow-y-auto py-1">
+                      {filteredCities.map((city) => (
+                        <button
+                          key={city.id}
+                          type="button"
+                          onClick={() =>
+                            handleCitySelect(city)
+                          }
+                          className="
+                            flex w-full items-center gap-3
+                            px-4 py-3 text-left
+                            transition-colors
+                            hover:bg-muted
+                          "
+                        >
+                          <div
+                            className="
+                              flex h-9 w-9 shrink-0
+                              items-center justify-center
+                              rounded-full
+                              bg-primary/10
+                            "
+                          >
+                            <MapPin
+                              size={17}
+                              className="text-primary"
+                            />
+                          </div>
+
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">
+                              {city.name}
+                            </p>
+
+                            <p className="truncate text-xs text-muted-foreground">
+                              {city.country}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="px-4 py-4">
+                      <p className="text-sm font-medium">
+                        No cities found
+                      </p>
+
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Try another city name.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
           </div>
-          <div className="rounded-xl px-4 py-3">
-            <h3 className="text-xl font-semibold mb-4">
+
+          {/* Visibility */}
+          <div className="rounded-xl px-1 py-2">
+            <h3 className="mb-4 text-xl font-semibold">
               Visibility
             </h3>
 
@@ -217,25 +547,41 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               {/* Public */}
               <button
                 type="button"
-                onClick={() => setIspublic(true)}
-                className="w-full flex items-center gap-3 p-3 text-left"
+                onClick={() => setIsPublic(true)}
+                className="
+                  flex w-full items-center gap-3
+                  rounded-lg p-3 text-left
+                  transition-colors
+                  hover:bg-muted/50
+                "
               >
                 <div
-                  className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
-                    is_public
-                      ? "border-[var(--accent)]"
-                      : "border-gray-300"
-                  }`}
+                  className={`
+                    flex h-5 w-5 shrink-0
+                    items-center justify-center
+                    rounded-full border-2
+                    ${
+                      is_public
+                        ? 'border-[var(--accent)]'
+                        : 'border-gray-300'
+                    }
+                  `}
                 >
                   {is_public && (
                     <div className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
                   )}
                 </div>
 
+                <Globe
+                  size={18}
+                  className="text-muted-foreground"
+                />
+
                 <div>
                   <p className="font-medium text-gray-900">
                     Public
                   </p>
+
                   <p className="text-sm text-gray-500">
                     Anyone can see this trip
                   </p>
@@ -245,25 +591,41 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               {/* Private */}
               <button
                 type="button"
-                onClick={() => setIspublic(false)}
-                className="w-full flex items-center gap-3 p-3 text-left"
+                onClick={() => setIsPublic(false)}
+                className="
+                  flex w-full items-center gap-3
+                  rounded-lg p-3 text-left
+                  transition-colors
+                  hover:bg-muted/50
+                "
               >
                 <div
-                  className={`h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
-                    !is_public
-                      ? "border-[var(--accent)]"
-                      : "border-gray-300"
-                  }`}
+                  className={`
+                    flex h-5 w-5 shrink-0
+                    items-center justify-center
+                    rounded-full border-2
+                    ${
+                      !is_public
+                        ? 'border-[var(--accent)]'
+                        : 'border-gray-300'
+                    }
+                  `}
                 >
                   {!is_public && (
                     <div className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
                   )}
                 </div>
 
+                <Lock
+                  size={18}
+                  className="text-muted-foreground"
+                />
+
                 <div>
                   <p className="font-medium text-gray-900">
                     Private
                   </p>
+
                   <p className="text-sm text-gray-500">
                     Only you and trip members can see this trip
                   </p>
@@ -274,7 +636,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
         </div>
       )}
 
-      {/* Step 2 */}
+      {/* STEP 2 */}
       {step === 2 && (
         <div className="space-y-6">
           <div>
@@ -288,6 +650,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
+            {/* Start date */}
             <div className="space-y-2">
               <label
                 htmlFor="start-date"
@@ -300,7 +663,9 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                 id="start-date"
                 type="date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                onChange={(e) =>
+                  setStartDate(e.target.value)
+                }
                 className="
                   h-11 w-full rounded-lg border
                   bg-background px-3
@@ -310,6 +675,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               />
             </div>
 
+            {/* End date */}
             <div className="space-y-2">
               <label
                 htmlFor="end-date"
@@ -322,7 +688,10 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                 id="end-date"
                 type="date"
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                min={startDate || undefined}
+                onChange={(e) =>
+                  setEndDate(e.target.value)
+                }
                 className="
                   h-11 w-full rounded-lg border
                   bg-background px-3
@@ -332,10 +701,24 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               />
             </div>
           </div>
+
+          {startDate &&
+            endDate &&
+            endDate >= startDate && (
+              <div className="rounded-xl bg-muted/50 p-4">
+                <p className="text-sm text-muted-foreground">
+                  Trip dates
+                </p>
+
+                <p className="mt-1 font-medium">
+                  {startDate} → {endDate}
+                </p>
+              </div>
+            )}
         </div>
       )}
 
-      {/* Step 3 */}
+      {/* STEP 3 */}
       {step === 3 && (
         <div className="space-y-6">
           <div>
@@ -348,6 +731,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
             </p>
           </div>
 
+          {/* Description */}
           <div className="space-y-2">
             <label
               htmlFor="description"
@@ -359,7 +743,9 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
             <textarea
               id="description"
               value={themeDescription}
-              onChange={(e) => setThemeDescription(e.target.value)}
+              onChange={(e) =>
+                setThemeDescription(e.target.value)
+              }
               placeholder="A summer adventure with friends..."
               rows={5}
               className="
@@ -377,12 +763,25 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               {name}
             </p>
 
-            <p className="mt-1 text-sm text-muted-foreground">
-              {destinationPlaceId}
-            </p>
+            {selectedCity && (
+              <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <MapPin size={14} />
+
+                <span>
+                  {selectedCity.name},{' '}
+                  {selectedCity.country}
+                </span>
+              </div>
+            )}
 
             <p className="mt-1 text-sm text-muted-foreground">
               {startDate} → {endDate}
+            </p>
+
+            <p className="mt-2 text-xs text-muted-foreground">
+              {is_public
+                ? 'Public trip'
+                : 'Private trip'}
             </p>
           </div>
         </div>
@@ -399,7 +798,12 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
       <div className="mt-8 flex items-center justify-between">
         <Button
           variant="ghost"
-          onClick={step === 1 ? handleClose : handleBack}
+          onClick={
+            step === 1
+              ? handleClose
+              : handleBack
+          }
+          disabled={loading}
         >
           {step === 1 ? 'Cancel' : 'Back'}
         </Button>
@@ -413,7 +817,9 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
             onClick={handleSubmit}
             disabled={loading}
           >
-            {loading ? 'Creating...' : 'Create trip'}
+            {loading
+              ? 'Creating...'
+              : 'Create trip'}
           </Button>
         )}
       </div>
