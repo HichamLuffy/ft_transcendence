@@ -39,7 +39,7 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
     return  ConversationRead.model_validate(conv)
 
 
-def create_group_conversation(trip_id: str, session: sessionDeps, user_id: str, trip: Trip) -> ConversationRead:
+def create_group_conversation(session: sessionDeps, user_id: str, trip: Trip) -> ConversationRead:
 
     #---------------
     
@@ -55,14 +55,14 @@ def create_group_conversation(trip_id: str, session: sessionDeps, user_id: str, 
         session.refresh(conv)
     except:
         session.rollback()
-        raise HTTPException(status_code=500, detail="Failed to register group conversation")
+        raise ValueError("Failed to register group conversation")
     try:
         for id in user_ids:
             session.add(ConversationMember(conversation_id=conv.id, user_id=id))
         session.commit()
     except:
         session.delete(conv);
-        raise HTTPException(status_code=500, detail="Failed to register group conversation")    
+        ValueError("Failed to register group conversation")    
     
     return ConversationRead.model_validate(conv)
 
@@ -153,6 +153,20 @@ def fetch_conversations(user: CurrentUser, session: sessionDeps) -> list[Convers
 
 
 # ------------ ConversationMember ----------------------------
+
+
+def add_new_member_to_group(user_id: str, conversation_id : str, session: sessionDeps):
+    user = session.get(User, user_id)
+    if not user:
+        raise ValueError("User Not Found")
+    conv = session.get(Conversation, conversation_id);
+    if not conv:
+        raise ValueError("Conversation Not Found")
+
+    try:
+        create_conversation_member({user_id, conversation_id}, session)
+    except:
+        raise ValueError("Failed to regiser Conversation Member")
 
 def create_conversation_member(payload: ConversationMemberCreate, session: sessionDeps) -> ConversationMember :
 
