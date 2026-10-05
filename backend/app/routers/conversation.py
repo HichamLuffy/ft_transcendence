@@ -58,10 +58,10 @@ def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUse
     return APIResponse(message="OK", data=conv)
 
 
-@router.post("/conversation_group", response_model=APIResponse[ConversationRead])
-def create_group_conversation(trip_id: str, session: sessionDeps, user: CurrentUser):
-    conv = crud.create_group_conversation(trip_id, session, user.id)
-    return APIResponse(message="ok", data=conv)
+# @router.post("/conversation_group", response_model=APIResponse[ConversationRead])
+# def create_group_conversation(trip_id: str, session: sessionDeps, user: CurrentUser):
+#     conv = crud.create_group_conversation(trip_id, session, user.id)
+#     return APIResponse(message="ok", data=conv)
 
 # this to bottom is just for dev
 
