@@ -46,7 +46,7 @@ def seed() -> None:
                         latitude=p["latitude"],
                         longitude=p["longitude"],
                         tags=p["tags"],
-                        images=p["images"],  # list of {"url": ...}, matches PlaceImage
+                        images=p["images"],
                         category_scores={p["category"]: 1},
                         top_category=p["category"],
                     )
