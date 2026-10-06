@@ -199,9 +199,9 @@ function TripSettingsModal ({
 
     return (
         <Modal open={open} onClose={handleClose} title={`${trip.name} settings`}>
-            <div className="flex min-h-[420px] -m-4">
+            <div className="flex flex-col md:flex-row min-h-[420px] -m-4">
                 {/* Sidebar */}
-                <div className="w-44 shrink-0 border-r bg-muted/30 py-3 px-2 space-y-0.5">
+                <div className="order-2 md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r bg-muted/30 py-2 md:py-3 px-2">
                     <button
                         onClick={() => setSection("overview")}
                         className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
@@ -301,8 +301,8 @@ function TripSettingsModal ({
                                         {isPublic ? <Globe className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                                     </div>
                                     <div>
-                                        <p className="font-medium">{isPublic ? "Public" : "Private"}</p>
-                                        <p className="text-sm text-muted-foreground">
+                                        <p className="font-medium max-md:hidden">{isPublic ? "Public" : "Private"}</p>
+                                        <p className="text-sm text-muted-foreground max-md:hidden">
                                             {isPublic ? "Anyone can search for and view this trip" : "Only members can see this trip"}
                                         </p>
                                     </div>
