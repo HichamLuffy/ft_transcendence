@@ -164,9 +164,23 @@ def add_new_member_to_group(user_id: str, conversation_id : str, session: sessio
         raise ValueError("Conversation Not Found")
 
     try:
-        create_conversation_member({user_id, conversation_id}, session)
+        create_conversation_member(ConversationMemberCreate(user_id=user_id, conversation_id=conversation_id), session)
     except:
         raise ValueError("Failed to regiser Conversation Member")
+
+
+def remove_user_from_conversation(conversation_id: str, user_id: str, session:sessionDeps):
+    conv: Conversation = session.get(Conversation, conversation_id)
+    if not conv:
+        raise ValueError("Conversation Not Found")
+
+    member: ConversationMember = session.exec(select(ConversationMember).where(ConversationMember.user_id == user_id, ConversationMember.conversation_id == conversation_id)).first()
+    if not member:
+        raise ValueError("User is not a member")
+
+    session.delete(member)
+    session.commit()
+    
 
 def create_conversation_member(payload: ConversationMemberCreate, session: sessionDeps) -> ConversationMember :
 
