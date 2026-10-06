@@ -231,7 +231,7 @@ function TripPage() {
                     onClick={() => setInviteModalOpen(true)}
                     >
                     <UserPlus size={16} />
-                    <span>Invite Member</span>
+                    <span className="max-sm:hidden">Invite Member</span>
                     </Button>
 
                     <Button
@@ -241,7 +241,7 @@ function TripPage() {
                     onClick={()=> navigate(`/messages/${trip.conversation_id}`)}
                     >
                     <MessageCircle size={16} />
-                    <span>Open Group Chat</span>
+                    <span className="max-sm:hidden">Open Group Chat</span>
                     </Button>
 
                     <Button
@@ -281,7 +281,7 @@ function TripPage() {
             </div>
 
             {/* RIGHT SIDE */}
-            <div className="p-5 space-y-3 bg-[#f8fafc]">
+            <div className="p-5 space-y-3 bg-[#f8fafc] max-md:hidden">
                 {trip.theme_description && (
                     <div className="bg-primary/10 border border-primary/20 rounded-md p-4">
                         <h1 className="text-xl md:text-2xl font-bold text-primary">
