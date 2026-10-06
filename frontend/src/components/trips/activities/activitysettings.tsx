@@ -627,7 +627,7 @@ function ActivitiesSettings({
                                 disabled={saving}
                                 onClick={handleSave}
                             >
-                                {saving ? "Saving..." : "Save changes"}
+                                {saving ? "Saving..." : "Save"}
                             </Button>
                         </div>
                     </div>
