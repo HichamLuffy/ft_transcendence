@@ -1,12 +1,3 @@
-// function Test() {
-//   return (
-//     <div>
-//       <h1>test</h1>
-//     </div>
-//   );
-// }
-
-// export default Test
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { Search, MapPin } from "lucide-react";
@@ -16,7 +7,15 @@ import Loading from "@/components/Loading";
 import Button from "@/components/common/Button";
 import PlaceCard, { getCover, type Place } from "@/components/places/PlaceCard";
 
-const REGIONS = ["All", "Europe", "Asia", "Africa", "America", "Popular", "Trending"];
+const PLACES_FIL = ["All", "Rating", "Distance", "Trending"];
+
+const USERS_FIL = ["All"]
+
+const TRIPS_FIL = ["All"]
+
+const CHOSEN_ONE = [PLACES_FIL, USERS_FIL, TRIPS_FIL]
+
+const OPTIONS = ["places", "users", "trips"];
 // Suggestions only: the backend accepts any category string for places.
 const PLACE_CATEGORIES = ["mountain", "museum", "mosque", "archaeological_site"];
 
@@ -35,37 +34,42 @@ const emptyPlaceForm = {
   cover: "",
 };
 
-// Returns [lat, lng] or null if either value is missing / out of range.
-function parseCoords(lat: string, lng: string): [number, number] | null {
-  if (lat.trim() === "" || lng.trim() === "") return null;
-  const la = Number(lat);
-  const lo = Number(lng);
-  if (!Number.isFinite(la) || !Number.isFinite(lo)) return null;
-  if (la < -90 || la > 90 || lo < -180 || lo > 180) return null;
-  return [la, lo];
-}
+// // Returns [lat, lng] or null if either value is missing / out of range.
+// function parseCoords(lat: string, lng: string): [number, number] | null {
+//   if (lat.trim() === "" || lng.trim() === "") return null;
+//   const la = Number(lat);
+//   const lo = Number(lng);
+//   if (!Number.isFinite(la) || !Number.isFinite(lo)) return null;
+//   if (la < -90 || la > 90 || lo < -180 || lo > 180) return null;
+//   return [la, lo];
+// }
 
-// The list endpoints answer 404 {"message": "database is empty"} when a table has
-// no rows, and customFetch turns any non-OK response into a thrown Error. For this
-// page an empty table is normal (e.g. no places yet), so treat it as an empty list.
-const EMPTY_LIST_MESSAGE = "database is empty";
+// // The list endpoints answer 404 {"message": "database is empty"} when a table has
+// // no rows, and customFetch turns any non-OK response into a thrown Error. For this
+// // page an empty table is normal (e.g. no places yet), so treat it as an empty list.
+// const EMPTY_LIST_MESSAGE = "database is empty";
 
-async function fetchList(path: string): Promise<Place[]> {
-  try {
-    const res = await customFetch(path);
-    return res?.data ?? [];
-  } catch (err) {
-    if (err instanceof Error && err.message === EMPTY_LIST_MESSAGE) return [];
-    throw err;
+
+// const jsonPost = (body: unknown): RequestInit => ({
+  //   method: "POST",
+  //   headers: { "Content-Type": "application/json" },
+  //   body: JSON.stringify(body),
+  // });
+
+
+
+
+  async function fetchList(path: string): Promise<Place[]> {
+    try {
+      const res = await customFetch(path);
+      return res?.data ?? [];
+    } catch (err) {
+      if (err instanceof Error && err.message === EMPTY_LIST_MESSAGE) return [];
+      throw err;
+    }
   }
-}
 
-const jsonPost = (body: unknown): RequestInit => ({
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
-
+  
 function SearchPage() {
   const { showToast } = useToast();
   const [places, setPlaces] = useState<Place[]>([]);
@@ -73,11 +77,20 @@ function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("All");
+  const [category, setCategory] = useState("");
+  const [dropval, setDropval] = useState("places")
 
-  const [cityForm, setCityForm] = useState(emptyCityForm);
-  const [placeForm, setPlaceForm] = useState(emptyPlaceForm);
-  const [addingCity, setAddingCity] = useState(false);
-  const [addingPlace, setAddingPlace] = useState(false);
+  // const [cityForm, setCityForm] = useState(emptyCityForm);
+  // const [placeForm, setPlaceForm] = useState(emptyPlaceForm);
+  // const [addingCity, setAddingCity] = useState(false);
+  // const [addingPlace, setAddingPlace] = useState(false);
+
+  
+  let index = OPTIONS.indexOf(dropval)
+
+
+
+
 
   // Fetches places + cities and merges them into one list of cards.
   const loadAll = useCallback(async () => {
@@ -113,7 +126,6 @@ function SearchPage() {
       return matchesSearch && matchesRegion;
     });
   }, [places, search, region]);
-
   // Called after a successful POST: if only the reload fails, say so (the item IS saved).
   const refresh = async () => {
     try {
@@ -123,82 +135,82 @@ function SearchPage() {
     }
   };
 
-  const setCityField =
-    (key: keyof typeof emptyCityForm) => (e: ChangeEvent<HTMLInputElement>) =>
-      setCityForm((f) => ({ ...f, [key]: e.target.value }));
+  // const setCityField =
+  //   (key: keyof typeof emptyCityForm) => (e: ChangeEvent<HTMLInputElement>) =>
+  //     setCityForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const setPlaceField =
-    (key: keyof typeof emptyPlaceForm) =>
-    (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setPlaceForm((f) => ({ ...f, [key]: e.target.value }));
+  // const setPlaceField =
+  //   (key: keyof typeof emptyPlaceForm) =>
+  //   (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+  //     setPlaceForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const submitCity = async (e: FormEvent) => {
-    e.preventDefault();
-    const coords = parseCoords(cityForm.latitude, cityForm.longitude);
-    if (!coords) {
-      showToast("Latitude must be -90 to 90 and longitude -180 to 180", "error");
-      return;
-    }
-    setAddingCity(true);
-    try {
-      await customFetch(
-        "/city/",
-        jsonPost({
-          name: cityForm.name.trim(),
-          category: "city",
-          country: cityForm.country.trim(),
-          latitude: coords[0],
-          longitude: coords[1],
-          tags: [],
-          images: [], // required: the backend iterates this list, null would 500
-          ...(cityForm.cover.trim() ? { cover_photo_url: cityForm.cover.trim() } : {}),
-        }),
-      );
-      showToast("City added", "success");
-      setCityForm(emptyCityForm);
-      await refresh();
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "Could not add city", "error");
-    } finally {
-      setAddingCity(false);
-    }
-  };
+  // const submitCity = async (e: FormEvent) => {
+  //   e.preventDefault();
+  //   const coords = parseCoords(cityForm.latitude, cityForm.longitude);
+  //   if (!coords) {
+  //     showToast("Latitude must be -90 to 90 and longitude -180 to 180", "error");
+  //     return;
+  //   }
+  //   setAddingCity(true);
+  //   try {
+  //     await customFetch(
+  //       "/city/",
+  //       jsonPost({
+  //         name: cityForm.name.trim(),
+  //         category: "city",
+  //         country: cityForm.country.trim(),
+  //         latitude: coords[0],
+  //         longitude: coords[1],
+  //         tags: [],
+  //         images: [], // required: the backend iterates this list, null would 500
+  //         ...(cityForm.cover.trim() ? { cover_photo_url: cityForm.cover.trim() } : {}),
+  //       }),
+  //     );
+  //     showToast("City added", "success");
+  //     setCityForm(emptyCityForm);
+  //     await refresh();
+  //   } catch (err) {
+  //     showToast(err instanceof Error ? err.message : "Could not add city", "error");
+  //   } finally {
+  //     setAddingCity(false);
+  //   }
+  // };
 
-  const submitPlace = async (e: FormEvent) => {
-    e.preventDefault();
-    const coords = parseCoords(placeForm.latitude, placeForm.longitude);
-    if (!coords) {
-      showToast("Latitude must be -90 to 90 and longitude -180 to 180", "error");
-      return;
-    }
-    setAddingPlace(true);
-    try {
-      await customFetch(
-        "/places/",
-        jsonPost({
-          name: placeForm.name.trim(),
-          city: placeForm.city, // must be the name of an existing city
-          country: placeForm.country.trim(),
-          category: placeForm.category.trim(),
-          latitude: coords[0],
-          longitude: coords[1],
-          tags: placeForm.tags
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean),
-          images: [],
-          ...(placeForm.cover.trim() ? { cover_photo_url: placeForm.cover.trim() } : {}),
-        }),
-      );
-      showToast("Place added", "success");
-      setPlaceForm(emptyPlaceForm);
-      await refresh();
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "Could not add place", "error");
-    } finally {
-      setAddingPlace(false);
-    }
-  };
+  // const submitPlace = async (e: FormEvent) => {
+  //   e.preventDefault();
+  //   const coords = parseCoords(placeForm.latitude, placeForm.longitude);
+  //   if (!coords) {
+  //     showToast("Latitude must be -90 to 90 and longitude -180 to 180", "error");
+  //     return;
+  //   }
+  //   setAddingPlace(true);
+  //   try {
+  //     await customFetch(
+  //       "/places/",
+  //       jsonPost({
+  //         name: placeForm.name.trim(),
+  //         city: placeForm.city, // must be the name of an existing city
+  //         country: placeForm.country.trim(),
+  //         category: placeForm.category.trim(),
+  //         latitude: coords[0],
+  //         longitude: coords[1],
+  //         tags: placeForm.tags
+  //           .split(",")
+  //           .map((t) => t.trim())
+  //           .filter(Boolean),
+  //         images: [],
+  //         ...(placeForm.cover.trim() ? { cover_photo_url: placeForm.cover.trim() } : {}),
+  //       }),
+  //     );
+  //     showToast("Place added", "success");
+  //     setPlaceForm(emptyPlaceForm);
+  //     await refresh();
+  //   } catch (err) {
+  //     showToast(err instanceof Error ? err.message : "Could not add place", "error");
+  //   } finally {
+  //     setAddingPlace(false);
+  //   }
+  // };
 
   if (loading) {
     return <Loading className="h-full" message="Loading places" />;
@@ -212,7 +224,7 @@ function SearchPage() {
           Find your next adventure from curated community destinations.
         </p>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+        {/* <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
           <form onSubmit={submitCity} className="space-y-2 rounded-2xl border p-4">
             <h2 className="text-sm font-semibold">Add a city</h2>
             <input
@@ -346,9 +358,17 @@ function SearchPage() {
               {addingPlace ? "Adding..." : "Add place"}
             </Button>
           </form>
-        </div>
+        </div> */}
 
         <label className="mt-6 flex items-center gap-2 rounded-xl border bg-muted/30 px-3 py-2.5 text-muted-foreground">
+          <select className="border border-gray rounded-[5px] p-1 m-0" name="dropdown" id="dropdown" onChange={(r) => {
+              setDropval(r.target.value);
+              setRegion("All");
+          }}>
+          {OPTIONS.map((i) => (
+            <option value={i} key={i}>{i}</option>
+          ))}
+          </select>
           <Search size={16} />
           <input
             value={search}
@@ -359,23 +379,24 @@ function SearchPage() {
         </label>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {REGIONS.map((r) => (
-            <button
-              key={r}
-              onClick={() => setRegion(r)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-sm transition-colors",
-                region === r
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-transparent text-muted-foreground hover:bg-muted/50",
-              )}
-            >
-              {r}
-            </button>
+          {CHOSEN_ONE[index].map((r) => (
+              <button
+                key={r}
+                onClick={() => setRegion(r)}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-sm transition-colors",
+                  region === r
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-transparent text-muted-foreground hover:bg-muted/50",
+                )}
+              >
+                {r}
+              </button>
           ))}
         </div>
 
-        {filteredPlaces.length === 0 ? (
+
+        {dropval === "places" ? (filteredPlaces.length === 0 ? (
           <p className="mt-8 text-sm text-muted-foreground">No places match your search.</p>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -383,7 +404,7 @@ function SearchPage() {
               <PlaceCard key={place.id} place={place} />
             ))}
           </div>
-        )}
+        )): (null)}
       </div>
 
       <aside className="hidden w-72 shrink-0 space-y-4 lg:block">
