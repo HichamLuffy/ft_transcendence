@@ -1,26 +1,27 @@
-from sqlmodel import select, SQLModel
+from sqlmodel import select, SQLModel, func
 from typing import Optional
-from app.models.places import Places
+from app.models.places import Places, PlacePost
 from app.models.city import City
 from app.dependencies import sessionDeps
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
+import math
 
-class imageItem(SQLModel):
-    url: Optional[str] = None
-    small_url: Optional[str] = None
+# class imageItem(SQLModel):
+#     url: Optional[str] = None
+#     small_url: Optional[str] = None
 
-class PlacePost(SQLModel):
-    # id: str
-    name: str
-    category: str
-    country: str
-    latitude: float
-    longitude: float
-    tags: list[str]
-    city: str
-    images: list[imageItem]
-    cover_photo_url: Optional[str] = None
+# class PlacePost(SQLModel):
+#     # id: str
+#     name: str
+#     category: str
+#     country: str
+#     latitude: float
+#     longitude: float
+#     tags: list[str]
+#     city: str
+#     images: list[imageItem]
+#     cover_photo_url: Optional[str] = None
 
 def create_place(session: sessionDeps, input_place: PlacePost):
     images_collection = [img.model_dump() for img in input_place.images]
@@ -44,7 +45,10 @@ def fetch_place_by_id(session: sessionDeps, ident: str):
     return place
 
 def get_places(session: sessionDeps):
-    cities = list(session.exec(select(Places)))
+    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+    cities = list(session.exec(select(Places).limit(9)))
+    total = math.ceil(int(total) / 10)
+    cities.append(total)
     return cities
 
 def add_point(session, place_id, category, amount):
@@ -63,3 +67,13 @@ def add_point(session, place_id, category, amount):
     session.add(Place)
     session.commit()
 
+def get_data_quary(name: str | None = None, offset: int | None = None):
+    result = select(Places)
+    if (name):
+        result = result.where(Places.name == name)
+    if (offset):
+        result = result.offset(offset)
+    total = select(func.count()).select_from(result.subquary).one()
+    result = list(session.exec(result).limit(9))
+    result.append(math.ceil(total / 10))
+    return result

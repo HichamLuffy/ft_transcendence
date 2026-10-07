@@ -58,3 +58,16 @@ def get_all(session: sessionDeps):
         data=all_cities,
         message="all cities got"
     )
+
+@router.get("/", response_model=APIResponse[list])
+def get_quary(name: str | None = None, offset: int | None = None):
+    try:
+        results = crud.get_quary_city(name, offset)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not results:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return APIResponse(
+        data=results,
+        message="data got"
+    )
