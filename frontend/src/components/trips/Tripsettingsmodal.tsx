@@ -199,9 +199,9 @@ function TripSettingsModal ({
 
     return (
         <Modal open={open} onClose={handleClose} title={`${trip.name} settings`}>
-            <div className="flex flex-col md:flex-row min-h-[420px] -m-4 relative h-full">
+            <div className="flex flex-col md:flex-row min-h-[420px] -m-4 h-full">
                 {/* Sidebar */}
-                <div className="order-2 bg-transparent md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r bg-muted/30 py-2 md:py-3 px-2">
+                <div className="order-2 bg-transparent md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r bg-muted/30 px-2 py-2 md:py-3">
                     <div className="flex md:flex-col gap-1 overflow-x-auto">
 
                         <button
@@ -247,7 +247,7 @@ function TripSettingsModal ({
                 </div>
  
                 {/* Content */}
-                <div className="flex-1 p-5 overflow-y-auto">
+                <div className="order-1 md:order-2 flex-1 min-w-0 p-5 overflow-y-auto">
                     {section === "overview" && (
                         <div className="space-y-4 max-w-md">
                             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
