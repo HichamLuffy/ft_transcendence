@@ -1,4 +1,4 @@
-from sqlmodel import SQLModel
+from sqlmodel import SQLModel, select
 from fastapi import APIRouter, HTTPException
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
@@ -61,5 +61,18 @@ def get_all(session: sessionDeps):
         raise HTTPException(status_code=404, detail="database is empty")
     return APIResponse(
         data=places_list,
+        message="data got"
+    )
+
+@router.get("/", response_model=APIResponse[list])
+def get_query(name: str | None = None, offset: int | None = None):
+    try:
+        results = crud.get_data_query(name, offset)
+    except ValueError as e:
+        HTTPException(status_code=400, detail=str(e))
+    if not results:
+        HTTPException(status_code=404, detail="Not Found")
+    return APIResponse(
+        data=results,
         message="data got"
     )
