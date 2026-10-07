@@ -148,8 +148,8 @@ export function ConversationPage(){
 
     return (
         <main className={`flex h-screen w-full`}>
-            <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:block" : "block"}`} >
-                {conversations.length > 0 ? conversations.map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation_id={conv.id} />) : <p>Found No Conversation</p>}
+            <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
+                {conversations.length > 0 ? conversations.map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation_id={conv.id} />) : <p className="m-auto">Found No Conversation</p>}
             </section>
             <section className={`flex w-full ${id ? "" : "hidden md:flex"} `}>
                 {id ? <ChatArea conv_id={id}/> : <p className="m-auto">select a conversation</p>}
