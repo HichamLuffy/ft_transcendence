@@ -6,6 +6,7 @@ import Message, {type ChatMessage} from "@/components/messge"
 import { customFetch } from "@/lib/utils"
 import Button from "./common/Button"
 import { useAuth } from "@/providers/AuthProvider"
+import { useNavigate } from "react-router"
 
 
 
@@ -14,11 +15,12 @@ import { useAuth } from "@/providers/AuthProvider"
 function ChatArea({ conv_id }: { conv_id: string }) {
 
     // check if this is draft Conversation
-    const  user_id  = useAuth().user?.user_id
+    const  user_id: string = useAuth().user?.user_id || ""
     
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
+    const navigate = useNavigate()
 
     
 
@@ -47,32 +49,30 @@ function ChatArea({ conv_id }: { conv_id: string }) {
         event.preventDefault()
         const text = draft.trim()
         if (!text) return
-        const newMsg : ChatMessage = {id:crypto.randomUUID(), content: text, sender_id: user_id, created_at:"now", status:"sending" }
+        let tmp_id = crypto.randomUUID();
+        const newMsg : ChatMessage = {id:tmp_id, content: text, sender_id: user_id, created_at:"now", status:"sending" }
         setMessages((currentMessages) => [...currentMessages, newMsg])
         setDraft("")
         try
         {
             // need more improvement in UX
-            const res = await customFetch("/chat/message", {
-                method:"POST",
-                headers:{
-                    'Content-Type':"application/json",
-                },
-                body: JSON.stringify({
-                    content:text,
-                    conversation_id:conv_id,
-                })
-            })
+            // try{
 
-            setMessages(function(messages){
-                const newMessages = messages.map(
-                    function(msg){
-                        if (msg.id == newMsg.id)
-                            msg.status = "sending"
-                        return msg
+                const res = await customFetch("/chat/message", {
+                    method:"POST",
+                    headers:{
+                        'Content-Type':"application/json",
+                    },
+                    body: JSON.stringify({
+                        content:text,
+                        conversation_id:conv_id,
+                    })
                 })
-               return newMessages
-            })
+
+                tmp_id = res.data.id
+            // }
+
+            setMessages((messages) => messages.map((msg) => msg.id == newMsg.id ? {...msg, id: tmp_id} : msg ))
         }
         catch
         {
@@ -82,8 +82,12 @@ function ChatArea({ conv_id }: { conv_id: string }) {
     }
 
     return (
-        <section className="flex h-screen min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-blue-50">
-            <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3">
+        <section className="flex flex-col min-h-0 w-full  bg-red-50">
+            
+            <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
+                <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
+                    back
+                </button>
                 <img
                     referrerPolicy="no-referrer"
                     src={conv && conv?.image || "/default.png"}
@@ -98,7 +102,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                 </div>
             </header>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-6">
+            <div className="flex  flex-1 flex-col gap-3 px-4 py-6">
                 {messages.length === 0 ? (
                     <p className="m-auto text-sm text-muted-foreground">
                         Start the conversation
@@ -119,12 +123,12 @@ function ChatArea({ conv_id }: { conv_id: string }) {
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="Write a message..."
                     aria-label="Message"
-                    className="min-w-0 flex-1 rounded-full border border-border px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+                    className="flex-1 rounded-full border border-border px-4 py-2 text-sm outline-none "
                 />
                 <button
                     type="submit"
                     aria-label="Send message"
-                    className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="grid size-10  place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
                     disabled={!draft.trim()}
                 >
                     <Send size={16} />
