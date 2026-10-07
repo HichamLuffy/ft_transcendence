@@ -199,48 +199,51 @@ function TripSettingsModal ({
 
     return (
         <Modal open={open} onClose={handleClose} title={`${trip.name} settings`}>
-            <div className="flex min-h-[420px] -m-4">
+            <div className="flex flex-col md:flex-row min-h-[420px] -m-4 relative h-full">
                 {/* Sidebar */}
-                <div className="w-44 shrink-0 border-r bg-muted/30 py-3 px-2 space-y-0.5">
-                    <button
-                        onClick={() => setSection("overview")}
-                        className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                            section === "overview" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
-                        }`}
-                    >
-                        Overview
-                    </button>
-                    <button
-                        onClick={() => setSection("members")}
-                        className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                            section === "members" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
-                        }`}
-                    >
-                        Members
-                    </button>
-                    <button
-                        onClick={() => setSection("activities")}
-                        className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                            section === "activities" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
-                        }`}
-                    >
-                        Activities
-                    </button>
-                    {(isCreator || canLeave) && (
-                        <>
-                            <div className="my-2 border-t" />
-                            <button
-                                onClick={() => setSection("danger")}
-                                className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                                    section === "danger"
-                                        ? "bg-red-500/10 text-red-600 font-medium"
-                                        : "text-red-600/80 hover:bg-red-500/10"
-                                }`}
-                            >
-                                Danger Zone
-                            </button>
-                        </>
-                    )}
+                <div className="order-2 bg-transparent md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r bg-muted/30 py-2 md:py-3 px-2">
+                    <div className="flex md:flex-col gap-1 overflow-x-auto">
+
+                        <button
+                            onClick={() => setSection("overview")}
+                            className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                section === "overview" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
+                            }`}
+                        >
+                            Overview
+                        </button>
+                        <button
+                            onClick={() => setSection("members")}
+                            className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                section === "members" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
+                            }`}
+                        >
+                            Members
+                        </button>
+                        <button
+                            onClick={() => setSection("activities")}
+                            className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                section === "activities" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
+                            }`}
+                        >
+                            Activities
+                        </button>
+                        {(isCreator || canLeave) && (
+                            <>
+                                <div className="my-2 border-t" />
+                                <button
+                                    onClick={() => setSection("danger")}
+                                    className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                        section === "danger"
+                                            ? "bg-red-500/10 text-red-600 font-medium"
+                                            : "text-red-600/80 hover:bg-red-500/10"
+                                    }`}
+                                >
+                                    Danger Zone
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
  
                 {/* Content */}
@@ -301,8 +304,8 @@ function TripSettingsModal ({
                                         {isPublic ? <Globe className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                                     </div>
                                     <div>
-                                        <p className="font-medium">{isPublic ? "Public" : "Private"}</p>
-                                        <p className="text-sm text-muted-foreground">
+                                        <p className="font-medium ">{isPublic ? "Public" : "Private"}</p>
+                                        <p className="text-sm text-muted-foreground max-md:hidden">
                                             {isPublic ? "Anyone can search for and view this trip" : "Only members can see this trip"}
                                         </p>
                                     </div>
