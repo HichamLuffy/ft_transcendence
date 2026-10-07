@@ -12,7 +12,7 @@ import { useNavigate } from "react-router"
 
 
 
-function ChatArea({ conv_id }: { conv_id: string }) {
+function ChatArea({update_conversations, conv_id }: { update_conversations: (conversation_id:string, content:string ) => void ,  conv_id: string }) {
 
     // check if this is draft Conversation
     const  user_id: string = useAuth().user?.user_id || ""
@@ -71,7 +71,7 @@ function ChatArea({ conv_id }: { conv_id: string }) {
 
                 tmp_id = res.data.id
             // }
-
+            update_conversations(conv_id, newMsg.content)
             setMessages((messages) => messages.map((msg) => msg.id == newMsg.id ? {...msg, id: tmp_id} : msg ))
         }
         catch
