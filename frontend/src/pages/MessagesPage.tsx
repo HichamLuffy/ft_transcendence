@@ -1,14 +1,14 @@
 
-import Conversation, { type ConversationData } from "@/components/Conversation"
+import Conversation, { type ConversationInfo } from "@/components/Conversation"
 import ChatArea from "@/components/ChatArea"
 import StartChatting from "@/components/StartChatting";
-import { Search, MessageCircle } from "lucide-react"
+import { Search, MessageCircle, Car } from "lucide-react"
 import { useEffect, useState } from "react";
 import Button from "@/components/common/Button";
 import { useNavigate, useParams } from "react-router";
 import { customFetch } from "@/lib/utils";
-import { useToast } from "@/providers/ToastProvider";
-import {type Conv_params} from "@/components/Conversation"
+import { ToastProvider, useToast } from "@/providers/ToastProvider";
+
 
 
 
@@ -17,8 +17,11 @@ function MessagesPage() {
     const navigate = useNavigate()
     const {id} = useParams()
     // console.log(id);
-    const [conversations, setConversationIds] = useState([]);
+    const [conversations, setConversations] = useState<ConversationInfo[]>([]);
+    
 
+
+    
     
     const [search, setSearch] = useState("")
     
@@ -26,17 +29,23 @@ function MessagesPage() {
     useEffect(()=>{
         async function updateConversations(){
             const res = await customFetch('/chat/conversations');
-            setConversationIds(res.data);
+            setConversations(res.data);
         }
         updateConversations();
     }, [])
 
 
+    function set_unreadCount_to_zero(conversation_id: string){
+        setConversations((prev) => 
+            prev.map((conv) => conv.id == conversation_id ? {...conv, unreadCount: 0} : conv)
+        )
+    }
+
 
     return (
         <div>
-
-            <main className="h-screen overflow-hidden bg-blue-50 md:flex">
+            <ConversationPage/>
+            {/* <main className="h-screen overflow-hidden bg-blue-50 md:flex">
                 <section className="flex min-h-screen w-full flex-col border-r border-blue-100 bg-white md:block md:w-80" >
                     <header className="border-b border-blue-100 px-4 pb-4 pt-5">
                         <div className="mb-4 flex items-center justify-between">
@@ -62,7 +71,16 @@ function MessagesPage() {
                         {conversations.length > 0 
                         ? conversations.map(
                             (conv) => (
-                                <Conversation key={conv.id} onSelect={(id)=>{navigate(`/messages/${id}`)}} id={conv.id} /> 
+
+                                <Conversation
+                                    key={conv.id} 
+                                    onSelect={
+                                        (id) => {
+                                            set_unreadCount_to_zero(id);
+                                            navigate(`/messages/${id}`); 
+                                        }
+                                    } 
+                                    id={conv.id} /> 
                             )
                         )
                         : 
@@ -82,17 +100,8 @@ function MessagesPage() {
                     </section>
                 }
 
-                {/* {selectedConversation ? (
-                    <ChatArea conversation={selectedConversation}  />
-                ) : (
-                    <section className="hidden flex-1 items-center justify-center bg-blue-50 md:flex">
-                        <p className="text-sm text-muted-foreground">Select a conversation</p>
-                    </section>
-                )} */}
-                {/* <Conversation id="1" image="test" title="test" lastMessage="this is a message" unreadCount={3} onSelect={(conv) => console.log(conv)}/>
-                <Conversation id="2" image="test" title="test" lastMessage="this is a message" unreadCount={1} onSelect={(conv) => console.log(conv)}/>
-                <Conversation id="3" image="test" title="test" lastMessage="this is a message" unreadCount={99} onSelect={(conv) => console.log(conv)}/> */}
-            </main>
+            </main> */}
+            
         </div>
 
     )
@@ -100,3 +109,54 @@ function MessagesPage() {
 }
 
 export default MessagesPage;
+
+
+export function ConversationPage(){
+
+    const navigate = useNavigate()
+    const {id} = useParams()
+    const { showToast }  = useToast()
+    const [conversations, setConversations] = useState<ConversationInfo[]>([]);
+
+
+    const reset_unread_count = ( conversation_id: string) => {
+        setConversations((conversations) => conversations.map( conv => (conv.id === conversation_id) ? {...conv, unreadCount: 0} : conv))
+    }
+
+    const fetch_conversations = async () => {
+        try{
+            
+            const res = await customFetch("/chat/conversations");
+            setConversations(res.data);
+            showToast("Conversation Loaded", "success")
+        }
+        catch{
+            showToast("failed to fetch conversations", "error")
+        }
+    }
+
+    useEffect(() => {
+        fetch_conversations()
+    }, [])
+
+    const handle_select = (id: string) => {
+        reset_unread_count(id);
+        navigate(`/messages/${id}`);
+    }
+
+    
+
+    return (
+        <main className={`flex h-screen w-full`}>
+            <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:block" : "block"}`} >
+                {conversations.length > 0 ? conversations.map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation_id={conv.id} />) : <p>Found No Conversation</p>}
+            </section>
+            <section className={`flex w-full ${id ? "" : "hidden md:flex"} `}>
+                {id ? <ChatArea conv_id={id}/> : <p className="m-auto">select a conversation</p>}
+            </section>
+        </main>
+
+    )
+
+
+}
