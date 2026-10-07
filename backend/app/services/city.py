@@ -1,5 +1,5 @@
 from app.dependencies import sessionDeps
-from sqlmodel import select, SQLModel
+from sqlmodel import select, SQLModel, func
 from app.models.city import City
 from app.dependencies import sessionDeps
 from typing import Optional
@@ -43,5 +43,18 @@ def get_city_by_id(ident: str, session: sessionDeps):
     return city_got
 
 def get_all_cities(session: sessionDeps):
-    cities = list(session.exec(select(City)))
+    cities = list(session.exec(select(City).limit(9)))
+    total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
+    cities.append(int(total))
     return cities
+
+def get_quary_city(name: str | None = None, offset: int | None = None):
+    results = select(City)
+    if name:
+        results = results.where(City.name == name)
+    if offset:
+        results = results.offset(offset)
+    total = sessionDeps.exec(select(func.count().select_from(results.subquery()))).one()
+    results = list(sessionDeps.exec(results).limit(9))
+    results.append(int(total))
+    return results

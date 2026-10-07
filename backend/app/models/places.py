@@ -68,6 +68,21 @@ class PlacesRead(PlacesBase):
             return []
         return [{"url": i} if isinstance(i, str) else i for i in v]
 
+class imageItem(SQLModel):
+    url: Optional[str] = None
+    small_url: Optional[str] = None
+
+class PlacePost(SQLModel):
+    # id: str
+    name: str
+    category: str
+    country: str
+    latitude: float
+    longitude: float
+    tags: list[str]
+    city: str
+    images: list[imageItem]
+    cover_photo_url: Optional[str] = None
 
 # from typing import Optional
 # from sqlmodel import SQLModel, Field
