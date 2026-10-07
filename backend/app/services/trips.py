@@ -125,6 +125,9 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
         )
         for m in trip.members
     ]
+    city = session.get(City, trip.destination_city_id)
+    if city is None:
+        raise ValueError("destination city not found")
     return TripDetail(**TripRead.model_validate(trip).model_dump(), members=members)
 
 def get_trips(session: Session) -> list[TripPublicListRead]:
