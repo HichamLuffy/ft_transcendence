@@ -113,6 +113,7 @@ def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUs
                             name=conv.name,
                             type=conv.type,
                             image=image_url,
+                            updated_at=conv.updated_at,
                             lastMessage=last_message,
                             unreadCount=unreadCount,
                             members=[member.user_id for member in conv.members])
@@ -140,14 +141,23 @@ def delete_conversation(conversation_id: str, session: sessionDeps):
 
 
 
-def fetch_conversations(user: CurrentUser, session: sessionDeps) -> list[ConversationRead] :
+def fetch_conversations(user: CurrentUser, session: sessionDeps) -> list[t_conversation] :
+    convs: list[t_conversation] = []
     try:
         conversations : list[Conversation] = session.exec(select(Conversation).join(ConversationMember.conversation).where(ConversationMember.user_id == user.id)).all()
+
+        ids: list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id)).all()
+
+
+        for id in ids:
+            c = get_conversation(id, session, user)
+            convs.append(c)
+
     except:
         raise HTTPException(status_code=500, detail="failed to fetch conversations IDs")
 
     # print("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&",conversations,"&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
-    return [ ConversationRead.model_validate(conv) for conv in conversations ]
+    return convs
 
 
 

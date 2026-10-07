@@ -24,9 +24,9 @@ def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
 
 
 
-@router.get("/conversations", response_model=APIResponse[list[ConversationRead]])
+@router.get("/conversations", response_model=APIResponse[list[t_conversation]])
 def get_conversations(user: CurrentUser, session: sessionDeps):
-    data : list[ConversationRead] = crud.fetch_conversations(user, session)
+    data : list[t_conversation] = crud.fetch_conversations(user, session)
     return APIResponse(data=data, message="ok")
 
 
