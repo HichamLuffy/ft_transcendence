@@ -944,5 +944,2004 @@
         "images": []
       }
     ]
+  },
+  {
+    "name": "Marrakech",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 31.6295,
+    "longitude": -7.9811,
+    "tags": [
+      "red city",
+      "medina",
+      "souks",
+      "palaces",
+      "gardens",
+      "museums",
+      "moroccan culture",
+      "history",
+      "food",
+      "nightlife",
+      "crafts",
+      "architecture",
+      "heritage"
+    ],
+    "images": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Marrakesh%20city.jpg"
+      }
+    ],
+    "places": [
+      {
+        "name": "Jemaa el-Fnaa",
+        "category": "square",
+        "latitude": 31.6259,
+        "longitude": -7.9892,
+        "tags": [
+          "square",
+          "medina",
+          "market",
+          "food",
+          "nightlife",
+          "culture",
+          "unesco"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Marrakesh%20Jemaa%20El%20Fna.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Koutoubia Mosque",
+        "category": "religious",
+        "latitude": 31.6238,
+        "longitude": -7.9936,
+        "tags": [
+          "mosque",
+          "landmark",
+          "minaret",
+          "historic",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bahia Palace",
+        "category": "palace",
+        "latitude": 31.6218,
+        "longitude": -7.9836,
+        "tags": [
+          "palace",
+          "historic",
+          "architecture",
+          "heritage",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "El Badi Palace",
+        "category": "palace",
+        "latitude": 31.6194,
+        "longitude": -7.9870,
+        "tags": [
+          "palace",
+          "ruins",
+          "historic",
+          "saadian",
+          "heritage"
+        ],
+        "images": []
+      },
+      {
+        "name": "Saadian Tombs",
+        "category": "historic",
+        "latitude": 31.6167,
+        "longitude": -7.9881,
+        "tags": [
+          "tombs",
+          "saadian",
+          "historic",
+          "heritage",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Medersa Ben Youssef",
+        "category": "historic",
+        "latitude": 31.6339,
+        "longitude": -7.9890,
+        "tags": [
+          "madrasa",
+          "islamic architecture",
+          "historic",
+          "medina",
+          "heritage"
+        ],
+        "images": []
+      },
+      {
+        "name": "Qoubba of the Almoravids",
+        "category": "historic",
+        "latitude": 31.6340,
+        "longitude": -7.9895,
+        "tags": [
+          "almoravid",
+          "historic",
+          "architecture",
+          "heritage"
+        ],
+        "images": []
+      },
+      {
+        "name": "The Secret Garden",
+        "category": "garden",
+        "latitude": 31.6332,
+        "longitude": -7.9882,
+        "tags": [
+          "garden",
+          "riad",
+          "architecture",
+          "medina",
+          "nature"
+        ],
+        "images": []
+      },
+      {
+        "name": "Majorelle Garden",
+        "category": "garden",
+        "latitude": 31.6416,
+        "longitude": -8.0035,
+        "tags": [
+          "garden",
+          "plants",
+          "art",
+          "landmark",
+          "nature"
+        ],
+        "images": []
+      },
+      {
+        "name": "Yves Saint Laurent Museum",
+        "category": "museum",
+        "latitude": 31.6415,
+        "longitude": -8.0038,
+        "tags": [
+          "museum",
+          "fashion",
+          "art",
+          "design",
+          "yves saint laurent"
+        ],
+        "images": []
+      },
+      {
+        "name": "Pierre Bergé Museum of Berber Arts",
+        "category": "museum",
+        "latitude": 31.6417,
+        "longitude": -8.0039,
+        "tags": [
+          "museum",
+          "amazigh",
+          "berber",
+          "art",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Dar Si Said Museum",
+        "category": "museum",
+        "latitude": 31.6204,
+        "longitude": -7.9819,
+        "tags": [
+          "museum",
+          "moroccan art",
+          "crafts",
+          "heritage",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Marrakech Museum",
+        "category": "museum",
+        "latitude": 31.6341,
+        "longitude": -7.9898,
+        "tags": [
+          "museum",
+          "art",
+          "culture",
+          "medina",
+          "heritage"
+        ],
+        "images": []
+      },
+      {
+        "name": "Maison de la Photographie",
+        "category": "museum",
+        "latitude": 31.6336,
+        "longitude": -7.9873,
+        "tags": [
+          "photography",
+          "museum",
+          "morocco",
+          "history",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Dar El Bacha Museum",
+        "category": "museum",
+        "latitude": 31.6351,
+        "longitude": -7.9972,
+        "tags": [
+          "museum",
+          "palace",
+          "culture",
+          "architecture",
+          "heritage"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mouassine Museum",
+        "category": "museum",
+        "latitude": 31.6320,
+        "longitude": -7.9907,
+        "tags": [
+          "museum",
+          "music",
+          "culture",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Boucharouite Museum",
+        "category": "museum",
+        "latitude": 31.6328,
+        "longitude": -7.9867,
+        "tags": [
+          "museum",
+          "textiles",
+          "rugs",
+          "art",
+          "crafts"
+        ],
+        "images": []
+      },
+      {
+        "name": "Dar Bellarj Museum",
+        "category": "museum",
+        "latitude": 31.6343,
+        "longitude": -7.9892,
+        "tags": [
+          "museum",
+          "culture",
+          "art",
+          "heritage",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Museum of Moroccan Culinary Arts",
+        "category": "museum",
+        "latitude": 31.6309,
+        "longitude": -7.9859,
+        "tags": [
+          "museum",
+          "food",
+          "moroccan cuisine",
+          "culture",
+          "cooking"
+        ],
+        "images": []
+      },
+      {
+        "name": "Perfume Museum",
+        "category": "museum",
+        "latitude": 31.6349,
+        "longitude": -7.9870,
+        "tags": [
+          "museum",
+          "perfume",
+          "culture",
+          "crafts",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Museum of the Art of Living",
+        "category": "museum",
+        "latitude": 31.6360,
+        "longitude": -7.9911,
+        "tags": [
+          "museum",
+          "moroccan culture",
+          "design",
+          "lifestyle",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Women's Museum of Morocco",
+        "category": "museum",
+        "latitude": 31.6314,
+        "longitude": -7.9910,
+        "tags": [
+          "museum",
+          "women",
+          "culture",
+          "history",
+          "morocco"
+        ],
+        "images": []
+      },
+      {
+        "name": "Farid Belkahia Museum",
+        "category": "museum",
+        "latitude": 31.6332,
+        "longitude": -7.9858,
+        "tags": [
+          "museum",
+          "modern art",
+          "moroccan art",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Museum of the Palm Grove",
+        "category": "museum",
+        "latitude": 31.6756,
+        "longitude": -7.9567,
+        "tags": [
+          "museum",
+          "art",
+          "garden",
+          "palm grove",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "MAACAL Museum",
+        "category": "museum",
+        "latitude": 31.6345,
+        "longitude": -7.9920,
+        "tags": [
+          "museum",
+          "african art",
+          "culture",
+          "contemporary art"
+        ],
+        "images": []
+      },
+      {
+        "name": "Menara Gardens",
+        "category": "garden",
+        "latitude": 31.6087,
+        "longitude": -8.0181,
+        "tags": [
+          "garden",
+          "olive trees",
+          "historic",
+          "water basin",
+          "nature"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agdal Gardens",
+        "category": "garden",
+        "latitude": 31.6038,
+        "longitude": -7.9765,
+        "tags": [
+          "garden",
+          "historic",
+          "orchards",
+          "water",
+          "nature"
+        ],
+        "images": []
+      },
+      {
+        "name": "Cyber Park Arsat Moulay Abdeslam",
+        "category": "park",
+        "latitude": 31.6224,
+        "longitude": -8.0024,
+        "tags": [
+          "park",
+          "garden",
+          "nature",
+          "walking",
+          "technology"
+        ],
+        "images": []
+      },
+      {
+        "name": "El Harti Park",
+        "category": "park",
+        "latitude": 31.6322,
+        "longitude": -8.0116,
+        "tags": [
+          "park",
+          "garden",
+          "walking",
+          "nature",
+          "gueliz"
+        ],
+        "images": []
+      },
+      {
+        "name": "Garden of the Arts",
+        "category": "garden",
+        "latitude": 31.6271,
+        "longitude": -8.0067,
+        "tags": [
+          "garden",
+          "art",
+          "culture",
+          "nature",
+          "walking"
+        ],
+        "images": []
+      },
+      {
+        "name": "Avenue Mohammed VI Promenade",
+        "category": "landmark",
+        "latitude": 31.6215,
+        "longitude": -8.0082,
+        "tags": [
+          "avenue",
+          "walking",
+          "shopping",
+          "restaurants",
+          "modern"
+        ],
+        "images": []
+      },
+      {
+        "name": "Marrakech Palmeraie",
+        "category": "nature",
+        "latitude": 31.6755,
+        "longitude": -7.9550,
+        "tags": [
+          "palm grove",
+          "nature",
+          "palms",
+          "outdoor",
+          "camel rides"
+        ],
+        "images": []
+      },
+      {
+        "name": "Marrakech Medina",
+        "category": "historic",
+        "latitude": 31.6310,
+        "longitude": -7.9880,
+        "tags": [
+          "medina",
+          "unesco",
+          "historic",
+          "souks",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Marrakech Ramparts",
+        "category": "historic",
+        "latitude": 31.6310,
+        "longitude": -8.0000,
+        "tags": [
+          "ramparts",
+          "walls",
+          "historic",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab Agnaou",
+        "category": "gate",
+        "latitude": 31.6169,
+        "longitude": -7.9887,
+        "tags": [
+          "gate",
+          "historic",
+          "almohad",
+          "architecture",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab Doukkala",
+        "category": "gate",
+        "latitude": 31.6368,
+        "longitude": -8.0026,
+        "tags": [
+          "gate",
+          "historic",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab El Khemis",
+        "category": "gate",
+        "latitude": 31.6380,
+        "longitude": -7.9987,
+        "tags": [
+          "gate",
+          "historic",
+          "medina",
+          "market",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab Aghmat",
+        "category": "gate",
+        "latitude": 31.6167,
+        "longitude": -7.9787,
+        "tags": [
+          "gate",
+          "historic",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab Ftouh",
+        "category": "gate",
+        "latitude": 31.6310,
+        "longitude": -7.9767,
+        "tags": [
+          "gate",
+          "historic",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab El Djedid",
+        "category": "gate",
+        "latitude": 31.6202,
+        "longitude": -8.0003,
+        "tags": [
+          "gate",
+          "historic",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place des Ferblantiers",
+        "category": "square",
+        "latitude": 31.6202,
+        "longitude": -7.9839,
+        "tags": [
+          "square",
+          "medina",
+          "crafts",
+          "metalwork",
+          "souks"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mellah",
+        "category": "historic",
+        "latitude": 31.6204,
+        "longitude": -7.9825,
+        "tags": [
+          "jewish quarter",
+          "historic",
+          "heritage",
+          "medina",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Lazama Synagogue",
+        "category": "religious",
+        "latitude": 31.6200,
+        "longitude": -7.9822,
+        "tags": [
+          "synagogue",
+          "jewish heritage",
+          "historic",
+          "mellah",
+          "religion"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk Semmarine",
+        "category": "market",
+        "latitude": 31.6294,
+        "longitude": -7.9890,
+        "tags": [
+          "souk",
+          "shopping",
+          "crafts",
+          "textiles",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk Ableuh",
+        "category": "market",
+        "latitude": 31.6268,
+        "longitude": -7.9894,
+        "tags": [
+          "souk",
+          "spices",
+          "food",
+          "shopping",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk Haddadine",
+        "category": "market",
+        "latitude": 31.6305,
+        "longitude": -7.9867,
+        "tags": [
+          "souk",
+          "blacksmiths",
+          "crafts",
+          "metalwork",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk Cherratine",
+        "category": "market",
+        "latitude": 31.6324,
+        "longitude": -7.9874,
+        "tags": [
+          "souk",
+          "leather",
+          "crafts",
+          "shopping",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk des Teinturiers",
+        "category": "market",
+        "latitude": 31.6351,
+        "longitude": -7.9874,
+        "tags": [
+          "souk",
+          "textiles",
+          "dyeing",
+          "crafts",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Souk Seffarine",
+        "category": "market",
+        "latitude": 31.6315,
+        "longitude": -7.9870,
+        "tags": [
+          "souk",
+          "crafts",
+          "metalwork",
+          "medina",
+          "shopping"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place des Épices",
+        "category": "square",
+        "latitude": 31.6313,
+        "longitude": -7.9890,
+        "tags": [
+          "square",
+          "spices",
+          "souk",
+          "shopping",
+          "food"
+        ],
+        "images": []
+      },
+      {
+        "name": "Dar Moulay Ali",
+        "category": "historic",
+        "latitude": 31.6270,
+        "longitude": -7.9968,
+        "tags": [
+          "historic",
+          "palace",
+          "architecture",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Zaouia Sidi Bel Abbas",
+        "category": "religious",
+        "latitude": 31.6380,
+        "longitude": -7.9934,
+        "tags": [
+          "zaouia",
+          "religious",
+          "historic",
+          "heritage",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mouassine Mosque",
+        "category": "religious",
+        "latitude": 31.6315,
+        "longitude": -7.9908,
+        "tags": [
+          "mosque",
+          "saadian",
+          "historic",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Ben Youssef Mosque",
+        "category": "religious",
+        "latitude": 31.6341,
+        "longitude": -7.9896,
+        "tags": [
+          "mosque",
+          "historic",
+          "medina",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Kasbah Mosque",
+        "category": "religious",
+        "latitude": 31.6170,
+        "longitude": -7.9894,
+        "tags": [
+          "mosque",
+          "kasbah",
+          "historic",
+          "almohad",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place du 16 Novembre",
+        "category": "square",
+        "latitude": 31.6347,
+        "longitude": -8.0105,
+        "tags": [
+          "square",
+          "gueliz",
+          "modern",
+          "shopping",
+          "city"
+        ],
+        "images": []
+      },
+      {
+        "name": "Grand Poste Guéliz",
+        "category": "landmark",
+        "latitude": 31.6346,
+        "longitude": -8.0100,
+        "tags": [
+          "historic",
+          "gueliz",
+          "architecture",
+          "city"
+        ],
+        "images": []
+      },
+      {
+        "name": "Theatro Marrakech",
+        "category": "nightlife",
+        "latitude": 31.6218,
+        "longitude": -8.0098,
+        "tags": [
+          "nightlife",
+          "club",
+          "music",
+          "entertainment",
+          "hivernage"
+        ],
+        "images": []
+      },
+      {
+        "name": "Marrakech Railway Station",
+        "category": "transport",
+        "latitude": 31.6294,
+        "longitude": -8.0180,
+        "tags": [
+          "train",
+          "transport",
+          "railway",
+          "gueliz"
+        ],
+        "images": []
+      },
+      {
+        "name": "Marrakech Menara Airport",
+        "category": "transport",
+        "latitude": 31.6069,
+        "longitude": -8.0363,
+        "tags": [
+          "airport",
+          "transport",
+          "travel",
+          "international"
+        ],
+        "images": []
+      },
+      {
+        "name": "Royal Theatre of Marrakech",
+        "category": "culture",
+        "latitude": 31.6302,
+        "longitude": -8.0125,
+        "tags": [
+          "theatre",
+          "culture",
+          "performances",
+          "architecture",
+          "gueliz"
+        ],
+        "images": []
+      },
+      {
+        "name": "Palais des Congrès Marrakech",
+        "category": "events",
+        "latitude": 31.6212,
+        "longitude": -8.0069,
+        "tags": [
+          "events",
+          "conference",
+          "hivernage",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Menara Mall",
+        "category": "shopping",
+        "latitude": 31.6207,
+        "longitude": -8.0087,
+        "tags": [
+          "mall",
+          "shopping",
+          "restaurants",
+          "entertainment",
+          "hivernage"
+        ],
+        "images": []
+      },
+      {
+        "name": "Carré Eden Shopping Center",
+        "category": "shopping",
+        "latitude": 31.6372,
+        "longitude": -8.0104,
+        "tags": [
+          "mall",
+          "shopping",
+          "restaurants",
+          "gueliz",
+          "entertainment"
+        ],
+        "images": []
+      },
+      {
+        "name": "Le Grand Casino La Mamounia",
+        "category": "entertainment",
+        "latitude": 31.6222,
+        "longitude": -8.0005,
+        "tags": [
+          "entertainment",
+          "casino",
+          "hotel",
+          "hivernage",
+          "nightlife"
+        ],
+        "images": []
+      },
+      {
+        "name": "La Mamounia Gardens",
+        "category": "garden",
+        "latitude": 31.6222,
+        "longitude": -8.0010,
+        "tags": [
+          "garden",
+          "historic",
+          "hotel",
+          "architecture",
+          "nature"
+        ],
+        "images": []
+      },
+      {
+        "name": "Royal Palace of Marrakech",
+        "category": "palace",
+        "latitude": 31.6137,
+        "longitude": -7.9896,
+        "tags": [
+          "palace",
+          "royal",
+          "historic",
+          "kasbah"
+        ],
+        "images": []
+      }
+    ]
+  },
+  {
+    "name": "Rabat",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 34.0209,
+    "longitude": -6.8416,
+    "tags": [
+      "capital",
+      "atlantic",
+      "medina",
+      "unesco",
+      "kasbah",
+      "history",
+      "culture",
+      "museums",
+      "architecture",
+      "gardens",
+      "beaches",
+      "bouregreg",
+      "moroccan culture",
+      "royal city"
+    ],
+    "images": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Morocco.jpg"
+      }
+    ],
+    "places": [
+      {
+        "name": "Kasbah of the Udayas",
+        "category": "sightseeing",
+        "latitude": 34.0313,
+        "longitude": -6.8367,
+        "tags": [
+          "kasbah",
+          "historic",
+          "unesco",
+          "architecture",
+          "atlantic",
+          "medina"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah%20des%20Oudayas%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Hassan Tower",
+        "category": "sightseeing",
+        "latitude": 34.0241,
+        "longitude": -6.8222,
+        "tags": [
+          "tower",
+          "landmark",
+          "almohad",
+          "historic",
+          "architecture",
+          "unesco"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan%20Tower%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mausoleum of Mohammed V",
+        "category": "historic",
+        "latitude": 34.0239,
+        "longitude": -6.8221,
+        "tags": [
+          "mausoleum",
+          "royal",
+          "historic",
+          "architecture",
+          "islamic art",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mausoleum%20of%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Chellah",
+        "category": "archaeological",
+        "latitude": 34.0065,
+        "longitude": -6.8221,
+        "tags": [
+          "archaeology",
+          "roman",
+          "merinid",
+          "necropolis",
+          "historic",
+          "unesco"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chellah%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Medina",
+        "category": "medina",
+        "latitude": 34.0256,
+        "longitude": -6.8370,
+        "tags": [
+          "medina",
+          "unesco",
+          "souks",
+          "shopping",
+          "historic",
+          "crafts"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Medina%20of%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Andalusian Gardens",
+        "category": "garden",
+        "latitude": 34.0310,
+        "longitude": -6.8370,
+        "tags": [
+          "garden",
+          "andalusian",
+          "nature",
+          "kasbah",
+          "walking"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Andalusian%20Gardens%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Café Maure",
+        "category": "cafe",
+        "latitude": 34.0315,
+        "longitude": -6.8360,
+        "tags": [
+          "cafe",
+          "tea",
+          "kasbah",
+          "atlantic",
+          "view",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cafe%20Maure%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mohammed VI Museum of Modern and Contemporary Art",
+        "category": "museum",
+        "latitude": 34.0165,
+        "longitude": -6.8340,
+        "tags": [
+          "museum",
+          "modern art",
+          "contemporary art",
+          "culture",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mohammed%20VI%20Museum%20of%20Modern%20and%20Contemporary%20Art.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Museum of History and Civilizations",
+        "category": "museum",
+        "latitude": 34.0187,
+        "longitude": -6.8352,
+        "tags": [
+          "museum",
+          "archaeology",
+          "history",
+          "roman",
+          "morocco"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Museum%20of%20History%20and%20Civilizations%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Archaeological Museum",
+        "category": "museum",
+        "latitude": 34.0187,
+        "longitude": -6.8352,
+        "tags": [
+          "museum",
+          "archaeology",
+          "history",
+          "artifacts",
+          "roman"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Archaeological%20Museum.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mohammed V National Theatre",
+        "category": "culture",
+        "latitude": 34.0195,
+        "longitude": -6.8356,
+        "tags": [
+          "theatre",
+          "culture",
+          "performances",
+          "music",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Theatre%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Villa des Arts de Rabat",
+        "category": "museum",
+        "latitude": 34.0157,
+        "longitude": -6.8316,
+        "tags": [
+          "art",
+          "museum",
+          "culture",
+          "exhibitions",
+          "modern art"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Villa%20des%20Arts%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab Rouah",
+        "category": "gate",
+        "latitude": 34.0156,
+        "longitude": -6.8310,
+        "tags": [
+          "gate",
+          "historic",
+          "almohad",
+          "architecture",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20Rouah%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab El Had",
+        "category": "gate",
+        "latitude": 34.0255,
+        "longitude": -6.8450,
+        "tags": [
+          "gate",
+          "medina",
+          "historic",
+          "shopping",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20El%20Had%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab El Alou",
+        "category": "gate",
+        "latitude": 34.0300,
+        "longitude": -6.8457,
+        "tags": [
+          "gate",
+          "historic",
+          "medina",
+          "architecture",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20El%20Alou%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab Zaer",
+        "category": "gate",
+        "latitude": 34.0119,
+        "longitude": -6.8345,
+        "tags": [
+          "gate",
+          "historic",
+          "walls",
+          "architecture",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20Zaer%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab Essoufara",
+        "category": "gate",
+        "latitude": 34.0148,
+        "longitude": -6.8357,
+        "tags": [
+          "gate",
+          "historic",
+          "architecture",
+          "heritage",
+          "city walls"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20Essoufara%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rue des Consuls",
+        "category": "street",
+        "latitude": 34.0273,
+        "longitude": -6.8390,
+        "tags": [
+          "street",
+          "medina",
+          "shopping",
+          "crafts",
+          "souks",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rue%20des%20Consuls%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Souk Sebat",
+        "category": "market",
+        "latitude": 34.0268,
+        "longitude": -6.8391,
+        "tags": [
+          "souk",
+          "market",
+          "crafts",
+          "shopping",
+          "medina"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk%20Rabat%20Medina.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Grand Mosque",
+        "category": "religious",
+        "latitude": 34.0262,
+        "longitude": -6.8388,
+        "tags": [
+          "mosque",
+          "religious",
+          "medina",
+          "architecture",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grande%20Mosquee%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Moulay Mekki Mosque",
+        "category": "religious",
+        "latitude": 34.0276,
+        "longitude": -6.8398,
+        "tags": [
+          "mosque",
+          "medina",
+          "historic",
+          "religious",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Lalla Soukaina Mosque",
+        "category": "religious",
+        "latitude": 34.0160,
+        "longitude": -6.8460,
+        "tags": [
+          "mosque",
+          "religious",
+          "architecture",
+          "rabat"
+        ],
+        "images": []
+      },
+      {
+        "name": "Avenue Mohammed V",
+        "category": "landmark",
+        "latitude": 34.0206,
+        "longitude": -6.8328,
+        "tags": [
+          "avenue",
+          "architecture",
+          "shopping",
+          "walking",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Avenue%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Parliament of Morocco",
+        "category": "landmark",
+        "latitude": 34.0188,
+        "longitude": -6.8359,
+        "tags": [
+          "government",
+          "architecture",
+          "landmark",
+          "capital",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Parliament%20of%20Morocco%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Royal Palace of Rabat",
+        "category": "palace",
+        "latitude": 34.0097,
+        "longitude": -6.8324,
+        "tags": [
+          "royal",
+          "palace",
+          "architecture",
+          "government",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Royal%20Palace%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Dâr al-Makhzen",
+        "category": "palace",
+        "latitude": 34.0100,
+        "longitude": -6.8320,
+        "tags": [
+          "royal",
+          "palace",
+          "historic",
+          "architecture",
+          "royal complex"
+        ],
+        "images": []
+      },
+      {
+        "name": "Rabat Ville Railway Station",
+        "category": "transport",
+        "latitude": 34.0148,
+        "longitude": -6.8338,
+        "tags": [
+          "train",
+          "transport",
+          "railway",
+          "city",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Ville%20railway%20station.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Agdal Railway Station",
+        "category": "transport",
+        "latitude": 33.9987,
+        "longitude": -6.8500,
+        "tags": [
+          "train",
+          "transport",
+          "railway",
+          "high-speed",
+          "travel"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Agdal%20railway%20station.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Tramway",
+        "category": "transport",
+        "latitude": 34.0230,
+        "longitude": -6.8390,
+        "tags": [
+          "tram",
+          "transport",
+          "public transport",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20tramway.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bouregreg Marina",
+        "category": "marina",
+        "latitude": 34.0334,
+        "longitude": -6.8305,
+        "tags": [
+          "marina",
+          "boats",
+          "bouregreg",
+          "waterfront",
+          "leisure"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bouregreg%20Marina%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bouregreg River Waterfront",
+        "category": "waterfront",
+        "latitude": 34.0345,
+        "longitude": -6.8320,
+        "tags": [
+          "river",
+          "waterfront",
+          "walking",
+          "views",
+          "nature"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bouregreg%20River%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Beach",
+        "category": "beach",
+        "latitude": 34.0325,
+        "longitude": -6.8500,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "ocean",
+          "leisure"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Beach%20Morocco.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Plage de l'Oudaya",
+        "category": "beach",
+        "latitude": 34.0306,
+        "longitude": -6.8500,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "kasbah",
+          "ocean"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Plage%20des%20Oudayas%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Plage de Rabat",
+        "category": "beach",
+        "latitude": 34.0265,
+        "longitude": -6.8530,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "walking",
+          "ocean"
+        ],
+        "images": []
+      },
+      {
+        "name": "Sidi El Yabouri Beach",
+        "category": "beach",
+        "latitude": 34.0390,
+        "longitude": -6.8490,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "nature",
+          "ocean"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab Lamrissa Viewpoint",
+        "category": "viewpoint",
+        "latitude": 34.0340,
+        "longitude": -6.8330,
+        "tags": [
+          "viewpoint",
+          "bouregreg",
+          "river",
+          "salé",
+          "panoramic"
+        ],
+        "images": []
+      },
+      {
+        "name": "Jardin Nouzhat Hassan",
+        "category": "park",
+        "latitude": 34.0187,
+        "longitude": -6.8395,
+        "tags": [
+          "park",
+          "garden",
+          "nature",
+          "walking",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jardin%20Nouzhat%20Hassan%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Ibn Sina Park",
+        "category": "park",
+        "latitude": 34.0198,
+        "longitude": -6.8585,
+        "tags": [
+          "park",
+          "nature",
+          "walking",
+          "family",
+          "green space"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ibn%20Sina%20Park%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Botanical Garden",
+        "category": "garden",
+        "latitude": 34.0184,
+        "longitude": -6.8512,
+        "tags": [
+          "botanical",
+          "garden",
+          "plants",
+          "nature",
+          "education"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Botanical%20Garden.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Jardin d'Essais Botaniques",
+        "category": "garden",
+        "latitude": 34.0115,
+        "longitude": -6.8527,
+        "tags": [
+          "botanical",
+          "garden",
+          "plants",
+          "nature",
+          "walking"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jardin%20d%27Essais%20Botaniques%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Zoo",
+        "category": "zoo",
+        "latitude": 33.9754,
+        "longitude": -6.8890,
+        "tags": [
+          "zoo",
+          "animals",
+          "family",
+          "nature",
+          "wildlife"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Zoo.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Diar Al Mansour Garden",
+        "category": "garden",
+        "latitude": 34.0050,
+        "longitude": -6.8500,
+        "tags": [
+          "garden",
+          "green space",
+          "walking",
+          "nature"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place Bab El Had",
+        "category": "square",
+        "latitude": 34.0252,
+        "longitude": -6.8450,
+        "tags": [
+          "square",
+          "medina",
+          "market",
+          "city",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Place%20Bab%20El%20Had%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Place Pietri",
+        "category": "square",
+        "latitude": 34.0217,
+        "longitude": -6.8374,
+        "tags": [
+          "square",
+          "city",
+          "cafes",
+          "architecture",
+          "walking"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place Al Joulane",
+        "category": "square",
+        "latitude": 34.0210,
+        "longitude": -6.8322,
+        "tags": [
+          "square",
+          "city",
+          "architecture",
+          "walking",
+          "tram"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place Mohammed V",
+        "category": "square",
+        "latitude": 34.0195,
+        "longitude": -6.8320,
+        "tags": [
+          "square",
+          "architecture",
+          "city",
+          "government",
+          "walking"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Place%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Art Palace",
+        "category": "culture",
+        "latitude": 34.0204,
+        "longitude": -6.8306,
+        "tags": [
+          "art",
+          "culture",
+          "exhibition",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "National Library of the Kingdom of Morocco",
+        "category": "landmark",
+        "latitude": 34.0068,
+        "longitude": -6.8495,
+        "tags": [
+          "library",
+          "culture",
+          "education",
+          "architecture",
+          "research"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/National%20Library%20of%20Morocco%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mohammed VI Institute of Imams",
+        "category": "education",
+        "latitude": 34.0058,
+        "longitude": -6.8425,
+        "tags": [
+          "education",
+          "islamic studies",
+          "architecture",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mohammed VI Polytechnic University Rabat",
+        "category": "education",
+        "latitude": 34.0028,
+        "longitude": -6.8505,
+        "tags": [
+          "university",
+          "education",
+          "research",
+          "modern",
+          "technology"
+        ],
+        "images": []
+      },
+      {
+        "name": "Cité Universitaire Agdal",
+        "category": "education",
+        "latitude": 33.9985,
+        "longitude": -6.8480,
+        "tags": [
+          "university",
+          "students",
+          "education",
+          "agdal"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agdal District",
+        "category": "neighborhood",
+        "latitude": 33.9990,
+        "longitude": -6.8500,
+        "tags": [
+          "neighborhood",
+          "cafes",
+          "restaurants",
+          "shopping",
+          "modern"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hassan District",
+        "category": "neighborhood",
+        "latitude": 34.0215,
+        "longitude": -6.8290,
+        "tags": [
+          "neighborhood",
+          "historic",
+          "government",
+          "architecture",
+          "city"
+        ],
+        "images": []
+      },
+      {
+        "name": "Océan District",
+        "category": "neighborhood",
+        "latitude": 34.0270,
+        "longitude": -6.8490,
+        "tags": [
+          "neighborhood",
+          "atlantic",
+          "beach",
+          "residential",
+          "cafes"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hay Riad",
+        "category": "neighborhood",
+        "latitude": 33.9535,
+        "longitude": -6.8725,
+        "tags": [
+          "neighborhood",
+          "modern",
+          "shopping",
+          "restaurants",
+          "business"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mahaj Ryad",
+        "category": "shopping",
+        "latitude": 33.9520,
+        "longitude": -6.8705,
+        "tags": [
+          "shopping",
+          "restaurants",
+          "cafes",
+          "modern",
+          "hay riad"
+        ],
+        "images": []
+      },
+      {
+        "name": "Arribat Center",
+        "category": "shopping",
+        "latitude": 34.0025,
+        "longitude": -6.8490,
+        "tags": [
+          "mall",
+          "shopping",
+          "restaurants",
+          "cinema",
+          "entertainment"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arribat%20Center%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mega Mall Rabat",
+        "category": "shopping",
+        "latitude": 33.9890,
+        "longitude": -6.8535,
+        "tags": [
+          "mall",
+          "shopping",
+          "restaurants",
+          "entertainment",
+          "ice skating"
+        ],
+        "images": []
+      },
+      {
+        "name": "Rabat American School",
+        "category": "education",
+        "latitude": 33.9735,
+        "longitude": -6.8670,
+        "tags": [
+          "education",
+          "school",
+          "hay riad",
+          "international"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agdal Avenue",
+        "category": "street",
+        "latitude": 34.0002,
+        "longitude": -6.8510,
+        "tags": [
+          "street",
+          "cafes",
+          "restaurants",
+          "shopping",
+          "walking"
+        ],
+        "images": []
+      },
+      {
+        "name": "Rabat Marina Viewpoint",
+        "category": "viewpoint",
+        "latitude": 34.0330,
+        "longitude": -6.8290,
+        "tags": [
+          "viewpoint",
+          "bouregreg",
+          "marina",
+          "sunset",
+          "photography"
+        ],
+        "images": []
+      }
+    ]
   }
 ]
