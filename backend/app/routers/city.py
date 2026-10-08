@@ -47,9 +47,9 @@ def post_city(city_post: crud.PostCity, session: sessionDeps):
     )
 
 @router.get("/", response_model=APIResponse[list])
-def get_all(session: sessionDeps):
+def get_all(session: sessionDeps, offset: int = 0, limit: int = 10):
     try:
-        all_cities = crud.get_all_cities(session=session)
+        all_cities = crud.get_all_cities(session=session, offset=offset, limit=limit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     if not all_cities:
@@ -60,9 +60,9 @@ def get_all(session: sessionDeps):
     )
 
 @router.get("/", response_model=APIResponse[list])
-def get_quary(name: str | None = None, offset: int | None = None):
+def get_quary(name: str | None = None, offset: int | None = None, limit: int | None = None):
     try:
-        results = crud.get_quary_city(name, offset)
+        results = crud.get_quary_city(name, offset, limit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     if not results:

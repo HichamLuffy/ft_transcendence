@@ -3,6 +3,7 @@ from sqlmodel import select, SQLModel, func
 from app.models.city import City
 from app.dependencies import sessionDeps
 from typing import Optional
+import math
 
 
 class CityImages(SQLModel):
@@ -42,19 +43,23 @@ def get_city_by_id(ident: str, session: sessionDeps):
     city_got = session.exec(select(City).where(ident == City.id)).first()
     return city_got
 
-def get_all_cities(session: sessionDeps):
-    cities = list(session.exec(select(City).limit(9)))
+def get_all_cities(session: sessionDeps, offset: int = 0, limit: int = 10):
+    cities = list(session.exec(select(City).offset(offset).limit(limit)))
     total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
     cities.append(int(total))
+    cities.append(math.ceil(int(total) / limit))
     return cities
 
-def get_quary_city(name: str | None = None, offset: int | None = None):
+def get_quary_city(name: str | None = None, offset: int | None = None, limit: int | None = None):
     results = select(City)
     if name:
         results = results.where(City.name == name)
     if offset:
         results = results.offset(offset)
+    if limit:
+        results = results.limit(limit)
     total = sessionDeps.exec(select(func.count().select_from(results.subquery()))).one()
-    results = list(sessionDeps.exec(results).limit(9))
+    results = list(sessionDeps.exec(results))
     results.append(int(total))
+    results.append(math.ceil(int(total) / limit))
     return results

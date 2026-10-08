@@ -52,9 +52,9 @@ def get_place(place_id: str, session: sessionDeps):
     )
 
 @router.get("/", response_model=APIResponse[list])
-def get_all(session: sessionDeps):
+def get_all(session: sessionDeps, offset: int = 0, limit: int = 10):
     try:
-        places_list = crud.get_places(session=session)
+        places_list = crud.get_places(session=session, offset=offset, limit=limit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     if not places_list:
@@ -65,9 +65,9 @@ def get_all(session: sessionDeps):
     )
 
 @router.get("/", response_model=APIResponse[list])
-def get_query(name: str | None = None, offset: int | None = None):
+def get_query(name: str | None = None, offset: int | None = None, limit: int | None = None):
     try:
-        results = crud.get_data_query(name, offset)
+        results = crud.get_data_query(name, offset, limit)
     except ValueError as e:
         HTTPException(status_code=400, detail=str(e))
     if not results:
