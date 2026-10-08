@@ -1,11 +1,12 @@
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type ChangeEvent, type FormEvent } from "react";
 import { Search, MapPin } from "lucide-react";
 import { customFetch, cn } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
-import Button from "@/components/common/Button";
+// import Button from "@/components/common/Button";
 import PlaceCard, { getCover, type Place } from "@/components/places/PlaceCard";
+import Button from "@/components/common/Button";
 
 const PLACES_FIL = ["All", "Rating", "Distance", "Trending"];
 
@@ -77,10 +78,20 @@ function SearchPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("All");
-  const [category, setCategory] = useState("");
+  // const [category, setCategory] = useState("");
   const [dropval, setDropval] = useState("places")
   const [draft, setDraft] = useState("")
   const [page, setPage] = useState(0)
+  const [filteredPlaces, setFilteredPlaces] = useState<Place[]>([]);
+  const [max_pages, setMpage] = useState(0)
+  const [places_max, setMplaces] = useState(0)
+  const [cities_max, setMcities] = useState(0)
+  const [read_places, setRplaces] = useState(0)
+  const [read_cities, setRcities] = useState(0)
+  const [prev_pread, setPrevp] = useState<number[]>([])
+  const [prev_cread, setPrevc] = useState<number[]>([])
+  const pressed_b = useRef("")
+  const prev_press = useRef("")
 
   // const [cityForm, setCityForm] = useState(emptyCityForm);
   // const [placeForm, setPlaceForm] = useState(emptyPlaceForm);
@@ -90,24 +101,115 @@ function SearchPage() {
   
   let index = OPTIONS.indexOf(dropval)
 
-  let places_max_pages = 0
+  // let places_max_pages = 0
 
-  let cities_max_pages = 0
+  // let cities_max_pages = 0
+
+  let limit = 10
+
+  let tmp = 0;
+  let tmp2 = 0;
+  let tmp3 = 0;
+  let tmp4 = 0;
+  let tmp5 = 0;
+  let tmp6 = 0;
+
+  // console.log(`page: ${page}`)
 
   // Fetches places + cities and merges them into one list of cards.
-  const loadAll = useCallback(async () => {
-    const [placesData, citiesData] = await Promise.all([
-      fetchList(`/places/?name=${search}&offset=${page}`),
-      fetchList(`/city/?name=${search}&offset=${page}`),
+  // async function loadAll(Coff = 0, Poff = 0) {
+    // const [citiesData] = await Promise.all([
+    //   fetchList(`/city/?name=${search}&offset=${read_cities}&limit=${limit}`),
+    // ]);
+    //  tmp = Number(citiesData[citiesData.length - 1])
+    // setMcities(tmp)
+    // citiesData.pop()
+    //  tmp2 = read_cities + Number(citiesData[citiesData.length - 1])
+    // if (!prev_cread.includes(read_cities))
+    //   setPrevc([...prev_cread, read_cities])
+    // if (prev_press.current != pressed_b.current)
+    //   setRcities(tmp2)
+    // citiesData.pop()
+    // if  (citiesData.length !== limit){
+    //   const [placesData] = await Promise.all([
+    //     fetchList(`/places/?name=${search}&offset=${read_places}&limit=${limit - citiesData.length}`)
+    //   ])
+    //    tmp3 = Number(placesData[placesData.length - 1])
+    //   setMplaces(tmp3)
+    //   placesData.pop()
+    //    tmp4 = read_places + Number(placesData[placesData.length - 1])
+    //   if (!prev_pread.includes(read_places))
+    //     setPrevp([...prev_pread, read_places])
+    //   if (prev_press.current != pressed_b.current)
+    //     setRplaces(tmp4)
+    //   placesData.pop()
+    //   setPlaces([...placesData, ...citiesData]);
+    //   setFilteredPlaces([...placesData, ...citiesData])
+    //   setMpage(tmp + tmp3)
+    //   if (prev_press != pressed_b)
+    //     prev_press.current = pressed_b.current
+    // }
+    // else {
+    //   setPlaces(citiesData)
+    //   setFilteredPlaces(citiesData)
+    // }
+    // console.log(`*******************************`)
+    // console.log(`read_cities: ${read_cities}`)
+    // console.log(`read_places: ${read_places}`)
+    // console.log(`prev_press: ${prev_press.current}`)
+    // console.log(`press_b: ${pressed_b.current}`)
+    // console.log(`*******************************`)
+  // };
+
+  function offsetsFor(p: number) {
+    const start = p * limit
+    const cityOffset = Math.min(start, cities_max)
+    const placeOffset = Math.max(0, start - cities_max - cityOffset)
+    return { cityOffset, placeOffset }
+  }
+
+    async function loadAll(cOff = 0, pOff = 0) {
+    const pg = Number(pressed_b.current || 0)
+    const [citiesData] = await Promise.all([
+      fetchList(`/city/?name=${search}&offset=${cOff}&limit=${limit}`),
     ]);
-    // console.log(placesData[placesData.length - 1])
-    places_max_pages = Number(placesData[placesData.length - 1])
-    placesData.pop()
-    cities_max_pages = Number(citiesData[citiesData.length - 1])
+    tmp = Number(citiesData[citiesData.length - 1])
+    setMcities(tmp)
     citiesData.pop()
-    // setCities(citiesData.map((c) => ({ id: c.id, name: c.name })));
-    setPlaces([...placesData, ...citiesData]);
-  }, []);
+    tmp5 = Number(citiesData[citiesData.length - 1])
+    tmp2 = cOff + Number(citiesData[citiesData.length - 1])
+    // setMcities(tmp2)
+    setRcities(tmp2)
+    // setPrevc((prev) => { const n = [...prev]; n[pg] = cOff; n[pg + 1] = tmp2; return n })
+    citiesData.pop()
+    if  (citiesData.length !== limit){
+      const [placesData] = await Promise.all([
+        fetchList(`/places/?name=${search}&offset=${pOff}&limit=${limit - citiesData.length}`)
+      ])
+      tmp3 = Number(placesData[placesData.length - 1])
+      setMplaces(tmp3)
+      placesData.pop()
+      tmp6 = Number(placesData[placesData.length - 1])
+      tmp4 = pOff + Number(placesData[placesData.length - 1])
+      // setMplaces
+      setRplaces(tmp4)
+      // setPrevp((prev) => { const n = [...prev]; n[pg] = pOff; n[pg + 1] = tmp4; return n })
+      placesData.pop()
+      setPlaces([...placesData, ...citiesData]);
+      setFilteredPlaces([...placesData, ...citiesData])
+      setMpage(Math.ceil((tmp5 + tmp6) / limit))
+    }
+    else {
+      // setPrevp((prev) => { const n = [...prev]; n[pg] = pOff; n[pg + 1] = pOff; return n })
+      setPlaces(citiesData)
+      setFilteredPlaces(citiesData)
+    }
+    console.log(`*******************************`)
+    console.log(`cOff: ${cOff}`)
+    console.log(`pOff: ${pOff}`)
+    console.log(`page: ${pg}`)
+    console.log(`*******************************`)
+  };
 
   useEffect(() => {
     const init = async () => {
@@ -121,18 +223,30 @@ function SearchPage() {
       }
     };
     init();
-  }, [loadAll]);
+  }, [search]);
 
-  const filteredPlaces = useMemo(() => {
-    return places.filter((place) => {
-      const matchesSearch = `${place.name}` //${place.country ?? ""}
-        .toLowerCase()
-        .includes(search.toLowerCase());
-      // const matchesRegion =
-      //   region === "All" || place.continent?.toLowerCase() === region.toLowerCase();
-      return matchesSearch// && matchesRegion;
-    });
-  }, [places, search, region]);
+  async function filterPlaces(term: string): Promise<Place[] | null> {
+    const local = places.filter((p) =>
+      p.name.toLowerCase().includes(term.toLowerCase()),
+    );
+    if (local.length > 0)
+      return local;
+
+    const q = `name=${encodeURIComponent(term)}&offset=${page}&limit=${limit}`;
+    const cities = await fetchList(`/city/?${q}`);
+    cities.pop();
+    cities.pop();
+    if (cities.length > 0)
+      return cities;
+
+    const found = await fetchList(`/places/?${q}`);
+    found.pop();
+    found.pop();
+    if (found.length > 0)
+      return found;
+
+    return null;
+  }
   // // Called after a successful POST: if only the reload fails, say so (the item IS saved).
   // const refresh = async () => {
   //   try {
@@ -219,7 +333,33 @@ function SearchPage() {
   //   }
   // };
 
+  // max_pages = places_max_pages + cities_max_pages
+
+
+  // console.log(max_pages)
+
+  // }
+
+  // buttons.map((e) => {
+  //   <Button 
+  // })
+
   let button_style = "rounded-full border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/50"
+
+    let buttons = [""]
+
+  for (let index = 0; index < max_pages; index++) {
+    buttons.push(<button key={index} value={index} className={button_style} onClick={() => {
+      setPage(index)
+      // setRcities(prev_cread[index])
+      // setRplaces(prev_pread[index])
+      setPlaces("")
+      pressed_b.current = `${index}`
+      setFilteredPlaces("")
+      const { cityOffset, placeOffset } = offsetsFor(index)
+      loadAll(cityOffset ?? 0, placeOffset ?? 0)
+    }}>{index}</button>)
+  }
 
   if (loading) {
     return <Loading className="h-full" message="Loading places" />;
@@ -383,7 +523,17 @@ function SearchPage() {
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {if (e.key == "Enter"){setSearch(e.target.value);}}}
+              onKeyDown={async (e) => {
+                if (e.key === "Enter") {
+                    setSearch(draft);
+                    try {
+                      const result = await filterPlaces(draft);
+                      setFilteredPlaces(result ?? []);
+                    } catch (err) {
+                      showToast(err instanceof Error ? err.message : "Search failed", "error");
+                    }
+                  }
+                }}
               placeholder="Search cities, countries, regions..."
               className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
@@ -444,21 +594,30 @@ function SearchPage() {
           )}
         </aside>
       </div>
-      <div className="text-center">
+      <div className="text-center mb-5">
         <button type="button"
         aria-label="Previous page"
         className={button_style}
         onClick={() => {
           if (page > 0) {
-            setPage(page - 10)
+            setPage(page - 1)
+            const {cityOffset, placeOffset} = offsetsFor(page - 1)
+            loadAll(cityOffset ?? 0, placeOffset ?? 0)
           }
         }}
         >{"<"}</button>
+        
+        {...buttons}
+
         <button type="button"
         className={button_style}
         aria-label="next page"
         onClick={() => {
-
+          if (page < max_pages){
+            setPage(page + 1)
+            const { cityOffset, placeOffset } = offsetsFor(page + 1)
+            loadAll(cityOffset ?? 0, placeOffset ?? 0)
+          }
         }}
         >{">"}</button>
       </div>
