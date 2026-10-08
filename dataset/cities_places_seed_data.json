@@ -1903,5 +1903,1045 @@
         "images": []
       }
     ]
+  },
+  {
+    "name": "Rabat",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 34.0209,
+    "longitude": -6.8416,
+    "tags": [
+      "capital",
+      "atlantic",
+      "medina",
+      "unesco",
+      "kasbah",
+      "history",
+      "culture",
+      "museums",
+      "architecture",
+      "gardens",
+      "beaches",
+      "bouregreg",
+      "moroccan culture",
+      "royal city"
+    ],
+    "images": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Morocco.jpg"
+      }
+    ],
+    "places": [
+      {
+        "name": "Kasbah of the Udayas",
+        "category": "sightseeing",
+        "latitude": 34.0313,
+        "longitude": -6.8367,
+        "tags": [
+          "kasbah",
+          "historic",
+          "unesco",
+          "architecture",
+          "atlantic",
+          "medina"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah%20des%20Oudayas%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Hassan Tower",
+        "category": "sightseeing",
+        "latitude": 34.0241,
+        "longitude": -6.8222,
+        "tags": [
+          "tower",
+          "landmark",
+          "almohad",
+          "historic",
+          "architecture",
+          "unesco"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan%20Tower%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mausoleum of Mohammed V",
+        "category": "historic",
+        "latitude": 34.0239,
+        "longitude": -6.8221,
+        "tags": [
+          "mausoleum",
+          "royal",
+          "historic",
+          "architecture",
+          "islamic art",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mausoleum%20of%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Chellah",
+        "category": "archaeological",
+        "latitude": 34.0065,
+        "longitude": -6.8221,
+        "tags": [
+          "archaeology",
+          "roman",
+          "merinid",
+          "necropolis",
+          "historic",
+          "unesco"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chellah%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Medina",
+        "category": "medina",
+        "latitude": 34.0256,
+        "longitude": -6.8370,
+        "tags": [
+          "medina",
+          "unesco",
+          "souks",
+          "shopping",
+          "historic",
+          "crafts"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Medina%20of%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Andalusian Gardens",
+        "category": "garden",
+        "latitude": 34.0310,
+        "longitude": -6.8370,
+        "tags": [
+          "garden",
+          "andalusian",
+          "nature",
+          "kasbah",
+          "walking"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Andalusian%20Gardens%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Café Maure",
+        "category": "cafe",
+        "latitude": 34.0315,
+        "longitude": -6.8360,
+        "tags": [
+          "cafe",
+          "tea",
+          "kasbah",
+          "atlantic",
+          "view",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cafe%20Maure%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mohammed VI Museum of Modern and Contemporary Art",
+        "category": "museum",
+        "latitude": 34.0165,
+        "longitude": -6.8340,
+        "tags": [
+          "museum",
+          "modern art",
+          "contemporary art",
+          "culture",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mohammed%20VI%20Museum%20of%20Modern%20and%20Contemporary%20Art.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Museum of History and Civilizations",
+        "category": "museum",
+        "latitude": 34.0187,
+        "longitude": -6.8352,
+        "tags": [
+          "museum",
+          "archaeology",
+          "history",
+          "roman",
+          "morocco"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Museum%20of%20History%20and%20Civilizations%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Archaeological Museum",
+        "category": "museum",
+        "latitude": 34.0187,
+        "longitude": -6.8352,
+        "tags": [
+          "museum",
+          "archaeology",
+          "history",
+          "artifacts",
+          "roman"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Archaeological%20Museum.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mohammed V National Theatre",
+        "category": "culture",
+        "latitude": 34.0195,
+        "longitude": -6.8356,
+        "tags": [
+          "theatre",
+          "culture",
+          "performances",
+          "music",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Theatre%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Villa des Arts de Rabat",
+        "category": "museum",
+        "latitude": 34.0157,
+        "longitude": -6.8316,
+        "tags": [
+          "art",
+          "museum",
+          "culture",
+          "exhibitions",
+          "modern art"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Villa%20des%20Arts%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab Rouah",
+        "category": "gate",
+        "latitude": 34.0156,
+        "longitude": -6.8310,
+        "tags": [
+          "gate",
+          "historic",
+          "almohad",
+          "architecture",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20Rouah%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab El Had",
+        "category": "gate",
+        "latitude": 34.0255,
+        "longitude": -6.8450,
+        "tags": [
+          "gate",
+          "medina",
+          "historic",
+          "shopping",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20El%20Had%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab El Alou",
+        "category": "gate",
+        "latitude": 34.0300,
+        "longitude": -6.8457,
+        "tags": [
+          "gate",
+          "historic",
+          "medina",
+          "architecture",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20El%20Alou%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab Zaer",
+        "category": "gate",
+        "latitude": 34.0119,
+        "longitude": -6.8345,
+        "tags": [
+          "gate",
+          "historic",
+          "walls",
+          "architecture",
+          "heritage"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20Zaer%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bab Essoufara",
+        "category": "gate",
+        "latitude": 34.0148,
+        "longitude": -6.8357,
+        "tags": [
+          "gate",
+          "historic",
+          "architecture",
+          "heritage",
+          "city walls"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab%20Essoufara%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rue des Consuls",
+        "category": "street",
+        "latitude": 34.0273,
+        "longitude": -6.8390,
+        "tags": [
+          "street",
+          "medina",
+          "shopping",
+          "crafts",
+          "souks",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rue%20des%20Consuls%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Souk Sebat",
+        "category": "market",
+        "latitude": 34.0268,
+        "longitude": -6.8391,
+        "tags": [
+          "souk",
+          "market",
+          "crafts",
+          "shopping",
+          "medina"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Souk%20Rabat%20Medina.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Grand Mosque",
+        "category": "religious",
+        "latitude": 34.0262,
+        "longitude": -6.8388,
+        "tags": [
+          "mosque",
+          "religious",
+          "medina",
+          "architecture",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grande%20Mosquee%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Moulay Mekki Mosque",
+        "category": "religious",
+        "latitude": 34.0276,
+        "longitude": -6.8398,
+        "tags": [
+          "mosque",
+          "medina",
+          "historic",
+          "religious",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Lalla Soukaina Mosque",
+        "category": "religious",
+        "latitude": 34.0160,
+        "longitude": -6.8460,
+        "tags": [
+          "mosque",
+          "religious",
+          "architecture",
+          "rabat"
+        ],
+        "images": []
+      },
+      {
+        "name": "Avenue Mohammed V",
+        "category": "landmark",
+        "latitude": 34.0206,
+        "longitude": -6.8328,
+        "tags": [
+          "avenue",
+          "architecture",
+          "shopping",
+          "walking",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Avenue%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Parliament of Morocco",
+        "category": "landmark",
+        "latitude": 34.0188,
+        "longitude": -6.8359,
+        "tags": [
+          "government",
+          "architecture",
+          "landmark",
+          "capital",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Parliament%20of%20Morocco%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Royal Palace of Rabat",
+        "category": "palace",
+        "latitude": 34.0097,
+        "longitude": -6.8324,
+        "tags": [
+          "royal",
+          "palace",
+          "architecture",
+          "government",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Royal%20Palace%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Dâr al-Makhzen",
+        "category": "palace",
+        "latitude": 34.0100,
+        "longitude": -6.8320,
+        "tags": [
+          "royal",
+          "palace",
+          "historic",
+          "architecture",
+          "royal complex"
+        ],
+        "images": []
+      },
+      {
+        "name": "Rabat Ville Railway Station",
+        "category": "transport",
+        "latitude": 34.0148,
+        "longitude": -6.8338,
+        "tags": [
+          "train",
+          "transport",
+          "railway",
+          "city",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Ville%20railway%20station.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Agdal Railway Station",
+        "category": "transport",
+        "latitude": 33.9987,
+        "longitude": -6.8500,
+        "tags": [
+          "train",
+          "transport",
+          "railway",
+          "high-speed",
+          "travel"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Agdal%20railway%20station.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Tramway",
+        "category": "transport",
+        "latitude": 34.0230,
+        "longitude": -6.8390,
+        "tags": [
+          "tram",
+          "transport",
+          "public transport",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20tramway.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bouregreg Marina",
+        "category": "marina",
+        "latitude": 34.0334,
+        "longitude": -6.8305,
+        "tags": [
+          "marina",
+          "boats",
+          "bouregreg",
+          "waterfront",
+          "leisure"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bouregreg%20Marina%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Bouregreg River Waterfront",
+        "category": "waterfront",
+        "latitude": 34.0345,
+        "longitude": -6.8320,
+        "tags": [
+          "river",
+          "waterfront",
+          "walking",
+          "views",
+          "nature"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bouregreg%20River%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Beach",
+        "category": "beach",
+        "latitude": 34.0325,
+        "longitude": -6.8500,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "ocean",
+          "leisure"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Beach%20Morocco.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Plage de l'Oudaya",
+        "category": "beach",
+        "latitude": 34.0306,
+        "longitude": -6.8500,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "kasbah",
+          "ocean"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Plage%20des%20Oudayas%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Plage de Rabat",
+        "category": "beach",
+        "latitude": 34.0265,
+        "longitude": -6.8530,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "walking",
+          "ocean"
+        ],
+        "images": []
+      },
+      {
+        "name": "Sidi El Yabouri Beach",
+        "category": "beach",
+        "latitude": 34.0390,
+        "longitude": -6.8490,
+        "tags": [
+          "beach",
+          "atlantic",
+          "surfing",
+          "nature",
+          "ocean"
+        ],
+        "images": []
+      },
+      {
+        "name": "Bab Lamrissa Viewpoint",
+        "category": "viewpoint",
+        "latitude": 34.0340,
+        "longitude": -6.8330,
+        "tags": [
+          "viewpoint",
+          "bouregreg",
+          "river",
+          "salé",
+          "panoramic"
+        ],
+        "images": []
+      },
+      {
+        "name": "Jardin Nouzhat Hassan",
+        "category": "park",
+        "latitude": 34.0187,
+        "longitude": -6.8395,
+        "tags": [
+          "park",
+          "garden",
+          "nature",
+          "walking",
+          "city"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jardin%20Nouzhat%20Hassan%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Ibn Sina Park",
+        "category": "park",
+        "latitude": 34.0198,
+        "longitude": -6.8585,
+        "tags": [
+          "park",
+          "nature",
+          "walking",
+          "family",
+          "green space"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ibn%20Sina%20Park%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Botanical Garden",
+        "category": "garden",
+        "latitude": 34.0184,
+        "longitude": -6.8512,
+        "tags": [
+          "botanical",
+          "garden",
+          "plants",
+          "nature",
+          "education"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Botanical%20Garden.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Jardin d'Essais Botaniques",
+        "category": "garden",
+        "latitude": 34.0115,
+        "longitude": -6.8527,
+        "tags": [
+          "botanical",
+          "garden",
+          "plants",
+          "nature",
+          "walking"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jardin%20d%27Essais%20Botaniques%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Zoo",
+        "category": "zoo",
+        "latitude": 33.9754,
+        "longitude": -6.8890,
+        "tags": [
+          "zoo",
+          "animals",
+          "family",
+          "nature",
+          "wildlife"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabat%20Zoo.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Diar Al Mansour Garden",
+        "category": "garden",
+        "latitude": 34.0050,
+        "longitude": -6.8500,
+        "tags": [
+          "garden",
+          "green space",
+          "walking",
+          "nature"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place Bab El Had",
+        "category": "square",
+        "latitude": 34.0252,
+        "longitude": -6.8450,
+        "tags": [
+          "square",
+          "medina",
+          "market",
+          "city",
+          "historic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Place%20Bab%20El%20Had%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Place Pietri",
+        "category": "square",
+        "latitude": 34.0217,
+        "longitude": -6.8374,
+        "tags": [
+          "square",
+          "city",
+          "cafes",
+          "architecture",
+          "walking"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place Al Joulane",
+        "category": "square",
+        "latitude": 34.0210,
+        "longitude": -6.8322,
+        "tags": [
+          "square",
+          "city",
+          "architecture",
+          "walking",
+          "tram"
+        ],
+        "images": []
+      },
+      {
+        "name": "Place Mohammed V",
+        "category": "square",
+        "latitude": 34.0195,
+        "longitude": -6.8320,
+        "tags": [
+          "square",
+          "architecture",
+          "city",
+          "government",
+          "walking"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Place%20Mohammed%20V%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Rabat Art Palace",
+        "category": "culture",
+        "latitude": 34.0204,
+        "longitude": -6.8306,
+        "tags": [
+          "art",
+          "culture",
+          "exhibition",
+          "architecture"
+        ],
+        "images": []
+      },
+      {
+        "name": "National Library of the Kingdom of Morocco",
+        "category": "landmark",
+        "latitude": 34.0068,
+        "longitude": -6.8495,
+        "tags": [
+          "library",
+          "culture",
+          "education",
+          "architecture",
+          "research"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/National%20Library%20of%20Morocco%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mohammed VI Institute of Imams",
+        "category": "education",
+        "latitude": 34.0058,
+        "longitude": -6.8425,
+        "tags": [
+          "education",
+          "islamic studies",
+          "architecture",
+          "culture"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mohammed VI Polytechnic University Rabat",
+        "category": "education",
+        "latitude": 34.0028,
+        "longitude": -6.8505,
+        "tags": [
+          "university",
+          "education",
+          "research",
+          "modern",
+          "technology"
+        ],
+        "images": []
+      },
+      {
+        "name": "Cité Universitaire Agdal",
+        "category": "education",
+        "latitude": 33.9985,
+        "longitude": -6.8480,
+        "tags": [
+          "university",
+          "students",
+          "education",
+          "agdal"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agdal District",
+        "category": "neighborhood",
+        "latitude": 33.9990,
+        "longitude": -6.8500,
+        "tags": [
+          "neighborhood",
+          "cafes",
+          "restaurants",
+          "shopping",
+          "modern"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hassan District",
+        "category": "neighborhood",
+        "latitude": 34.0215,
+        "longitude": -6.8290,
+        "tags": [
+          "neighborhood",
+          "historic",
+          "government",
+          "architecture",
+          "city"
+        ],
+        "images": []
+      },
+      {
+        "name": "Océan District",
+        "category": "neighborhood",
+        "latitude": 34.0270,
+        "longitude": -6.8490,
+        "tags": [
+          "neighborhood",
+          "atlantic",
+          "beach",
+          "residential",
+          "cafes"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hay Riad",
+        "category": "neighborhood",
+        "latitude": 33.9535,
+        "longitude": -6.8725,
+        "tags": [
+          "neighborhood",
+          "modern",
+          "shopping",
+          "restaurants",
+          "business"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mahaj Ryad",
+        "category": "shopping",
+        "latitude": 33.9520,
+        "longitude": -6.8705,
+        "tags": [
+          "shopping",
+          "restaurants",
+          "cafes",
+          "modern",
+          "hay riad"
+        ],
+        "images": []
+      },
+      {
+        "name": "Arribat Center",
+        "category": "shopping",
+        "latitude": 34.0025,
+        "longitude": -6.8490,
+        "tags": [
+          "mall",
+          "shopping",
+          "restaurants",
+          "cinema",
+          "entertainment"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arribat%20Center%20Rabat.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mega Mall Rabat",
+        "category": "shopping",
+        "latitude": 33.9890,
+        "longitude": -6.8535,
+        "tags": [
+          "mall",
+          "shopping",
+          "restaurants",
+          "entertainment",
+          "ice skating"
+        ],
+        "images": []
+      },
+      {
+        "name": "Rabat American School",
+        "category": "education",
+        "latitude": 33.9735,
+        "longitude": -6.8670,
+        "tags": [
+          "education",
+          "school",
+          "hay riad",
+          "international"
+        ],
+        "images": []
+      },
+      {
+        "name": "Agdal Avenue",
+        "category": "street",
+        "latitude": 34.0002,
+        "longitude": -6.8510,
+        "tags": [
+          "street",
+          "cafes",
+          "restaurants",
+          "shopping",
+          "walking"
+        ],
+        "images": []
+      },
+      {
+        "name": "Rabat Marina Viewpoint",
+        "category": "viewpoint",
+        "latitude": 34.0330,
+        "longitude": -6.8290,
+        "tags": [
+          "viewpoint",
+          "bouregreg",
+          "marina",
+          "sunset",
+          "photography"
+        ],
+        "images": []
+      }
+    ]
   }
 ]
