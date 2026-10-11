@@ -74,3 +74,11 @@ def all(session: sessionDeps):
 def delete_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser):
     crud.delete_conversation(conversation_id, session)
     return APIResponse(message="deleted")
+
+@router.get('/unreads', response_model=APIResponse[int])
+def get_unreads(user: CurrentUser, session: sessionDeps):
+    try:
+        count = crud.get_unread_conv_count(user, session)
+        return APIResponse(message="ok", data=count)
+    except ValueError as e :
+        raise HTTPException(status_code=500, detail=str(e))
