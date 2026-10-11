@@ -77,6 +77,11 @@ function TripPage() {
     const [inviteModalOpen, setInviteModalOpen] = useState(false)
     const [settingsModalOpen, setSettingsModalOpen] = useState(false)
     const [loading, setLoading] = useState(true)
+    const [progress, setProgress] = useState({
+        total: 0,
+        done: 0,
+        percent: 0,
+    })
     const { showToast } = useToast()
     const navigate = useNavigate()
 
@@ -276,6 +281,7 @@ function TripPage() {
                 startDate={trip.start_date}
                 endDate={trip.end_date}
                 canAddActivity={canAddActivity}
+                onProgressChange={setProgress}
                 />
             </div>
             </div>
@@ -293,7 +299,35 @@ function TripPage() {
                         </p>
                     </div>
                 )}
+                <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-primary">
+                                Planning progress
+                            </span>
 
+                            <span className="text-sm font-semibold text-primary">
+                                {progress.percent}%
+                            </span>
+                        </div>
+
+                        <div
+                            className="h-2 w-full overflow-hidden rounded-full bg-primary/15"
+                            role="progressbar"
+                            aria-label="Planning progress"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={progress.percent}
+                        >
+                            <div
+                                className="h-full rounded-full bg-primary transition-all duration-300"
+                                style={{ width: `${progress.percent}%` }}
+                            />
+                        </div>
+
+                    <p className="text-xs text-primary/70">
+                        {progress.done} of {progress.total} activities completed
+                    </p>
+                </div>
                 <div className="rounded-md border p-4 bg-white">
                     <div className="space-y-5">
 
