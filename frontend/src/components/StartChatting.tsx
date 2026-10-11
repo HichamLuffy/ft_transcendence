@@ -4,7 +4,7 @@ import Button from "./common/Button";
 import { useToast } from "@/providers/ToastProvider";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import Card from "./common/Card";
+import Modal from "./common/Modal";
 
 
 function StartChatting({user_id}: {user_id: string})
@@ -55,7 +55,7 @@ function StartChatting({user_id}: {user_id: string})
                     init_msg: message
                 })})
             showToast("Conversation Created", "success")
-            
+
             navigate(`/messages/${res.data.id}`)
         }
         catch
@@ -65,22 +65,27 @@ function StartChatting({user_id}: {user_id: string})
     }
 
 
-
     return (
         <div>
             {
                 !isOpen ?
-                <Button onClick={()=>{
+                <Button className="border flex items-center gap-2 rounded-full"
+          variant="secondary" onClick={()=>{
                     conversation_id && conversation_id != "None" ? navigate(`/messages/${conversation_id}`) : setIsOpen(true);
                 }}>{conversation_id && conversation_id != "None" ? "Send Msg" : "Start Chat"}</Button>
                 :
-                <Card className="w-100 h-20">
-                    <button type="button" onClick={()=>setIsOpen(false)} className="justify-end" >Close</button>   
-                    <form onSubmit={startChat}>
-                        <input type="text" name="message" placeholder="Enter a message" />
+                <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Start a conversation" className="max-w-md">
+                    <form onSubmit={startChat} className="flex items-center gap-2">
+                        <input
+                            type="text"
+                            name="message"
+                            placeholder="Enter a message"
+                            autoFocus
+                            className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                        />
                         <Button type="submit">send</Button>
                     </form>
-                </Card>
+                </Modal>
             
             
             }
