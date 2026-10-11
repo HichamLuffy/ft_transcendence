@@ -14,6 +14,7 @@ from app.services.email import send_email
 from app.core.config import FRONTEND_URL
 
 from pydantic import ValidationError
+from app.routers.notification import notification_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -105,3 +106,4 @@ app.include_router(trips.router)
 app.include_router(place.router)
 app.include_router(city.router)
 app.include_router(conversation.router)
+app.include_router(notification_router.router)
