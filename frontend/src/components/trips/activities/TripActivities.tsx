@@ -12,10 +12,15 @@ interface TripActivitiesProps {
     tripId: string
     startDate: string
     endDate: string
-    canAddActivity: boolean // pass (role === "creator" || role === "organizer") from TripPage
+    canAddActivity: boolean
+    onProgressChange?: (progress: {
+        total: number
+        done: number
+        percent: number
+    }) => void
 }
 
-function TripActivities({ tripId, startDate, endDate, canAddActivity }: TripActivitiesProps) {
+function TripActivities({ tripId, startDate, endDate, canAddActivity, onProgressChange, }: TripActivitiesProps) {
     const [activities, setActivities] = useState<TripActivity[]>([])
     const [loading, setLoading] = useState(true)
     const [activeDay, setActiveDay] = useState<number | null>(null)
@@ -31,6 +36,13 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity }: TripActi
                 const res = await customFetch(`/trips/${tripId}/activities`)
                 const list: TripActivity[] = res.data || []
                 setActivities(list)
+                console.log(
+                    list.map((a) => ({
+                        id: a.id,
+                        title: a.title,
+                        is_done: a.is_done,
+                    }))
+                )
 
                 const days = [...new Set(list.map((a) => a.day_number))].sort((a, b) => a - b)
                 if (days.length > 0) setActiveDay(days[0])
@@ -43,6 +55,14 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity }: TripActi
         fetchActivities()
     }, [tripId])
 
+    useEffect(() => {
+        const total = activities.length
+        const done = activities.filter((a) => a.is_done).length
+        const percent = total === 0 ? 0 : Math.floor((done * 100) / total)
+
+        onProgressChange?.({ total, done, percent })
+    }, [activities, onProgressChange])
+
     const daysWithActivities = [...new Set(activities.map((a) => a.day_number))].sort((a, b) => a - b)
 
     const activitiesForActiveDay = activities
@@ -54,8 +74,23 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity }: TripActi
         setActiveDay(activity.day_number)
     }
 
-    if (loading) return null // trip page already shows a top-level loader elsewhere; avoid a second spinner
+    const handleToggleDone = async (activity: TripActivity) => {
+        const next = !activity.is_done
+        setActivities((cur) => cur.map((a) => (a.id === activity.id ? { ...a, is_done: next } : a)))
+        try {
+            await customFetch(`/trips/${tripId}/activity/${activity.id}/done`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ is_done: next }),
+            })
+        } catch (err) {
+            setActivities((cur) => cur.map((a) => (a.id === activity.id ? { ...a, is_done: !next } : a)))
+            showToast(err instanceof Error ? err.message : "Could not update activity", "error")
+        }
+    }
 
+    if (loading) return null // trip page already shows a top-level loader elsewhere; avoid a second spinner
+    
     return (
         <div className="rounded-md  space-y-4">
             <div className="flex items-center justify-between">
@@ -85,6 +120,8 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity }: TripActi
                             key={activity.id}
                             activity={activity}
                             isLast={index === activitiesForActiveDay.length - 1}
+                            canMarkDone={canAddActivity}
+                            onToggleDone={handleToggleDone}
                         />
                     ))}
                 </div>
