@@ -21,10 +21,8 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "role:set": {TripRole.creator},
     "role:remove": {TripRole.creator},
     "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
-    "activity:create": {TripRole.creator, TripRole.organizer},
-    "activity:delete": {TripRole.creator, TripRole.organizer},
-    "activity:edit": {TripRole.creator, TripRole.organizer},
     "trip:visibility": {TripRole.creator},
+    "activity:managment": {TripRole.creator, TripRole.organizer},
 }
 
 def require_permission(session: Session, trip_id: str, user_id: str, permission: str) -> TripMember:
@@ -412,7 +410,7 @@ def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
 ## Activity section
 
 def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:
-    member = require_permission(session, trip_id, user_id, "activity:create")
+    member = require_permission(session, trip_id, user_id, "activity:managment")
     # if activity.place_id and activity.place_name:
     #     raise ValueError("provide either place_id or place_name, not both")
     if activity.place_id:
@@ -484,6 +482,7 @@ def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int |
                 suggested_by_id=activity.suggested_by_id,
                 suggested_by_full_name=profile.full_name,
                 suggested_by_image_url=profile.image_url,
+                is_done=activity.is_done,
             )
         )
 
@@ -500,13 +499,13 @@ def get_activity_by_id(session: Session, trip_id: str, activitie_id: str) -> Tri
     return activitie
 
 def delete_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str):
-    require_permission(session, trip_id, user_id, "activity:delete")
+    require_permission(session, trip_id, user_id, "activity:managment")
     activity: TripActivity = get_activity_by_id(session, trip_id, activity_id)
     session.delete(activity)
     session.commit()
 
 def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str, activity: TripActivityUpdate) -> TripActivityRead:
-    require_permission(session, trip_id, user_id, "activity:edit")
+    require_permission(session, trip_id, user_id, "activity:managment")
     current_activity = get_activity_by_id(session, trip_id, activity_id)
 
     update_data = activity.model_dump(exclude_unset=True)
@@ -533,3 +532,20 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
         suggested_by_full_name=user.profile.full_name,
         suggested_by_image_url=user.profile.image_url,
     )
+
+def _activity_to_read(activity: TripActivity) -> TripActivityRead:
+    profile = activity.suggested_by.profile
+    return TripActivityRead(
+        **activity.model_dump(),
+        suggested_by_full_name=profile.full_name,
+        suggested_by_image_url=profile.image_url,
+    )
+
+def set_activity_done(session: Session, user_id: str, trip_id: str, activity_id: str, is_done: bool) -> TripActivityRead:
+    require_permission(session, trip_id, user_id, "activity:managment")
+    activity = get_activity_by_id(session, trip_id, activity_id)
+    activity.is_done = is_done
+    session.add(activity)
+    session.commit()
+    session.refresh(activity)
+    return _activity_to_read(activity)

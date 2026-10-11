@@ -5,7 +5,7 @@ import app.services.trips as crud
 from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
 from app.models.trip_member import TripRoleUpdate, TripRole
-from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate
+from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate, ActivityDoneUpdate
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -165,6 +165,14 @@ def delete_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=None, message="trip deleted")
+
+@router.patch("/{trip_id}/activity/{activity_id}/done", response_model=APIResponse[TripActivityRead])
+def set_activity_done(session: sessionDeps, user: CurrentUser, trip_id: str, activity_id: str, payload: ActivityDoneUpdate):
+    try:
+        activity = crud.set_activity_done(session, user.id, trip_id, activity_id, payload.is_done)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=activity, message="activity updated")
 
 @router.delete("/{trip_id}/members/{target_user_id}", response_model=APIResponse[None])
 def remove_member_from_trip(session: sessionDeps, user: CurrentUser, trip_id: str, target_user_id: str):
