@@ -13,7 +13,8 @@ import { Link, useLocation } from "react-router";
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import CreateTripForm from '@/components/trips/CreateTripForm'
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { customFetch } from "@/lib/utils";
 
 const shortcuts = [
   { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
@@ -26,6 +27,20 @@ const shortcuts = [
 export default function DesktopSideBar() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const [unreads, setUnreads] = useState(0)
+
+  useEffect(()=>{
+    async function getUnreads (){
+      try{
+        const res = await customFetch("/chat/unreads")
+        setUnreads(res.data);
+      }
+      catch{
+        console.log("failed to get unreads")
+      }
+    }
+    getUnreads()
+  })
 
   const isActiveLink = (start: string) => {
     return location.pathname.startsWith(start);
@@ -136,9 +151,11 @@ export default function DesktopSideBar() {
                 />
                 <h5 className="text-base">Messages</h5>
               </div>
-              <div className="bg-[#A8CFFF] text-destructive-foreground rounded-full h-5 aspect-square flex items-center justify-center text-xs ">
-                <h6>5</h6>
-              </div>
+              {unreads > 0 && (
+                <div className="bg-[#A8CFFF] text-destructive-foreground rounded-full h-5 aspect-square flex items-center justify-center text-xs ">
+                  <h6>{unreads}</h6>
+                </div>
+              )}
             </Link>
             <Link
               to="/Trips"
