@@ -14,26 +14,41 @@ function Message({ message }: { message: ChatMessage }) {
     const date  = message.created_at.match(/\d{4}-\d\d-\d\d/);
     const hours = message.created_at.match(/T([^.]*)/)?.[1].match(/\d\d:\d\d/);
     return (
-        <div
-            key={message.id}
-            className={`flex ${message.sender_id === user_id ? "justify-end" : "justify-start"}`}
-        >
+    <div
+        className={`flex w-full ${
+            message.sender_id === user_id ? "justify-end" : "justify-start"
+        }`}
+    >
+        <div className="flex max-w-[80%] items-start gap-2">
             <div>
                 {/* dropdown */}
             </div>
+
+            {/* Message bubble */}
             <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2 text-lg border ${message.sender_id === user_id
-                    ? "rounded-br-sm bg-primary text-primary-foreground"
-                    : "rounded-bl-sm bg-white text-foreground"
-                    }`}
+                className={`min-w-0 rounded-2xl border px-4 py-2 text-lg wrap-anywhere ${
+                    message.sender_id === user_id
+                        ? "rounded-br-sm bg-primary text-primary-foreground"
+                        : "rounded-bl-sm bg-white text-foreground"
+                }`}
             >
                 <p>{message.content}</p>
-                <p className={`mt-1 ${message.sender_id === user_id ? "text-right" : "text-left"} text-[10px] opacity-70`}>
-                    {message.created_at !== "now" ? ( date + " | " + hours) : "now"} 
+
+                <p
+                    className={`mt-1 text-[10px] opacity-70 ${
+                        message.sender_id === user_id
+                            ? "text-right"
+                            : "text-left"
+                    }`}
+                >
+                    {message.created_at !== "now"
+                        ? `${date} | ${hours}`
+                        : "now"}
                 </p>
             </div>
         </div>
-    )
+    </div>
+);
 }
 
 export default Message;
