@@ -160,7 +160,15 @@ def fetch_conversations(user: CurrentUser, session: sessionDeps) -> list[t_conve
     return convs
 
 
-
+def get_unread_conv_count(user: CurrentUser, session: sessionDeps) -> int :
+    return len(session.exec(select(Conversation)
+                         .join(ConversationMember, ConversationMember.conversation_id == Conversation.id)
+                         .join(Message, Message.conversation_id == Conversation.id)
+                         .where(ConversationMember.user_id == user.id, 
+                                ConversationMember.last_read_at < Conversation.created_at, 
+                                Message.sender_id != user.id)
+                         .distinct()
+                         ).all())
 
 # ------------ ConversationMember ----------------------------
 
@@ -230,7 +238,7 @@ def patch_last_read_at(conversation_id: str, user: CurrentUser, session: session
     if not is_conversation_member(conversation_id, session, user):
         raise HTTPException(status_code=403, detail="User is not a Member")
     try:
-        session.exec(update(ConversationMember).where(ConversationMember.user_id == user.id).values(last_read_at=datetime.now()))
+        session.exec(update(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id).values(last_read_at=datetime.now()))
         session.commit()
     except:
         raise HTTPException(status_code=500, detail="failed to set last_read_at")

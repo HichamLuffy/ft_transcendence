@@ -13,6 +13,7 @@ export interface TripActivity {
     suggested_by_id: string
     suggested_by_full_name: string
     suggested_by_image_url: string | null
+    is_done: boolean
 }
 
 export const CATEGORY_LABEL: Record<string, string> = {
