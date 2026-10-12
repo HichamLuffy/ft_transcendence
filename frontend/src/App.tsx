@@ -1,28 +1,28 @@
-import { BrowserRouter, Route, Routes } from "react-router"
-import Home from "./pages/Home"
-import { AuthProvider } from "./providers/AuthProvider"
-import ProtectedRoute from "./components/ProtectedRoute"
-import LoginPage from "./pages/LoginPage"
-import AuthLayout from "./components/AuthLayout"
-import RegisterPage from "./pages/RegisterPage"
-import Root from "./pages/Root"
-import { ToastProvider } from "./providers/ToastProvider"
-import AppLayout from "./components/AppLayout"
-import ProfilePage from "./pages/ProfilePage"
-import OnboardingPage from "./pages/OnboardingPage"
-import PasswordPage from "./pages/PasswordPage"
-import NotFound from "./pages/NotFound"
-import TripPage from "./pages/TripPage"
-import Friends from "./pages/Friends"
-import TripsPage from "./pages/TripsPage"
+import { BrowserRouter, Route, Routes } from "react-router";
+import Home from "./pages/Home";
+import { AuthProvider } from "./providers/AuthProvider";
+import ProtectedRoute from "./components/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
+import AuthLayout from "./components/AuthLayout";
+import RegisterPage from "./pages/RegisterPage";
+import Root from "./pages/Root";
+import { ToastProvider } from "./providers/ToastProvider";
+import AppLayout from "./components/AppLayout";
+import ProfilePage from "./pages/ProfilePage";
+import OnboardingPage from "./pages/OnboardingPage";
+import PasswordPage from "./pages/PasswordPage";
+import NotFound from "./pages/NotFound";
+import TripPage from "./pages/TripPage";
+import Friends from "./pages/Friends";
+import TripsPage from "./pages/TripsPage";
 
-import MessagesPage from "./pages/MessagesPage"
-import SearchPage from "./pages/search"
-import PlacePage from "./pages/Placepage"
+import MessagesPage from "./pages/MessagesPage";
+import SearchPage from "./pages/search";
+import PlacePage from "./pages/Placepage";
+import LegalsLayout from "./components/LegalsLayout";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import TermsPage from "./pages/TermsPage";
 // import SearchPage from "./pages/SearchPage"
-
-
-
 
 function App() {
   return (
@@ -40,6 +40,11 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Root />} />
+
+            <Route path="/legals" element={<LegalsLayout />}>
+              <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="terms-of-usage" element={<TermsPage />} />
+            </Route>
             <Route path="/auth" element={<AuthLayout />}>
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
@@ -54,23 +59,20 @@ function App() {
                 <Route path="/trips/:id" element={<TripPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/search" element={<SearchPage />} />
-                <Route path="/places/:id" element={<PlacePage/>} />
+                <Route path="/places/:id" element={<PlacePage />} />
                 {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
-                <Route path="/messages/:id" element={<MessagesPage/>} />
+                <Route path="/messages/:id" element={<MessagesPage />} />
                 <Route path="/friends" element={<Friends />} />
                 <Route path="/trips" element={<TripsPage />} />
                 <Route path="/search" element={<SearchPage />} />
-                
               </Route>
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
         </BrowserRouter>
       </ToastProvider>
-
     </AuthProvider>
-
-  )
+  );
 }
 
-export default App
+export default App;
