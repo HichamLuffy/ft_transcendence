@@ -13,6 +13,7 @@ import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
 import { useAuth } from "@/providers/AuthProvider"
 import TripActivities from "@/components/trips/activities/TripActivities"
 
+
 interface TripMember {
     user_id: string
     role: "creator" | "organizer" | "member"
@@ -21,13 +22,25 @@ interface TripMember {
     image_url: string | null
 }
 
+interface CityRead {
+    id: string
+    name: string | null
+    country: string | null
+    category: string | null
+    images: string[]
+}
+
+
+
 interface TripDetail {
     id: string
     name: string
     start_date: string
     end_date: string
     theme_description: string | null
-    destination_place_id: string
+    destination_city_id: string
+    conversation_id: string | null
+    city: CityRead
     members: TripMember[]
     is_public: boolean
 }
@@ -38,9 +51,10 @@ interface TripPublicView {
     start_date: string
     end_date: string
     theme_description: string | null
-    destination_place_id: string
     member_count: number
     members: TripMember[]
+    destination_city_id: string
+    city: CityRead
 }
 
 interface TripInvitationRead {
@@ -53,6 +67,8 @@ interface TripInvitationRead {
     invitee_full_name: string
     invitee_image_url: string | null
 }
+
+
 
 const ROLE_BADGE: Record<TripMember["role"], string> = {
     creator: "bg-indigo-500/10 text-indigo-700",
@@ -85,6 +101,7 @@ function TripPage() {
     const { showToast } = useToast()
     const navigate = useNavigate()
 
+
     useEffect(() => {
         if (!id) return
 
@@ -94,7 +111,7 @@ function TripPage() {
                 const tripRes = await customFetch(`/trips/${id}`)
                 setTrip(tripRes.data)
                 setIsMember(true)
-
+                
                 const invitationsRes = await customFetch(`/trips/${id}/invitations`)
                 setInvitations(invitationsRes.data || [])
             } catch (err) {
@@ -108,6 +125,7 @@ function TripPage() {
             } finally {
                 setLoading(false)
             }
+            
         }
         fetchAll()
     }, [id])
@@ -118,7 +136,7 @@ function TripPage() {
     if (!trip) {
         return <Navigate to="/home" />
     }
-
+    const coverImage = trip.city.images?.[0] || "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
     // member-only derived data — only valid when isMember is true
     const members = trip.members 
     const visibleAvatars = members.slice(0, 4)
@@ -130,6 +148,10 @@ function TripPage() {
     const creator = sortedMembers.filter((m) => m.role === "creator")
     const organizers = sortedMembers.filter((m) => m.role === "organizer")
     const crewMembers = sortedMembers.filter((m) => m.role === "member")
+
+
+    const conversationId = isMember ? (trip as TripDetail).conversation_id : null
+
 
     const currentUserRole = isMember
         ? members.find((m) => m.user_id === currentUser?.user_id)?.role ?? "member"
@@ -152,7 +174,7 @@ function TripPage() {
                 <Link
                     key={m.user_id}
                     to={`/profile/${m.user_id}`}
-                    className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-secondary/50 hover:zoom-101 transition:transform transition-colors`}
+                    className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-[var(--tint)] hover:zoom-101 transition:transform transition-colors`}
                 >
                     <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
                         <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
@@ -170,7 +192,7 @@ function TripPage() {
             <div className="lg:col-span-2 border-r space-y-4">
 
             <div className="relative w-full h-56 bg-muted">
-                <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186" alt="Japan" className="w-full h-full object-cover" />
+                <img src={coverImage} alt={trip.city.name ?? ""} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
 
 
@@ -207,8 +229,14 @@ function TripPage() {
 
                 <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
                     <MapPin size={14} />
-                    <span>{trip.destination_place_id}</span>
-
+                    <Link
+                        to={`/city/${trip.city.id}`}
+                        className=" hover:underline"
+                        >
+                        {trip.city.name}, {trip.city.country}
+                    </Link>
+                
+                        
                     <span className="mx-1">-</span>
 
                     <Calendar size={14} />
@@ -243,7 +271,8 @@ function TripPage() {
                     variant="secondary"
                     shape="pill"
                     className="border flex items-center gap-2 hover:scale-101 transition-transform"
-                    onClick={()=> navigate(`/messages/${trip.conversation_id}`)}
+                    disabled={!conversationId}
+                    onClick={() => conversationId && navigate(`/messages/${conversationId}`)}
                     >
                     <MessageCircle size={16} />
                     <span>Open Group Chat</span>
@@ -269,7 +298,7 @@ function TripPage() {
                     }
                 >
                     <MapPin size={16} />
-                    <span>Create trip to same destination</span>
+                    <span >Create trip to same destination</span>
                 </Button>
                 )}
             </div>
