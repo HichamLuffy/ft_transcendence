@@ -36,18 +36,20 @@ class DeliveryMethodType(Enum):
 
 
 class Notification(SQLModel, table=True):
-    __tablename__ = 'Notification'
+    __tablename__ = 'notifications'
     id: int | None = Field(default=None, primary_key=True, index=True)
     title:str = Field(index=True)
     body:str= Field(index=True)
     user_id:int= Field(index=True)
     sender_id:int= Field(index=True)
+    #receiver_id : int
     is_read :bool= Field(index=True)
     is_seen :bool= Field(index=True)
     type_enum :NotificationType = Field(index=True)
     delivery_method :DeliveryMethodType= Field(index=True)
     reference_id :int = Field(index=True)
     create_at :str= Field(index=True)
+    #create_at: datetime = Field(default_factory=datetime.utcnow, index=True)
     update_at :str= Field(default=None, index=True)
     delete_at :str= Field(default=None, index=True)
     def __repr__(self):

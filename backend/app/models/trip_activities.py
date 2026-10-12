@@ -3,7 +3,7 @@ from datetime import datetime, time, timezone
 from enum import Enum
 from typing import TYPE_CHECKING
 from sqlmodel import SQLModel, Field, Relationship
-from sqlalchemy import Column, JSON
+from sqlalchemy import Column, JSON, text
 from typing import Optional
 from app.utils.id_generator import generate_id
  
@@ -33,6 +33,7 @@ class TripActivityBase(SQLModel):
     tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     place_id: str | None = Field(default=None, foreign_key="places.id", max_length=7)
     place_name: str | None = Field(default=None, max_length=200)
+    is_done: bool = Field(default=False, sa_column_kwargs={"server_default": text("false")})
 
 class TripActivity(TripActivityBase, table=True):
     __tablename__ = "trip_activities"
@@ -72,6 +73,7 @@ class TripActivityRead(SQLModel):
     suggested_by_id: str
     suggested_by_full_name: str
     suggested_by_image_url: str | None
+    is_done: bool = False
 
 class TripActivityUpdate(SQLModel):
     day_number: Optional[int] = None
@@ -82,3 +84,6 @@ class TripActivityUpdate(SQLModel):
     tags: Optional[list[str]] = None
     place_id: Optional[str] = None
     place_name: Optional[str] = None
+
+class ActivityDoneUpdate(SQLModel):
+    is_done: bool

@@ -147,13 +147,6 @@ function FriendshipButton({
           <UserMinus2 size={16} />
           <span>Unfriend</span>
         </ButtonAreYouSure>
-        <Button
-          className="border flex items-center gap-2 rounded-full"
-          variant="secondary"
-        >
-          <MessageCircle size={16} />
-          <span>Chat</span>
-        </Button>
         <StartChatting user_id={otherUser} />
       </div>
     );
@@ -224,7 +217,6 @@ function ProfilePage() {
               />
             </div>
           </div>
-
           <div className="pt-16  md:pt-20 pb-6 px-4 md:px-6 flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="max-w-sm flex flex-col gap-2">
               <h1 className="text-xl md:text-2xl font-bold tracking-tight flex items-center gap-4">
@@ -246,7 +238,7 @@ function ProfilePage() {
                 <span className="font-bold">{42}</span> Places
               </div>
             </div>
-
+            
             <div className="flex items-center gap-2">
               {currUser?.user_id == id ? (
                 <EditProfileButton
