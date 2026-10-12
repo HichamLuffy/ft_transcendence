@@ -19,6 +19,7 @@ class CityGet(SQLModel):
     country: str
     latitude: float
     longitude: float
+    id: str
     tags: list[str]
     images: list[imageUrls]
 
