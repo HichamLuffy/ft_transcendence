@@ -204,11 +204,6 @@ function SearchPage() {
       setPlaces(citiesData)
       setFilteredPlaces(citiesData)
     }
-    console.log(`*******************************`)
-    console.log(`cOff: ${cOff}`)
-    console.log(`pOff: ${pOff}`)
-    console.log(`page: ${pg}`)
-    console.log(`*******************************`)
   };
 
   useEffect(() => {
@@ -358,7 +353,7 @@ function SearchPage() {
       setFilteredPlaces("")
       const { cityOffset, placeOffset } = offsetsFor(index)
       loadAll(cityOffset ?? 0, placeOffset ?? 0)
-    }}>{index}</button>)
+    }}>{index + 1}</button>)
   }
 
   if (loading) {
@@ -556,7 +551,6 @@ function SearchPage() {
             ))}
           </div>
 
-
           {dropval === "places" ? (filteredPlaces.length === 0 ? (
             <p className="mt-8 text-sm text-muted-foreground">No places match your search.</p>
           ) : (
@@ -568,7 +562,7 @@ function SearchPage() {
           )): (null)}
         </div>
 
-        <aside className="hidden w-72 shrink-0 space-y-4 lg:block">
+        {/* <aside className="hidden w-72 shrink-0 space-y-4 lg:block">
           {places[0] && (
             <div className="overflow-hidden rounded-2xl border">
               <p className="px-4 pt-4 text-sm font-semibold text-muted-foreground">
@@ -592,7 +586,7 @@ function SearchPage() {
               </div>
             </div>
           )}
-        </aside>
+        </aside> */}
       </div>
       <div className="text-center mb-5">
         <button type="button"

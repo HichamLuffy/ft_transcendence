@@ -1,4 +1,4 @@
-from sqlmodel import select, SQLModel, func
+from sqlmodel import select, SQLModel, func, col
 from typing import Optional
 from app.models.places import Places, PlacePost
 from app.models.city import City
@@ -6,6 +6,7 @@ from app.dependencies import sessionDeps
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
 import math
+from sqlalchemy import and_ 
 
 # class imageItem(SQLModel):
 #     url: Optional[str] = None
@@ -80,3 +81,12 @@ def get_data_quary(name: str | None = None, offset: int | None = None, limit: in
     result.append(int(total))
     result.append(math.ceil(total / limit))
     return result
+
+# /nearby/?lat=&long
+
+def nearby_get(session: sessionDeps, lat: float | None, long: float | None):
+    dlat = col(Places.latitude) - lat
+    dlon = col(Places.longitude) - long
+    results = select(Places).where(and_(abs(col(Places.latitude) - lat) < 1, abs(col(Places.longitude) - long) < 1)).order_by(dlat * dlat + dlon * dlon).limit(4)
+    results = list(session.exec(results))
+    return results

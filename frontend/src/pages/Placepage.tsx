@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Camera, Compass, ExternalLink, MapPin, Tag } from "lucide-react";
 import { customFetch } from "@/lib/utils";
@@ -16,29 +16,32 @@ interface PlaceDetail extends Place {
 }
 
 // Distance in km between two coordinates (haversine)
-function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(a));
-}
+// function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
+//   const toRad = (d: number) => (d * Math.PI) / 180;
+//   const dLat = toRad(lat2 - lat1);
+//   const dLon = toRad(lon2 - lon1);
+//   const a =
+//     Math.sin(dLat / 2) ** 2 +
+//     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+//   return 6371 * 2 * Math.asin(Math.sqrt(a));
+// }
 
 function PlacePage() {
   const { id } = useParams<{ id: string }>();
   const { showToast } = useToast();
 
   const [place, setPlace] = useState<PlaceDetail | null>(null);
-  const [allPlaces, setAllPlaces] = useState<PlaceDetail[]>([]);
+  // const [allPlaces, setAllPlaces] = useState<PlaceDetail[]>([]);
+  const allPlaces = useRef<PlaceDetail[]>([])
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [selected, setSelected] = useState(0);
+  const [nearby, setNearby] = useState<PlacePage[]>([])
 
   // Load this place
   useEffect(() => {
-    if (!id) return;
+    if (!id)
+      return;
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
@@ -46,18 +49,29 @@ function PlacePage() {
 
     customFetch(`/places/${id}`)
       .then((res) => {
-        if (!cancelled) setPlace(res.data);
+        if (!cancelled)
+          setPlace(res.data);
       })
       .catch((err) => {
-        if (cancelled) return;
-        setPlace(null);
-        setNotFound(true);
-        showToast(err instanceof Error ? err.message : "Could not load place", "error");
+        if (cancelled)
+          return;
+        customFetch(`/city/${id}`).then((res2) => {
+          if (!cancelled)
+            setPlace(res2.data)
+        })
+        .catch((error) => {
+          setPlace(null);
+          setNotFound(true);
+          showToast(error instanceof Error ? error.message : "Could not load place", "error");
+        }).finally(() => {
+          if (!cancelled)
+            setLoading(false)
+        })
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled)
+          setLoading(false);
       });
-
     return () => {
       cancelled = true;
     };
@@ -65,10 +79,43 @@ function PlacePage() {
 
   // Load all places once, used for the "Nearby" list
   useEffect(() => {
-    customFetch("/places/")
-      .then((res) => setAllPlaces(res.data || []))
-      .catch(() => {}); // nearby is optional, ignore errors
-  }, []);
+    let cancelled = false
+    customFetch(`/places/nearby/?lat=${place.latitude}&long=${place.longitude}`)
+    .then((res) => {
+      customFetch("/city/")
+      .then((res2) => {
+        if (!cancelled) {
+          setNearby([...(res.data), ...(res2.data)] ?? [])
+        }
+        // res.data.pop()
+        // res.data.pop()
+        // res2.data.pop()
+        // res2.data.pop()
+        // console.log(`data in promise: ${res.data[res.data.length - 1]}`)
+        // allPlaces.current = [...(res.data), ...(res2.data)]
+        // const merged = [...(res.data), ...(res2.data)]
+        // console.log(`places: ${allPlaces.current}`)
+      })
+    })
+    .catch(() => {
+      setNearby([])
+    })
+    return () => { cancelled = true }
+      // .then((res) => setAllPlaces(res.data || []))
+      // .catch(() => {}); // nearby is optional, ignore errors
+  }, [place]);
+
+//   useEffect(() => {
+//   if (!place || place.latitude == null || place.longitude == null) {
+//     setNearby([]);
+//     return;
+//   }
+//   let cancelled = false;
+//   customFetch(`/places/nearby?lat=${place.latitude}&long=${place.longitude}`)
+//     .then((res) => { if (!cancelled) setNearby(res.data ?? []); })
+//     .catch(() => { if (!cancelled) setNearby([]); });
+//   return () => { cancelled = true; };
+// }, [place]);
 
   // De-duplicate images (the cover is also stored as images[0])
   const gallery: PlaceImage[] = useMemo(() => {
@@ -80,24 +127,47 @@ function PlacePage() {
     });
   }, [place]);
 
-  const nearby = useMemo(() => {
-    if (!place || place.latitude == null || place.longitude == null) return [];
-    return allPlaces
-      .filter((p) => p.id !== place.id && p.latitude != null && p.longitude != null)
-      .map((p) => ({
-        place: p,
-        km: distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!),
-      }))
-      .sort((a, b) => a.km - b.km)
-      .slice(0, 4);
-  }, [place, allPlaces]);
 
-  if (loading) return <Loading className="h-full" message="Loading place" />;
+  // const nearby = () => {
+  //   if (!place || place.latitude == null || place.longitude == null)
+  //     return [];
+  //   let places = customFetch(`/places/nearby/?lat=${place.latitude}&long=${place.longitude}`)
+  //   return places
+  // }
+
+  // const nearby = useMemo(() => {
+  //   if (!place || place.latitude == null || place.longitude == null)
+  //     return [];
+  //   // if (place.top_category)
+  //   // {
+  //     return allPlaces.current
+  //       .filter((p) => p.id !== place.id && p.latitude != null && p.longitude != null && (place.city ? (p.city == place.city) : (!p.city)))
+  //       .map((p) => ({
+  //         place: p,
+  //         km: distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!),
+  //       }))
+  //       .sort((a, b) => a.km - b.km)
+  //       .slice(0, 4);
+  //   // }
+  //   // return allPlaces
+  //   // .filter((p) => p.id !== place.id && p.latitude != null && p.longitude != null && p.city != null && p.city === place.name)
+  //   // .map((p) => ({
+  //   //   place: p,
+  //   //   km: distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!),
+  //   // }))
+  //   // .sort((a, b) => a.km - b.km)
+  //   // .slice(0, 4);
+  // }, [place, allPlaces]);
+
+
+
+  if (loading)
+    return <Loading className="h-full" message="Loading place" />;
 
   if (notFound || !place) {
     return (
       <div className="p-6">
-        <Link to="/test" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <Link to="/search" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft size={16} /> Back to Discover
         </Link>
         <p className="mt-6 text-muted-foreground">This place doesn't exist.</p>
@@ -119,7 +189,7 @@ function PlacePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 
           <Link
-            to="/test"
+            to="/search"
             className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur hover:bg-black/60"
           >
             <ArrowLeft size={14} /> Back
@@ -198,10 +268,16 @@ function PlacePage() {
           <div className="rounded-2xl border p-4">
             <p className="text-sm font-semibold text-muted-foreground">Near this place</p>
             <div className="mt-3 space-y-3">
-              {nearby.map(({ place: p, km }) => {
+              {/* {nearby.map(({ place: p, km }) => {
                 const cover = getCover(p, true);
                 return (
-                  <Link key={p.id} to={`/places/${p.id}`} className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
+                  <Link key={p.id} to={`/places/${p.id}`} */}
+                  {nearby.map((p) => {
+                  const cover = getCover(p, true);
+                  const km = distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!);
+                  return (
+                    <Link key={p.id} to={`/places/${p.id}`}
+                   className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                       {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
                     </div>
