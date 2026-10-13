@@ -47,7 +47,7 @@ function PlacePage() {
     setNotFound(false);
     setSelected(0);
 
-    customFetch(`/places/${id}`)
+    customFetch(`/places/id/${id}`)
       .then((res) => {
         if (!cancelled)
           setPlace(res.data);
@@ -82,7 +82,7 @@ function PlacePage() {
     let cancelled = false
     customFetch(`/places/nearby/?lat=${place.latitude}&long=${place.longitude}`)
     .then((res) => {
-      customFetch("/city/")
+      customFetch("/city/all/")
       .then((res2) => {
         if (!cancelled) {
           setNearby([...(res.data), ...(res2.data)] ?? [])
@@ -121,7 +121,8 @@ function PlacePage() {
   const gallery: PlaceImage[] = useMemo(() => {
     const seen = new Set<string>();
     return (place?.images ?? []).filter((img) => {
-      if (!img.url || seen.has(img.url)) return false;
+      if (!img.url || seen.has(img.url))
+        return false;
       seen.add(img.url);
       return true;
     });
