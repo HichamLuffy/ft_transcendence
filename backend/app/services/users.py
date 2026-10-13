@@ -203,8 +203,7 @@ def find_all_users(
             
         if exclude_friends:
             from app.services.friends import get_user_frienships
-            from app.models.friendship import FriendshipStatus
-            friends = get_user_frienships(session, user_id, FriendshipStatus.ACCEPTED)
+            friends = get_user_frienships(session, user_id)
             if friends:
                 ids = {
                     f.addresse_id if f.requester_id == user_id else f.requester_id

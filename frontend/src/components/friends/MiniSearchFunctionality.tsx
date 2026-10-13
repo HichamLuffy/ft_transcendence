@@ -37,7 +37,7 @@ function MiniSearchFunctionality() {
     setLoading(true);
     const fetchUsers = async () => {
       try {
-        const res = await customFetch(`/users/?q=${query}&page_size=5`);
+        const res = await customFetch(`/users/?q=${query}&page_size=5&exclude_friends=true`);
 
         if (!res.success) throw new Error(res.message);
 
@@ -50,13 +50,13 @@ function MiniSearchFunctionality() {
       setLoading(false);
     };
 
-    const timeout = setTimeout(fetchUsers, 1500);
+    const timeout = setTimeout(fetchUsers, 500);
 
     return () => clearTimeout(timeout);
   }, [query]);
 
   return (
-    <div>
+    <div className="p-2">
       <div className="flex justify-between items-center mb-2">
         <h5 className="font-semibold">New friends</h5>
         <Link
@@ -114,11 +114,11 @@ function MiniSearchFunctionality() {
                   onClick={()=> {sendFriendRequest(u.id) ; setUsers((prev)=> prev.filter((u_) => u_.id != u.id)) }}
                   variant="outline"
                   aria-label={`Add ${u.profile.full_name}`}
-                  className="p-1 w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all ease-in"
+                  className="p-1 w-8 h-8 rounded-full flex items-center  justify-center hover:bg-primary hover:text-primary-foreground transition-all ease-in"
                 >
                   <Plus
                     size={16}
-                    className="text-black dark:text-white block"
+                    // className=" dark:text-white block"
                   />
                 </Button>
               ) : (

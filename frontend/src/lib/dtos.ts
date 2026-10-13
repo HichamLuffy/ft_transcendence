@@ -11,6 +11,7 @@ export interface Friendship {
   status: string;
   requester_id: string;
   addresse_id: string;
+  conversation_id: string | null
 }
 
 export interface APIData {

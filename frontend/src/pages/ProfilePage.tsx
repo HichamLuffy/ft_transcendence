@@ -1,6 +1,6 @@
 import Loading from "@/components/Loading";
 import { useEffect, useState } from "react";
-import { Navigate, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { cn, customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import {
@@ -147,7 +147,8 @@ function FriendshipButton({
           <UserMinus2 size={16} />
           <span>Unfriend</span>
         </ButtonAreYouSure>
-        <StartChatting user_id={otherUser} />
+        <Link to={`/messages/${friendship.conversation_id || ""}`} className="flex  items-center gap-2 py-1 px-4 bg-muted border rounded-full">
+        <MessageCircle size={18} /> <span >Chat</span></Link>
       </div>
     );
   }
@@ -200,13 +201,13 @@ function ProfilePage() {
       <div className="flex-1 border-r">
         <div className=" overflow-hidden">
           <div
-            className="w-full h-48 md:h-64 relative bg-muted "
-            style={{
-              backgroundImage: "url('https://cdn.intra.42.fr/coalition/cover/73/BiosBG.jpg')",
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat',
-            }}
+            className="w-full h-48 md:h-64 relative bg-secondary bg-linear-to-t from-secondary to-muted"
+            // style={{
+            //   backgroundImage: "url('https://cdn.intra.42.fr/coalition/cover/73/BiosBG.jpg')",
+            //   backgroundSize: 'cover',
+            //   backgroundPosition: 'center',
+            //   backgroundRepeat: 'no-repeat',
+            // }}
           >
             <div className="w-28 h-28 md:w-36 md:h-36 overflow-hidden rounded-full border-4 border-background absolute -bottom-14 left-4 md:left-6  bg-background">
               <img
