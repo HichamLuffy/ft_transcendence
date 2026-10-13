@@ -100,6 +100,7 @@ class TripPublicListRead(TripSummary):
     creator_full_name: str
     creator_image_url: str | None
     member_avatars: list[str | None] = []
+    created_by: str
 
 
 # ---------- input ----------
