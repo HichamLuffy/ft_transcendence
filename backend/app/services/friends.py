@@ -7,6 +7,8 @@ from app.services.users import get_user_by_id
 from sqlalchemy.orm import selectinload
 from typing import Literal
 
+from app.services.chat.conversation import create_pair_conversation, delete_conversation
+
 def get_relation_between(session: Session, id1: str, id2: str):
     query = select(Friendship).where(
         or_(
@@ -24,18 +26,19 @@ def get_relation_between(session: Session, id1: str, id2: str):
 
 
 
-def get_user_frienships(session: Session, id: str, status: FriendshipStatus):
+def get_user_frienships(session: Session, id: str, status: FriendshipStatus | None = None):
     query = select(Friendship).where(
         or_(
             col(Friendship.requester_id) == id,
             col(Friendship.addresse_id) == id
-        ),
-        Friendship.status == status
+        )
     ).options(
         selectinload(Friendship.requester).selectinload(User.profile), # type: ignore
         selectinload(Friendship.addresse).selectinload(User.profile) # type: ignore
     )
 
+    if status:
+        query = query.where(Friendship.status == status)
 
     return session.exec(statement=query).all()
 
@@ -60,6 +63,8 @@ def send_request(session: Session, user: User, addresse: str):
         raise ValueError("Already requested this user")
     else:
         relation.status = "accepted" # type: ignore
+        conv = create_pair_conversation(relation.addresse_id, session, relation.requester_id)
+        relation.conversation_id = conv.id
 
     session.add(relation)
     session.commit()
@@ -72,6 +77,8 @@ def get_my_friends(session: Session, id: str):
     friendships = get_user_frienships(session, id, FriendshipStatus.ACCEPTED)
 
     res = []
+
+    print(friendships)
 
     for f in friendships:
         friend = f.addresse if f.requester_id == id else f.requester
@@ -126,6 +133,10 @@ def delete_friendship(session: Session, user_id: str, friendship_id: int):
 
     if friendship.addresse_id != user_id and friendship.requester_id != user_id:
         raise ValueError("The frienship does not belong to you")
+
+    if friendship.conversation_id:
+        delete_conversation(friendship.conversation_id, session)
+
 
     session.delete(friendship)
     session.commit()

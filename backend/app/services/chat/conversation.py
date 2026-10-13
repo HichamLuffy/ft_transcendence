@@ -2,22 +2,24 @@ from app.models.chat.conversation import ConversationPairCreate, Conversation, t
 from app.dependencies import sessionDeps
 from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate, ConversationMemberRead
 from fastapi import HTTPException
+
 from app.dependencies import CurrentUser
 from app.models.chat.message import Message, MessageCreate, MessageRead
-from sqlmodel import select, update, delete
+from sqlmodel import select, update, delete, Session
 from app.models.user import User
 from sqlalchemy import func
 from pydantic import BaseModel
 from datetime import datetime
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
+
 from typing import TYPE_CHECKING
 
 
 
 # ------------ Conversation ---------------------------
 
-def create_pair_conversation(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
+def create_pair_conversation(target_id: str, session: Session, user_id: str):
 
     conv : Conversation = Conversation()
     session.add(conv)
@@ -28,13 +30,13 @@ def create_pair_conversation(payload: ConversationPairCreate, session: sessionDe
         raise HTTPException(status_code=500, detail="Failed to register conversation")
 
     try:
-        create_conversation_member(ConversationMemberCreate(user_id=payload.receiver, conversation_id=conv.id), session)
-        create_conversation_member(ConversationMemberCreate(user_id=user.id, conversation_id=conv.id), session)
+        create_conversation_member(ConversationMemberCreate(user_id=target_id, conversation_id=conv.id), session)
+        create_conversation_member(ConversationMemberCreate(user_id=user_id, conversation_id=conv.id), session)
     except HTTPException as err:
         delete_conversation(conv.id, session) #here
         raise err
 
-    create_message(MessageCreate(conversation_id=conv.id, sender_id=user.id, content=payload.init_msg), session, user)
+    # create_message(MessageCreate(conversation_id=conv.id, sender_id=user.id, content=payload.init_msg), session, user)
 
     return  ConversationRead.model_validate(conv)
 
@@ -119,7 +121,7 @@ def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUs
                             members=[member.user_id for member in conv.members])
 
 
-def delete_conversation(conversation_id: str, session: sessionDeps):
+def delete_conversation(conversation_id: str, session: Session):
     conv = session.get(Conversation, conversation_id)
 
     if conv is None:
