@@ -2,13 +2,24 @@ import { Link } from "react-router"
 import { Calendar, MapPin, Users } from "lucide-react"
 import { formatDateRange } from "@/lib/utils"
 
+
+interface CityRead {
+    id: string
+    name: string | null
+    country: string | null
+    category: string | null
+    images: string[]
+}
+
+
 export interface TripFeedItem {
   id: string
   name: string
   start_date: string
   end_date: string
   theme_description: string | null
-  destination_place_id: string
+  destination_city_id: string
+  city: CityRead
   created_at: string
   created_by: string
   member_count: number
@@ -39,6 +50,8 @@ function TripFeedCard({ trip }: TripFeedCardProps) {
   const upcoming = isUpcoming(trip.start_date)
   const visibleAvatars = trip.member_avatars.slice(0, 4)
   const extraCount = trip.member_count - visibleAvatars.length
+
+  const coverImage = trip.city.images?.[0] || "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
 
   return (
     <article className="bg-white border-b w-full overflow-hidden">
@@ -91,7 +104,7 @@ function TripFeedCard({ trip }: TripFeedCardProps) {
             </span>
             <span className="flex items-center gap-1">
               <MapPin size={13} />
-              {trip.destination_place_id}
+              {trip.city.name}
             </span>
           </div>
         </div>
@@ -99,8 +112,8 @@ function TripFeedCard({ trip }: TripFeedCardProps) {
         {/* Full-width image, like a post photo */}
         <div className="bg-white relative w-full aspect-[16/10] bg-muted">
           <img
-            src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70"
-            alt={trip.name}
+            src={coverImage}
+            alt={trip.city.name ?? ""}
             className=" w-full h-full p-3 object-cover rounded-4xl"
           />
         </div>
