@@ -32,7 +32,7 @@ function Conversation({onSelect, conversation}: {onSelect:(id: string) => void, 
     return (
         <button type="button" 
             onClick={() => onSelect(conversation.id) }  
-            className={`flex  w-full items-center gap-6  px-4 py-4 text-left rounded-l-2xl  ${id == conversation.id ? 'bg-blue-300': 'bg-blue-100'} hover:bg-muted-foreground`}
+            className={`flex  w-full items-center gap-6  px-4 py-4 text-left   ${id == conversation.id ? 'bg-blue-300': 'bg-blue-100'} hover:bg-muted-foreground`}
         >
             <img referrerPolicy="no-referrer" src={conversation && conversation.image || "/default.png"} className="size-12 rounded-full object-cover"></img>
             <div>

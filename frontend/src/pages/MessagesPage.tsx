@@ -12,106 +12,7 @@ import { ToastProvider, useToast } from "@/providers/ToastProvider";
 
 
 
-
-function MessagesPage() {
-    const navigate = useNavigate()
-    const {id} = useParams()
-    // console.log(id);
-    const [conversations, setConversations] = useState<ConversationInfo[]>([]);
-    
-
-
-    
-    
-    const [search, setSearch] = useState("")
-    
-
-    useEffect(()=>{
-        async function updateConversations(){
-            const res = await customFetch('/chat/conversations');
-            setConversations(res.data);
-        }
-        updateConversations();
-    }, [])
-
-
-    function set_unreadCount_to_zero(conversation_id: string){
-        setConversations((prev) => 
-            prev.map((conv) => conv.id == conversation_id ? {...conv, unreadCount: 0} : conv)
-        )
-    }
-
-
-    return (
-        <div>
-            <ConversationPage/>
-            {/* <main className="h-screen overflow-hidden bg-blue-50 md:flex">
-                <section className="flex min-h-screen w-full flex-col border-r border-blue-100 bg-white md:block md:w-80" >
-                    <header className="border-b border-blue-100 px-4 pb-4 pt-5">
-                        <div className="mb-4 flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-medium uppercase tracking-wider text-primary">Inbox</p>
-                                <h1 className="text-xl font-bold text-foreground">Messages</h1>
-                            </div>
-                            <span className="grid size-9 place-items-center rounded-full bg-blue-100 text-primary">
-                                <MessageCircle size={18} />
-                            </span>
-                        </div>
-                        <label className="flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2.5 text-muted-foreground">
-                            <Search size={16} />
-                            <input
-                                value={search}
-                                onChange={(event) => setSearch(event.target.value)}
-                                placeholder="Search conversations"
-                                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-                                />
-                        </label>
-                    </header>
-                    <div className="flex-1 overflow-y-auto">  
-                        {conversations.length > 0 
-                        ? conversations.map(
-                            (conv) => (
-
-                                <Conversation
-                                    key={conv.id} 
-                                    onSelect={
-                                        (id) => {
-                                            set_unreadCount_to_zero(id);
-                                            navigate(`/messages/${id}`); 
-                                        }
-                                    } 
-                                    id={conv.id} /> 
-                            )
-                        )
-                        : 
-                        (
-                            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                                No conversations found
-                            </p>
-                        )}
-                    </div>
-                </section>
-                {id ? 
-                    <ChatArea conv_id={id}/>
-
-                : 
-                    <section className="hidden flex-1 items-center justify-center bg-blue-50 md:flex">
-                        <p className="text-sm text-muted-foreground">Select a conversation</p>
-                    </section>
-                }
-
-            </main> */}
-            
-        </div>
-
-    )
-    
-}
-
-export default MessagesPage;
-
-
-export function ConversationPage(){
+function ConversationPage(){
 
     const navigate = useNavigate()
     const {id} = useParams()
@@ -158,7 +59,7 @@ export function ConversationPage(){
 
 
     return (
-        <main className={`flex h-screen w-full`}>
+        <main className={`flex flex-1 w-full`}>
 
             <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
             
@@ -172,3 +73,5 @@ export function ConversationPage(){
 
 
 }
+
+export default ConversationPage;
