@@ -12,7 +12,7 @@ import { ToastProvider, useToast } from "@/providers/ToastProvider";
 
 
 
-export function ConversationPage(){
+function ConversationPage(){
 
     const navigate = useNavigate()
     const {id} = useParams()
@@ -73,3 +73,5 @@ export function ConversationPage(){
 
 
 }
+
+export default ConversationPage;
