@@ -32,6 +32,8 @@ class Friendship(TimeStamped, table=True):
 
     status: FriendshipStatus = Field(default=FriendshipStatus.PENDING)
 
+    conversation_id: str | None = Field(default=None)
+
     requester: "User" = Relationship(
         back_populates="sent_requests",
         sa_relationship_kwargs={"foreign_keys": "[Friendship.requester_id]"}
