@@ -82,7 +82,7 @@ function ChatArea({update_conversations, conv_id }: { update_conversations: (con
     }
 
     return (
-        <section className="flex flex-col min-h-0 w-full  bg-red-50">
+        <section className="flex h-screen flex-col min-h-0 w-full  bg-red-50">
             
             <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
                 <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
@@ -102,7 +102,7 @@ function ChatArea({update_conversations, conv_id }: { update_conversations: (con
                 </div>
             </header>
 
-            <div className="flex  flex-1 flex-col gap-3 px-4 py-6">
+            <div className="flex flex-1 flex-col gap-3 px-4 py-6 overflow-y-scroll">
                 {messages.length === 0 ? (
                     <p className="m-auto text-sm text-muted-foreground">
                         Start the conversation
@@ -116,7 +116,7 @@ function ChatArea({update_conversations, conv_id }: { update_conversations: (con
 
             <form
                 onSubmit={handleSubmit}
-                className="flex gap-2 border-t border-blue-100 bg-white p-4"
+                className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
             >
                 <input
                     value={draft}
