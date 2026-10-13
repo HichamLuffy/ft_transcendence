@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 from sqlmodel import SQLModel, Field, Relationship
 from app.models.trip_member import TripMemberRead
 from app.utils.id_generator import generate_id
+from app.models.city import CityRead
+from pydantic import field_validator
 
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
@@ -54,14 +56,36 @@ class TripRead(TripBase):
     conversation_id: str | None
     created_at: datetime
 
+class TripCityRead(SQLModel):
+    id: str
+    name: str | None = None
+    country: str | None = None
+    category: str | None = None
+    images: list[str] = []
+
+    @field_validator("images", mode="before")
+    @classmethod
+    def normalize_images(cls, value):
+        # works whether the DB holds plain URLs or {url, small_url} objects
+        urls = []
+        for item in value or []:
+            if isinstance(item, str):
+                urls.append(item)
+            elif isinstance(item, dict):
+                url = item.get("url") or item.get("small_url")
+                if url:
+                    urls.append(url)
+        return urls
+
 class TripDetail(TripRead):
     members: list[TripMemberRead] = []
+    city: TripCityRead
 
 class TripCreate(TripBase):
     destination_city_id: str
 
 class TripUpdate(SQLModel):
-    name: str | None = Field(min_length=2, max_length=100)
+    name: str | None = Field(default=None, min_length=2, max_length=100)
     start_date: date | None = None
     end_date: date | None = None
     theme_description: str | None = Field(default=None)
@@ -74,6 +98,7 @@ class TripPublicRead(SQLModel):
     end_date: date
     theme_description: str | None
     destination_city_id: str
+    city: TripCityRead
     created_at: datetime
     member_count: int
     members: list[TripMemberRead] = []
@@ -91,3 +116,4 @@ class TripPublicListRead(SQLModel):
     creator_full_name: str
     creator_image_url: str | None
     member_avatars: list[str | None] = []
+
