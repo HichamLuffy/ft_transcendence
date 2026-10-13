@@ -19,6 +19,8 @@ from app.core.config import UPLOADS_BASE_UL, GOOGLE_CLIENT_ID
 from google.auth.transport import requests as g_requests
 from google.oauth2 import id_token
 
+    
+
 def get_user_by_email(session: Session, email: str) -> User | None:
     query = select(User).where(User.email == email)
     user = session.exec(query).first()
@@ -184,59 +186,40 @@ async def update_profile(session: Session, user :User, payload: ProfileUpdate, i
     session.refresh(profile)
     return profile
 
+def find_all_users(
+    session: Session, 
+    user_id: str, 
+    q: str | None, 
+    page: int, 
+    page_size: int, 
+    exclude_friends: bool | None
+):
+    def apply_filters(statement):
+        statement = statement.where(UserProfile.user_id != user_id)
+        
+        if q and q.strip():
+            pattern = f"%{q.strip()}%"
+            statement = statement.where(col(UserProfile.full_name).ilike(pattern))
+            
+        if exclude_friends:
+            from app.services.friends import get_user_frienships
+            friends = get_user_frienships(session, user_id)
+            if friends:
+                ids = {
+                    f.addresse_id if f.requester_id == user_id else f.requester_id
+                    for f in friends
+                }
+                ids.discard(user_id)
+                if ids:
+                    statement = statement.where(col(UserProfile.user_id).not_in(list(ids)))
+        return statement
 
-# def find_all_users(session: Session, current_user_id: str, q: str | None, page: int, page_size: int):
-#     base_query = select(UserProfile).where(UserProfile.user_id != current_user_id)
-
-#     if q and q.strip():
-#         pattern = f"%{q.strip()}%"
-#         base_query = base_query.where(col(UserProfile.full_name).ilike(pattern))
-
-#     count_query = select(func.count()).select_from(base_query.subquery())
-#     total_count = session.exec(count_query).one()
-
-#     offset = (page - 1) * page_size
-
-#     join_condition = or_(
-#         and_(
-#             Friendship.requester_id == current_user_id,
-#             Friendship.addresse_id == UserProfile.user_id,
-#         ),
-#         and_(
-#             Friendship.addresse_id == current_user_id,
-#             Friendship.requester_id == UserProfile.user_id,
-#         ),
-#     )
-
-#     query = (
-#         select(UserProfile, Friendship)
-#         .where(UserProfile.user_id != current_user_id)
-#         .outerjoin(Friendship, join_condition)
-#     )
-
-#     if q and q.strip():
-#         query = query.where(col(UserProfile.full_name).ilike(pattern))
-
-#     results = session.exec(query.offset(offset).limit(page_size)).all()
-
-#     return results, total_count
-
-
-def find_all_users(session: Session, user_id: str, q: str | None, page: int, page_size: int):
-    base_query = select(UserProfile).where(UserProfile.user_id != user_id)
-
-    if q and q.strip():
-        pattern = f"%{q.strip()}%"
-        base_query = base_query.where(col(UserProfile.full_name).ilike(pattern))
-
-    count_query = select(func.count()).select_from(base_query.subquery())
-
-    total_count = session.exec(count_query).one()
-
-    offset = (page - 1) * page_size
+    count_stmt = select(func.count()).select_from(UserProfile)
+    count_stmt = apply_filters(count_stmt)
+    total_count = session.exec(count_stmt).one()
 
     join_condition = or_(
-       and_(
+        and_(
             Friendship.requester_id == user_id,
             Friendship.addresse_id == UserProfile.user_id,
         ),
@@ -246,18 +229,14 @@ def find_all_users(session: Session, user_id: str, q: str | None, page: int, pag
         ),
     )
 
-    query = select(UserProfile, Friendship).where(UserProfile.user_id != user_id).outerjoin(Friendship, join_condition)
+    query = select(UserProfile, Friendship).outerjoin(Friendship, join_condition)
+    query = apply_filters(query)
 
-
-    if q and q.strip():
-        query = query.where(col(UserProfile.full_name).ilike(pattern))
-    
-
+    offset = (page - 1) * page_size
     users = session.exec(query.offset(offset).limit(page_size)).all()
 
     return users, total_count
 
-    
 
 def update_password(session: Session, user: User, old_password: str, new_password: str):
 
