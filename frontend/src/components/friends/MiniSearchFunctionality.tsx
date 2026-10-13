@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Button from "../common/Button";
 import { Link } from "react-router";
 import { cn, customFetch } from "@/lib/utils";
+import { sendFriendRequest } from "@/lib/friend-crud";
 
 export interface UserProfile {
   full_name: string;
@@ -110,6 +111,7 @@ function MiniSearchFunctionality() {
 
               {u.friendship === null ? (
                 <Button
+                  onClick={()=> {sendFriendRequest(u.id) ; setUsers((prev)=> prev.filter((u_) => u_.id != u.id)) }}
                   variant="outline"
                   aria-label={`Add ${u.profile.full_name}`}
                   className="p-1 w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all ease-in"
