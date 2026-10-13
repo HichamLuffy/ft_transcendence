@@ -27,9 +27,13 @@ def get_users(
     user: CurrentUser,
     q: Annotated[str | None, Query(description="optional search query", max_length=25)] = None,
     page_size: Annotated[int, Query(le=100, gt=0)] = 10,
-    page: Annotated[int, Query(gt=0)] = 1
+    page: Annotated[int, Query(gt=0)] = 1,
+    exclude_friends: Annotated[bool | None, Query()] = None
                                     ):
-        users, count = crud.find_all_users(session, user.id, q, page, page_size)
+        if exclude_friends is None:
+            exclude_friends = False if q else True
+        
+        users, count = crud.find_all_users(session, user.id, q, page, page_size, exclude_friends)
 
 
         formatted = [ ProfileOut(id=profile.user_id, profile=profile, friendship=friendship) for profile, friendship in users ] # type: ignore
