@@ -9,14 +9,6 @@ from sqlalchemy import and_
 
 router = APIRouter(prefix="/places", tags=["places"])
 
-class PlaceGet(SQLModel):
-    name: str
-    category: None
-    country: None
-    longitude: float
-    latitude: float
-    tags: list[str]
-
 # class PlacePost(SQLModel):
 #     name: str
 #     category: str
@@ -51,7 +43,22 @@ def post_place(place_input: crud.PlacePost, session: sessionDeps):
     
 #     return places
 
-@router.get("/", response_model=APIResponse[list])
+
+@router.get("/id/{place_id}", response_model=APIResponse[PlacesRead])
+def get_place(place_id: str, session: sessionDeps):
+    try:
+        place_read = crud.fetch_place_by_id(session=session, ident=place_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not place_read:
+        raise HTTPException(status_code=404, detail=str("Not Found"))
+    return APIResponse(
+        data=place_read,
+        message="place_got"
+    )
+
+
+@router.get("/all/", response_model=APIResponse[list])
 def get_all(session: sessionDeps, offset: int = 0, limit: int = 10):
     try:
         places_list = crud.get_places(session=session, offset=offset, limit=limit)
@@ -64,10 +71,10 @@ def get_all(session: sessionDeps, offset: int = 0, limit: int = 10):
         message="data got"
     )
 
-@router.get("/", response_model=APIResponse[list])
-def get_query(name: str | None = None, offset: int | None = None, limit: int | None = None):
+@router.get("/search/", response_model=APIResponse[list])
+def get_query(session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
     try:
-        results = crud.get_data_query(name, offset, limit)
+        results = crud.get_data_query(session, name, offset, limit)
     except ValueError as e:
         HTTPException(status_code=400, detail=str(e))
     if not results:
@@ -77,8 +84,8 @@ def get_query(name: str | None = None, offset: int | None = None, limit: int | N
         message="data got"
     )
 
-@router.get("/nearby", response_model=APIResponse[list])
-def get_nearby(session: sessionDeps,lat: float | None, long: float | None):
+@router.get("/nearby/", response_model=APIResponse[list])
+def get_nearby(session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()]):
     try:
         results = crud.nearby_get(session=session, lat=lat, long=long)
     except ValueError as e:
@@ -90,16 +97,17 @@ def get_nearby(session: sessionDeps,lat: float | None, long: float | None):
         message="data got"
     )
 
+class paginated_places(SQLModel):
+    places: list[PlacesRead]
+    total: int
 
-@router.get("/{place_id}", response_model=APIResponse[PlacesRead])
-def get_place(place_id: str, session: sessionDeps):
+@router.get("/page/", response_model=APIResponse[paginated_places])
+def get_place_page(session: sessionDeps, index: str):
     try:
-        place_read = crud.fetch_place_by_id(session=session, ident=place_id)
+        places, total = crud.get_page_city(session=session, index=index)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    if not place_read:
-        raise HTTPException(status_code=404, detail=str("Not Found"))
     return APIResponse(
-        data=place_read,
-        message="place_got"
+        data=paginated_places(places=places, total=total),
+        message="data got"
     )

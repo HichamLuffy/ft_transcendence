@@ -1,25 +1,11 @@
 from app.dependencies import sessionDeps
 from sqlmodel import select, SQLModel, func
-from app.models.city import City
+from app.models.city import City, PostCity
 from app.dependencies import sessionDeps
 from typing import Optional
 import math
 
 
-class CityImages(SQLModel):
-    url: str
-    small_url: str
-
-
-class PostCity(SQLModel):
-    name: str
-    category: str
-    country: str
-    latitude: float
-    longitude: float
-    tags: Optional[list[str]] = None
-    images: Optional[list[CityImages]] = None
-    cover_photo_url: Optional[str] = None
 
 def create_city(input_city: PostCity, session: sessionDeps):
     images_collection = [img.model_dump() for img in input_city.images]
@@ -45,21 +31,36 @@ def get_city_by_id(ident: str, session: sessionDeps):
 
 def get_all_cities(session: sessionDeps, offset: int = 0, limit: int = 10):
     cities = list(session.exec(select(City).offset(offset).limit(limit)))
-    total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
-    cities.append(int(total))
-    cities.append(math.ceil(int(total) / limit))
+    # total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
+    # cities.append(int(total))
+    # cities.append(math.ceil(int(total) / limit))
     return cities
 
-def get_quary_city(name: str | None = None, offset: int | None = None, limit: int | None = None):
-    results = select(City)
+# def get_quary_city(session: sessionDeps, name: str | None = None, offset: int | None = None, limit: int | None = None):
+#     results = select(City)
+#     if name:
+#         results = results.where(City.name == name)
+#     if offset:
+#         results = results.offset(offset)
+#     if limit:
+#         results = results.limit(limit)
+#     total = session.exec(select(func.count().select_from(results.subquery()))).one()
+#     results = list(session.exec(results))
+#     results.append(int(total))
+#     results.append(math.ceil(int(total) / limit))
+#     return results
+def get_quary_city(session: sessionDeps, name: str | None = None, offset: int = 0, limit: int = 10):
+    q = select(City)
     if name:
-        results = results.where(City.name == name)
-    if offset:
-        results = results.offset(offset)
-    if limit:
-        results = results.limit(limit)
-    total = sessionDeps.exec(select(func.count().select_from(results.subquery()))).one()
-    results = list(sessionDeps.exec(results))
-    results.append(int(total))
-    results.append(math.ceil(int(total) / limit))
+        q = q.where(City.name == name)
+    # total = session.exec(select(func.count()).select_from(q.subquery())).one()
+    results = list(session.exec(q.offset(offset).limit(limit)))
+    # results.append(int(total))
+    # results.append(math.ceil(int(total) / limit))
     return results
+
+def get_page_city(session: sessionDeps, index: int = 1):
+    total = select(func.count()).select_from(select(City).subquery()).one()
+    query = select(City).offset((index - 1) * 10).limit(10)
+    cities = session.exec(query)
+    return cities, total

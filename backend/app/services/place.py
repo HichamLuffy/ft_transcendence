@@ -46,10 +46,10 @@ def fetch_place_by_id(session: sessionDeps, ident: str):
     return place
 
 def get_places(session: sessionDeps, offset: int = 0, limit: int = 10):
-    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+    # total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
     cities = list(session.exec(select(Places).offset(offset).limit(limit)))
-    cities.append(int(total))
-    cities.append(math.ceil(int(total) / limit))
+    # cities.append(int(total))
+    # cities.append(math.ceil(int(total) / limit))
     return cities
 
 def add_point(session, place_id, category, amount):
@@ -68,7 +68,7 @@ def add_point(session, place_id, category, amount):
     session.add(Place)
     session.commit()
 
-def get_data_quary(name: str | None = None, offset: int | None = None, limit: int | None = None):
+def get_data_query(session: sessionDeps, name: str | None = None, offset: int | None = None, limit: int | None = None):
     result = select(Places)
     if name:
         result = result.where(Places.name == name)
@@ -76,10 +76,11 @@ def get_data_quary(name: str | None = None, offset: int | None = None, limit: in
         result = result.offset(offset)
     if limit:
         result = result.limit(limit)
-    total = select(func.count()).select_from(result.subquary).one()
-    result = list(session.exec(result))
-    result.append(int(total))
-    result.append(math.ceil(total / limit))
+    # total = session.exec(select(func.count()).select_from(result.subquery())).one()
+    result = session.exec(result)
+    result = list(result)
+    # result.append(int(total))
+    # result.append(math.ceil(total / limit))
     return result
 
 # /nearby/?lat=&long
