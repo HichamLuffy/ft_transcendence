@@ -146,7 +146,7 @@ def get_trips(session: Session) -> list[TripPublicListRead]:
         result.append(
             TripPublicListRead(
                 **TripRead.model_validate(trip).model_dump(
-                    exclude={"conversation_id", "created_by"}
+                    exclude={"conversation_id"}
                 ),
                 member_count=len(trip.members),
                 creator_full_name=creator_membership.user.profile.full_name,
