@@ -1,11 +1,11 @@
 from datetime import datetime, date, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 from sqlmodel import SQLModel, Field, Relationship
 from app.models.trip_member import TripMemberRead
 from app.utils.id_generator import generate_id
 from app.models.city import CityRead
 from pydantic import field_validator
-
+from app.models.city import City
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
     from app.models.trip_invitation import TripInvitation
@@ -34,6 +34,7 @@ class Trip(TripBase, table=True):
     )
     conversation_id: str | None = Field(default=None, max_length=7)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    city: Optional[City] = Relationship()
     members: list["TripMember"] = Relationship(
         back_populates="trip",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
@@ -48,13 +49,6 @@ class Trip(TripBase, table=True):
     )
     version: int = Field(default=1)
 
-
-class TripRead(TripBase):
-    id: str
-    created_by: str
-    destination_city_id: str
-    conversation_id: str | None
-    created_at: datetime
 
 class TripCityRead(SQLModel):
     id: str
@@ -77,43 +71,46 @@ class TripCityRead(SQLModel):
                     urls.append(url)
         return urls
 
-class TripDetail(TripRead):
-    members: list[TripMemberRead] = []
+# ---------- what ANYONE may see ----------
+class TripSummary(TripBase):
+    id: str
+    destination_city_id: str
+    created_at: datetime
     city: TripCityRead
 
+
+# ---------- members only (adds the chat id and the creator) ----------
+class TripRead(TripSummary):
+    created_by: str
+    conversation_id: str | None
+
+
+class TripDetail(TripRead):
+    members: list[TripMemberRead] = []
+
+
+# ---------- public views (no conversation_id, no created_by) ----------
+class TripPublicRead(TripSummary):
+    member_count: int
+    members: list[TripMemberRead] = []
+
+
+class TripPublicListRead(TripSummary):
+    member_count: int
+    creator_full_name: str
+    creator_image_url: str | None
+    member_avatars: list[str | None] = []
+    created_by: str
+
+
+# ---------- input ----------
 class TripCreate(TripBase):
     destination_city_id: str
+
 
 class TripUpdate(SQLModel):
     name: str | None = Field(default=None, min_length=2, max_length=100)
     start_date: date | None = None
     end_date: date | None = None
-    theme_description: str | None = Field(default=None)
+    theme_description: str | None = None
     is_public: bool | None = None
-
-class TripPublicRead(SQLModel):
-    id: str
-    name: str
-    start_date: date
-    end_date: date
-    theme_description: str | None
-    destination_city_id: str
-    city: TripCityRead
-    created_at: datetime
-    member_count: int
-    members: list[TripMemberRead] = []
-
-
-class TripPublicListRead(SQLModel):
-    id: str
-    name: str
-    start_date: date
-    end_date: date
-    theme_description: str | None
-    destination_city_id: str
-    created_at: datetime
-    member_count: int
-    creator_full_name: str
-    creator_image_url: str | None
-    member_avatars: list[str | None] = []
-
