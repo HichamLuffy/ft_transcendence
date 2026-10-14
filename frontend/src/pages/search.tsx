@@ -50,7 +50,7 @@ const OPTIONS = ["places", "cities", "users", "trips"];
 // // The list endpoints answer 404 {"message": "database is empty"} when a table has
 // // no rows, and customFetch turns any non-OK response into a thrown Error. For this
 // // page an empty table is normal (e.g. no places yet), so treat it as an empty list.
-// const EMPTY_LIST_MESSAGE = "database is empty";
+const EMPTY_LIST_MESSAGE = "database is empty";
 
 
 // const jsonPost = (body: unknown): RequestInit => ({
@@ -66,8 +66,11 @@ const OPTIONS = ["places", "cities", "users", "trips"];
     try {
       const res = await customFetch(path);
       return res?.data ?? [];
-    } catch (err) {
-      if (err instanceof Error && err.message === EMPTY_LIST_MESSAGE) return [];
+    }
+    catch (err)
+    {
+      if (err instanceof Error && err.message === EMPTY_LIST_MESSAGE)
+        return [];
       throw err;
     }
   }
@@ -83,7 +86,7 @@ function SearchPage() {
   // const [category, setCategory] = useState("");
   const [dropval, setDropval] = useState("places")
   const [draft, setDraft] = useState("")
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(1)
   const [filteredPlaces, setFilteredPlaces] = useState<Place[]>([]);
   const [max_pages, setMpage] = useState(0)
   const [places_max, setMplaces] = useState(0)
@@ -92,8 +95,8 @@ function SearchPage() {
   const [read_cities, setRcities] = useState(0)
   const [prev_pread, setPrevp] = useState<number[]>([])
   const [prev_cread, setPrevc] = useState<number[]>([])
-  const pressed_b = useRef("")
-  const prev_press = useRef("")
+  // const pressed_b = useRef("")
+  // const prev_press = useRef("")
 
   // const [cityForm, setCityForm] = useState(emptyCityForm);
   // const [placeForm, setPlaceForm] = useState(emptyPlaceForm);
@@ -171,15 +174,14 @@ function SearchPage() {
   // }
 
     async function loadAll() {//cOff = 0, pOff = 0
-
-
+      let offset = (page - 1) * 10
       let path = ""
       switch (dropval){
         case "places":
-          path = `/places/page/?index=${page}`
+          path = search ? `/places/search/?name=${search}&offset=${offset}&limit=${limit}` : `/places/page/?index=${page}`
           break;
         case "cities":
-          path = `/city/page/?index=${page}`
+          path =  search ? `/city/search/?name=${search}&offset=${offset}&limit=${limit}` : `/city/page/?index=${page}`
           break;
         case "trips":
           path = `/trips/search/?index=${page}`
@@ -189,8 +191,11 @@ function SearchPage() {
           break;
       }
 
-      const [Data] = await Promise.all(fetchList(path))
-      setMpage(Data.total)
+      // console.log(path)
+      const Data = await fetchList(path)
+      console.log(`total: ${Data.total}`)
+      setMpage(Math.ceil(Data.total / limit))
+      // console.log(Data.total)
       setPlaces(Data.places)
       setFilteredPlaces(Data.places)
     // const pg = Number(pressed_b.current || 0)
@@ -242,17 +247,21 @@ function SearchPage() {
       }
     };
     init();
-  }, [search]);
+  }, [search, dropval, page]);
 
-  async function filterPlaces(term: string): Promise<Place[] | null> {
+  async function filterPlaces(term: string){
     const local = places.filter((p) =>
       p.name.toLowerCase().includes(term.toLowerCase()),
     );
     if (local.length > 0)
       return local;
 
-    const q = `name=${encodeURIComponent(term)}&offset=${page}&limit=${limit}`;
+    console.log(`term: ${term}`)
+
+    const q = `name=${term}`;
+    console.log(`q: ${q}`)
     const cities = await fetchList(`/city/search/?${q}`);
+    console.log(`cities got: ${cities}`)
     // cities.pop();
     // cities.pop();
     if (cities.length > 0)
@@ -369,14 +378,9 @@ function SearchPage() {
 
   for (let index = 0; index < max_pages; index++) {
     buttons.push(<button key={index} value={index} className={button_style} onClick={() => {
-      setPage(index)
-      // setRcities(prev_cread[index])
-      // setRplaces(prev_pread[index])
-      setPlaces("")
-      pressed_b.current = `${index}`
-      setFilteredPlaces("")
-      // const { cityOffset, placeOffset } = offsetsFor(index)
-      loadAll() //cityOffset ?? 0, placeOffset ?? 0
+      setPage(index + 1)
+      setRegion("All")
+      loadAll()
     }}>{index + 1}</button>)
   }
 
@@ -530,8 +534,11 @@ function SearchPage() {
           </div> */}
 
           <label className="mt-6 flex items-center gap-2 rounded-xl border bg-muted/30 px-3 py-2.5 text-muted-foreground">
-            <select className="border border-gray rounded-[5px] p-1 m-0" name="dropdown" id="dropdown" onChange={(r) => {
+            <select className="border border-gray rounded-[5px] p-1 m-0" name="dropdown" id="dropdown"
+                value={dropval}
+                onChange={(r) => {
                 setDropval(r.target.value);
+                setPage(1)
                 setRegion("All");
             }}>
             {OPTIONS.map((i) => (
@@ -544,13 +551,15 @@ function SearchPage() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={async (e) => {
                 if (e.key === "Enter") {
-                    setSearch(draft);
-                    try {
-                      const result = await filterPlaces(draft);
-                      setFilteredPlaces(result ?? []);
-                    } catch (err) {
-                      showToast(err instanceof Error ? err.message : "Search failed", "error");
-                    }
+                  setPage(1)
+                  setSearch(draft.trim())
+                    // setSearch(draft);
+                    // try {
+                    //   const result = await filterPlaces(draft);
+                    //   setFilteredPlaces(result ?? []);
+                    // } catch (err) {
+                    //   showToast(err instanceof Error ? err.message : "Search failed", "error");
+                    // }
                   }
                 }}
               placeholder="Search cities, countries, regions..."
@@ -641,7 +650,7 @@ function SearchPage() {
         aria-label="Previous page"
         className={button_style}
         onClick={() => {
-          if (page > 0) {
+          if (page > 1) {
             setPage(page - 1)
             // const {cityOffset, placeOffset} = offsetsFor(page - 1)
             loadAll() //cityOffset ?? 0, placeOffset ?? 0

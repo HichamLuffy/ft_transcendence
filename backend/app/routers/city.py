@@ -32,17 +32,36 @@ def get_all(session: sessionDeps, offset: Annotated[int, Query()] = 0, limit: An
         message="all cities got"
     )
 
-@router.get("/search/", response_model=APIResponse[list])
-def get_quary(session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
+class paginated_cities(SQLModel):
+    places: list[CityGet]
+    total: int
+
+@router.get("/search/", response_model=APIResponse[paginated_cities])
+def get_query(session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
     try:
-        results = crud.get_quary_city(session, name, offset, limit)
+        results, total = crud.get_query_city(session, name, offset, limit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    if not results:
-        raise HTTPException(status_code=404, detail="Not Found")
+    # if not results:
+    #     raise HTTPException(status_code=404, detail="Not Found")
     return APIResponse(
-        data=results,
+        data=paginated_cities(places=results, total=total),
         message="data got"
+    )
+
+class nearby_data(SQLModel):
+    places: list[CityGet]
+    distances: list[float]
+
+@router.get("/nearby/", response_model=APIResponse[nearby_data])
+def get_nearby(session: sessionDeps, lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
+    try:
+        results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=nearby_data(places=results, distances=distances),
+        message="nearby sent"
     )
 
 @router.get("/id/{city_id}", response_model=APIResponse[CityGet])
@@ -57,10 +76,6 @@ def get_city(city_id: str, session: sessionDeps):
         data=city_got,
         message="city got"
     )
-
-class paginated_cities(SQLModel):
-    places: list[CityGet]
-    total: int
 
 @router.get("/page/", response_model=APIResponse[paginated_cities])
 def get_city_page(session: sessionDeps, index: Annotated[int, Query()] = 1):

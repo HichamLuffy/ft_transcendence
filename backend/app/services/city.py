@@ -1,9 +1,10 @@
 from app.dependencies import sessionDeps
-from sqlmodel import select, SQLModel, func
+from sqlmodel import select, SQLModel, func, col
 from app.models.city import City, PostCity
 from app.dependencies import sessionDeps
 from typing import Optional
 import math
+from sqlalchemy import and_
 
 
 
@@ -49,18 +50,51 @@ def get_all_cities(session: sessionDeps, offset: int = 0, limit: int = 10):
 #     results.append(int(total))
 #     results.append(math.ceil(int(total) / limit))
 #     return results
-def get_quary_city(session: sessionDeps, name: str | None = None, offset: int = 0, limit: int = 10):
+def get_query_city(session: sessionDeps, name: str | None = None, offset: int = 0, limit: int = 10):
     q = select(City)
     if name:
-        q = q.where(City.name == name)
-    # total = session.exec(select(func.count()).select_from(q.subquery())).one()
-    results = list(session.exec(q.offset(offset).limit(limit)))
+        q = q.where(col(City.name).ilike(f"%{name}%"))
+    total = session.exec(select(func.count()).select_from(q.subquery())).one()
+    if offset:
+        q = q.offset(offset)
+    if limit:
+        q = q.limit(limit)
+    results = session.exec(q)
+    results = list(results)
     # results.append(int(total))
     # results.append(math.ceil(int(total) / limit))
-    return results
+    return results, int(total)
 
 def get_page_city(session: sessionDeps, index: int = 1):
-    total = select(func.count()).select_from(select(City).subquery()).one()
+    total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
     query = select(City).offset((index - 1) * 10).limit(10)
     cities = session.exec(query)
     return cities, total
+
+import math
+
+def km_between(lat1, lon1, lat2, lon2):
+    dy = (lat2 - lat1) * 111                                   # 1° of latitude ≈ 111 km
+    dx = (lon2 - lon1) * 111 * math.cos(math.radians(lat1))    # longitude shrinks away from the equator
+    return math.sqrt(dx * dx + dy * dy)
+
+def nearby_get(session, lat: float, long: float, exclude_id: str | None = None):
+    # 1. Ask the database for everything within about 1 degree
+    rows = session.exec(
+        select(City).where(
+            col(City.latitude).between(lat - 1, lat + 1),
+            col(City.longitude).between(long - 1, long + 1),
+        )
+    ).all()
+
+    # 2. Remove the place you're currently looking at
+    rows = [c for c in rows if c.id != exclude_id]
+
+    # 3. Sort by distance and keep the 4 closest
+    rows.sort(key=lambda c: km_between(lat, long, c.latitude, c.longitude))
+    rows = rows[:4]
+
+    # 4. Build the second list: one distance per place, in the same order
+    distances = [round(km_between(lat, long, c.latitude, c.longitude), 1) for c in rows]
+
+    return rows, distances
