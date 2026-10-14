@@ -71,23 +71,51 @@ def add_point(session, place_id, category, amount):
 def get_data_query(session: sessionDeps, name: str | None = None, offset: int | None = None, limit: int | None = None):
     result = select(Places)
     if name:
-        result = result.where(Places.name == name)
+        result = result.where(col(Places.name).ilike(f"%{name}%"))
+    total = session.exec(select(func.count()).select_from(result.subquery())).one()
     if offset:
         result = result.offset(offset)
     if limit:
         result = result.limit(limit)
-    # total = session.exec(select(func.count()).select_from(result.subquery())).one()
     result = session.exec(result)
     result = list(result)
     # result.append(int(total))
     # result.append(math.ceil(total / limit))
-    return result
+    return result, int(total)
 
 # /nearby/?lat=&long
 
-def nearby_get(session: sessionDeps, lat: float | None, long: float | None):
-    dlat = col(Places.latitude) - lat
-    dlon = col(Places.longitude) - long
-    results = select(Places).where(and_(abs(col(Places.latitude) - lat) < 1, abs(col(Places.longitude) - long) < 1)).order_by(dlat * dlat + dlon * dlon).limit(4)
-    results = list(session.exec(results))
-    return results
+import math
+
+def km_between(lat1, lon1, lat2, lon2):
+    dy = (lat2 - lat1) * 111                                   # 1° of latitude ≈ 111 km
+    dx = (lon2 - lon1) * 111 * math.cos(math.radians(lat1))    # longitude shrinks away from the equator
+    return math.sqrt(dx * dx + dy * dy)
+
+def nearby_get(session, lat: float, long: float, exclude_id: str | None = None):
+    # 1. Ask the database for everything within about 1 degree
+    rows = session.exec(
+        select(Places).where(
+            col(Places.latitude).between(lat - 1, lat + 1),
+            col(Places.longitude).between(long - 1, long + 1),
+        )
+    ).all()
+
+    # 2. Remove the place you're currently looking at
+    rows = [c for c in rows if c.id != exclude_id]
+
+    # 3. Sort by distance and keep the 4 closest
+    rows.sort(key=lambda c: km_between(lat, long, c.latitude, c.longitude))
+    rows = rows[:4]
+
+    # 4. Build the second list: one distance per place, in the same order
+    distances = [round(km_between(lat, long, c.latitude, c.longitude), 1) for c in rows]
+
+    return rows, distances
+
+
+def get_page_place(session: sessionDeps, index: str):
+    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+    query = select(Places).offset((index - 1) * 10).limit(10)
+    places = session.exec(query)
+    return list(places), int(total)

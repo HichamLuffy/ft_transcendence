@@ -28,7 +28,7 @@ function PlaceCard({ place }: { place: Place }) {
 
   return (
     <Link
-      to={`/places/id/${place.id}`} alt={`/city/${place.id}`}
+      to={`/places/id/${place.id}`} alt={`/city/id/${place.id}`}
       className="group relative block aspect-4/3 w-full overflow-hidden rounded-2xl bg-muted cursor-pointer"
     >
       {cover ? (

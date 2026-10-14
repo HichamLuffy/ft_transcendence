@@ -32,17 +32,6 @@ def post_place(place_input: crud.PlacePost, session: sessionDeps):
         message="place added"
     )
 
-# @router.get("/nearby", response_model=list[Places])
-# def get_nearby_places(session: sessionDeps, lat: Annotated[float, Query()], lang: Annotated[float, Query()]):
-#     q = select(Places).where(and_(
-#         abs(col(Places.latitude) - lat) < 1,
-#         abs(col(Places.longitude) - lang) < 1
-#     ))
-
-#     places = session.exec(q)
-    
-#     return places
-
 
 @router.get("/id/{place_id}", response_model=APIResponse[PlacesRead])
 def get_place(place_id: str, session: sessionDeps):
@@ -71,40 +60,45 @@ def get_all(session: sessionDeps, offset: int = 0, limit: int = 10):
         message="data got"
     )
 
-@router.get("/search/", response_model=APIResponse[list])
+class paginated_places(SQLModel):
+    places: list[PlacesRead]
+    total: int
+
+@router.get("/search/", response_model=APIResponse[paginated_places])
 def get_query(session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
     try:
-        results = crud.get_data_query(session, name, offset, limit)
+        results, total = crud.get_data_query(session, name, offset, limit)
     except ValueError as e:
         HTTPException(status_code=400, detail=str(e))
-    if not results:
-        HTTPException(status_code=404, detail="Not Found")
+    # if not results:
+    #     HTTPException(status_code=404, detail="Not Found")
     return APIResponse(
-        data=results,
+        data=paginated_places(places=results, total=total),
         message="data got"
     )
 
-@router.get("/nearby/", response_model=APIResponse[list])
-def get_nearby(session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()]):
+class nearby_data(SQLModel):
+    places: list[PlacesRead]
+    distances: list[float]
+
+
+@router.get("/nearby/", response_model=APIResponse[nearby_data])
+def get_nearby(session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
     try:
-        results = crud.nearby_get(session=session, lat=lat, long=long)
+        results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     # if not results:
     #     raise HTTPException(status_code=404, detail="Not Found")
     return APIResponse(
-        data=results,
+        data=nearby_data(places=results, distances=distances),
         message="data got"
     )
 
-class paginated_places(SQLModel):
-    places: list[PlacesRead]
-    total: int
-
 @router.get("/page/", response_model=APIResponse[paginated_places])
-def get_place_page(session: sessionDeps, index: str):
+def get_place_page(session: sessionDeps, index: Annotated[int, Query()] = 1):
     try:
-        places, total = crud.get_page_city(session=session, index=index)
+        places, total = crud.get_page_place(session=session, index=index)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
