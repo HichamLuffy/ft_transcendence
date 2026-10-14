@@ -1004,7 +1004,14 @@
           "historic",
           "architecture"
         ],
-        "images": []
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/0091%20KOUTOUBIA%20Moschee%2C%20Marrakesch%20%2837111435890%29.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kotobia%20jamaa.jpg"
+          }
+        ]
       },
       {
         "name": "Bahia Palace",
@@ -1018,13 +1025,23 @@
           "heritage",
           "medina"
         ],
-        "images": []
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/0020%20BAHIA-PALAST%2C%20Marrakesch%20%2837068119726%29.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bahia%20Palace%20006.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arabic%20arches%20-%20Palais%20Bahia%20%28The%20Bahia%20Palace%29%20%287346172438%29.jpg"
+          }
+        ]
       },
       {
         "name": "El Badi Palace",
         "category": "palace",
         "latitude": 31.6194,
-        "longitude": -7.9870,
+        "longitude": -7.987,
         "tags": [
           "palace",
           "ruins",
@@ -1052,7 +1069,7 @@
         "name": "Medersa Ben Youssef",
         "category": "historic",
         "latitude": 31.6339,
-        "longitude": -7.9890,
+        "longitude": -7.989,
         "tags": [
           "madrasa",
           "islamic architecture",
@@ -1065,7 +1082,7 @@
       {
         "name": "Qoubba of the Almoravids",
         "category": "historic",
-        "latitude": 31.6340,
+        "latitude": 31.634,
         "longitude": -7.9895,
         "tags": [
           "almoravid",
@@ -1101,7 +1118,14 @@
           "landmark",
           "nature"
         ],
-        "images": []
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2010-06-20%20-%20Marrakesch%20-%20Jardin%20Majorelle%20-%20letzte%20Ruhest%C3%A4tte%20von%20Yves%20Saint%20Laurent%20-%20panoramio.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Another%20point%20of%20view%20%2811277861163%29.jpg"
+          }
+        ]
       },
       {
         "name": "Yves Saint Laurent Museum",
@@ -1190,7 +1214,7 @@
       {
         "name": "Mouassine Museum",
         "category": "museum",
-        "latitude": 31.6320,
+        "latitude": 31.632,
         "longitude": -7.9907,
         "tags": [
           "museum",
@@ -1247,7 +1271,7 @@
         "name": "Perfume Museum",
         "category": "museum",
         "latitude": 31.6349,
-        "longitude": -7.9870,
+        "longitude": -7.987,
         "tags": [
           "museum",
           "perfume",
@@ -1260,7 +1284,7 @@
       {
         "name": "Museum of the Art of Living",
         "category": "museum",
-        "latitude": 31.6360,
+        "latitude": 31.636,
         "longitude": -7.9911,
         "tags": [
           "museum",
@@ -1275,7 +1299,7 @@
         "name": "Women's Museum of Morocco",
         "category": "museum",
         "latitude": 31.6314,
-        "longitude": -7.9910,
+        "longitude": -7.991,
         "tags": [
           "museum",
           "women",
@@ -1316,7 +1340,7 @@
         "name": "MAACAL Museum",
         "category": "museum",
         "latitude": 31.6345,
-        "longitude": -7.9920,
+        "longitude": -7.992,
         "tags": [
           "museum",
           "african art",
@@ -1413,7 +1437,7 @@
         "name": "Marrakech Palmeraie",
         "category": "nature",
         "latitude": 31.6755,
-        "longitude": -7.9550,
+        "longitude": -7.955,
         "tags": [
           "palm grove",
           "nature",
@@ -1426,8 +1450,8 @@
       {
         "name": "Marrakech Medina",
         "category": "historic",
-        "latitude": 31.6310,
-        "longitude": -7.9880,
+        "latitude": 31.631,
+        "longitude": -7.988,
         "tags": [
           "medina",
           "unesco",
@@ -1440,8 +1464,8 @@
       {
         "name": "Marrakech Ramparts",
         "category": "historic",
-        "latitude": 31.6310,
-        "longitude": -8.0000,
+        "latitude": 31.631,
+        "longitude": -8.0,
         "tags": [
           "ramparts",
           "walls",
@@ -1481,7 +1505,7 @@
       {
         "name": "Bab El Khemis",
         "category": "gate",
-        "latitude": 31.6380,
+        "latitude": 31.638,
         "longitude": -7.9987,
         "tags": [
           "gate",
@@ -1508,7 +1532,7 @@
       {
         "name": "Bab Ftouh",
         "category": "gate",
-        "latitude": 31.6310,
+        "latitude": 31.631,
         "longitude": -7.9767,
         "tags": [
           "gate",
@@ -1562,7 +1586,7 @@
       {
         "name": "Lazama Synagogue",
         "category": "religious",
-        "latitude": 31.6200,
+        "latitude": 31.62,
         "longitude": -7.9822,
         "tags": [
           "synagogue",
@@ -1577,7 +1601,7 @@
         "name": "Souk Semmarine",
         "category": "market",
         "latitude": 31.6294,
-        "longitude": -7.9890,
+        "longitude": -7.989,
         "tags": [
           "souk",
           "shopping",
@@ -1647,7 +1671,7 @@
         "name": "Souk Seffarine",
         "category": "market",
         "latitude": 31.6315,
-        "longitude": -7.9870,
+        "longitude": -7.987,
         "tags": [
           "souk",
           "crafts",
@@ -1661,7 +1685,7 @@
         "name": "Place des Épices",
         "category": "square",
         "latitude": 31.6313,
-        "longitude": -7.9890,
+        "longitude": -7.989,
         "tags": [
           "square",
           "spices",
@@ -1674,7 +1698,7 @@
       {
         "name": "Dar Moulay Ali",
         "category": "historic",
-        "latitude": 31.6270,
+        "latitude": 31.627,
         "longitude": -7.9968,
         "tags": [
           "historic",
@@ -1687,7 +1711,7 @@
       {
         "name": "Zaouia Sidi Bel Abbas",
         "category": "religious",
-        "latitude": 31.6380,
+        "latitude": 31.638,
         "longitude": -7.9934,
         "tags": [
           "zaouia",
@@ -1728,7 +1752,7 @@
       {
         "name": "Kasbah Mosque",
         "category": "religious",
-        "latitude": 31.6170,
+        "latitude": 31.617,
         "longitude": -7.9894,
         "tags": [
           "mosque",
@@ -1757,7 +1781,7 @@
         "name": "Grand Poste Guéliz",
         "category": "landmark",
         "latitude": 31.6346,
-        "longitude": -8.0100,
+        "longitude": -8.01,
         "tags": [
           "historic",
           "gueliz",
@@ -1784,7 +1808,7 @@
         "name": "Marrakech Railway Station",
         "category": "transport",
         "latitude": 31.6294,
-        "longitude": -8.0180,
+        "longitude": -8.018,
         "tags": [
           "train",
           "transport",
@@ -1879,7 +1903,7 @@
         "name": "La Mamounia Gardens",
         "category": "garden",
         "latitude": 31.6222,
-        "longitude": -8.0010,
+        "longitude": -8.001,
         "tags": [
           "garden",
           "historic",
@@ -1948,6 +1972,12 @@
         "images": [
           {
             "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah%20des%20Oudayas%20Rabat.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco%20-%20Kasbah%20of%20the%20Udayas.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah%20des%20Oudayas%2001.jpg"
           }
         ]
       },
@@ -1967,6 +1997,12 @@
         "images": [
           {
             "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan%20Tower%20Rabat.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan%20Tower%2001.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan%20tower.jpg"
           }
         ]
       },
@@ -1986,6 +2022,9 @@
         "images": [
           {
             "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mausoleum%20of%20Mohammed%20V%20Rabat.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mausoleum%20of%20Mohammed%20V%2C%20Rabat%20%28%D8%B6%D8%B1%D9%8A%D8%AD%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AE%D8%A7%D9%85%D8%B3%29.jpg"
           }
         ]
       },
@@ -2005,6 +2044,12 @@
         "images": [
           {
             "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chellah%20Rabat.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chellah%27s%20ruins.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chellah%27s%20minaret.jpg"
           }
         ]
       },
@@ -2012,7 +2057,7 @@
         "name": "Rabat Medina",
         "category": "medina",
         "latitude": 34.0256,
-        "longitude": -6.8370,
+        "longitude": -6.837,
         "tags": [
           "medina",
           "unesco",
@@ -2030,8 +2075,8 @@
       {
         "name": "Andalusian Gardens",
         "category": "garden",
-        "latitude": 34.0310,
-        "longitude": -6.8370,
+        "latitude": 34.031,
+        "longitude": -6.837,
         "tags": [
           "garden",
           "andalusian",
@@ -2049,7 +2094,7 @@
         "name": "Café Maure",
         "category": "cafe",
         "latitude": 34.0315,
-        "longitude": -6.8360,
+        "longitude": -6.836,
         "tags": [
           "cafe",
           "tea",
@@ -2068,7 +2113,7 @@
         "name": "Mohammed VI Museum of Modern and Contemporary Art",
         "category": "museum",
         "latitude": 34.0165,
-        "longitude": -6.8340,
+        "longitude": -6.834,
         "tags": [
           "museum",
           "modern art",
@@ -2158,7 +2203,7 @@
         "name": "Bab Rouah",
         "category": "gate",
         "latitude": 34.0156,
-        "longitude": -6.8310,
+        "longitude": -6.831,
         "tags": [
           "gate",
           "historic",
@@ -2176,7 +2221,7 @@
         "name": "Bab El Had",
         "category": "gate",
         "latitude": 34.0255,
-        "longitude": -6.8450,
+        "longitude": -6.845,
         "tags": [
           "gate",
           "medina",
@@ -2193,7 +2238,7 @@
       {
         "name": "Bab El Alou",
         "category": "gate",
-        "latitude": 34.0300,
+        "latitude": 34.03,
         "longitude": -6.8457,
         "tags": [
           "gate",
@@ -2248,7 +2293,7 @@
         "name": "Rue des Consuls",
         "category": "street",
         "latitude": 34.0273,
-        "longitude": -6.8390,
+        "longitude": -6.839,
         "tags": [
           "street",
           "medina",
@@ -2316,8 +2361,8 @@
       {
         "name": "Lalla Soukaina Mosque",
         "category": "religious",
-        "latitude": 34.0160,
-        "longitude": -6.8460,
+        "latitude": 34.016,
+        "longitude": -6.846,
         "tags": [
           "mosque",
           "religious",
@@ -2383,8 +2428,8 @@
       {
         "name": "Dâr al-Makhzen",
         "category": "palace",
-        "latitude": 34.0100,
-        "longitude": -6.8320,
+        "latitude": 34.01,
+        "longitude": -6.832,
         "tags": [
           "royal",
           "palace",
@@ -2416,7 +2461,7 @@
         "name": "Rabat Agdal Railway Station",
         "category": "transport",
         "latitude": 33.9987,
-        "longitude": -6.8500,
+        "longitude": -6.85,
         "tags": [
           "train",
           "transport",
@@ -2433,8 +2478,8 @@
       {
         "name": "Rabat Tramway",
         "category": "transport",
-        "latitude": 34.0230,
-        "longitude": -6.8390,
+        "latitude": 34.023,
+        "longitude": -6.839,
         "tags": [
           "tram",
           "transport",
@@ -2469,7 +2514,7 @@
         "name": "Bouregreg River Waterfront",
         "category": "waterfront",
         "latitude": 34.0345,
-        "longitude": -6.8320,
+        "longitude": -6.832,
         "tags": [
           "river",
           "waterfront",
@@ -2487,7 +2532,7 @@
         "name": "Rabat Beach",
         "category": "beach",
         "latitude": 34.0325,
-        "longitude": -6.8500,
+        "longitude": -6.85,
         "tags": [
           "beach",
           "atlantic",
@@ -2505,7 +2550,7 @@
         "name": "Plage de l'Oudaya",
         "category": "beach",
         "latitude": 34.0306,
-        "longitude": -6.8500,
+        "longitude": -6.85,
         "tags": [
           "beach",
           "atlantic",
@@ -2523,7 +2568,7 @@
         "name": "Plage de Rabat",
         "category": "beach",
         "latitude": 34.0265,
-        "longitude": -6.8530,
+        "longitude": -6.853,
         "tags": [
           "beach",
           "atlantic",
@@ -2536,8 +2581,8 @@
       {
         "name": "Sidi El Yabouri Beach",
         "category": "beach",
-        "latitude": 34.0390,
-        "longitude": -6.8490,
+        "latitude": 34.039,
+        "longitude": -6.849,
         "tags": [
           "beach",
           "atlantic",
@@ -2550,8 +2595,8 @@
       {
         "name": "Bab Lamrissa Viewpoint",
         "category": "viewpoint",
-        "latitude": 34.0340,
-        "longitude": -6.8330,
+        "latitude": 34.034,
+        "longitude": -6.833,
         "tags": [
           "viewpoint",
           "bouregreg",
@@ -2637,7 +2682,7 @@
         "name": "Rabat Zoo",
         "category": "zoo",
         "latitude": 33.9754,
-        "longitude": -6.8890,
+        "longitude": -6.889,
         "tags": [
           "zoo",
           "animals",
@@ -2654,8 +2699,8 @@
       {
         "name": "Diar Al Mansour Garden",
         "category": "garden",
-        "latitude": 34.0050,
-        "longitude": -6.8500,
+        "latitude": 34.005,
+        "longitude": -6.85,
         "tags": [
           "garden",
           "green space",
@@ -2668,7 +2713,7 @@
         "name": "Place Bab El Had",
         "category": "square",
         "latitude": 34.0252,
-        "longitude": -6.8450,
+        "longitude": -6.845,
         "tags": [
           "square",
           "medina",
@@ -2699,7 +2744,7 @@
       {
         "name": "Place Al Joulane",
         "category": "square",
-        "latitude": 34.0210,
+        "latitude": 34.021,
         "longitude": -6.8322,
         "tags": [
           "square",
@@ -2714,7 +2759,7 @@
         "name": "Place Mohammed V",
         "category": "square",
         "latitude": 34.0195,
-        "longitude": -6.8320,
+        "longitude": -6.832,
         "tags": [
           "square",
           "architecture",
@@ -2790,7 +2835,7 @@
         "name": "Cité Universitaire Agdal",
         "category": "education",
         "latitude": 33.9985,
-        "longitude": -6.8480,
+        "longitude": -6.848,
         "tags": [
           "university",
           "students",
@@ -2802,8 +2847,8 @@
       {
         "name": "Agdal District",
         "category": "neighborhood",
-        "latitude": 33.9990,
-        "longitude": -6.8500,
+        "latitude": 33.999,
+        "longitude": -6.85,
         "tags": [
           "neighborhood",
           "cafes",
@@ -2817,7 +2862,7 @@
         "name": "Hassan District",
         "category": "neighborhood",
         "latitude": 34.0215,
-        "longitude": -6.8290,
+        "longitude": -6.829,
         "tags": [
           "neighborhood",
           "historic",
@@ -2830,8 +2875,8 @@
       {
         "name": "Océan District",
         "category": "neighborhood",
-        "latitude": 34.0270,
-        "longitude": -6.8490,
+        "latitude": 34.027,
+        "longitude": -6.849,
         "tags": [
           "neighborhood",
           "atlantic",
@@ -2858,7 +2903,7 @@
       {
         "name": "Mahaj Ryad",
         "category": "shopping",
-        "latitude": 33.9520,
+        "latitude": 33.952,
         "longitude": -6.8705,
         "tags": [
           "shopping",
@@ -2873,7 +2918,7 @@
         "name": "Arribat Center",
         "category": "shopping",
         "latitude": 34.0025,
-        "longitude": -6.8490,
+        "longitude": -6.849,
         "tags": [
           "mall",
           "shopping",
@@ -2890,7 +2935,7 @@
       {
         "name": "Mega Mall Rabat",
         "category": "shopping",
-        "latitude": 33.9890,
+        "latitude": 33.989,
         "longitude": -6.8535,
         "tags": [
           "mall",
@@ -2905,7 +2950,7 @@
         "name": "Rabat American School",
         "category": "education",
         "latitude": 33.9735,
-        "longitude": -6.8670,
+        "longitude": -6.867,
         "tags": [
           "education",
           "school",
@@ -2918,7 +2963,7 @@
         "name": "Agdal Avenue",
         "category": "street",
         "latitude": 34.0002,
-        "longitude": -6.8510,
+        "longitude": -6.851,
         "tags": [
           "street",
           "cafes",
@@ -2931,8 +2976,8 @@
       {
         "name": "Rabat Marina Viewpoint",
         "category": "viewpoint",
-        "latitude": 34.0330,
-        "longitude": -6.8290,
+        "latitude": 34.033,
+        "longitude": -6.829,
         "tags": [
           "viewpoint",
           "bouregreg",

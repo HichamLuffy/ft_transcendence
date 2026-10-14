@@ -36,7 +36,7 @@ function PlacePage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [selected, setSelected] = useState(0);
-  const [nearby, setNearby] = useState<PlacePage[]>([])
+  const [nearby, setNearby] = useState<{ places: PlaceDetail[]; distances: number[] }>({places: [], distances: []})
 
   // Load this place
   useEffect(() => {
@@ -47,7 +47,7 @@ function PlacePage() {
     setNotFound(false);
     setSelected(0);
 
-    customFetch(`/places/${id}`)
+    customFetch(`/places/id/${id}`)
       .then((res) => {
         if (!cancelled)
           setPlace(res.data);
@@ -55,7 +55,7 @@ function PlacePage() {
       .catch((err) => {
         if (cancelled)
           return;
-        customFetch(`/city/${id}`).then((res2) => {
+        customFetch(`/city/id/${id}`).then((res2) => {
           if (!cancelled)
             setPlace(res2.data)
         })
@@ -72,38 +72,69 @@ function PlacePage() {
         if (!cancelled)
           setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
+
   }, [id]);
 
-  // Load all places once, used for the "Nearby" list
   useEffect(() => {
+    if (!place || !place.latitude ||!place.longitude){
+      setNearby({ places: [], distances: [] })
+      return;
+    }
     let cancelled = false
-    customFetch(`/places/nearby/?lat=${place.latitude}&long=${place.longitude}`)
-    .then((res) => {
-      customFetch("/city/")
-      .then((res2) => {
-        if (!cancelled) {
-          setNearby([...(res.data), ...(res2.data)] ?? [])
-        }
-        // res.data.pop()
-        // res.data.pop()
-        // res2.data.pop()
-        // res2.data.pop()
-        // console.log(`data in promise: ${res.data[res.data.length - 1]}`)
-        // allPlaces.current = [...(res.data), ...(res2.data)]
-        // const merged = [...(res.data), ...(res2.data)]
-        // console.log(`places: ${allPlaces.current}`)
-      })
+    let end_point = place.city ? "/places/nearby/" : "/city/nearby/"
+    let path = `${end_point}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}`
+
+    customFetch(path).then((res) => {
+      if (!cancelled)
+        setNearby(res.data)
     })
     .catch(() => {
-      setNearby([])
+      if (!cancelled)
+        setNearby({ places: [], distances: [] })
     })
-    return () => { cancelled = true }
-      // .then((res) => setAllPlaces(res.data || []))
-      // .catch(() => {}); // nearby is optional, ignore errors
-  }, [place]);
+    return () => { cancelled = true; };
+  }, [place])
+
+  // Load all places once, used for the "Nearby" list
+  // useEffect(() => {
+  //   let path = ""
+  //   if (place.city)
+  //       path = `/places/nearby/?lat=${place?.latitude}&?long=${place?.longitude}`
+  //   else
+  //     path = `/city/nearby/?lat=${place?.latitude}&?long=${place?.longitude}`
+
+  //   customFetch(path).then((res) => {
+  //     setNearby(res)
+  //   })
+  //   .catch(() => {
+  //     setNearby([])
+  //   })
+  //   // let cancelled = false
+  //   // customFetch(`/places/nearby/?lat=${place?.latitude}&long=${place?.longitude}`)
+  //   // .then((res) => {
+  //   //   customFetch(`/city/nearby/?lat=${place?.latitude}&long=${place?.longitude}`)
+  //   //   .then((res2) => {
+  //   //     if (!cancelled) {
+  //   //       setNearby([...(res.data), ...(res2.data)] ?? [])
+  //   //     }
+  //   //     // res.data.pop()
+  //   //     // res.data.pop()
+  //   //     // res2.data.pop()
+  //   //     // res2.data.pop()
+  //   //     // console.log(`data in promise: ${res.data[res.data.length - 1]}`)
+  //   //     // allPlaces.current = [...(res.data), ...(res2.data)]
+  //   //     // const merged = [...(res.data), ...(res2.data)]
+  //   //     // console.log(`places: ${allPlaces.current}`)
+  //   //   })
+  //   // })
+  //   // .catch(() => {
+  //   //   setNearby([])
+  //   // })
+  //   // return () => { cancelled = true }
+  //     // .then((res) => setAllPlaces(res.data || []))
+  //     // .catch(() => {}); // nearby is optional, ignore errors
+  // }, [place]);
 
 //   useEffect(() => {
 //   if (!place || place.latitude == null || place.longitude == null) {
@@ -121,12 +152,14 @@ function PlacePage() {
   const gallery: PlaceImage[] = useMemo(() => {
     const seen = new Set<string>();
     return (place?.images ?? []).filter((img) => {
-      if (!img.url || seen.has(img.url)) return false;
+      if (!img.url || seen.has(img.url))
+        return false;
       seen.add(img.url);
       return true;
     });
   }, [place]);
 
+// console.log(`nearby: ${nearby.data}`)
 
   // const nearby = () => {
   //   if (!place || place.latitude == null || place.longitude == null)
@@ -264,7 +297,7 @@ function PlacePage() {
           </div>
         )}
 
-        {nearby.length > 0 && (
+        {nearby.places.length > 0 && (
           <div className="rounded-2xl border p-4">
             <p className="text-sm font-semibold text-muted-foreground">Near this place</p>
             <div className="mt-3 space-y-3">
@@ -272,7 +305,7 @@ function PlacePage() {
                 const cover = getCover(p, true);
                 return (
                   <Link key={p.id} to={`/places/${p.id}`} */}
-                  {nearby.map((p) => {
+                  {/* {nearby.map((p) => {
                   const cover = getCover(p, true);
                   const km = distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!);
                   return (
@@ -287,6 +320,23 @@ function PlacePage() {
                     </div>
                   </Link>
                 );
+              })} */}
+              {nearby.places.map((p, i) => {
+                const cover = getCover(p, true)
+                const km = nearby.distances[i]
+                  return (
+                    <Link key={p.id} to={`/places/id/${p.id}`}
+                   className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
+                      {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{p.name}</p>
+                      <p className="text-xs text-muted-foreground">{Math.round(km)} km away</p>
+                    </div>
+                  </Link>
+                );
+
               })}
             </div>
           </div>
