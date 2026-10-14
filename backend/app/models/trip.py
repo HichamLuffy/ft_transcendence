@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING, Optional
 from sqlmodel import SQLModel, Field, Relationship
 from app.models.trip_member import TripMemberRead
 from app.utils.id_generator import generate_id
-from app.models.city import CityRead
 from pydantic import field_validator
 from app.models.city import City
 if TYPE_CHECKING:

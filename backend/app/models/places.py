@@ -49,11 +49,6 @@ class PlaceImage(SQLModel):
 
 
 class PlacesRead(PlacesBase):
-    # PlacesBase declares images as list[str], but what is actually stored (see
-    # create_place and the dataset) is a list of {url, small_url} objects. Reading
-    # a place with photos therefore failed response validation (HTTP 500) and the
-    # frontend showed "This place doesn't exist". Override the type for reads only;
-    # the Places table column is JSON, so no migration is needed.
     images: list[PlaceImage] = Field(default_factory=list)
     id: Optional[str] = None
     name: Optional[str] = None
@@ -63,7 +58,6 @@ class PlacesRead(PlacesBase):
     @field_validator("images", mode="before")
     @classmethod
     def _normalize_images(cls, v):
-        # Tolerate NULL and legacy rows that stored plain URL strings.
         if v is None:
             return []
         return [{"url": i} if isinstance(i, str) else i for i in v]
@@ -73,7 +67,6 @@ class imageItem(SQLModel):
     small_url: Optional[str] = None
 
 class PlacePost(SQLModel):
-    # id: str
     name: str
     category: str
     country: str
@@ -83,6 +76,14 @@ class PlacePost(SQLModel):
     city: str
     images: list[imageItem]
     cover_photo_url: Optional[str] = None
+
+class PlaceGet(SQLModel):
+    name: str
+    category: None
+    country: None
+    longitude: float
+    latitude: float
+    tags: list[str]
 
 # from typing import Optional
 # from sqlmodel import SQLModel, Field

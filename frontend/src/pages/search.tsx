@@ -10,15 +10,17 @@ import Button from "@/components/common/Button";
 
 const PLACES_FIL = ["All", "Rating", "Distance", "Trending"];
 
+const CITIES_FIL = ["All", "Rating", "Distance", "Trending"];
+
 const USERS_FIL = ["All"]
 
 const TRIPS_FIL = ["All"]
 
-const CHOSEN_ONE = [PLACES_FIL, USERS_FIL, TRIPS_FIL]
+const CHOSEN_ONE = [PLACES_FIL, CITIES_FIL, USERS_FIL, TRIPS_FIL]
 
-const OPTIONS = ["places", "users", "trips"];
+const OPTIONS = ["places", "cities", "users", "trips"];
 // Suggestions only: the backend accepts any category string for places.
-const PLACE_CATEGORIES = ["mountain", "museum", "mosque", "archaeological_site"];
+// const PLACE_CATEGORIES = ["mountain", "museum", "mosque", "archaeological_site"];
 
 // const inputClass =
 //   "w-full rounded-lg border bg-muted/30 px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground";
@@ -48,7 +50,7 @@ const PLACE_CATEGORIES = ["mountain", "museum", "mosque", "archaeological_site"]
 // // The list endpoints answer 404 {"message": "database is empty"} when a table has
 // // no rows, and customFetch turns any non-OK response into a thrown Error. For this
 // // page an empty table is normal (e.g. no places yet), so treat it as an empty list.
-// const EMPTY_LIST_MESSAGE = "database is empty";
+const EMPTY_LIST_MESSAGE = "database is empty";
 
 
 // const jsonPost = (body: unknown): RequestInit => ({
@@ -64,8 +66,11 @@ const PLACE_CATEGORIES = ["mountain", "museum", "mosque", "archaeological_site"]
     try {
       const res = await customFetch(path);
       return res?.data ?? [];
-    } catch (err) {
-      if (err instanceof Error && err.message === EMPTY_LIST_MESSAGE) return [];
+    }
+    catch (err)
+    {
+      if (err instanceof Error && err.message === EMPTY_LIST_MESSAGE)
+        return [];
       throw err;
     }
   }
@@ -81,7 +86,7 @@ function SearchPage() {
   // const [category, setCategory] = useState("");
   const [dropval, setDropval] = useState("places")
   const [draft, setDraft] = useState("")
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(1)
   const [filteredPlaces, setFilteredPlaces] = useState<Place[]>([]);
   const [max_pages, setMpage] = useState(0)
   const [places_max, setMplaces] = useState(0)
@@ -90,8 +95,8 @@ function SearchPage() {
   const [read_cities, setRcities] = useState(0)
   const [prev_pread, setPrevp] = useState<number[]>([])
   const [prev_cread, setPrevc] = useState<number[]>([])
-  const pressed_b = useRef("")
-  const prev_press = useRef("")
+  // const pressed_b = useRef("")
+  // const prev_press = useRef("")
 
   // const [cityForm, setCityForm] = useState(emptyCityForm);
   // const [placeForm, setPlaceForm] = useState(emptyPlaceForm);
@@ -107,12 +112,12 @@ function SearchPage() {
 
   let limit = 10
 
-  let tmp = 0;
-  let tmp2 = 0;
-  let tmp3 = 0;
-  let tmp4 = 0;
-  let tmp5 = 0;
-  let tmp6 = 0;
+  // let tmp = 0;
+  // let tmp2 = 0;
+  // let tmp3 = 0;
+  // let tmp4 = 0;
+  // let tmp5 = 0;
+  // let tmp6 = 0;
 
   // console.log(`page: ${page}`)
 
@@ -161,49 +166,73 @@ function SearchPage() {
     // console.log(`*******************************`)
   // };
 
-  function offsetsFor(p: number) {
-    const start = p * limit
-    const cityOffset = Math.min(start, cities_max)
-    const placeOffset = Math.max(0, start - cities_max - cityOffset)
-    return { cityOffset, placeOffset }
-  }
+  // function offsetsFor(p: number) {
+  //   const start = p * limit
+  //   const cityOffset = Math.min(start, cities_max)
+  //   const placeOffset = Math.max(0, start - cities_max - cityOffset)
+  //   return { cityOffset, placeOffset }
+  // }
 
-    async function loadAll(cOff = 0, pOff = 0) {
-    const pg = Number(pressed_b.current || 0)
-    const [citiesData] = await Promise.all([
-      fetchList(`/city/?name=${search}&offset=${cOff}&limit=${limit}`),
-    ]);
-    tmp = Number(citiesData[citiesData.length - 1])
-    setMcities(tmp)
-    citiesData.pop()
-    tmp5 = Number(citiesData[citiesData.length - 1])
-    tmp2 = cOff + Number(citiesData[citiesData.length - 1])
-    // setMcities(tmp2)
-    setRcities(tmp2)
-    // setPrevc((prev) => { const n = [...prev]; n[pg] = cOff; n[pg + 1] = tmp2; return n })
-    citiesData.pop()
-    if  (citiesData.length !== limit){
-      const [placesData] = await Promise.all([
-        fetchList(`/places/?name=${search}&offset=${pOff}&limit=${limit - citiesData.length}`)
-      ])
-      tmp3 = Number(placesData[placesData.length - 1])
-      setMplaces(tmp3)
-      placesData.pop()
-      tmp6 = Number(placesData[placesData.length - 1])
-      tmp4 = pOff + Number(placesData[placesData.length - 1])
-      // setMplaces
-      setRplaces(tmp4)
-      // setPrevp((prev) => { const n = [...prev]; n[pg] = pOff; n[pg + 1] = tmp4; return n })
-      placesData.pop()
-      setPlaces([...placesData, ...citiesData]);
-      setFilteredPlaces([...placesData, ...citiesData])
-      setMpage(Math.ceil((tmp5 + tmp6) / limit))
-    }
-    else {
-      // setPrevp((prev) => { const n = [...prev]; n[pg] = pOff; n[pg + 1] = pOff; return n })
-      setPlaces(citiesData)
-      setFilteredPlaces(citiesData)
-    }
+    async function loadAll() {//cOff = 0, pOff = 0
+      let offset = (page - 1) * 10
+      let path = ""
+      switch (dropval){
+        case "places":
+          path = search ? `/places/search/?name=${search}&offset=${offset}&limit=${limit}` : `/places/page/?index=${page}`
+          break;
+        case "cities":
+          path =  search ? `/city/search/?name=${search}&offset=${offset}&limit=${limit}` : `/city/page/?index=${page}`
+          break;
+        case "trips":
+          path = `/trips/search/?index=${page}`
+          break;
+        case "users":
+          path = `/users/?index=${page}`
+          break;
+      }
+
+      // console.log(path)
+      const Data = await fetchList(path)
+      console.log(`total: ${Data.total}`)
+      setMpage(Math.ceil(Data.total / limit))
+      // console.log(Data.total)
+      setPlaces(Data.places)
+      setFilteredPlaces(Data.places)
+    // const pg = Number(pressed_b.current || 0)
+    // const [citiesData] = await Promise.all([
+    //   fetchList(`/city/search/?name=${search}&offset=${cOff}&limit=${limit}`),
+    // ]);
+    // tmp = Number(citiesData[citiesData.length - 1])
+    // setMcities(tmp)
+    // citiesData.pop()
+    // tmp5 = Number(citiesData[citiesData.length - 1])
+    // tmp2 = cOff + Number(citiesData[citiesData.length - 1])
+    // // setMcities(tmp2)
+    // setRcities(tmp2)
+    // // setPrevc((prev) => { const n = [...prev]; n[pg] = cOff; n[pg + 1] = tmp2; return n })
+    // citiesData.pop()
+    // if  (citiesData.length !== limit){
+    //   const [placesData] = await Promise.all([
+    //     fetchList(`/places/search/?name=${search}&offset=${pOff}&limit=${limit - citiesData.length}`)
+    //   ])
+    //   tmp3 = Number(placesData[placesData.length - 1])
+    //   setMplaces(tmp3)
+    //   placesData.pop()
+    //   tmp6 = Number(placesData[placesData.length - 1])
+    //   tmp4 = pOff + Number(placesData[placesData.length - 1])
+    //   // setMplaces
+    //   setRplaces(tmp4)
+    //   // setPrevp((prev) => { const n = [...prev]; n[pg] = pOff; n[pg + 1] = tmp4; return n })
+    //   placesData.pop()
+    //   setPlaces([...placesData, ...citiesData]);
+    //   setFilteredPlaces([...placesData, ...citiesData])
+    //   setMpage(Math.ceil((tmp5 + tmp6) / limit))
+    // }
+    // else {
+    //   // setPrevp((prev) => { const n = [...prev]; n[pg] = pOff; n[pg + 1] = pOff; return n })
+    //   setPlaces(citiesData)
+    //   setFilteredPlaces(citiesData)
+    // }
   };
 
   useEffect(() => {
@@ -218,25 +247,29 @@ function SearchPage() {
       }
     };
     init();
-  }, [search]);
+  }, [search, dropval, page]);
 
-  async function filterPlaces(term: string): Promise<Place[] | null> {
+  async function filterPlaces(term: string){
     const local = places.filter((p) =>
       p.name.toLowerCase().includes(term.toLowerCase()),
     );
     if (local.length > 0)
       return local;
 
-    const q = `name=${encodeURIComponent(term)}&offset=${page}&limit=${limit}`;
-    const cities = await fetchList(`/city/?${q}`);
-    cities.pop();
-    cities.pop();
+    console.log(`term: ${term}`)
+
+    const q = `name=${term}`;
+    console.log(`q: ${q}`)
+    const cities = await fetchList(`/city/search/?${q}`);
+    console.log(`cities got: ${cities}`)
+    // cities.pop();
+    // cities.pop();
     if (cities.length > 0)
       return cities;
 
-    const found = await fetchList(`/places/?${q}`);
-    found.pop();
-    found.pop();
+    const found = await fetchList(`/places/search/?${q}`);
+    // found.pop();
+    // found.pop();
     if (found.length > 0)
       return found;
 
@@ -345,14 +378,9 @@ function SearchPage() {
 
   for (let index = 0; index < max_pages; index++) {
     buttons.push(<button key={index} value={index} className={button_style} onClick={() => {
-      setPage(index)
-      // setRcities(prev_cread[index])
-      // setRplaces(prev_pread[index])
-      setPlaces("")
-      pressed_b.current = `${index}`
-      setFilteredPlaces("")
-      const { cityOffset, placeOffset } = offsetsFor(index)
-      loadAll(cityOffset ?? 0, placeOffset ?? 0)
+      setPage(index + 1)
+      setRegion("All")
+      loadAll()
     }}>{index + 1}</button>)
   }
 
@@ -506,8 +534,11 @@ function SearchPage() {
           </div> */}
 
           <label className="mt-6 flex items-center gap-2 rounded-xl border bg-muted/30 px-3 py-2.5 text-muted-foreground">
-            <select className="border border-gray rounded-[5px] p-1 m-0" name="dropdown" id="dropdown" onChange={(r) => {
+            <select className="border border-gray rounded-[5px] p-1 m-0" name="dropdown" id="dropdown"
+                value={dropval}
+                onChange={(r) => {
                 setDropval(r.target.value);
+                setPage(1)
                 setRegion("All");
             }}>
             {OPTIONS.map((i) => (
@@ -520,13 +551,15 @@ function SearchPage() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={async (e) => {
                 if (e.key === "Enter") {
-                    setSearch(draft);
-                    try {
-                      const result = await filterPlaces(draft);
-                      setFilteredPlaces(result ?? []);
-                    } catch (err) {
-                      showToast(err instanceof Error ? err.message : "Search failed", "error");
-                    }
+                  setPage(1)
+                  setSearch(draft.trim())
+                    // setSearch(draft);
+                    // try {
+                    //   const result = await filterPlaces(draft);
+                    //   setFilteredPlaces(result ?? []);
+                    // } catch (err) {
+                    //   showToast(err instanceof Error ? err.message : "Search failed", "error");
+                    // }
                   }
                 }}
               placeholder="Search cities, countries, regions..."
@@ -551,7 +584,7 @@ function SearchPage() {
             ))}
           </div>
 
-          {dropval === "places" ? (filteredPlaces.length === 0 ? (
+          {/* {dropval === "places" ? (filteredPlaces.length === 0 ? (
             <p className="mt-8 text-sm text-muted-foreground">No places match your search.</p>
           ) : (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -560,7 +593,31 @@ function SearchPage() {
               ))}
             </div>
           )): (null)}
+        </div> */}
+        <div>
+          {
+          (filteredPlaces.length === 0)?(<p className="mt-8 text-sm text-muted-foreground">No {dropval} match your search.</p>):
+          (<div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {filteredPlaces.map((place) => (
+                <PlaceCard key={place.id} place={place} />
+              ))}
+          </div>)
+          }
         </div>
+        </div>
+          {/* <div>
+            {filteredPlaces.length === 0 ? (
+              <p className="mt-8 text-sm text-muted-foreground">No places match your search.</p>
+            ) : (
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {filteredPlaces.map((place) => (
+                  <PlaceCard key={place.id} place={place} />
+                ))}
+              </div>
+            )}
+          </div> */}
+
+
 
         {/* <aside className="hidden w-72 shrink-0 space-y-4 lg:block">
           {places[0] && (
@@ -593,10 +650,10 @@ function SearchPage() {
         aria-label="Previous page"
         className={button_style}
         onClick={() => {
-          if (page > 0) {
+          if (page > 1) {
             setPage(page - 1)
-            const {cityOffset, placeOffset} = offsetsFor(page - 1)
-            loadAll(cityOffset ?? 0, placeOffset ?? 0)
+            // const {cityOffset, placeOffset} = offsetsFor(page - 1)
+            loadAll() //cityOffset ?? 0, placeOffset ?? 0
           }
         }}
         >{"<"}</button>
@@ -609,8 +666,8 @@ function SearchPage() {
         onClick={() => {
           if (page < max_pages){
             setPage(page + 1)
-            const { cityOffset, placeOffset } = offsetsFor(page + 1)
-            loadAll(cityOffset ?? 0, placeOffset ?? 0)
+            // const { cityOffset, placeOffset } = offsetsFor(page + 1)
+            loadAll() //cityOffset ?? 0, placeOffset ?? 0
           }
         }}
         >{">"}</button>
