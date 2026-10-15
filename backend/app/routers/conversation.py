@@ -5,15 +5,15 @@ from app.utils.api_response import APIResponse
 import app.services.chat.conversation as crud
 from app.models.chat.message import Message, MessageRead, MessageCreate
 from sqlmodel import select
-
+from typing import Annotated
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
-@router.post("/conversation_pair", response_model=APIResponse[ConversationRead])
-def conversation_create(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
-    conv : ConversationRead = crud.create_pair_conversation(payload, session, user)
-    return APIResponse(data=conv, message="conversation created")
+# @router.post("/conversation_pair", response_model=APIResponse[ConversationRead])
+# def conversation_create(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
+#     conv : ConversationRead = crud.create_pair_conversation(payload, session, user)
+#     return APIResponse(data=conv, message="conversation created")
 
 
 
@@ -32,8 +32,8 @@ def get_conversations(user: CurrentUser, session: sessionDeps):
 
 
 @router.get('/messages', response_model=APIResponse[list[MessageRead]])
-def get_messages(conversation_id:str,session:sessionDeps, user:CurrentUser):
-    messages = crud.get_messages(conversation_id , session, user)
+def get_messages(conversation_id:Annotated[str, Query()], index: Annotated[int, Query()] ,session:sessionDeps, user:CurrentUser):
+    messages = crud.get_messages(conversation_id, index , session, user)
     return APIResponse(message="ok", data=messages)
 
 

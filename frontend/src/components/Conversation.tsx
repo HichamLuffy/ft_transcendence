@@ -20,7 +20,7 @@ export type ConversationInfo = {
     lastMessage:string
     updated_at:string
     unreadCount:number
-    members:string[]
+    members:[{id:string, full_name: string, img:string}]
 }
 
 
@@ -42,7 +42,6 @@ function Conversation({onSelect, conversation}: {onSelect:(id: string) => void, 
             <span className="ml-auto">{conversation && (conversation.unreadCount == 0 ? "" : (conversation.unreadCount > 9 ? "+9" : conversation.unreadCount)) }</span>
         </button>
     )
-
 }
 
 
