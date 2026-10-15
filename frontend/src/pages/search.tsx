@@ -8,9 +8,9 @@ import Loading from "@/components/Loading";
 import PlaceCard, { getCover, type Place } from "@/components/places/PlaceCard";
 import Button from "@/components/common/Button";
 
-const PLACES_FIL = ["All", "Rating", "Distance", "Trending"];
+const PLACES_FIL = ["All", "Rating", "Trending"];
 
-const CITIES_FIL = ["All", "Rating", "Distance", "Trending"];
+const CITIES_FIL = ["All", "Rating", "Trending"];
 
 const USERS_FIL = ["All"]
 
