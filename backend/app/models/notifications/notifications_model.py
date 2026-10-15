@@ -1,10 +1,10 @@
 from typing import Annotated
-from sqlmodel import Field, SQLModel
-from sqlalchemy import Column, Integer, String, Float, BigInteger , Boolean , Date, Table, ForeignKey
-from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Enum as SQLEnum
 from enum import Enum
 from pydantic import BaseModel 
+from sqlmodel import SQLModel, Field, Relationship
+from typing import Optional
+from app.utils.id_generator import generate_id
 
 
 class NotificationType(Enum):
@@ -35,27 +35,42 @@ class DeliveryMethodType(Enum):
     SMS = 'SMS'
 
 
+
+
 class Notification(SQLModel, table=True):
     __tablename__ = 'notifications'
+    
     id: int | None = Field(default=None, primary_key=True, index=True)
-    title:str = Field(index=True)
-    body:str= Field(index=True)
-    user_id:int= Field(index=True)
-    sender_id:int= Field(index=True)
-    #receiver_id : int
-    is_read :bool= Field(index=True)
-    is_seen :bool= Field(index=True)
-    type_enum :NotificationType = Field(index=True)
-    delivery_method :DeliveryMethodType= Field(index=True)
-    reference_id :int = Field(index=True)
-    create_at :str= Field(index=True)
-    #create_at: datetime = Field(default_factory=datetime.utcnow, index=True)
-    update_at :str= Field(default=None, index=True)
-    delete_at :str= Field(default=None, index=True)
+    title: str = Field(index=True)
+    body: str = Field(index=True)
+    
+    # 1. Add foreign keys pointing to your users table id
+    user_id: int = Field(index=True, foreign_key="users.id")
+    sender_id: int = Field(index=True, foreign_key="users.id")
+    
+    is_read: bool = Field(index=True)
+    is_seen: bool = Field(index=True)
+    type_enum: NotificationType = Field(index=True)
+    delivery_method: DeliveryMethodType = Field(index=True)
+    reference_id: int = Field(index=True)
+    create_at: str = Field(index=True)
+    update_at: str = Field(default=None, index=True)
+    delete_at: str = Field(default=None, index=True)
+    
+  
+    # recipient: Optional["User"] = Relationship(
+    #     back_populates="notifications_received", 
+    #     sa_relationship_kwargs={"foreign_keys": "Notification.user_id"}
+    # )
+    # sender: Optional["User"] = Relationship(
+    #     back_populates="notifications_sent", 
+    #     sa_relationship_kwargs={"foreign_keys": "Notification.sender_id"}
+    # )
+
     def __repr__(self):
         return f"<Notification(Id={self.id}, Title={self.title}, Body={self.body}, User_id={self.user_id}, IsRead={self.is_read}, IsSeen={self.is_seen}, CreateAt={self.create_at} )>"
-    
-class NotificationReponedUpdate(SQLModel):
+
+class UpdateNotification(SQLModel):
     
     is_read :bool | None = None
     is_seen :bool | None = None
