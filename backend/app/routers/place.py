@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
-from app.dependencies import sessionDeps
+from app.dependencies import sessionDeps, CurrentUser
 from typing import Annotated
 from sqlalchemy import and_
 
@@ -22,7 +22,7 @@ router = APIRouter(prefix="/places", tags=["places"])
 
 
 @router.post("/", response_model=APIResponse[Places])
-def post_place(place_input: crud.PlacePost, session: sessionDeps):
+def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionDeps):
     try:
         new_place = crud.create_place(session=session, input_place=place_input)
     except ValueError as e:
@@ -34,7 +34,7 @@ def post_place(place_input: crud.PlacePost, session: sessionDeps):
 
 
 @router.get("/id/{place_id}", response_model=APIResponse[PlacesRead])
-def get_place(place_id: str, session: sessionDeps):
+def get_place(place_id: str, session: sessionDeps, user: CurrentUser):
     try:
         place_read = crud.fetch_place_by_id(session=session, ident=place_id)
     except ValueError as e:
@@ -48,7 +48,7 @@ def get_place(place_id: str, session: sessionDeps):
 
 
 @router.get("/all/", response_model=APIResponse[list])
-def get_all(session: sessionDeps, offset: int = 0, limit: int = 10):
+def get_all(user: CurrentUser, session: sessionDeps, offset: int = 0, limit: int = 10):
     try:
         places_list = crud.get_places(session=session, offset=offset, limit=limit)
     except ValueError as e:
@@ -65,7 +65,7 @@ class paginated_places(SQLModel):
     total: int
 
 @router.get("/search/", response_model=APIResponse[paginated_places])
-def get_query(session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
+def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
     try:
         results, total = crud.get_data_query(session, name, offset, limit)
     except ValueError as e:
@@ -83,7 +83,7 @@ class nearby_data(SQLModel):
 
 
 @router.get("/nearby/", response_model=APIResponse[nearby_data])
-def get_nearby(session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
+def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
     try:
         results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
     except ValueError as e:
@@ -96,7 +96,7 @@ def get_nearby(session: sessionDeps,lat: Annotated[float | None, Query()], long:
     )
 
 @router.get("/page/", response_model=APIResponse[paginated_places])
-def get_place_page(session: sessionDeps, index: Annotated[int, Query()] = 1):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
     try:
         places, total = crud.get_page_place(session=session, index=index)
     except ValueError as e:

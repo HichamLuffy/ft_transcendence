@@ -2,14 +2,14 @@ from sqlmodel import SQLModel
 from fastapi import HTTPException, APIRouter, Query
 from app.utils.api_response import APIResponse
 from typing import Optional, Annotated
-from app.dependencies import sessionDeps
+from app.dependencies import sessionDeps, CurrentUser
 from app.services import city as crud
 from app.models.city import City, CityGet
 
 router = APIRouter(prefix="/city", tags=["city"])
 
 @router.post("/", response_model=APIResponse[City])
-def post_city(city_post: crud.PostCity, session: sessionDeps):
+def post_city(user: CurrentUser, city_post: crud.PostCity, session: sessionDeps):
     try:
         new_city = crud.create_city(input_city=city_post, session=session)
     except ValueError as e:
@@ -20,7 +20,7 @@ def post_city(city_post: crud.PostCity, session: sessionDeps):
     )
 
 @router.get("/all/", response_model=APIResponse[list])
-def get_all(session: sessionDeps, offset: Annotated[int, Query()] = 0, limit: Annotated[int, Query()] = 10):
+def get_all(user: CurrentUser, session: sessionDeps, offset: Annotated[int, Query()] = 0, limit: Annotated[int, Query()] = 10):
     try:
         all_cities = crud.get_all_cities(session=session, offset=offset, limit=limit)
     except ValueError as e:
@@ -37,7 +37,7 @@ class paginated_cities(SQLModel):
     total: int
 
 @router.get("/search/", response_model=APIResponse[paginated_cities])
-def get_query(session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
+def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
     try:
         results, total = crud.get_query_city(session, name, offset, limit)
     except ValueError as e:
@@ -54,7 +54,7 @@ class nearby_data(SQLModel):
     distances: list[float]
 
 @router.get("/nearby/", response_model=APIResponse[nearby_data])
-def get_nearby(session: sessionDeps, lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
+def get_nearby(user: CurrentUser, session: sessionDeps, lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
     try:
         results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
     except ValueError as e:
@@ -65,7 +65,7 @@ def get_nearby(session: sessionDeps, lat: Annotated[float | None, Query()], long
     )
 
 @router.get("/id/{city_id}", response_model=APIResponse[CityGet])
-def get_city(city_id: str, session: sessionDeps):
+def get_city(user: CurrentUser, city_id: str, session: sessionDeps):
     try:
         city_got = crud.get_city_by_id(ident=city_id, session=session)
     except ValueError as e:
@@ -78,7 +78,7 @@ def get_city(city_id: str, session: sessionDeps):
     )
 
 @router.get("/page/", response_model=APIResponse[paginated_cities])
-def get_city_page(session: sessionDeps, index: Annotated[int, Query()] = 1):
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
     try:
         cities, total = crud.get_page_city(session=session, index=index)
     except ValueError as e:
