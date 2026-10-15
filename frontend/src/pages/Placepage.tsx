@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeft, Camera, Compass, ExternalLink, MapPin, Tag } from "lucide-react";
+import { ArrowLeft, Users, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
@@ -11,20 +11,12 @@ interface PlaceDetail extends Place {
   city?: string | null;
   tags?: string[];
   top_category?: string | null;
+  avg_rating?: float | null;
+  review_count?: string | null;
   latitude?: number | null;
   longitude?: number | null;
 }
 
-// Distance in km between two coordinates (haversine)
-// function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-//   const toRad = (d: number) => (d * Math.PI) / 180;
-//   const dLat = toRad(lat2 - lat1);
-//   const dLon = toRad(lon2 - lon1);
-//   const a =
-//     Math.sin(dLat / 2) ** 2 +
-//     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-//   return 6371 * 2 * Math.asin(Math.sqrt(a));
-// }
 
 function PlacePage() {
   const { id } = useParams<{ id: string }>();
@@ -96,57 +88,6 @@ function PlacePage() {
     return () => { cancelled = true; };
   }, [place])
 
-  // Load all places once, used for the "Nearby" list
-  // useEffect(() => {
-  //   let path = ""
-  //   if (place.city)
-  //       path = `/places/nearby/?lat=${place?.latitude}&?long=${place?.longitude}`
-  //   else
-  //     path = `/city/nearby/?lat=${place?.latitude}&?long=${place?.longitude}`
-
-  //   customFetch(path).then((res) => {
-  //     setNearby(res)
-  //   })
-  //   .catch(() => {
-  //     setNearby([])
-  //   })
-  //   // let cancelled = false
-  //   // customFetch(`/places/nearby/?lat=${place?.latitude}&long=${place?.longitude}`)
-  //   // .then((res) => {
-  //   //   customFetch(`/city/nearby/?lat=${place?.latitude}&long=${place?.longitude}`)
-  //   //   .then((res2) => {
-  //   //     if (!cancelled) {
-  //   //       setNearby([...(res.data), ...(res2.data)] ?? [])
-  //   //     }
-  //   //     // res.data.pop()
-  //   //     // res.data.pop()
-  //   //     // res2.data.pop()
-  //   //     // res2.data.pop()
-  //   //     // console.log(`data in promise: ${res.data[res.data.length - 1]}`)
-  //   //     // allPlaces.current = [...(res.data), ...(res2.data)]
-  //   //     // const merged = [...(res.data), ...(res2.data)]
-  //   //     // console.log(`places: ${allPlaces.current}`)
-  //   //   })
-  //   // })
-  //   // .catch(() => {
-  //   //   setNearby([])
-  //   // })
-  //   // return () => { cancelled = true }
-  //     // .then((res) => setAllPlaces(res.data || []))
-  //     // .catch(() => {}); // nearby is optional, ignore errors
-  // }, [place]);
-
-//   useEffect(() => {
-//   if (!place || place.latitude == null || place.longitude == null) {
-//     setNearby([]);
-//     return;
-//   }
-//   let cancelled = false;
-//   customFetch(`/places/nearby?lat=${place.latitude}&long=${place.longitude}`)
-//     .then((res) => { if (!cancelled) setNearby(res.data ?? []); })
-//     .catch(() => { if (!cancelled) setNearby([]); });
-//   return () => { cancelled = true; };
-// }, [place]);
 
   // De-duplicate images (the cover is also stored as images[0])
   const gallery: PlaceImage[] = useMemo(() => {
@@ -158,39 +99,6 @@ function PlacePage() {
       return true;
     });
   }, [place]);
-
-// console.log(`nearby: ${nearby.data}`)
-
-  // const nearby = () => {
-  //   if (!place || place.latitude == null || place.longitude == null)
-  //     return [];
-  //   let places = customFetch(`/places/nearby/?lat=${place.latitude}&long=${place.longitude}`)
-  //   return places
-  // }
-
-  // const nearby = useMemo(() => {
-  //   if (!place || place.latitude == null || place.longitude == null)
-  //     return [];
-  //   // if (place.top_category)
-  //   // {
-  //     return allPlaces.current
-  //       .filter((p) => p.id !== place.id && p.latitude != null && p.longitude != null && (place.city ? (p.city == place.city) : (!p.city)))
-  //       .map((p) => ({
-  //         place: p,
-  //         km: distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!),
-  //       }))
-  //       .sort((a, b) => a.km - b.km)
-  //       .slice(0, 4);
-  //   // }
-  //   // return allPlaces
-  //   // .filter((p) => p.id !== place.id && p.latitude != null && p.longitude != null && p.city != null && p.city === place.name)
-  //   // .map((p) => ({
-  //   //   place: p,
-  //   //   km: distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!),
-  //   // }))
-  //   // .sort((a, b) => a.km - b.km)
-  //   // .slice(0, 4);
-  // }, [place, allPlaces]);
 
 
 
@@ -258,9 +166,10 @@ function PlacePage() {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <Stat icon={<Compass size={18} />} label="Category" value={place.top_category ?? "—"} />
-          <Stat icon={<Camera size={18} />} label="Photos" value={String(gallery.length)} />
-          <Stat icon={<Tag size={18} />} label="Tags" value={String(place.tags?.length ?? 0)} />
+          <Stat icon={<Users size={18} />} label="Category" value={place.top_category ?? "—"} />
+          <Stat icon={<Star size={18} />} label="Category" value={place.top_category ?? "—"} />
+          <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
+          <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
         </div>
 
         {/* Tags */}
@@ -332,7 +241,7 @@ function PlacePage() {
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{p.name}</p>
-                      <p className="text-xs text-muted-foreground">{Math.round(km)} km away</p>
+                      <p className="text-xs text-muted-foreground">{km} km away</p>
                     </div>
                   </Link>
                 );
