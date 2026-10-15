@@ -42,8 +42,8 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const [selectedCity, setSelectedCity] = useState<City | null>(null)
 
   // All cities fetched from the existing city endpoint
-  const [allCities, setAllCities] = useState<City[]>([])
-  const [loadingCities, setLoadingCities] = useState(false)
+  const [citySuggestions, setCitySuggestions] = useState<City[]>([])
+  const [searchLoading, setSearchLoading] = useState(false)
 
   const [showCitySuggestions, setShowCitySuggestions] = useState(false)
 
@@ -60,46 +60,56 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const totalSteps = 3
   const progress = ((step - 1) / (totalSteps - 1)) * 100
 
-  /*
-   * Fetch all cities when the form opens.
-   *
-   * Your friend's existing endpoint is:
-   * GET /api/city/
-   */
+
   useEffect(() => {
     if (!open) return
 
-    const fetchCities = async () => {
-      setLoadingCities(true)
+    const query = destinationQuery.trim()
 
+    if (query.length < 1) {
+      setCitySuggestions([])
+      setSearchLoading(false)
+      return
+    }
+
+    const controller = new AbortController()
+    setSearchLoading(true)
+
+    const timeout = setTimeout(async () => {
       try {
-        const response = await fetch('/api/city/', {
-          method: 'GET',
-          credentials: 'include',
-        })
+        const response = await fetch(
+          `/api/city/search/?name=${encodeURIComponent(query)}&limit=8`,
+          {
+            method: 'GET',
+            credentials: 'include',
+            signal: controller.signal,
+          },
+        )
 
         const result = await response.json()
 
         if (!response.ok) {
-          throw new Error(
-            result.detail || 'Failed to load cities.',
-          )
+          throw new Error(result.detail || 'Failed to search cities.')
         }
 
-        setAllCities(result.data ?? [])
+        setCitySuggestions(result.data?.places ?? [])
       } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return // superseded by a newer keystroke, ignore
+        }
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Failed to load cities.',
+          err instanceof Error ? err.message : 'Failed to search cities.',
         )
       } finally {
-        setLoadingCities(false)
+        setSearchLoading(false)
       }
-    }
+    }, 300) // debounce delay
 
-    fetchCities()
-  }, [open])
+    return () => {
+      clearTimeout(timeout)
+      controller.abort()
+    }
+  }, [destinationQuery, open])
 
   /*
    * Close city suggestions when clicking outside.
@@ -121,38 +131,14 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     }
   }, [])
 
-  /*
-   * Filter cities locally.
-   *
-   * Example:
-   * "aga" -> Agadir
-   * "mar" -> Marrakech
-   * "cas" -> Casablanca
-   */
-  const filteredCities =
-    destinationQuery.trim().length >= 1
-      ? allCities
-          .filter((city) => {
-            const query = destinationQuery
-              .trim()
-              .toLowerCase()
 
-            const cityName = city.name?.toLowerCase() ?? ''
-            const country = city.country?.toLowerCase() ?? ''
-
-            return (
-              cityName.includes(query) ||
-              country.includes(query)
-            )
-          })
-          .slice(0, 8)
-      : []
 
   const resetForm = () => {
     setStep(1)
     setName('')
     setDestinationQuery('')
     setSelectedCity(null)
+    setCitySuggestions([])        // was: nothing, allCities persisted across opens before
     setShowCitySuggestions(false)
     setStartDate('')
     setEndDate('')
@@ -271,18 +257,6 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
         body: JSON.stringify({
           name: name.trim(),
-
-          /*
-           * IMPORTANT:
-           *
-           * We send the selected city's ID.
-           *
-           * Example:
-           * "x7K92ab"
-           *
-           * NOT:
-           * "Agadir"
-           */
           destination_city_id: selectedCity.id,
 
           start_date: startDate,
@@ -419,12 +393,9 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                   }
                 }}
                 placeholder={
-                  loadingCities
-                    ? 'Loading cities...'
-                    : 'Search for a city...'
+                  searchLoading ? 'Searching...' : 'Search for a city...'
                 }
                 autoComplete="off"
-                disabled={loadingCities}
                 className={`
                   h-11 w-full rounded-lg border
                   bg-background pl-10 pr-10
@@ -476,19 +447,17 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                     bg-background shadow-lg
                   "
                 >
-                  {loadingCities ? (
+                  {searchLoading ? (
                     <div className="px-4 py-4 text-sm text-muted-foreground">
-                      Loading cities...
+                      Searching...
                     </div>
-                  ) : filteredCities.length > 0 ? (
+                  ) : citySuggestions.length > 0 ? (
                     <div className="max-h-64 overflow-y-auto py-1">
-                      {filteredCities.map((city) => (
+                      {citySuggestions.map((city) => (
                         <button
                           key={city.id}
                           type="button"
-                          onClick={() =>
-                            handleCitySelect(city)
-                          }
+                          onClick={() => handleCitySelect(city)}
                           className="
                             flex w-full items-center gap-3
                             px-4 py-3 text-left
@@ -504,17 +473,13 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                               bg-primary/10
                             "
                           >
-                            <MapPin
-                              size={17}
-                              className="text-primary"
-                            />
+                            <MapPin size={17} className="text-primary" />
                           </div>
 
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium">
                               {city.name}
                             </p>
-
                             <p className="truncate text-xs text-muted-foreground">
                               {city.country}
                             </p>
@@ -524,10 +489,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                     </div>
                   ) : (
                     <div className="px-4 py-4">
-                      <p className="text-sm font-medium">
-                        No cities found
-                      </p>
-
+                      <p className="text-sm font-medium">No cities found</p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         Try another city name.
                       </p>
