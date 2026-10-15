@@ -1,13 +1,10 @@
 
 import Conversation, { type ConversationInfo } from "@/components/Conversation"
 import ChatArea from "@/components/ChatArea"
-import StartChatting from "@/components/StartChatting";
-import { Search, MessageCircle, Car } from "lucide-react"
-import { useContext, useEffect, useState } from "react";
-import Button from "@/components/common/Button";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { customFetch } from "@/lib/utils";
-import { ToastProvider, useToast } from "@/providers/ToastProvider";
+import {useToast } from "@/providers/ToastProvider";
 
 
 
@@ -15,9 +12,10 @@ import { ToastProvider, useToast } from "@/providers/ToastProvider";
 function ConversationPage(){
 
     const navigate = useNavigate()
-    const {id} = useParams()
+    const { id } = useParams()
     const { showToast }  = useToast()
     const [conversations, setConversations] = useState<ConversationInfo[]>([]);
+    const [selected_conversation, setSelectedConversation] = useState<ConversationInfo | null>(null)
 
     const sort_conversations = () => {
         setConversations(convs => [...convs].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime() ))
@@ -46,6 +44,8 @@ function ConversationPage(){
     }, [])
 
     const handle_select = (id: string) => {
+
+        setSelectedConversation(conversations.find((conv) => conv.id === id) || null)
         reset_unread_count(id);
         navigate(`/messages/${id}`);
     }
@@ -59,14 +59,14 @@ function ConversationPage(){
 
 
     return (
-        <main className={`flex flex-1 w-full`}>
+        <main className={`flex h-screen w-full`}>
 
             <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
             
                 {conversations.length > 0 ? conversations.map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation={conv} /> ) : <p className="m-auto">Found No Conversation</p>}
             </section>
-            <section className={`flex w-full ${id ? "" : "hidden md:flex"} `}>
-                {id ? <ChatArea update_conversations={update_conversations} conv_id={id}/> : <p className="m-auto">select a conversation</p>}
+            <section className={`flex flex-1  ${id ? "" : "hidden md:flex"} `}>
+                {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="m-auto">select a conversation</p>}
             </section>
         </main>
     )
