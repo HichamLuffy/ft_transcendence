@@ -1,13 +1,12 @@
-import { ChevronRight } from "lucide-react"
 import { Link } from "react-router"
 import { formatDateRange } from "@/lib/utils"
 
 interface CityRead {
-    id: string
-    name: string | null
-    country: string | null
-    category: string | null
-    images: string[]
+  id: string
+  name: string | null
+  country: string | null
+  category: string | null
+  images: string[]
 }
 
 export interface Trip {
@@ -26,51 +25,72 @@ interface TripCardProps {
   trip: Trip
 }
 
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+const DAY_MS = 86_400_000
 
-function isUpcoming(startDate: string) {
-  return new Date(startDate).getTime() > Date.now()
+const startOfDay = (d: Date) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+
+function getStatus(start: string, end: string) {
+  const today = startOfDay(new Date())
+  const s = startOfDay(new Date(start))
+  const e = startOfDay(new Date(end))
+
+  if (today < s) {
+    const days = Math.round((s - today) / DAY_MS)
+    return { label: days === 1 ? "Tomorrow" : `In ${days} days`, state: "upcoming" }
+  }
+  if (today <= e) return { label: "Ongoing", state: "ongoing" }
+  return { label: "Ended", state: "past" }
+}
+
+function getNights(start: string, end: string) {
+  const n = Math.round((startOfDay(new Date(end)) - startOfDay(new Date(start))) / DAY_MS)
+  return n > 0 ? `${n} ${n === 1 ? "night" : "nights"}` : null
 }
 
 function TripCard({ trip }: TripCardProps) {
-  const upcoming = isUpcoming(trip.start_date)
-  const coverImage = trip.city.images?.[0] || "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+  const { city } = trip
+  const status = getStatus(trip.start_date, trip.end_date)
+  const nights = getNights(trip.start_date, trip.end_date)
+  const location = [city.name, city.country].filter(Boolean).join(", ")
 
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className="group block bg-white rounded-2xl border overflow-hidden
-                 hover:border-primary/40 transition-colors"
+      className="flex h-full flex-col overflow-hidden rounded-xl border bg-white
+                 transition-colors hover:border-foreground/30"
     >
-      <div className="relative w-full h-40 bg-muted">
-        <img src={coverImage} alt="Japan" className="w-full h-full object-cover" />
-        <span
-          className={`absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-semibold text-white ${
-            upcoming ? "bg-blue-600" : "bg-gray-500/80"
-          }`}
-        >
-          {upcoming ? "UPCOMING" : "PAST TRIP"}
-        </span>
-      </div>
+      <img
+        src={city.images?.[0] || FALLBACK_IMAGE}
+        alt={location || trip.name}
+        loading="lazy"
+        className="aspect-[16/10] w-full bg-muted object-cover"
+      />
 
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-base truncate">{trip.name}</h3>
-          <span className="text-muted-foreground text-sm whitespace-nowrap shrink-0">
-            {formatDateRange(trip.start_date, trip.end_date)}
+      <div className="flex flex-1 flex-col p-3.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="min-w-0 truncate font-medium">{trip.name}</h3>
+          <span
+            className={`shrink-0 text-xs ${
+              status.state === "ongoing"
+                ? "font-medium text-primary"
+                : "text-muted-foreground"
+            }`}
+          >
+            {status.label}
           </span>
         </div>
 
-        {trip.theme_description && (
-          <p className="text-muted-foreground text-sm mt-1 line-clamp-2">
-            {trip.theme_description}
-          </p>
-        )}
+        <p className="mt-0.5 truncate text-sm text-muted-foreground">
+          {location || "No destination"}
+        </p>
 
-        <div className="flex items-center justify-end mt-3">
-          <ChevronRight
-            size={18}
-            className="text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all"
-          />
+        <div className="mt-auto flex items-center justify-between gap-2 border-t pt-2.5 text-xs text-muted-foreground mt-3">
+          <span className="min-w-0 truncate">
+            {formatDateRange(trip.start_date, trip.end_date)}
+          </span>
+          {nights && <span className="shrink-0">{nights}</span>}
         </div>
       </div>
     </Link>

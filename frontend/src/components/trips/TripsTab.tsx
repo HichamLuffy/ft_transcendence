@@ -139,7 +139,7 @@ function TripsTab({ profileUserId }: TripsTabProps) {
               {trips.length === 0 ? "No trips yet." : "No trips match your search."}
             </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
               {trips
                 .filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase()))
                 .map((trip) => (
