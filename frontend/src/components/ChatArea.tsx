@@ -1,39 +1,59 @@
-import {Send } from "lucide-react"
-import { useState, useEffect} from "react"
-import type { FormEvent } from "react"
+import {Filter, Send } from "lucide-react"
+import { useState, useEffect, useImperativeHandle} from "react"
+import type { FormEvent, UIEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
 import Message, {type ChatMessage} from "@/components/messge"
 import { customFetch } from "@/lib/utils"
 import Button from "./common/Button"
 import { useAuth } from "@/providers/AuthProvider"
-import { useNavigate } from "react-router"
+import { useNavigate, useParams } from "react-router"
 
 
 
 
 
-function ChatArea({update_conversations, conv_id }: { update_conversations: (conversation_id:string, content:string ) => void ,  conv_id: string }) {
+function ChatArea({update_conversations, conversation_id }: { update_conversations: (conversation_id:string, content:string ) => void ,  conversation_id: string }) {
 
     // check if this is draft Conversation
+    console.log(conversation_id)
     const  user_id: string = useAuth().user?.user_id || ""
     
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
     const navigate = useNavigate()
+    const [index, setIndex] = useState(1);
+    const [loading, setLoading] = useState(false)
 
-    
+    const {id} = useParams
+
+
+
+    async function load_messages(page: number){
+        if (loading) return
+
+        setLoading(true)
+        try {
+            const msgData = await customFetch(`/chat/messages?conversation_id=${conversation_id}&index=${page}`)
+            const loadedMessages = [...msgData.data]
+
+            setMessages((currentMessages) => page === 1
+                ? loadedMessages
+                : [...loadedMessages, ...currentMessages]
+            )
+            setIndex(page)
+        } finally {
+            setLoading(false)
+        }
+    }
 
      async function fetchMessages() {
             try
             {
-                const path = "/chat/messages?conversation_id=" + conv_id;
-                const convData = await customFetch(`chat/conversation?id=${conv_id}`)
-                const msgData = await customFetch(path);
-                const status_patch = await customFetch(`chat/conversation/last_read_at?conversation_id=${conv_id}`, {method:'PATCH'})
-                setMessages(msgData.data);
+                const convData = await customFetch(`chat/conversation?id=${conversation_id}`)
+                const status_patch = await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
                 setConv(convData.data)
-
+                await load_messages(1)
             }
             catch{
 
@@ -41,8 +61,10 @@ function ChatArea({update_conversations, conv_id }: { update_conversations: (con
         }
 
     useEffect(()=> {
+        setMessages([])
+        setIndex(1)
         fetchMessages()
-    }, [conv_id])
+    }, [conversation_id])
 
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -65,13 +87,13 @@ function ChatArea({update_conversations, conv_id }: { update_conversations: (con
                     },
                     body: JSON.stringify({
                         content:text,
-                        conversation_id:conv_id,
+                        conversation_id:conversation_id,
                     })
                 })
 
                 tmp_id = res.data.id
             // }
-            update_conversations(conv_id, newMsg.content)
+            update_conversations(conversation_id, newMsg.content)
             setMessages((messages) => messages.map((msg) => msg.id == newMsg.id ? {...msg, id: tmp_id} : msg ))
         }
         catch
@@ -79,6 +101,16 @@ function ChatArea({update_conversations, conv_id }: { update_conversations: (con
 
         }
 
+    }
+
+
+    function handleScroll(event: UIEvent<HTMLDivElement>) {
+        const container = event.currentTarget
+        if (container.scrollTop === 0 && !loading) {
+            console.log("User reached the top")
+
+            load_messages(index + 1)
+        }
     }
 
     return (
@@ -102,15 +134,21 @@ function ChatArea({update_conversations, conv_id }: { update_conversations: (con
                 </div>
             </header>
 
-            <div className="flex flex-1 flex-col gap-3 px-4 py-6 overflow-y-scroll">
+            <div className="flex flex-1 flex-col gap-3 px-4 py-6 overflow-y-scroll"
+                onScroll={handleScroll}>
                 {messages.length === 0 ? (
                     <p className="m-auto text-sm text-muted-foreground">
                         Start the conversation
                     </p>
                 ) : (
-                    messages.map((message) => (
-                        <Message key={message.id} message={message} />
-                    ))
+                    messages.map((message) => {
+                        const member =  conv?.members.find((m) => m.id === message.sender_id);
+                        message.sender_id = member.id
+                        message.full_name = member.full_name;
+                        message.img = member.img;
+                        
+                        return <Message key={message.id} message={message} />
+                })
                 )}
             </div>
 

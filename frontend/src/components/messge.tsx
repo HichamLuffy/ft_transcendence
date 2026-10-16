@@ -1,49 +1,43 @@
 
 import { useAuth } from "@/providers/AuthProvider"
-
+import { useNavigate } from "react-router";
 
 export type ChatMessage = {
     id: string,
     content: string,
     sender_id: string,
     created_at: string,
+    img: string,
+    full_name: string,
 }
+
 
 function Message({ message }: { message: ChatMessage }) {
     const user_id = useAuth().user?.user_id
     const date  = message.created_at.match(/\d{4}-\d\d-\d\d/);
     const hours = message.created_at.match(/T([^.]*)/)?.[1].match(/\d\d:\d\d/);
-    return (
-    <div
-        className={`flex w-full ${
-            message.sender_id === user_id ? "justify-end" : "justify-start"
-        }`}
-    >
-        <div className="flex max-w-[80%] items-start gap-2">
-            <div>
-                {/* dropdown */}
-            </div>
+    
+    const navigate = useNavigate()
+    
 
-            {/* Message bubble */}
+
+    return (
+    <div className={`flex w-full ${ message.sender_id === user_id ? "justify-start flex-row-reverse" : "justify-start" }`} >
+
+        <img onClick={() => navigate(`/profile/${message.sender_id}`)} referrerPolicy="no-referrer" src={message.img || "/default.png"} className="rounded-full size-12 object-cover"></img>
+        <div className="flex flex-col  max-w-[80%] items-start gap-x">
             <div
-                className={`min-w-0 rounded-2xl border px-4 py-2 text-lg wrap-anywhere ${
+                className={`rounded-2xl border px-4 py-2 text-lg  ${
                     message.sender_id === user_id
-                        ? "rounded-br-sm bg-primary text-primary-foreground"
-                        : "rounded-bl-sm bg-white text-foreground"
+                    ? "rounded-br-sm bg-primary text-primary-foreground"
+                    : "rounded-bl-sm bg-white text-foreground"
                 }`}
             >
+                <h1 className={`  ${message.sender_id === user_id ? "text-right " : "" } `}>{message.full_name}</h1>
                 <p>{message.content}</p>
 
-                <p
-                    className={`mt-1 text-[10px] opacity-70 ${
-                        message.sender_id === user_id
-                            ? "text-right"
-                            : "text-left"
-                    }`}
-                >
-                    {message.created_at !== "now"
-                        ? `${date} | ${hours}`
-                        : "now"}
+                <p className={`mt-1 text-[10px] opacity-70 ${ message.sender_id === user_id ? "text-right" : "text-left"}`} >
+                    {message.created_at !== "now" ? `${date} | ${hours}` : "now"}
                 </p>
             </div>
         </div>

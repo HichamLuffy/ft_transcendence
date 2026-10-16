@@ -47,6 +47,11 @@ class ConversationRead(SQLModel):
     updated_at: datetime
     type: ConversationType
 
+class t_messageMember(SQLModel):
+    id: str
+    full_name:str
+    img:str
+
 class t_conversation(SQLModel):
     id:str
     name:str | None
@@ -55,6 +60,6 @@ class t_conversation(SQLModel):
     updated_at: datetime
     lastMessage:str
     unreadCount:int
-    members: list[str]
+    members: list[t_messageMember]
 
     

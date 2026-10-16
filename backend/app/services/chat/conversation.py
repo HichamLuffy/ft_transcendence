@@ -1,4 +1,4 @@
-from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, ConversationType, ConversationRead
+from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead
 from app.dependencies import sessionDeps
 from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate, ConversationMemberRead
 from fastapi import HTTPException
@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from datetime import datetime
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
+from app.services.users import get_user_by_id
 
 from typing import TYPE_CHECKING
 
@@ -70,8 +71,9 @@ def create_group_conversation(session: sessionDeps, user_id: str, trip: Trip) ->
 
 
 
-def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser) -> t_conversation :
+def get_conversation(conversation_id: str, session: Session, user: User) -> t_conversation :
     conv = session.get(Conversation, conversation_id)
+
 
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not found")
@@ -108,17 +110,25 @@ def get_conversation(conversation_id: str, session: sessionDeps, user: CurrentUs
         other = session.get(User, get_other_pair_conv_member(conversation_id, user, session).user_id)
         image_url = other.profile.image_url
         conv.name = other.profile.full_name
-    
 
-
-    return t_conversation  (id=conv.id,
+    return_conversation: t_conversation  = t_conversation  (id=conv.id,
                             name=conv.name,
                             type=conv.type,
                             image=image_url,
                             updated_at=conv.updated_at,
                             lastMessage=last_message,
                             unreadCount=unreadCount,
-                            members=[member.user_id for member in conv.members])
+                            members =[])
+
+    for member in conv.members:
+        other_user : User = get_user_by_id(session, member.user_id)
+        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url)
+        # print(member)
+        
+        return_conversation.members.append(member_info)
+    
+    # print("<<<<<<<<<<<<<<<<<<<<<--------------------------",return_conversation,"---------------------->>>>>>>>>>>>>>>>>>>>>>>>")
+    return return_conversation
 
 
 def delete_conversation(conversation_id: str, session: Session):
@@ -143,23 +153,18 @@ def delete_conversation(conversation_id: str, session: Session):
 
 
 
-def fetch_conversations(user: CurrentUser, session: sessionDeps) -> list[t_conversation] :
-    convs: list[t_conversation] = []
+def fetch_conversations(user: User, session: Session) -> list[t_conversation] :
     try:
-        conversations : list[Conversation] = session.exec(select(Conversation).join(ConversationMember.conversation).where(ConversationMember.user_id == user.id)).all()
-
-        ids: list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id)).all()
-
-
-        for id in ids:
-            c = get_conversation(id, session, user)
-            convs.append(c)
+        convs: list[t_conversation] = []
+        conv_ids : list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id)).all()
+        for id in conv_ids:
+            ss = get_conversation(id, session, user)
+            print("--------------------------------{",ss,"}--------------------------------------")
+            convs.append(ss)
+        return convs
 
     except:
         raise HTTPException(status_code=500, detail="failed to fetch conversations IDs")
-
-    # print("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&",conversations,"&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
-    return convs
 
 
 def get_unread_conv_count(user: CurrentUser, session: sessionDeps) -> int :
@@ -280,20 +285,31 @@ def create_message(payload: MessageCreate, session: sessionDeps, user: CurrentUs
 
 
 
-def get_messages(conversation_id: str, session: sessionDeps, user:CurrentUser)-> list[MessageRead] :
+def get_messages(conversation_id: str, index: int, session: Session, user: User)-> list[MessageRead] :
 
     conv = session.get(Conversation, conversation_id)
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not Found")
 
-    messages: list[Message] = session.exec(select(Message).where(Message.conversation_id == conversation_id)).all()
+    if not is_conversation_member(conversation_id, session, user):
+        raise HTTPException(status_code=403, detail="You are not a member of this conversation")
+
+    messages: list[Message] = session.exec(
+                                    select(Message)
+                                    .where(Message.conversation_id == conversation_id)
+                                    .order_by(Message.created_at.desc())
+                                    .offset((index - 1) * 10)
+                                    .limit(10)).all()
+
 
     if not messages:
         return []
+
+    messages_reversed = messages[::-1]
     
     return [
         MessageRead.model_validate(msg)
-        for msg in messages
+        for msg in messages_reversed
     ]
 
 
@@ -301,11 +317,11 @@ def get_messages(conversation_id: str, session: sessionDeps, user:CurrentUser)->
 #-------- Utils ----------------------------------------------
 
 def is_conversation_member(conversation_id: str, session:sessionDeps, user:CurrentUser):
-    return session.exec(select(ConversationMember)
+    return len(session.exec(select(ConversationMember)
                         .where(
                             ConversationMember.conversation_id == conversation_id, 
                             ConversationMember.user_id == user.id
-                            )).all() != None
+                            )).all()) > 0
 
 
 def does_conversation_exist_between_pair(otherUserId: str, user: CurrentUser, session: sessionDeps) ->  str:
