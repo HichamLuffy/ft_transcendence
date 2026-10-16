@@ -57,6 +57,8 @@ class User(UserBase, table=True):
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
 
+    otps: list["OTP"] = Relationship(back_populates="user", sa_relationship_kwargs={"cascade": "all, delete-orphan"})
+
     settings: "UserSettings" = Relationship(
         back_populates="user",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"}
@@ -144,7 +146,16 @@ class PasswordReset(SQLModel, table=True):
 
     user: "User" = Relationship(back_populates="password_resets")
 
+class OTP(SQLModel, table=True):
+    __tablename__ = "user_otps" # type: ignore
 
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: str | None = Field(default=None, foreign_key="users.id", nullable=False, max_length=7)
+    otp: int = Field(index=True)
+    expires_at: datetime
+    used_at: datetime | None = Field(default=None)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    user: "User" = Relationship(back_populates="user_otps")
 
 class UserSettings(SQLModel, table=True):
     __tablename__ = "settings" # type: ignore
