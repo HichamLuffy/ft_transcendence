@@ -264,7 +264,7 @@ function TripPage() {
                     onClick={() => setInviteModalOpen(true)}
                     >
                     <UserPlus size={16} />
-                    <span>Invite Member</span>
+                    <span className="max-md:hidden">Invite Member</span>
                     </Button>
 
                     <Button
@@ -275,7 +275,7 @@ function TripPage() {
                     onClick={() => conversationId && navigate(`/messages/${conversationId}`)}
                     >
                     <MessageCircle size={16} />
-                    <span>Open Group Chat</span>
+                    <span className="max-md:hidden">Open Group Chat</span>
                     </Button>
 
                     <Button
