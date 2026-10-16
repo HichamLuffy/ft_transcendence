@@ -101,6 +101,14 @@ class TripPublicListRead(TripSummary):
     member_avatars: list[str | None] = []
     created_by: str
 
+class CityTravelerRead(SQLModel):
+    user_id: str
+    full_name: str
+    image_url: str | None
+    trip_id: str
+    trip_name: str
+    trip_end_date: date
+
 
 # ---------- input ----------
 class TripCreate(TripBase):
