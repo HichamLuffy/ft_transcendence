@@ -45,8 +45,8 @@ class Notification(SQLModel, table=True):
     body: str = Field(index=True)
     
     # 1. Add foreign keys pointing to your users table id
-    user_id: int = Field(index=True, foreign_key="users.id")
-    sender_id: int = Field(index=True, foreign_key="users.id")
+    # user_id: int = Field(index=True, foreign_key="users.id")
+    # sender_id: int = Field(index=True, foreign_key="users.id")
     
     is_read: bool = Field(index=True)
     is_seen: bool = Field(index=True)

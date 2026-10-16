@@ -155,7 +155,7 @@ class OTP(SQLModel, table=True):
     expires_at: datetime
     used_at: datetime | None = Field(default=None)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    user: "User" = Relationship(back_populates="user_otps")
+    user: "User" = Relationship(back_populates="otps")
 
 class UserSettings(SQLModel, table=True):
     __tablename__ = "settings" # type: ignore
