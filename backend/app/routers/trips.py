@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 from app.utils.api_response import APIResponse
@@ -42,7 +42,13 @@ def get_trips(session: sessionDeps):
         message="trip list"
     )
 
-
+@router.get("/{city_id}/travelers", response_model=APIResponse[list[CityTravelerRead]])
+def get_city_travelers(city_id: str, session: sessionDeps, user: CurrentUser):
+    try:
+        travelers = crud.get_current_travelers_in_city(session, city_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(data=travelers, message="travelers currently in this city")
 
 @router.post("/{trip_id}/activity/create", response_model=APIResponse[TripActivityRead])
 def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, playload: TripActivityCreate):
