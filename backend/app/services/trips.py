@@ -1,6 +1,6 @@
 from sqlmodel import Session, select
 from sqlmodel import update, col, func
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead, TripPublicListRead, TripCityRead
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead, TripPublicListRead, TripCityRead, CityTravelerRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
@@ -558,3 +558,44 @@ def set_activity_done(session: Session, user_id: str, trip_id: str, activity_id:
     session.commit()
     session.refresh(activity)
     return _activity_to_read(activity)
+
+
+# City related services
+
+def get_current_travelers_in_city(session: Session, city_id: str) -> list[CityTravelerRead]:
+    if session.get(City, city_id) is None:
+        raise ValueError("city not found")
+
+    today = date.today()
+
+    rows = session.exec(
+        select(Trip, TripMember, UserProfile)
+        .select_from(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .join(UserProfile, UserProfile.user_id == TripMember.user_id)
+        .where(
+            Trip.destination_city_id == city_id,
+            Trip.is_public == True,
+            Trip.start_date <= today,
+            Trip.end_date >= today,
+        )
+        .order_by(Trip.end_date)
+    ).all()
+
+    seen: set[str] = set()
+    travelers: list[CityTravelerRead] = []
+    for trip, member, profile in rows:
+        if member.user_id in seen:  # same person in two overlapping trips
+            continue
+        seen.add(member.user_id)
+        travelers.append(
+            CityTravelerRead(
+                user_id=member.user_id,
+                full_name=profile.full_name,
+                image_url=profile.image_url,
+                trip_id=trip.id,
+                trip_name=trip.name,
+                trip_end_date=trip.end_date,
+            )
+        )
+    return travelers
