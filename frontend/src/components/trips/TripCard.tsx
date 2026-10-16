@@ -23,6 +23,7 @@ export interface Trip {
 
 interface TripCardProps {
   trip: Trip
+  rounded?: boolean
 }
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
@@ -49,7 +50,7 @@ function getNights(start: string, end: string) {
   return n > 0 ? `${n} ${n === 1 ? "night" : "nights"}` : null
 }
 
-function TripCard({ trip }: TripCardProps) {
+function TripCard({ trip, rounded = true }: TripCardProps) {
   const { city } = trip
   const status = getStatus(trip.start_date, trip.end_date)
   const nights = getNights(trip.start_date, trip.end_date)
@@ -58,8 +59,9 @@ function TripCard({ trip }: TripCardProps) {
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className="flex h-full flex-col overflow-hidden rounded-xl border bg-white
-                 transition-colors hover:border-foreground/30"
+      className={`flex h-full flex-col overflow-hidden border border-gray-300 bg-white
+        transition-colors hover:border-foreground/30
+        ${rounded ? "rounded-xl" : "rounded-none"}`}
     >
       <img
         src={city.images?.[0] || FALLBACK_IMAGE}
