@@ -139,8 +139,8 @@ function TripPage() {
     const coverImage = trip.city.images?.[0] || "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
     // member-only derived data — only valid when isMember is true
     const members = trip.members 
-    const visibleAvatars = members.slice(0, 4)
-    const extraCount = members.length - visibleAvatars.length
+    // const visibleAvatars = members.slice(0, 4)
+    // const extraCount = members.length - visibleAvatars.length
     const memberCount = isMember ? members.length : (trip as TripPublicView).member_count
 
     const roleOrder: Record<TripMember["role"], number> = { creator: 0, organizer: 1, member: 2 }
@@ -196,7 +196,7 @@ function TripPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
 
 
-                {isMember && (
+                {/* {isMember && (
                 <div className="absolute bottom-11 right-5 flex">
                     {visibleAvatars.map((m, index) => (
                     <div
@@ -220,7 +220,7 @@ function TripPage() {
                     </div>
                     )}
                 </div>
-                )}
+                )} */}
 
                 <div className="absolute bottom-11 left-4 text-white">
                 <h1 className="text-xl md:text-2xl font-bold">
@@ -264,7 +264,7 @@ function TripPage() {
                     onClick={() => setInviteModalOpen(true)}
                     >
                     <UserPlus size={16} />
-                    <span>Invite Member</span>
+                    <span className="max-md:hidden">Invite Member</span>
                     </Button>
 
                     <Button
@@ -275,7 +275,7 @@ function TripPage() {
                     onClick={() => conversationId && navigate(`/messages/${conversationId}`)}
                     >
                     <MessageCircle size={16} />
-                    <span>Open Group Chat</span>
+                    <span className="max-md:hidden">Open Group Chat</span>
                     </Button>
 
                     <Button
