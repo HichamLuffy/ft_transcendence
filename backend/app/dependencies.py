@@ -25,7 +25,7 @@ def get_token(request: Request, header_token: Annotated[str | None, Depends(OAut
     if not token:
         raise HTTPException(
                 status_code=401,
-                detail="Unauthorized Request[token]"
+                detail="Request rejected: missing token"
             )
     return token
 
@@ -40,10 +40,16 @@ def get_current_user(session: sessionDeps, token: tokenDeps):
             algorithms=[JWT_GENERATION_ALG]
         )
         user_id = decoded_jwt.get("sub")
+        need_otp = decoded_jwt.get("otp")
     except (InvalidTokenError, ValidationError): #TODO remove () for more upgraded python3
         raise HTTPException(
             status_code=401,
-            detail="Unauthorized Request[jwt]"
+            detail="Request rejected: invalid token"
+        )
+    if need_otp:
+        raise HTTPException(
+            status_code=401,
+            detail="Request rejected: otp not fullfilled"
         )
     user = session.get(User, user_id)
 
@@ -52,6 +58,7 @@ def get_current_user(session: sessionDeps, token: tokenDeps):
                     status_code=401,
                     detail="Unauthorized Request [user]"
                 )
+    
     return user
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
