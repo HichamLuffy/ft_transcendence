@@ -1,13 +1,13 @@
-from sqlmodel import select, SQLModel, func, col
-from typing import Optional
+from sqlmodel import select, func, col, Session
+# from typing import Optional
 from app.models.places import Places, PlacePost
 from app.models.city import City
-from app.dependencies import sessionDeps
+# from app.dependencies import sessionDeps
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
 import math
 from sqlalchemy import and_ 
-
+# from app.models.trip import TripCityRead, Trip
 # class imageItem(SQLModel):
 #     url: Optional[str] = None
 #     small_url: Optional[str] = None
@@ -24,7 +24,7 @@ from sqlalchemy import and_
 #     images: list[imageItem]
 #     cover_photo_url: Optional[str] = None
 
-def create_place(session: sessionDeps, input_place: PlacePost):
+def create_place(session: Session, input_place: PlacePost):
     images_collection = [img.model_dump() for img in input_place.images]
     existence_test = session.exec(select(Places).where(Places.name == input_place.name)).first()
     if existence_test:
@@ -41,11 +41,11 @@ def create_place(session: sessionDeps, input_place: PlacePost):
     session.refresh(new_place)
     return new_place
 
-def fetch_place_by_id(session: sessionDeps, ident: str):
+def fetch_place_by_id(session: Session, ident: str):
     place = session.exec(select(Places).where(Places.id == ident)).first()
     return place
 
-def get_places(session: sessionDeps, offset: int = 0, limit: int = 10):
+def get_places(session: Session, offset: int = 0, limit: int = 10):
     # total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
     cities = list(session.exec(select(Places).offset(offset).limit(limit)))
     # cities.append(int(total))
@@ -68,7 +68,7 @@ def add_point(session, place_id, category, amount):
     session.add(Place)
     session.commit()
 
-def get_data_query(session: sessionDeps, name: str | None = None, offset: int | None = None, limit: int | None = None):
+def get_data_query(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None):
     result = select(Places)
     if name:
         result = result.where(col(Places.name).ilike(f"%{name}%"))
@@ -85,7 +85,7 @@ def get_data_query(session: sessionDeps, name: str | None = None, offset: int | 
 
 # /nearby/?lat=&long
 
-import math
+
 
 def km_between(lat1, lon1, lat2, lon2):
     dy = (lat2 - lat1) * 111                                   # 1° of latitude ≈ 111 km
@@ -114,8 +114,31 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None):
     return rows, distances
 
 
-def get_page_place(session: sessionDeps, index: str):
+def get_page_place(session: Session, index: str):
     total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
     query = select(Places).offset((index - 1) * 10).limit(10)
     places = session.exec(query)
     return list(places), int(total)
+
+# def get_trips_place(session: Session, id: str):
+#     # place = session.exec(select(Places).where(Places.id == id))
+#     query = select(Trip).where(Trip.destination_city_id == select(Places).where(Places.id == id).subquery().city_id)
+#     data = session.exec(query)
+#     return list(data)
+
+
+def place_del(session: Session, id: str):
+    query = select(Places).where(Places.id == id)
+    place = session.exec(query).first()
+    session.delete(place)
+    return place
+
+# def place_update(session: Session, id: str):
+#     query = select()
+
+def get_city_places(session: Session, city_id: str, offset: int = 1):
+    query = select(Places).where(Places.city_id == city_id).offset((offset - 1) * 10).limit(10)
+    total = int(session.exec(select(func.count()).select_from(select(Places).where(Places.city_id == city_id).subquery())).one())
+    results = session.exec(query).all()
+    return results, total
+    
