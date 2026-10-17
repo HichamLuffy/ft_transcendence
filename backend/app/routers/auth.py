@@ -92,7 +92,7 @@ def forgot_password(bg_task: BackgroundTasks, session: sessionDeps,
                    ):
     user = crud.get_user_by_email(session, email.email)
 
-    if user:
+    if user and not user.google_id:
         token = crud.create_reset_token(session, user.id)
 
         reset_url = f"{FRONTEND_URL}/auth/new-password?token={token}"
