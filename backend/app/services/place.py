@@ -6,7 +6,9 @@ from app.models.city import City
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
 import math
-from sqlalchemy import and_ 
+from sqlalchemy import and_, cast
+from sqlalchemy.dialects.postgresql import JSONB
+
 # from app.models.trip import TripCityRead, Trip
 # class imageItem(SQLModel):
 #     url: Optional[str] = None
@@ -136,9 +138,28 @@ def place_del(session: Session, id: str):
 # def place_update(session: Session, id: str):
 #     query = select()
 
-def get_city_places(session: Session, name: str, city_id: str, offset: int = 1):
-    query = select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"))).offset((offset - 1) * 10).limit(10)
-    total = int(session.exec(select(func.count()).select_from(select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"))).subquery())).one())
-    results = session.exec(query).all()
+# def get_city_places(session: Session, name: str, city_id: str, offset: int = 1, tags: list[str] = []):
+#     tags_b = cast(Places.tags, JSONB)
+#     query = select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"), tags_b.contains(tags))).offset((offset - 1) * 10).limit(10)
+#     total = int(session.exec(select(func.count()).select_from(select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"), tags_b.contains(tags))).subquery())).one())
+#     results = session.exec(query).all()
+#     return results, total
+
+def get_city_places(
+    session: Session,
+    city_id: str,
+    name: str | None = None,
+    offset: int = 1,
+    tags: list[str] | None = None,
+):
+    base = select(Places).where(Places.city_id == city_id)
+    if name:
+        base = base.where(Places.name.icontains(name, autoescape=True))
+    if tags:
+        base = base.where(cast(Places.tags, JSONB).contains(tags))
+
+    total = int(session.exec(select(func.count()).select_from(base.subquery())).one())
+    results = session.exec(
+        base.order_by(Places.name, Places.id).offset((offset - 1) * 10).limit(10)
+    ).all()
     return results, total
-    
