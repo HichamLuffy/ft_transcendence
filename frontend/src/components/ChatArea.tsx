@@ -24,8 +24,9 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     const navigate = useNavigate()
     const [index, setIndex] = useState(1);
     const [loading, setLoading] = useState(false)
+    
 
-    const {id} = useParams
+    const [convFound, setConvFound] = useState<boolean>(false);
 
 
 
@@ -47,16 +48,17 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         }
     }
 
-     async function fetchMessages() {
+    async function fetchMessages() {
             try
             {
+                
                 const convData = await customFetch(`chat/conversation?id=${conversation_id}`)
-                const status_patch = await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
                 setConv(convData.data)
                 await load_messages(1)
+                const status_patch = await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
+                setConvFound(true)
             }
             catch{
-
             }
         }
 
@@ -115,63 +117,71 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
 
     return (
         <section className="flex h-screen flex-col min-h-0 w-full  bg-red-50">
-            
-            <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
-                <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
-                    back
-                </button>
-                <img
-                    referrerPolicy="no-referrer"
-                    src={conv && conv?.image || "/default.png"}
-                    alt=""
-                    className="size-10 rounded-full object-cover"
-                />
-                <div className="min-w-0">
-                    <h1 className="truncate font-semibold text-foreground">
-                        {conv ? conv.name : "none"}
-                    </h1>
-                    <p className="text-xs text-muted-foreground">Conversation</p>
-                </div>
-            </header>
+            {convFound ? (
+                <> 
+                    <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
+                    <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
+                        back
+                    </button>
+                    <img
+                        referrerPolicy="no-referrer"
+                        src={conv && conv?.image || "/default.png"}
+                        alt=""
+                        className="size-10 rounded-full object-cover"
+                    />
+                    <div className="min-w-0">
+                        <h1 className="truncate font-semibold text-foreground">
+                            {conv ? conv.name : "none"}
+                        </h1>
+                        <p className="text-xs text-muted-foreground">Conversation</p>
+                    </div>
+                    </header>
 
-            <div className="flex flex-1 flex-col gap-3 px-4 py-6 overflow-y-scroll"
-                onScroll={handleScroll}>
-                {messages.length === 0 ? (
-                    <p className="m-auto text-sm text-muted-foreground">
-                        Start the conversation
-                    </p>
-                ) : (
-                    messages.map((message) => {
-                        const member =  conv?.members.find((m) => m.id === message.sender_id);
-                        message.sender_id = member.id
-                        message.full_name = member.full_name;
-                        message.img = member.img;
-                        
-                        return <Message key={message.id} message={message} />
-                })
-                )}
-            </div>
+                    <div className="flex flex-1 flex-col gap-3 px-4 py-6 overflow-y-scroll"
+                        onScroll={handleScroll}>
+                        {messages.length === 0 ? (
+                            <p className="m-auto text-sm text-muted-foreground">
+                                Start the conversation
+                            </p>
+                        ) : (
+                            messages.map((message) => {
+                                const member =  conv?.members.find((m) => m.id === message.sender_id);
+                                message.sender_id = member.id
+                                message.full_name = member.full_name;
+                                message.img = member.img;
+                                
+                                return <Message key={message.id} message={message} />
+                        })
+                        )}
+                    </div>
 
-            <form
-                onSubmit={handleSubmit}
-                className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
-            >
-                <input
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    placeholder="Write a message..."
-                    aria-label="Message"
-                    className="flex-1 rounded-full border border-border px-4 py-2 text-sm outline-none "
-                />
-                <button
-                    type="submit"
-                    aria-label="Send message"
-                    className="grid size-10  place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-                    disabled={!draft.trim()}
-                >
-                    <Send size={16} />
-                </button>
-            </form>
+                    <form
+                        onSubmit={handleSubmit}
+                        className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
+                    >
+                        <input
+                            value={draft}
+                            onChange={(event) => setDraft(event.target.value)}
+                            placeholder="Write a message..."
+                            aria-label="Message"
+                            className="flex-1 rounded-full border border-border px-4 py-2 text-sm outline-none "
+                        />
+                        <button
+                            type="submit"
+                            aria-label="Send message"
+                            className="grid size-10  place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                            disabled={!draft.trim()}
+                        >
+                            <Send size={16} />
+                        </button>
+                    </form> 
+                </>) 
+                :
+                <>
+                    <h1 className="m-auto" >Conversation Not Found</h1>
+
+                </> 
+            }
         </section>
     )
 }
