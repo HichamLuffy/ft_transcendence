@@ -26,10 +26,10 @@ def verify_password(password: str, hash: str) -> bool:
     return password_hasher.verify(password=password, hash=hash)
 
 
-def generate_jwt_token(user_id: str, expires_in: timedelta = timedelta(minutes=15)) -> str:
-    expire_at = datetime.now(UTC) + expires_in
+def generate_jwt_token(user_id: str, expires_in: timedelta = timedelta(minutes=15), need_otp: bool = False) -> str:
+    expire_at = datetime.now(UTC) + (expires_in)
 
-    to_encode = {"exp": expire_at, "sub": user_id}
+    to_encode = {"exp": expire_at, "sub": user_id, "otp": need_otp}
 
     
     return jwt.encode(to_encode, JWT_SECRET_KEY, algorithm=JWT_GENERATION_ALG)
