@@ -1,13 +1,11 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { MapPin } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Button from "@/components/common/Button"
-import type { TripActivity } from "./types"
 import Modal from "@/components/common/Modal"
-const CATEGORIES = [
-    "food", "sightseeing", "transport", "lodging",
-    "entertainment", "outdoor", "shopping", "nightlife", "other",
-]
+import { CategoryPicker } from "./CategoryPicker"
+import type { TripActivity } from "./types"
 
 interface AddActivityModalProps {
     open: boolean
@@ -18,28 +16,63 @@ interface AddActivityModalProps {
     onCreated: (activity: TripActivity) => void
 }
 
+const inputClass =
+    "w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none transition-colors " +
+    "focus:border-[var(--accent-deep)] focus:ring-[var(--accent-light)]/50"
+
+function Field({ label, optional, error, children }: {
+    label: string
+    optional?: boolean
+    error?: string
+    children: React.ReactNode
+}) {
+    return (
+        <div className="space-y-1.5">
+            <label className="flex items-baseline gap-1.5 text-sm font-medium">
+                {label}
+                {optional && <span className="text-xs font-normal text-muted-foreground">optional</span>}
+            </label>
+            {children}
+            {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+        </div>
+    )
+}
+
 function AddActivityModal({ open, onClose, tripId, dayCount, defaultDay, onCreated }: AddActivityModalProps) {
     const { showToast } = useToast()
+    const titleRef = useRef<HTMLInputElement>(null)
+
     const [submitting, setSubmitting] = useState(false)
+    const [touched, setTouched] = useState(false)
     const [dayNumber, setDayNumber] = useState(defaultDay)
     const [time, setTime] = useState("09:00")
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
-    const [category, setCategory] = useState("other")
+    const [category, setCategory] = useState("sightseeing")
     const [placeName, setPlaceName] = useState("")
-    // place_id search/autocomplete is a separate feature (see earlier discussion) —
-    // for now this modal only sends free-text place_name.
+
+    // Fresh form every time it opens, starting on the day the user was viewing
+    useEffect(() => {
+        if (!open) return
+        setDayNumber(defaultDay)
+        setTime("09:00")
+        setTitle("")
+        setDescription("")
+        setCategory("sightseeing")
+        setPlaceName("")
+        setTouched(false)
+        requestAnimationFrame(() => titleRef.current?.focus())
+    }, [open, defaultDay])
 
     if (!open) return null
 
+    const titleError = touched && !title.trim() ? "Give your activity a name" : undefined
+
     const handleSubmit = async () => {
-        if (!title.trim()) {
-            showToast("Title is required", "error")
-            return
-        }
+        setTouched(true)
+        if (!title.trim() || submitting) return
 
         setSubmitting(true)
-
         try {
             const res = await customFetch(`/trips/${tripId}/activity/create`, {
                 method: "POST",
@@ -47,90 +80,91 @@ function AddActivityModal({ open, onClose, tripId, dayCount, defaultDay, onCreat
                 body: JSON.stringify({
                     day_number: dayNumber,
                     time: `${time}:00`,
-                    title,
-                    description: description || null,
+                    title: title.trim(),
+                    description: description.trim() || null,
                     category,
                     tags: [],
                     place_id: null,
-                    place_name: placeName || null,
+                    place_name: placeName.trim() || null,
                 }),
             })
-
             onCreated(res.data)
             onClose()
         } catch (err) {
-            showToast(
-                err instanceof Error
-                    ? err.message
-                    : "Could not create activity",
-                "error"
-            )
+            showToast(err instanceof Error ? err.message : "Could not create activity", "error")
         } finally {
             setSubmitting(false)
         }
     }
 
     return (
-        <Modal
-            open={open}
-            onClose={onClose}
-            title="Add Activity"
-            className="max-w-md"
-            >
-            <div className="space-y-3">
-                <div className="flex gap-2">
-                    <select
-                        value={dayNumber}
-                        onChange={(e) => setDayNumber(Number(e.target.value))}
-                        className="border rounded-md px-2 py-1.5 text-sm"
-                    >
-                        {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => (
-                            <option key={d} value={d}>Day {d}</option>
-                        ))}
-                    </select>
+        <Modal open={open} onClose={onClose} title="Add Activity" className="max-w-md">
+            <div className="space-y-5">
+                <Field label="What are you planning?" error={titleError}>
                     <input
-                        type="time"
-                        value={time}
-                        onChange={(e) => setTime(e.target.value)}
-                        className="border rounded-md px-2 py-1.5 text-sm flex-1"
+                        ref={titleRef}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        onBlur={() => setTouched(true)}
+                        onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                        placeholder="e.g. Dinner at Jemaa el-Fnaa"
+                        maxLength={100}
+                        aria-invalid={!!titleError}
+                        className={`${inputClass} ${titleError ? "border-red-500" : ""}`}
                     />
+                </Field>
+
+                <Field label="What kind of activity?">
+                    <CategoryPicker value={category} onChange={setCategory} />
+                </Field>
+
+                <div className="grid grid-cols-2 gap-3">
+                    <Field label="Day">
+                        <select
+                            value={dayNumber}
+                            onChange={(e) => setDayNumber(Number(e.target.value))}
+                            className={inputClass}
+                        >
+                            {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => (
+                                <option key={d} value={d}>Day {d}</option>
+                            ))}
+                        </select>
+                    </Field>
+                    <Field label="Time">
+                        <input
+                            type="time"
+                            value={time}
+                            onChange={(e) => setTime(e.target.value)}
+                            className={inputClass}
+                        />
+                    </Field>
                 </div>
 
-                <input
-                    placeholder="Title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="border rounded-md px-3 py-2 text-sm w-full"
-                />
+                <Field label="Place" optional>
+                    <div className="relative">
+                        <MapPin size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                            value={placeName}
+                            onChange={(e) => setPlaceName(e.target.value)}
+                            placeholder="Restaurant, museum, address..."
+                            className={`${inputClass} pl-9`}
+                        />
+                    </div>
+                </Field>
 
-                <textarea
-                    placeholder="Description (optional)"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="border rounded-md px-3 py-2 text-sm w-full resize-none"
-                    rows={2}
-                />
+                <Field label="Notes" optional>
+                    <textarea
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder="Anything the group should know?"
+                        rows={2}
+                        className={`${inputClass} resize-none`}
+                    />
+                </Field>
 
-                <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="border rounded-md px-2 py-1.5 text-sm w-full"
-                >
-                    {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                    ))}
-                </select>
-
-                <input
-                    placeholder="Place name"
-                    value={placeName}
-                    onChange={(e) => setPlaceName(e.target.value)}
-                    className="border rounded-md px-3 py-2 text-sm w-full"
-                />
-
-                <div className="flex justify-end gap-2 pt-2">
+                <div className="sticky bottom-0 -mx-1 flex justify-end gap-2 bg-background px-1 pt-2">
                     <Button variant="secondary" onClick={onClose}>Cancel</Button>
-                    <Button variant="primary" onClick={handleSubmit} disabled={submitting}>
+                    <Button variant="primary" onClick={handleSubmit} disabled={submitting || !title.trim()}>
                         {submitting ? "Adding..." : "Add Activity"}
                     </Button>
                 </div>
