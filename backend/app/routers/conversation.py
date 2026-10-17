@@ -10,13 +10,6 @@ from typing import Annotated
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
-# @router.post("/conversation_pair", response_model=APIResponse[ConversationRead])
-# def conversation_create(payload: ConversationPairCreate, session: sessionDeps, user: CurrentUser):
-#     conv : ConversationRead = crud.create_pair_conversation(payload, session, user)
-#     return APIResponse(data=conv, message="conversation created")
-
-
-
 @router.get("/conversation", response_model=APIResponse[t_conversation])
 def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
     conversation: t_conversation = crud.get_conversation(id, session, user)
@@ -58,17 +51,7 @@ def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUse
     return APIResponse(message="OK", data=conv)
 
 
-# @router.post("/conversation_group", response_model=APIResponse[ConversationRead])
-# def create_group_conversation(trip_id: str, session: sessionDeps, user: CurrentUser):
-#     conv = crud.create_group_conversation(trip_id, session, user.id)
-#     return APIResponse(message="ok", data=conv)
 
-# this to bottom is just for dev
-
-@router.get("/all", response_model=APIResponse) 
-def all(session: sessionDeps):
-    data = crud.all(session)
-    return APIResponse(message="ok", data=data)
 
 @router.delete('/conversation', response_model=APIResponse) #here
 def delete_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser):
