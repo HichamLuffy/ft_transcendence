@@ -115,27 +115,32 @@ function PlacePage() {
     return () => { cancelled = true; };
   }, [place])
 
+
+  const cityId = place ? (place.city ? place.city_id : place.id) : null
+
+
   useEffect(() => {
-    if (!place){
+    if (!cityId){
       setTrips([])
       return ;
     }
     let cancelled = false
-    customFetch(`/trips/${place.city_id}/travelers`)
+    customFetch(`/trips/${place?.city_id}/travelers`)
     .then((res) => {
       if (!cancelled)
-        setTrips(res)
+        setTrips(res.data)
+      console.log(res.data)
     })
     .catch(() => {
       if (!cancelled)
         setTrips([])
     })
     return () => { cancelled = true }
-  }, [nearby])
+  }, [cityId])
 
   // function handlesubmit() {
-    console.log("apah")
-    console.log(`apah: ${trips}` )
+    // console.log("apah")
+    // console.log(`apah: ${trips}` )
   // }
 
 

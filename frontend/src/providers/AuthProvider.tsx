@@ -1,6 +1,7 @@
 import { customFetch } from "@/lib/utils";
 import { createContext, useContext, useEffect, useState } from "react";
 
+
 export interface User {
     user_id: string,
     email: string,
@@ -10,6 +11,8 @@ export interface User {
     bio: string | null
     updated_at: string
     is_google_user: boolean
+    need_otp: boolean
+    otp_enabled: boolean
 
 }
 
@@ -19,6 +22,7 @@ interface AuthContextType {
     login: (email: string, password: string) => Promise<void>;
     google_login: (credential: string) => Promise<boolean>;
     register: (full_name: string, email: string, password: string) => Promise<void>;
+    reload: () => Promise<void>
     logout: () => Promise<void>
 }
 
@@ -28,7 +32,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
     const [loading, setLoading] = useState<boolean>(true)
-
 
 
     useEffect(() => {
@@ -43,7 +46,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const fetchCurrUser = async () => {
         try {
             const data = await customFetch("/users/me")
+            setUser(data.data)   
             setUser(data.data)
+            
+            
         }
         catch (err) {
             console.log(err);
@@ -55,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchCurrUser()
     }, [])
 
@@ -69,6 +76,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await customFetch("/auth/login", {
             method: 'POST', body: form, headers: { "Content-Type": "application/x-www-form-urlencoded" }
         })
+
+
+        await fetchCurrUser()
+    }
+
+    const reload = async () => {
         await fetchCurrUser()
     }
 
@@ -116,6 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             user,
             login,
             logout,
+            reload,
             loading,
             register,
             google_login
@@ -125,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     </AuthContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
     const ctx = useContext(AuthContext)
     if (!ctx) throw new Error("use auth must be called inside of the provider")

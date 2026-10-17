@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Q
 from sqlmodel import SQLModel
 from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut, SelfPofileRead, TravelStyle
 from pydantic import Field, ValidationError
-from app.dependencies import sessionDeps, CurrentUser 
+from app.dependencies import sessionDeps, CurrentUser , CurrentUserSelf
 import app.services.users as crud
 from app.services.friends import get_relation_between
 from app.utils.api_response import APIResponse
@@ -78,12 +78,14 @@ def register_user(session: sessionDeps,
 
 
 @router.get("/me", response_model=APIResponse[SelfPofileRead])
-def get_my_profile(session: sessionDeps, user: CurrentUser):
+def get_my_profile(session: sessionDeps, user: CurrentUserSelf):
 
-    self_profile = user.profile.model_dump()
+    self_profile = user.user.profile.model_dump()
     
-    self_profile["email"] = user.email
-    self_profile["is_google_user"] = user.google_id is not None
+    self_profile["email"] = user.user.email
+    self_profile["is_google_user"] = user.user.google_id is not None
+    self_profile["need_otp"] = user.need_otp
+    self_profile["otp_enabled"] = user.user.settings.active_otp if user.user.settings else False
 
 
     return APIResponse(
@@ -104,6 +106,27 @@ def change_password(session: sessionDeps, user: CurrentUser, payload: ChangePass
         return APIResponse(message="password has been changed successfully")
     except ValueError as e:
         raise HTTPException(detail=str(e), status_code=400)
+
+
+@router.patch("/me/otp", response_model=APIResponse[None])
+def update_otp_status(session: sessionDeps, user: CurrentUser, otp: Annotated[bool, Body(embed=True)]):
+    try:
+        if user.google_id:
+            raise ValueError("Google Based accounts can't have otp enabled")
+        settings = user.settings
+
+        settings.active_otp = otp
+        session.add(settings)
+        session.commit()
+        session.refresh(settings)
+        return APIResponse(
+            message="OTP configuration updated"
+        )
+    except ValueError as e:
+        raise HTTPException(detail=str(e), status_code=400)
+
+
+
 
 @router.delete("/me/avatar", response_model=APIResponse[UserProfile])
 def delete_my_image(session: sessionDeps, user: CurrentUser):

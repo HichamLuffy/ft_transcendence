@@ -57,7 +57,7 @@ class User(UserBase, table=True):
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
 
-    otps: list["OTP"] = Relationship(back_populates="user", sa_relationship_kwargs={"cascade": "all, delete-orphan"})
+    otp: "OTP" = Relationship(back_populates="user", sa_relationship_kwargs={"cascade": "all, delete-orphan"})
 
     settings: "UserSettings" = Relationship(
         back_populates="user",
@@ -113,6 +113,8 @@ class SelfPofileRead(UserProfileBase):
     updated_at: datetime
     email: str
     is_google_user: bool
+    need_otp: bool = False
+    otp_enabled: bool = False
     
 
 class ProfileUpdate(SQLModel):
@@ -155,7 +157,7 @@ class OTP(SQLModel, table=True):
     expires_at: datetime
     used_at: datetime | None = Field(default=None)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    user: "User" = Relationship(back_populates="otps")
+    user: "User" = Relationship(back_populates="otp")
 
 class UserSettings(SQLModel, table=True):
     __tablename__ = "settings" # type: ignore
@@ -189,6 +191,7 @@ class UserCreate(UserBase):
 class Token(SQLModel):
     access_token: str
     token_type: str = "Bearer"
+    need_otp: bool = False
 
 
 class ResetPassword(SQLModel):
