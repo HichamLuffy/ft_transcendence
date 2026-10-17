@@ -50,6 +50,15 @@ def get_city_travelers(city_id: str, session: sessionDeps, user: CurrentUser):
         raise HTTPException(status_code=404, detail=str(e))
     return APIResponse(data=travelers, message="travelers currently in this city")
 
+@router.get("/{city_id}/visited_count", response_model=APIResponse[int])
+def get_all_city_visited(city_id: str, session: sessionDeps, user: CurrentUser):
+    try:
+        visited_Count = crud.get_all_city_visited(session, city_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(data=visited_Count, message="Visited count")
+
+
 @router.post("/{trip_id}/activity/create", response_model=APIResponse[TripActivityRead])
 def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, playload: TripActivityCreate):
     try:
