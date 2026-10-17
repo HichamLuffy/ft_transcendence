@@ -31,7 +31,28 @@ htmlNotificatio = """
     </body>
 </html>
 """
+"""
 
+# database/conversation_repository.py
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from models import ConversationMember
+
+
+async def get_conversation_participants(
+    db: AsyncSession,
+    conversation_id: str,
+) -> list[str]:
+    result = await db.execute(
+        select(ConversationMember.user_id).where(
+            ConversationMember.conversation_id == conversation_id
+        )
+    )
+
+    return list(result.scalars().all())
+"""
 
 class Notification:
     def __init__(self):
@@ -75,15 +96,15 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
-# @router.websocket("/ws/notification/{notification_id}")
-# async def websocket_endpoint(websocket_: WebSocket, client_id: int):
-#     notificatio:Notificatio = Notificatio()
-#     await manager.connect(websocket_)
-#     try:
-#         while True:
-#             data = await websocket_.receive_text()
-#             await manager.send_push_notification(f"Sending push alert to user{client_id} New Item (o_O)")
-#             await manager.send_personal_message(f"notification : {notificatio.new_friend()}", websocket_)
-#     except WebSocketDisconnect:
-#         manager.disconnect(websocket_)
-#         await manager.broadcast(f"Client #{client_id} left the chat")
+@router.websocket("/ws/notification/{notification_id}")
+async def websocket_endpoint(websocket_: WebSocket, client_id: int):
+    notificatio:Notificatio = Notificatio()
+    await manager.connect(websocket_)
+    try:
+        while True:
+            data = await websocket_.receive_text()
+            await manager.send_push_notification(f"Sending push alert to user{client_id} New Item (o_O)")
+            await manager.send_personal_message(f"notification : {notificatio.new_friend()}", websocket_)
+    except WebSocketDisconnect:
+        manager.disconnect(websocket_)
+        await manager.broadcast(f"Client #{client_id} left the chat")
