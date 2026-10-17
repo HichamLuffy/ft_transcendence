@@ -278,6 +278,7 @@ function ProfilePage() {
             <div className="flex gap-1 mt-2">
               {data.profile.travel_style?.map((style) => (
                 <span
+                key={style}
                   className={cn(
                     "text-xs py-1 px-4 rounded-full block font-medium",
                   )}
