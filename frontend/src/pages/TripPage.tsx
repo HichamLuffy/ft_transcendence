@@ -307,6 +307,7 @@ function TripPage() {
             <div className="rounded-md space-y-4 px-4">
                 <TripActivities
                 tripId={trip.id}
+                cityId={trip.destination_city_id}
                 startDate={trip.start_date}
                 endDate={trip.end_date}
                 canAddActivity={canAddActivity}

@@ -2,7 +2,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useEffect, useState } from "react";
 
 
-const MOBILE_BREAKPOINT = "(max-width: 767px)"
+const MOBILE_BREAKPOINT = "(max-width: 1024px)"
 
 export function useMobile() {
 
