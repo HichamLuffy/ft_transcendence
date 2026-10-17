@@ -87,3 +87,14 @@ def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int,
         data=paginated_cities(places=list(cities), total=int(total)),
         message="data got"
     )
+
+@router.delete("/id/{city_id}/delete", response_model=APIResponse[City])
+def del_city(city_id: str, user: CurrentUser, session: sessionDeps):
+    try:
+        results = crud.city_del(session=session, id=city_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=results,
+        message="place deleted"
+    )

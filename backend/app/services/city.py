@@ -1,5 +1,5 @@
 from app.dependencies import sessionDeps
-from sqlmodel import select, SQLModel, func, col
+from sqlmodel import select, SQLModel, func, col, Session
 from app.models.city import City, PostCity
 from app.dependencies import sessionDeps
 from typing import Optional
@@ -98,3 +98,9 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None):
     distances = [round(km_between(lat, long, c.latitude, c.longitude), 1) for c in rows]
 
     return rows, distances
+
+def city_del(session: Session, id: str):
+    query = select(City).where(City.id == id)
+    city = session.exec(query).first()
+    session.delete(city)
+    return city
