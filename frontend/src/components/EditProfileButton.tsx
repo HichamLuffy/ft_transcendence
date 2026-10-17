@@ -5,8 +5,10 @@ import { Settings, Upload, Trash2, Lock } from "lucide-react"
 import { useState, useEffect } from "react"
 import Button from "./common/Button"
 import Modal from "./common/Modal"
-import type { UserProfile } from "@/pages/ProfilePage"
+
 import PasswordPage from '../pages/PasswordPage';
+import { Switch } from "./common/Switch"
+import type { UserProfile } from "@/lib/dtos"
 
 const countries: string[] = [
     "Afghanistan", "Albania", "Algeria", "Argentina", "Australia", "Austria",
@@ -16,9 +18,14 @@ const countries: string[] = [
 ]
 
 
+
+
+
+
+
 export function EditProfileButton({ profile, onChange }: { profile: UserProfile, onChange: (p: UserProfile) => void }) {
     const [open, setOpen] = useState(false)
-    const { user } = useAuth()
+    const { user, reload } = useAuth()
     const { showToast } = useToast()
     const [imagePreview, setImagePreview] = useState<string | null>(null)
     const [passwordFieldType, setPasswordFieldType] = useState<"password" | "text">("password")
@@ -48,7 +55,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                 method: 'DELETE'
             })
             showToast(res.message || "Image deleted", "success")
-            onChange(res.data as User)
+            onChange(res.data)
         }
         catch (err) {
             showToast(err instanceof Error ? err.message : "Error deleting image")
@@ -91,6 +98,21 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
         }
     }
 
+    async function toggleOtpStatus() {
+        try {
+            const res = await customFetch("/users/me/otp",
+                { method: 'PATCH', body: JSON.stringify({ otp: !user?.otp_enabled }), headers: { 'Content-Type': "application/json" } })
+
+            if (!res.success) {
+                throw new Error(res.message)
+            }
+            reload()
+        }
+        catch (err) {
+            showToast(err instanceof Error ? err.message : "Could not update otp status")
+        }
+    }
+
 
     async function handleChangePassword() {
         try {
@@ -114,7 +136,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                 }
             })
             showToast(res.message, "success")
-            setPasswords({p: "", np: "", cnp: ""})
+            setPasswords({ p: "", np: "", cnp: "" })
             setOpen(false)
         } catch (error) {
             showToast(error instanceof Error ? error.message : "failed to change password", "error")
@@ -131,7 +153,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                 <span>Edit profile</span>
             </Button>
             <Modal open={open} onClose={() => setOpen(false)} title='Edit profile'>
-                
+
                 <div className='space-y-4'>
                     <div className="border-b-4 pb-2">
                         <h2 className='font-bold text-secondary-foreground text-lg uppercase'>Basic informations</h2>
@@ -220,7 +242,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
 
                     {/* <div className='w-fll h-1 bg-muted/80 my-2'></div> */}
 
-                    <div >
+                    <div className="border-b-4 pb-2" >
                         <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'> Change password</h2>
 
                         <div hidden={!user?.is_google_user} className="text-amber-900 bg-amber-900/5 p-2 rounded-xs text-sm font-light">
@@ -288,6 +310,22 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                                 </div>
                             </div>
 
+                        </div>
+                    </div>
+
+                    <div className="">
+                        <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'> 2 Factors Authentication</h2>
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-1">
+                                
+                                <p className="text-sm text-slate-500">
+                                    Secure your account with an additional layer of security.
+                                </p>
+                            </div>
+                            <Switch
+                                checked={user?.otp_enabled || false}
+                                onChange={toggleOtpStatus}
+                            />
                         </div>
                     </div>
 
