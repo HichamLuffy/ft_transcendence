@@ -118,16 +118,13 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
                             updated_at=conv.updated_at,
                             lastMessage=last_message,
                             unreadCount=unreadCount,
-                            members =[])
+                            members = [])
 
     for member in conv.members:
         other_user : User = get_user_by_id(session, member.user_id)
-        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url)
-        # print(member)
-        
+        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url)        
         return_conversation.members.append(member_info)
     
-    # print("<<<<<<<<<<<<<<<<<<<<<--------------------------",return_conversation,"---------------------->>>>>>>>>>>>>>>>>>>>>>>>")
     return return_conversation
 
 
@@ -154,17 +151,19 @@ def delete_conversation(conversation_id: str, session: Session):
 
 
 def fetch_conversations(user: User, session: Session) -> list[t_conversation] :
-    try:
-        convs: list[t_conversation] = []
-        conv_ids : list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id)).all()
-        for id in conv_ids:
-            ss = get_conversation(id, session, user)
-            print("--------------------------------{",ss,"}--------------------------------------")
-            convs.append(ss)
-        return convs
+    convs: list[t_conversation] = []
+    conv_ids : list[str] = []
 
+    try:
+        conv_ids : list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id)).all()
     except:
         raise HTTPException(status_code=500, detail="failed to fetch conversations IDs")
+
+    for id in conv_ids:
+        ss = get_conversation(id, session, user)
+        convs.append(ss)
+    return convs
+
 
 
 def get_unread_conv_count(user: CurrentUser, session: sessionDeps) -> int :
@@ -238,7 +237,7 @@ def get_conversation_members(conversation_id: str, session: sessionDeps, user:Cu
             for member in conv.members]
 
 
-def patch_last_read_at(conversation_id: str, user: CurrentUser, session: sessionDeps):
+def patch_last_read_at(conversation_id: str, user: User, session: Session):
     conv: Conversation = session.get(Conversation, conversation_id)
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not Found")
@@ -365,20 +364,3 @@ def get_my_conversation_membership(conversation_id: str, user: CurrentUser, sess
 
 # ----------------- all ------------------ there is no net !!!!!!!!!!!!!!!! 
 
-
-class data(BaseModel):
-    conversation: ConversationRead
-    members : list[ConversationMemberRead]
-    messages: list[str]
-
-
-def all(session:sessionDeps):
-    conversations = session.exec(select(Conversation)).all()
-
-    cc : list[data] = []
-
-    for c in conversations:
-        messages = session.exec(select(Message.content).where(Message.conversation_id == c.id)).all()
-        cc.append(data(conversation=c, members=c.members, messages=messages))
-
-    return cc
