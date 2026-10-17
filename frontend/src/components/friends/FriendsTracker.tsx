@@ -6,15 +6,11 @@ import { sendFriendRequest, deleteFriendship } from "@/lib/friend-crud";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "../Loading";
-import { Info, UserMinus } from "lucide-react";
+import { Info } from "lucide-react";
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
+import type { FriendshipItem } from "@/lib/dtos";
 
-interface FriendshipItem {
-  friend_id: string;
-  id: number;
-  image_url: string | null;
-  full_name: string;
-}
+
 
 function EmptyState({ message = "No results found" }: { message?: string }) {
   return (
@@ -107,7 +103,7 @@ function FriendsTracker() {
     return <Loading message="Loading friends" />;
   }
   return (
-    <div className="mt-4 flex-1 space-y-3 p-1">
+    <div className="mt-4 flex-1 space-y-3 p-1 pl-6">
       <div className="mb-6">
         <h3 className="text-2xl font-semibold">Manage Friends</h3>
         <p className="text-muted-foreground text-sm">

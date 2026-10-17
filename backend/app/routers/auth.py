@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Body, Response
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Body, Response, Cookie
 from app.models import UserRead, Token, ResetPassword
 from app.dependencies import sessionDeps
 from typing import Annotated
@@ -33,9 +33,11 @@ def login(session: sessionDeps,
             detail="invalid email or password"
         )
 
-    access_token_expires = timedelta(minutes=JWT_EXPIRES_IN_MINUTES)
-
-    access_token=generate_jwt_token(user_id=user.id, expires_in=access_token_expires)
+    access_token_expires = timedelta(minutes=10 if user.settings.active_otp else JWT_EXPIRES_IN_MINUTES)
+       
+    access_token=generate_jwt_token(user_id=user.id, 
+                                        expires_in=access_token_expires,
+                                        need_otp=user.settings.active_otp)
 
     response.set_cookie(
         key="access_token",
@@ -51,19 +53,20 @@ def login(session: sessionDeps,
     
     
 
-    
+class GoogleAuthRes(SQLModel):
+    is_new_user: bool    
 
-@router.post("/google", response_model=APIResponse[None])
+@router.post("/google", response_model=APIResponse[GoogleAuthRes])
 def google_auth(session: sessionDeps, response: Response,  credential: Annotated[str, Body(embed=True)]):
     try:
-        user = crud.login_with_google(session, credential)
+        user, is_new_user = crud.login_with_google(session, credential)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     
+    
     access_token_expires = timedelta(minutes=JWT_EXPIRES_IN_MINUTES)
-   
-    access_token=generate_jwt_token(user_id=user.id, 
-                                    expires_in=access_token_expires)
+    
+    access_token=generate_jwt_token(user_id=user.id, expires_in=access_token_expires)
 
     response.set_cookie(
         key="access_token",
@@ -74,7 +77,7 @@ def google_auth(session: sessionDeps, response: Response,  credential: Annotated
         max_age=access_token_expires.seconds,
         path="/"
     )
-    return APIResponse(message="google login is successfull")
+    return APIResponse(message="google login is successfull", data=GoogleAuthRes(is_new_user=is_new_user))
     
 
 
@@ -120,7 +123,9 @@ def reset_password(session: sessionDeps, req: Annotated[ResetPassword, Body()]):
 
 
 
-
+@router.get("/token")
+def get_access_token(access_token: Annotated[str | None, Cookie()]):
+    return Token(access_token=access_token or "Not Authorized")
 
 
         

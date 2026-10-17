@@ -1,32 +1,50 @@
-import { BrowserRouter, Route, Routes } from "react-router"
-import Home from "./pages/Home"
-import { AuthProvider } from "./providers/AuthProvider"
-import ProtectedRoute from "./components/ProtectedRoute"
-import LoginPage from "./pages/LoginPage"
-import AuthLayout from "./components/AuthLayout"
-import RegisterPage from "./pages/RegisterPage"
-import Root from "./pages/Root"
-import { ToastProvider } from "./providers/ToastProvider"
-import AppLayout from "./components/AppLayout"
-import ProfilePage from "./pages/ProfilePage"
-import OnboardingPage from "./pages/OnboardingPage"
-import PasswordPage from "./pages/PasswordPage"
-import NotFound from "./pages/NotFound"
-import TripPage from "./pages/TripPage"
-import Friends from "./pages/Friends"
+import { BrowserRouter, Route, Routes } from "react-router";
+import Home from "./pages/Home";
+import { AuthProvider } from "./providers/AuthProvider";
+import ProtectedRoute from "./components/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
+import AuthLayout from "./components/AuthLayout";
+import RegisterPage from "./pages/RegisterPage";
+import Root from "./pages/Root";
+import { ToastProvider } from "./providers/ToastProvider";
+import AppLayout from "./components/AppLayout";
+import ProfilePage from "./pages/ProfilePage";
+import OnboardingPage from "./pages/OnboardingPage";
+import PasswordPage from "./pages/PasswordPage";
+import NotFound from "./pages/NotFound";
+import TripPage from "./pages/TripPage";
+import Friends from "./pages/Friends";
+import TripsPage from "./pages/TripsPage";
 
-import MessagesPage from "./pages/MessagesPage"
-
-
-
+import MessagesPage from "./pages/MessagesPage";
+import SearchPage from "./pages/search";
+import PlacePage from "./pages/Placepage";
+import LegalsLayout from "./components/LegalsLayout";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import TermsPage from "./pages/TermsPage";
+// import SearchPage from "./pages/SearchPage"
 
 function App() {
   return (
     <AuthProvider>
       <ToastProvider>
+        {/* <h1 class="text-4xl flex">
+            <span>screen size :</span>
+            <span class="sm:hidden">xs</span>
+            <span class="hidden sm:inline md:hidden">sm</span>
+            <span class="hidden md:inline lg:hidden">md</span>
+            <span class="hidden lg:inline xl:hidden">lg</span>
+            <span class="hidden xl:inline 2xl:hidden">xl</span>
+            <span class="hidden 2xl:inline">2xl</span>
+        </h1> */}
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Root />} />
+
+            <Route path="/legals" element={<LegalsLayout />}>
+              <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="terms-of-usage" element={<TermsPage />} />
+            </Route>
             <Route path="/auth" element={<AuthLayout />}>
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
@@ -38,21 +56,23 @@ function App() {
               <Route element={<AppLayout />}>
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
-                <Route path="/test" element={<Root />} />
                 <Route path="/trips/:id" element={<TripPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
+                <Route path="/search" element={<SearchPage />} />
+                <Route path="/places/id/:id" element={<PlacePage />} />
+                {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
+                <Route path="/messages/:id" element={<MessagesPage />} />
                 <Route path="/friends" element={<Friends />} />
+                <Route path="/trips" element={<TripsPage />} />
+                <Route path="/search" element={<SearchPage />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Route>
-
           </Routes>
         </BrowserRouter>
       </ToastProvider>
-
     </AuthProvider>
-
-  )
+  );
 }
 
-export default App
+export default App;
