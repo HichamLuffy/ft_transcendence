@@ -37,3 +37,31 @@ CREATE TABLE Notifications(
 )
 
 
+// Open a single global WebSocket connection
+const ws = new WebSocket("wss://://example.com");
+
+// --- SENDING DATA ---
+function sendChatMessage(msg) {
+  ws.send(JSON.stringify({ type: "CHAT", payload: { text: msg } }));
+}
+
+function updateLiveLocation(lat, lng) {
+  ws.send(JSON.stringify({ type: "LOCATION_UPDATE", payload: { lat, lng } }));
+}
+
+// --- RECEIVING & ROUTING DATA ---
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  
+  switch(data.type) {
+    case "NEW_CHAT_MESSAGE":
+      renderNewChat(data.payload);
+      break;
+    case "SYSTEM_NOTIFICATION":
+      showNotificationToast(data.payload);
+      break;
+    case "DASHBOARD_METRIC":
+      updateCharts(data.payload);
+      break;
+  }
+};

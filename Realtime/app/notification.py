@@ -31,7 +31,28 @@ htmlNotificatio = """
     </body>
 </html>
 """
+"""
 
+# database/conversation_repository.py
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from models import ConversationMember
+
+
+async def get_conversation_participants(
+    db: AsyncSession,
+    conversation_id: str,
+) -> list[str]:
+    result = await db.execute(
+        select(ConversationMember.user_id).where(
+            ConversationMember.conversation_id == conversation_id
+        )
+    )
+
+    return list(result.scalars().all())
+"""
 
 class Notification:
     def __init__(self):

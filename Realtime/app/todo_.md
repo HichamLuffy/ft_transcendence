@@ -5,4 +5,10 @@ found algo to split
 
 
 TODO:
-What is async/await, type hints in python
+What is async/await, type hints in python 
+
+{
+  "type": "chat.message",
+  "conversation_id": "room_xyz_789",
+  "content": "Hey there! This is a real-time message traveling down the pipe."
+}
