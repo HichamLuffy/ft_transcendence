@@ -599,3 +599,25 @@ def get_current_travelers_in_city(session: Session, city_id: str) -> list[CityTr
             )
         )
     return travelers
+
+def get_all_city_visited(session: Session, city_id: str) -> int:
+    if session.get(City, city_id) is None:
+        raise ValueError("City not found")
+
+    rows = session.exec(
+        select(Trip, TripMember)
+        .select_from(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            Trip.destination_city_id == city_id,
+        )
+    ).all()
+    visited_count = 0
+    seen: set[str] = set()
+    for trip, member in rows:
+        if member.user_id in seen:
+            continue
+        seen.add(member.user_id)
+        visited_count += 1
+
+    return visited_count
