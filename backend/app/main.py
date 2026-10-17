@@ -1,5 +1,4 @@
 from fastapi import FastAPI, BackgroundTasks, Request
-from realtime.app import notification
 from sqlmodel import SQLModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
