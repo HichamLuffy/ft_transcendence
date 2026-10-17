@@ -10,6 +10,7 @@ import { tripDayCount, dayDateLabel, type TripActivity } from "./types"
 
 interface TripActivitiesProps {
     tripId: string
+    cityId: string
     startDate: string
     endDate: string
     canAddActivity: boolean
@@ -20,7 +21,7 @@ interface TripActivitiesProps {
     }) => void
 }
 
-function TripActivities({ tripId, startDate, endDate, canAddActivity, onProgressChange, }: TripActivitiesProps) {
+function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onProgressChange, }: TripActivitiesProps) {
     const [activities, setActivities] = useState<TripActivity[]>([])
     const [loading, setLoading] = useState(true)
     const [activeDay, setActiveDay] = useState<number | null>(null)
@@ -141,6 +142,7 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity, onProgress
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
                 tripId={tripId}
+                cityId={cityId}
                 dayCount={dayCount}
                 defaultDay={activeDay ?? 1}
                 onCreated={handleCreated}
