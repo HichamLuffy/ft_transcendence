@@ -230,7 +230,7 @@ function TripPage() {
                 <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
                     <MapPin size={14} />
                     <Link
-                        to={`/city/${trip.city.id}`}
+                        to={`/places/id/${trip.city.id}`}
                         className=" hover:underline"
                         >
                         {trip.city.name}, {trip.city.country}
