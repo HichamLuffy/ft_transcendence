@@ -12,7 +12,7 @@ export type ChatMessage = {
 }
 
 
-function Message({ message }: { message: ChatMessage }) {
+function Message({ message, isHead }: { message: ChatMessage, isHead: boolean }) {
     const user_id = useAuth().user?.user_id
     const date  = message.created_at.match(/\d{4}-\d\d-\d\d/);
     const hours = message.created_at.match(/T([^.]*)/)?.[1].match(/\d\d:\d\d/);
@@ -22,7 +22,7 @@ function Message({ message }: { message: ChatMessage }) {
 
 
     return (
-    <div className={`flex w-full ${ message.sender_id === user_id ? "justify-start flex-row-reverse" : "justify-start" }`} >
+    <div className={`flex w-full gap-1 ${ message.sender_id === user_id ? "justify-start flex-row-reverse" : "justify-start" }`} >
 
         <img onClick={() => navigate(`/profile/${message.sender_id}`)} referrerPolicy="no-referrer" src={message.img || "/default.png"} className="rounded-full size-12 object-cover"></img>
         <div className="flex flex-col  max-w-[80%] items-start gap-x">
