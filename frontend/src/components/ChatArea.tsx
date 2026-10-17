@@ -1,5 +1,5 @@
 import {Filter, Send } from "lucide-react"
-import { useState, useEffect, useImperativeHandle} from "react"
+import { useState, useEffect, useRef} from "react"
 import type { FormEvent, UIEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
 import Message, {type ChatMessage} from "@/components/messge"
@@ -21,6 +21,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
+    const draftInputRef = useRef<HTMLTextAreaElement>(null)
     const navigate = useNavigate()
     const [index, setIndex] = useState(1);
     const [loading, setLoading] = useState(false)
@@ -74,6 +75,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         const text = draft.trim()
         if (!text) return
         let tmp_id = crypto.randomUUID();
+  
         const newMsg : ChatMessage = {id:tmp_id, content: text, sender_id: user_id, created_at:"now", status:"sending" }
         setMessages((currentMessages) => [...currentMessages, newMsg])
         setDraft("")
@@ -159,12 +161,20 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         onSubmit={handleSubmit}
                         className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
                     >
-                        <input
+                        <textarea
+                            ref={draftInputRef}
                             value={draft}
-                            onChange={(event) => setDraft(event.target.value)}
+                            onChange={(event) => {
+                                const input = event.target
+                                setDraft(input.value)
+                                input.style.height = "auto"
+                                input.style.height = `${Math.min(input.scrollHeight, 128)}px`
+                            }}
                             placeholder="Write a message..."
                             aria-label="Message"
-                            className="flex-1 rounded-full border border-border px-4 py-2 text-sm outline-none "
+                            maxLength={1024}
+                            rows={1}
+                            className="max-h-32 min-h-10 flex-1 resize-none overflow-y-auto rounded-2xl border border-border px-4 py-2 text-sm outline-none"
                         />
                         <button
                             type="submit"
