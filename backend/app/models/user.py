@@ -57,7 +57,7 @@ class User(UserBase, table=True):
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
 
-    otp: "OTP" = Relationship(back_populates="user", sa_relationship_kwargs={"cascade": "all, delete-orphan"})
+    otp: "OTP"  = Relationship(back_populates="user", sa_relationship_kwargs={"cascade": "all, delete-orphan"})
 
     settings: "UserSettings" = Relationship(
         back_populates="user",
@@ -153,7 +153,7 @@ class OTP(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     user_id: str | None = Field(default=None, foreign_key="users.id", nullable=False, max_length=7)
-    otp: int = Field(index=True)
+    otp: str = Field(index=True)
     expires_at: datetime
     used_at: datetime | None = Field(default=None)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
