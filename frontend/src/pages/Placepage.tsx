@@ -333,7 +333,7 @@ function PlacePage() {
             </div>
               <form >
                 <p className="text-sm font-semibold text-muted-foreground">comment</p>
-                <input className="border-2 rounded-2xl p-2 mb-2" type="text" />
+                <textarea className="border-2 rounded-2xl p-2 mb-2" type="text" />
               </form>
           </div>
       </aside>
