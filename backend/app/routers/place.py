@@ -1,4 +1,4 @@
-from sqlmodel import SQLModel, select, col
+from sqlmodel import SQLModel
 from fastapi import APIRouter, HTTPException, Query
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
@@ -77,6 +77,17 @@ def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | Non
         message="data got"
     )
 
+@router.get("/search/{city_id}", response_model=APIResponse[paginated_places])
+def get_places_city(user: CurrentUser, session: sessionDeps, city_id: str, offset: Annotated[int, Query()] = 1):
+    try:
+        results, total = crud.get_city_places(session=session, city_id=city_id, offset=offset)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_places(places=results, total=total),
+        message="places got"
+    )
+
 class nearby_data(SQLModel):
     places: list[PlacesRead]
     distances: list[float]
@@ -105,3 +116,36 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
         data=paginated_places(places=places, total=total),
         message="data got"
     )
+
+@router.get("/id/{place_id}/trips", response_model=APIResponse[list])
+def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, Query()]):
+    try:
+        results = crud.get_trips_place(session=session, id=id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=results,
+        message="trips got"
+    )
+
+@router.delete("/id/{place_id}/delete", response_model=APIResponse[Places])
+def del_place(place_id: str, user: CurrentUser, session: sessionDeps):
+    try:
+        results = crud.place_del(session=session, id=place_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=results,
+        message="place deleted"
+    )
+
+# @router.patch("/id/{place_id}/update", response_model=APIResponse[Places])
+# def update_place(place_id: str, user: CurrentUser, session: sessionDeps):
+#     try:
+#         results = crud.place_update(session=session, id=place_id)
+#     except ValueError as e:
+#         raise HTTPException(status_code=400, detail=str(e))
+#     return APIResponse(
+#         data=results,
+#         message="place updated"
+#     )

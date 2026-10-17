@@ -5,6 +5,8 @@ import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
 import { getCover, type Place, type PlaceImage } from "@/components/places/PlaceCard";
+import type { TripMember } from "@/components/trips/Tripsettingsmodal";
+// import Button from "@/components/common/Button";
 
 // Matches PlacesRead on the backend (id, name, lat/lng + PlacesBase fields)
 interface PlaceDetail extends Place {
@@ -15,6 +17,29 @@ interface PlaceDetail extends Place {
   review_count?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+}
+
+export interface TripCity {
+  id: string
+  name: string | null
+  country: string | null
+  category: string | null
+  images: string[]
+}
+
+export interface TripDetail {
+  id: string
+  name: string
+  start_date: string
+  end_date: string
+  theme_description: string | null
+  is_public: boolean
+  destination_city_id: string
+  created_at: string
+  city: TripCity
+  created_by: string
+  conversation_id: string | null
+  members: TripMember[]
 }
 
 
@@ -29,6 +54,8 @@ function PlacePage() {
   const [notFound, setNotFound] = useState(false);
   const [selected, setSelected] = useState(0);
   const [nearby, setNearby] = useState<{ places: PlaceDetail[]; distances: number[] }>({places: [], distances: []})
+  const [trips, setTrips] = useState<TripDetail[]>([])
+  const [rating, setRating] = useState(0)
 
   // Load this place
   useEffect(() => {
@@ -87,6 +114,29 @@ function PlacePage() {
     })
     return () => { cancelled = true; };
   }, [place])
+
+  useEffect(() => {
+    if (!place){
+      setTrips([])
+      return ;
+    }
+    let cancelled = false
+    customFetch(`/trips/${place.city_id}/travelers`)
+    .then((res) => {
+      if (!cancelled)
+        setTrips(res)
+    })
+    .catch(() => {
+      if (!cancelled)
+        setTrips([])
+    })
+    return () => { cancelled = true }
+  }, [nearby])
+
+  // function handlesubmit() {
+    console.log("apah")
+    console.log(`apah: ${trips}` )
+  // }
 
 
   // De-duplicate images (the cover is also stored as images[0])
@@ -166,10 +216,10 @@ function PlacePage() {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <Stat icon={<Users size={18} />} label="Category" value={place.top_category ?? "—"} />
-          <Stat icon={<Star size={18} />} label="Category" value={place.top_category ?? "—"} />
+          <Stat icon={<Users size={18} />} label="visited" value={"—"} />
           <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
           <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
+          <Stat icon={<Star size={18} />} label="best time" value={"—"} />
         </div>
 
         {/* Tags */}
@@ -185,6 +235,18 @@ function PlacePage() {
             </div>
           </div>
         )}
+        {(trips.length === 0) ? (
+        <div>
+          <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available trips to {place.name}</h2>
+          <p className="text-sm font-semibold text-muted-foreground">no available trips here for now</p>
+        </div>
+        ) : (
+        <div>
+          <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available trips to {place.name}</h2>
+          
+
+        </div>
+        )}
       </div>
 
       {/* ---------- Side column ---------- */}
@@ -196,7 +258,7 @@ function PlacePage() {
               {place.latitude!.toFixed(4)}, {place.longitude!.toFixed(4)}
             </p>
             <a
-              href={`https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=12/${place.latitude}/${place.longitude}`}
+              href={`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}
               target="_blank"
               rel="noreferrer"
               className="mt-2 inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
@@ -245,11 +307,30 @@ function PlacePage() {
                     </div>
                   </Link>
                 );
-
               })}
             </div>
           </div>
         )}
+          <div className="flex flex-col justify-center items-center gap-6 p-3 border-2 rounded-2xl">
+            <div className="inline">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <button
+                value={i + 1}
+                onClick={() => {
+                  setRating(i + 1)
+                }}
+                className="justify-center items-center gap-6 pl-3 pr-3 pt-3"
+                key={i + 1}
+                >
+                  <Star className={i + 1 <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
+                </button>
+              ))}
+            </div>
+              <form >
+                <p className="text-sm font-semibold text-muted-foreground">comment</p>
+                <input className="border-2 rounded-2xl p-2 mb-2" type="text" />
+              </form>
+          </div>
       </aside>
     </div>
   );
