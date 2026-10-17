@@ -1,15 +1,32 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
 from pydantic import EmailStr
-from sqlmodel import SQLModel, Field, Relationship
+from sqlmodel import SQLModel, Field, Relationship, Column, JSON
+from enum import Enum
+
+
 
 from app.utils.id_generator import generate_id
+
+
+
 
 
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
     from app.models.friendship import Friendship
 
+
+class TravelStyle(str, Enum):
+  PHOTOGRAPHY = "Photography"
+  ADVENTURE = "Adventure"
+  CITY_EXPLORATION = "City Exploration"
+  CHILL_AND_RELAX = "Chill & Relax"
+  HISTORY_AND_HERITAGE = "History & Heritage"
+  NATURE_AND_WILDLIFE = "Nature & Wildlife"
+  FOOD_AND_CULINARY = "Food & Culinary"
+  BEACH_GETAWAYS = "Beach Getaways"
+  WELLNESS_AND_RETREAT = "Wellness & Retreat"
 
 class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True)
@@ -39,6 +56,8 @@ class User(UserBase, table=True):
         back_populates="user",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
+
+    otps: list["OTP"] = Relationship(back_populates="user", sa_relationship_kwargs={"cascade": "all, delete-orphan"})
 
     settings: "UserSettings" = Relationship(
         back_populates="user",
@@ -73,6 +92,8 @@ class UserProfileBase(SQLModel):
     bio: str | None = Field(default=None, max_length=120)
     image_url: str | None = Field(default=None)
     country: str | None = Field(default=None)
+    travel_style: list[TravelStyle] | None = Field(default=None, sa_column=Column(JSON), max_length=3)
+
 
 
 class UserProfile(UserProfileBase, table=True):
@@ -98,6 +119,7 @@ class ProfileUpdate(SQLModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=32)
     bio: str | None = Field(default=None, max_length=120)
     country: str | None = Field(default=None, max_length=32)
+    travel_style: list[TravelStyle] | None = Field(default=None, max_length=3)
 
 
 """
@@ -124,7 +146,16 @@ class PasswordReset(SQLModel, table=True):
 
     user: "User" = Relationship(back_populates="password_resets")
 
+class OTP(SQLModel, table=True):
+    __tablename__ = "user_otps" # type: ignore
 
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: str | None = Field(default=None, foreign_key="users.id", nullable=False, max_length=7)
+    otp: int = Field(index=True)
+    expires_at: datetime
+    used_at: datetime | None = Field(default=None)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    user: "User" = Relationship(back_populates="otps")
 
 class UserSettings(SQLModel, table=True):
     __tablename__ = "settings" # type: ignore

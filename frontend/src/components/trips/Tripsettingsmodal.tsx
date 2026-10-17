@@ -5,6 +5,10 @@ import Button from "@/components/common/Button"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
+import { Lock, Globe } from "lucide-react"
+import ActivityCard from "./activities/activvityCard";
+import { tripDayCount, dayDateLabel, type TripActivity } from "./activities/types"
+import ActivitiesSettings from "./activities/activitysettings";
 
 export type TripRole = "creator" | "organizer" | "member"
 
@@ -23,6 +27,7 @@ export interface TripSettingsTrip {
     end_date: string
     theme_description: string | null
     members: TripMember[]
+    is_public: boolean
 }
  
 interface TripSettingsModalProps {
@@ -38,7 +43,7 @@ interface TripSettingsModalProps {
     onTripleave: () => void
 }
 
-type Section = "overview" | "members" | "danger"
+type Section = "overview" | "members" | "activities" | "danger"
 
 function canRemove(actingRole: TripRole, targetRole: TripRole): boolean {
     if (targetRole === "creator") return false
@@ -67,10 +72,14 @@ function TripSettingsModal ({
     const [endDate, setEndDate] = useState(trip.end_date)
     const [themeDescription, setThemeDescription] = useState(trip.theme_description || "")
     const [savingOverview, setSavingOverview] = useState(false)
+    const [isPublic, setIsPublic] = useState(trip.is_public)
 
     // member section state
     const [removingId, setRemovingId] = useState<string | null>(null)
     const [changingRoleId, setChangingRoleId] = useState<string | null>(null)
+
+    // activities section state
+
 
     // danger zone state
     const [deleteConfirmText, setDeleteConfirmText] = useState("")
@@ -105,6 +114,7 @@ function TripSettingsModal ({
                     start_date: startDate,
                     end_date: endDate,
                     theme_description: themeDescription.trim() || null,
+                    is_public: isPublic,
                 }),
             })
             onTripUpdated(res.data)
@@ -189,44 +199,55 @@ function TripSettingsModal ({
 
     return (
         <Modal open={open} onClose={handleClose} title={`${trip.name} settings`}>
-            <div className="flex min-h-[420px] -m-4">
+            <div className="flex flex-col md:flex-row min-h-[420px] -m-4 h-full">
                 {/* Sidebar */}
-                <div className="w-44 shrink-0 border-r bg-muted/30 py-3 px-2 space-y-0.5">
-                    <button
-                        onClick={() => setSection("overview")}
-                        className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                            section === "overview" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
-                        }`}
-                    >
-                        Overview
-                    </button>
-                    <button
-                        onClick={() => setSection("members")}
-                        className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                            section === "members" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
-                        }`}
-                    >
-                        Members
-                    </button>
-                    {(isCreator || canLeave) && (
-                        <>
-                            <div className="my-2 border-t" />
-                            <button
-                                onClick={() => setSection("danger")}
-                                className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                                    section === "danger"
-                                        ? "bg-red-500/10 text-red-600 font-medium"
-                                        : "text-red-600/80 hover:bg-red-500/10"
-                                }`}
-                            >
-                                Danger Zone
-                            </button>
-                        </>
-                    )}
+                <div className="order-2 bg-transparent md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r bg-muted/30 px-2 py-2 md:py-3">
+                    <div className="flex md:flex-col gap-1 overflow-x-auto">
+
+                        <button
+                            onClick={() => setSection("overview")}
+                            className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                section === "overview" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
+                            }`}
+                        >
+                            Overview
+                        </button>
+                        <button
+                            onClick={() => setSection("members")}
+                            className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                section === "members" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
+                            }`}
+                        >
+                            Members
+                        </button>
+                        <button
+                            onClick={() => setSection("activities")}
+                            className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                section === "activities" ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted"
+                            }`}
+                        >
+                            Activities
+                        </button>
+                        {(isCreator || canLeave) && (
+                            <>
+                                <div className="my-2 border-t" />
+                                <button
+                                    onClick={() => setSection("danger")}
+                                    className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                                        section === "danger"
+                                            ? "bg-red-500/10 text-red-600 font-medium"
+                                            : "text-red-600/80 hover:bg-red-500/10"
+                                    }`}
+                                >
+                                    Danger Zone
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
  
                 {/* Content */}
-                <div className="flex-1 p-5 overflow-y-auto">
+                <div className="order-1 md:order-2 flex-1 min-w-0 p-5 overflow-y-auto">
                     {section === "overview" && (
                         <div className="space-y-4 max-w-md">
                             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
@@ -276,7 +297,38 @@ function TripSettingsModal ({
                                     className="w-full resize-none rounded-lg border bg-background p-3 text-sm outline-none focus:border-primary disabled:opacity-60"
                                 />
                             </div>
- 
+
+                            <div className="flex items-center justify-between rounded-xl border px-4 py-3">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                                        {isPublic ? <Globe className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
+                                    </div>
+                                    <div>
+                                        <p className="font-medium ">{isPublic ? "Public" : "Private"}</p>
+                                        <p className="text-sm text-muted-foreground max-md:hidden">
+                                            {isPublic ? "Anyone can search for and view this trip" : "Only members can see this trip"}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={isPublic}
+                                    disabled={!canEdit}
+                                    onClick={() => setIsPublic(!isPublic)}
+                                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
+                                        isPublic ? "bg-black" : "bg-gray-300"
+                                    }`}
+                                >
+                                    <span
+                                        className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                                            isPublic ? "translate-x-5" : "translate-x-0"
+                                        }`}
+                                    />
+                                </button>
+                            </div>
+                            
                             {canEdit ? (
                                 <div className="flex justify-end pt-2">
                                     <Button variant="primary" shape="pill" disabled={savingOverview} onClick={handleSaveOverview}>
@@ -357,7 +409,14 @@ function TripSettingsModal ({
                             </div>
                         </div>
                     )}
- 
+                    {section === "activities" && (
+                        <ActivitiesSettings 
+                            tripId={trip.id}
+                            startDate={trip.start_date}
+                            endDate={trip.end_date}
+                            canEdit={canEdit}
+                            />
+                    )}
                     {section === "danger" && (
                         <div className="space-y-4 max-w-md">
                             <h3 className="text-sm font-semibold text-red-600 uppercase tracking-wide">

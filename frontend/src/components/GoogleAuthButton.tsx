@@ -1,7 +1,7 @@
 import { useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 declare global {
   interface Window {
@@ -20,15 +20,20 @@ export function GoogleAuthButton() {
   const {showToast} = useToast()
   const navigate = useNavigate()
   const {google_login} = useAuth()
+  const location = useLocation()
+  const from = (location.state as { from?: Location })?.from?.pathname || "/home"
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const handleCredentialResponse = async (response: GoogleCredentialResponse) => {
     if (!response.credential) return;
-
     try{
-      await google_login(response.credential)
+      const new_user = await google_login(response.credential)
 
-      // showToast(res.message, "success")
-      navigate("/home", {replace: true})
+      if (new_user){
+        localStorage.setItem("need_onboarding", "true")
+      }
+
+      navigate(from, {replace: true})
     }
     catch(err){
       showToast(err instanceof Error ? err.message : "Could not authenticate", "error")

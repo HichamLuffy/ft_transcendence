@@ -35,9 +35,10 @@ class Conversation(SQLModel, table=True):
     members: list["ConversationMember"] = Relationship(back_populates="conversation")
 
 
-class ConversationCreate(SQLModel):
-    name: str 
-    type: ConversationType
+class ConversationPairCreate(SQLModel):
+    receiver: str
+    init_msg: str
+
 
 class ConversationRead(SQLModel):
     id: str
@@ -46,5 +47,19 @@ class ConversationRead(SQLModel):
     updated_at: datetime
     type: ConversationType
 
+class t_messageMember(SQLModel):
+    id: str
+    full_name:str
+    img:str
+
+class t_conversation(SQLModel):
+    id:str
+    name:str | None
+    type: ConversationType
+    image:str | None
+    updated_at: datetime
+    lastMessage:str
+    unreadCount:int
+    members: list[t_messageMember]
 
     

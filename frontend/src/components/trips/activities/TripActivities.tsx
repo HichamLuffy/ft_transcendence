@@ -1,0 +1,153 @@
+import { useEffect, useState } from "react"
+import { Plus } from "lucide-react"
+import { customFetch } from "@/lib/utils"
+import { useToast } from "@/providers/ToastProvider"
+import Button from "@/components/common/Button"
+import DayTabs from "./DayTabs"
+import ActivityCard from "./activvityCard"
+import AddActivityModal from "./AddActivityModal"
+import { tripDayCount, dayDateLabel, type TripActivity } from "./types"
+
+interface TripActivitiesProps {
+    tripId: string
+    startDate: string
+    endDate: string
+    canAddActivity: boolean
+    onProgressChange?: (progress: {
+        total: number
+        done: number
+        percent: number
+    }) => void
+}
+
+function TripActivities({ tripId, startDate, endDate, canAddActivity, onProgressChange, }: TripActivitiesProps) {
+    const [activities, setActivities] = useState<TripActivity[]>([])
+    const [loading, setLoading] = useState(true)
+    const [activeDay, setActiveDay] = useState<number | null>(null)
+    const [modalOpen, setModalOpen] = useState(false)
+    const { showToast } = useToast()
+
+    const dayCount = tripDayCount(startDate, endDate)
+
+    useEffect(() => {
+        const fetchActivities = async () => {
+            try {
+                setLoading(true)
+                const res = await customFetch(`/trips/${tripId}/activities`)
+                const list: TripActivity[] = res.data || []
+                setActivities(list)
+                console.log(
+                    list.map((a) => ({
+                        id: a.id,
+                        title: a.title,
+                        is_done: a.is_done,
+                    }))
+                )
+
+                const days = [...new Set(list.map((a) => a.day_number))].sort((a, b) => a - b)
+                if (days.length > 0) setActiveDay(days[0])
+            } catch (err) {
+                showToast(err instanceof Error ? err.message : "Could not load activities", "error")
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchActivities()
+    }, [tripId])
+
+    useEffect(() => {
+        const total = activities.length
+        const done = activities.filter((a) => a.is_done).length
+        const percent = total === 0 ? 0 : Math.floor((done * 100) / total)
+
+        onProgressChange?.({ total, done, percent })
+    }, [activities, onProgressChange])
+
+    const daysWithActivities = [...new Set(activities.map((a) => a.day_number))].sort((a, b) => a - b)
+
+    const activitiesForActiveDay = activities
+        .filter((a) => a.day_number === activeDay)
+        .sort((a, b) => a.time.localeCompare(b.time))
+
+    const handleCreated = (activity: TripActivity) => {
+        setActivities((current) => [...current, activity])
+        setActiveDay(activity.day_number)
+    }
+
+    const handleToggleDone = async (activity: TripActivity) => {
+        const next = !activity.is_done
+        setActivities((cur) => cur.map((a) => (a.id === activity.id ? { ...a, is_done: next } : a)))
+        try {
+            await customFetch(`/trips/${tripId}/activity/${activity.id}/done`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ is_done: next }),
+            })
+        } catch (err) {
+            setActivities((cur) => cur.map((a) => (a.id === activity.id ? { ...a, is_done: !next } : a)))
+            showToast(err instanceof Error ? err.message : "Could not update activity", "error")
+        }
+    }
+
+    if (loading) return null // trip page already shows a top-level loader elsewhere; avoid a second spinner
+    
+    return (
+        <div className="rounded-md  space-y-4">
+            <div className="flex items-center justify-between">
+                <h2 className="text-xs font-semibold text-muted-foreground">SHARED ITINERARY</h2>
+                <DayTabs
+                    days={daysWithActivities}
+                    activeDay={activeDay ?? 0}
+                    onChange={setActiveDay}
+                />
+            </div>
+            <div className="bg-background rounded-md border p-4 space-y-4" >
+            {daysWithActivities.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-6">
+                    No activities planned yet.
+                </p>
+            ) : (
+                <div>
+                    <p className="font-semibold">
+                        Day {activeDay} · {dayDateLabel(startDate, activeDay ?? 1)}
+                    </p>
+                    <p className="text-xs text-muted-foreground mb-3">
+                        {activitiesForActiveDay.length} activities scheduled
+                    </p>
+
+                    {activitiesForActiveDay.map((activity, index) => (
+                        <ActivityCard
+                            key={activity.id}
+                            activity={activity}
+                            isLast={index === activitiesForActiveDay.length - 1}
+                            canMarkDone={canAddActivity}
+                            onToggleDone={handleToggleDone}
+                        />
+                    ))}
+                </div>
+            )}
+
+            {canAddActivity && (
+                <button
+                    onClick={() => setModalOpen(true)}
+                    className="w-full border border-dashed rounded-xl py-3 flex items-center justify-center gap-2 text-primary text-sm font-medium hover:bg-secondary/30 transition-colors"
+                >
+                    <Plus size={16} />
+                    Add Activity
+                </button>
+            )}
+
+            <AddActivityModal
+                open={modalOpen}
+                onClose={() => setModalOpen(false)}
+                tripId={tripId}
+                dayCount={dayCount}
+                defaultDay={activeDay ?? 1}
+                onCreated={handleCreated}
+            />
+            </div>
+        </div>
+    )
+}
+
+export default TripActivities

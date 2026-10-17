@@ -1,54 +1,46 @@
 // import Button from '@/components/common/Button'
 
+import { customFetch } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router";
+
 export type ConversationData = {
   id: string;
+  name: string;
   image: string;
-  title: string;
   lastMessage: string;
   unreadCount: number;
-
   
 };
 
-type ConversationProps = ConversationData & {
-  onSelect: (conversation: ConversationData) => void;
-  selected?: boolean;
-};
+export type ConversationInfo = {
+    id:string,
+    name:string,
+    image:string,
+    lastMessage:string
+    updated_at:string
+    unreadCount:number
+    members:[{id:string, full_name: string, img:string}]
+}
 
-function Conversation({onSelect,id, image, title, lastMessage, unreadCount=0, selected}: ConversationProps)
+
+function Conversation({onSelect, conversation}: {onSelect:(id: string) => void, conversation:ConversationInfo})
 {
+    const {id} = useParams()
+
+
     return (
-        <button 
-            type='button'
-
-            onClick={() => onSelect({id, image, title, lastMessage, unreadCount})}
-        className={`group relative flex w-full items-center gap-3 border-b border-blue-100/70 px-4 py-3.5 text-left transition-colors
-            ${selected ? "bg-blue-100" : "bg-white hover:bg-blue-50/70" }`}
-            >
-        <span className={`absolute inset-y-3 left-0 w-1 rounded-r-full transition-colors ${selected ? "bg-primary" : "bg-transparent"}`} />
-
-        <img src={image} alt="" className='size-11 shrink-0 rounded-full object-cover ring-2 ring-white'/>
-            
-            <div className='min-w-0 flex-1'>
-                
-            <h2 className='truncate text-sm font-semibold text-foreground' >{title}</h2>
-            <p className='truncate text-xs text-muted-foreground'>{lastMessage}</p>
+        <button type="button" 
+            onClick={() => onSelect(conversation.id) }  
+            className={`flex  w-full items-center gap-6  px-4 py-4 text-left   ${id == conversation.id ? 'bg-blue-300': 'bg-blue-100'} hover:bg-muted-foreground`}
+        >
+            <img referrerPolicy="no-referrer" src={conversation && conversation.image || "/default.png"} className="size-12 rounded-full object-cover"></img>
+            <div>
+                <h1>{conversation && conversation.name} </h1>
+                <p>{conversation && conversation.lastMessage === "" ? "..." : (conversation?.lastMessage.slice(0, 16) + (conversation.lastMessage.length > 15 ? " ..." : ""))} </p>
             </div>
-            { unreadCount > 0 && 
-                (   <span className="   grid 
-                                        size-6 
-                                        place-items-center 
-                                        rounded-full 
-                                        bg-primary 
-                                        text-xs 
-                                        font-semibold 
-                                        text-primary-foreground">
-                    {unreadCount < 10 ? unreadCount : '9+'}
-                    </span> 
-                ) 
-            }
+            <span className="ml-auto">{conversation && (conversation.unreadCount == 0 ? "" : (conversation.unreadCount > 9 ? "+9" : conversation.unreadCount)) }</span>
         </button>
-        
     )
 }
 

@@ -5,7 +5,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
 from fastapi.encoders import jsonable_encoder
 from app.database.db import engine
-from app.routers import users, auth, friends, trips
+from app.routers import users, auth, friends, trips, place, city, conversation
 import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
@@ -13,6 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.services.email import send_email
 from app.core.config import FRONTEND_URL
+
+from pydantic import ValidationError
+from app.routers.notification import notification_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -36,6 +39,18 @@ app = FastAPI(title="Backend API", lifespan=lifespan)
 #     allow_methods=["*"],
 #     allow_headers=["*"]
 #     )
+
+@app.exception_handler(ValidationError)
+async def pydantic_validation_exception_handler(request: Request, exc: ValidationError):
+    return JSONResponse(
+        status_code=400,
+        content=jsonable_encoder({
+            "success": False,
+            "message": "The input is not valid, see errors for more details. Visit docs for more details",
+            "data": None,
+            "errors": exc.errors()
+        })
+    )
 
 @app.exception_handler(StarletteHTTPException)
 async def http_exception(request: Request, exc: StarletteHTTPException):
@@ -89,3 +104,7 @@ app.include_router(friends.router)
 app.include_router(trips.router)
 # app.include_router(notificatio.router)
 
+app.include_router(place.router)
+app.include_router(city.router)
+app.include_router(conversation.router)
+app.include_router(notification_router.router)

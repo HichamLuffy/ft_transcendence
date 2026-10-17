@@ -1,26 +1,26 @@
 services:
 
   # postgres:
-    # image: postgres:16-alpine
-    # build: ./postgres
-    # container_name: database
+  #   image: postgres:16-alpine
+  #   build: ./postgres
+  #   container_name: database
 
-    # restart: unless-stopped
+  #   restart: unless-stopped
 
-    # environment:
-    #   POSTGRES_USER: ${DB_USER}
-    #   POSTGRES_PASSWORD: ${DB_PASS}
-    #   POSTGRES_DB: ${DB_NAME}
+  #   environment:
+  #     POSTGRES_USER: ${DB_USER}
+  #     POSTGRES_PASSWORD: ${DB_PASS}
+  #     POSTGRES_DB: ${DB_NAME}
 
-    # volumes:
-    #   - postgres_data:/var/lib/postgresql/data
-    #   - ./database/init:/docker-entrypoint-initdb.d
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #     - ./database/init:/docker-entrypoint-initdb.d
 
-    # healthcheck:
-    #   test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
-    #   interval: 5s
-    #   timeout: 5s
-    #   retries: 5
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 5
   postgres:
     image: postgres:16-alpine
     container_name: database
@@ -42,6 +42,7 @@ services:
 
 
   frontend:
+    container_name: frontend
     build:
       context: frontend/
     environment:
@@ -61,7 +62,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --root-path /api"
+    command: sh -c "alembic upgrade head && python -m app.scripts.seed_places && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --root-path /api"
     environment:
       - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
@@ -78,6 +79,7 @@ services:
       - ./backend/alembic:/app/alembic
       - uploads_data:/app/uploads
       - ./backend/app:/app/app
+      - ./dataset:/app/dataset:ro
     develop:
       watch:
         - action: rebuild
@@ -101,7 +103,7 @@ services:
 
   realtime_service:
     build:
-      context: ./realtime/app/
+      context: ./Realtime/app/
       dockerfile: Dockerfile
     image: realtime_service:0.1
     container_name: realtime_service

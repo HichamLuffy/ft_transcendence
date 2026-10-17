@@ -9,6 +9,7 @@ from app.utils.id_generator import generate_id
 if TYPE_CHECKING:
     from app.models.trip import Trip
     from app.models.user import User
+    from app.models.places import Places
 
 class InvitationStatus(str, Enum):
     pending = "pending"

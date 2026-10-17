@@ -8,6 +8,7 @@ from alembic import context
 
 
 import app.models
+from app.models.notifications.notifications_model import Notification
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

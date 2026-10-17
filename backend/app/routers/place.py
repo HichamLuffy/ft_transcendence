@@ -1,19 +1,13 @@
-from sqlmodel import Session, SQLModel
-from fastapi import APIRouter, Depends, HTTPException
+from sqlmodel import SQLModel, select, col
+from fastapi import APIRouter, HTTPException, Query
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
-from app.dependencies import get_db, sessionDeps
+from app.dependencies import sessionDeps, CurrentUser
+from typing import Annotated
+from sqlalchemy import and_
 
 router = APIRouter(prefix="/places", tags=["places"])
-
-class PlaceGet(SQLModel):
-    name: str
-    category: None
-    country: None
-    longitude: float
-    latitude: float
-    tags: list[str]
 
 # class PlacePost(SQLModel):
 #     name: str
@@ -28,7 +22,7 @@ class PlaceGet(SQLModel):
 
 
 @router.post("/", response_model=APIResponse[Places])
-def post_place(place_input: crud.PlacePost, session: sessionDeps):
+def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionDeps):
     try:
         new_place = crud.create_place(session=session, input_place=place_input)
     except ValueError as e:
@@ -38,8 +32,9 @@ def post_place(place_input: crud.PlacePost, session: sessionDeps):
         message="place added"
     )
 
-@router.get("/{place_id}", response_model=APIResponse[PlacesRead])
-def get_place(place_id: str, session: Session = Depends(get_db)):
+
+@router.get("/id/{place_id}", response_model=APIResponse[PlacesRead])
+def get_place(place_id: str, session: sessionDeps, user: CurrentUser):
     try:
         place_read = crud.fetch_place_by_id(session=session, ident=place_id)
     except ValueError as e:
@@ -49,4 +44,64 @@ def get_place(place_id: str, session: Session = Depends(get_db)):
     return APIResponse(
         data=place_read,
         message="place_got"
+    )
+
+
+@router.get("/all/", response_model=APIResponse[list])
+def get_all(user: CurrentUser, session: sessionDeps, offset: int = 0, limit: int = 10):
+    try:
+        places_list = crud.get_places(session=session, offset=offset, limit=limit)
+    except ValueError as e:
+        raise HTTPException(ssqlalchemytatus_code=400, detail=str(e))
+    if not places_list:
+        raise HTTPException(status_code=404, detail="database is empty")
+    return APIResponse(
+        data=places_list,
+        message="data got"
+    )
+
+class paginated_places(SQLModel):
+    places: list[PlacesRead]
+    total: int
+
+@router.get("/search/", response_model=APIResponse[paginated_places])
+def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
+    try:
+        results, total = crud.get_data_query(session, name, offset, limit)
+    except ValueError as e:
+        HTTPException(status_code=400, detail=str(e))
+    # if not results:
+    #     HTTPException(status_code=404, detail="Not Found")
+    return APIResponse(
+        data=paginated_places(places=results, total=total),
+        message="data got"
+    )
+
+class nearby_data(SQLModel):
+    places: list[PlacesRead]
+    distances: list[float]
+
+
+@router.get("/nearby/", response_model=APIResponse[nearby_data])
+def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
+    try:
+        results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    # if not results:
+    #     raise HTTPException(status_code=404, detail="Not Found")
+    return APIResponse(
+        data=nearby_data(places=results, distances=distances),
+        message="data got"
+    )
+
+@router.get("/page/", response_model=APIResponse[paginated_places])
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+    try:
+        places, total = crud.get_page_place(session=session, index=index)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_places(places=places, total=total),
+        message="data got"
     )
