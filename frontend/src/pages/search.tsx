@@ -6,7 +6,7 @@ import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
 // import Button from "@/components/common/Button";
 import PlaceCard, { getCover, type Place } from "@/components/places/PlaceCard";
-import Button from "@/components/common/Button";
+// import Button from "@/components/common/Button";
 
 const PLACES_FIL = ["All", "Rating", "Trending"];
 
@@ -89,12 +89,12 @@ function SearchPage() {
   const [page, setPage] = useState(1)
   const [filteredPlaces, setFilteredPlaces] = useState<Place[]>([]);
   const [max_pages, setMpage] = useState(0)
-  const [places_max, setMplaces] = useState(0)
-  const [cities_max, setMcities] = useState(0)
-  const [read_places, setRplaces] = useState(0)
-  const [read_cities, setRcities] = useState(0)
-  const [prev_pread, setPrevp] = useState<number[]>([])
-  const [prev_cread, setPrevc] = useState<number[]>([])
+  // const [places_max, setMplaces] = useState(0)
+  // const [cities_max, setMcities] = useState(0)
+  // const [read_places, setRplaces] = useState(0)
+  // const [read_cities, setRcities] = useState(0)
+  // const [prev_pread, setPrevp] = useState<number[]>([])
+  // const [prev_cread, setPrevc] = useState<number[]>([])
   // const pressed_b = useRef("")
   // const prev_press = useRef("")
 
