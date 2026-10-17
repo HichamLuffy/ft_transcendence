@@ -2413,5 +2413,686 @@
         "images": []
       }
     ]
+  },
+  {
+    "name": "Tangier",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 35.7595,
+    "longitude": -5.834,
+    "tags": [
+      "strait of gibraltar",
+      "beach",
+      "medina",
+      "history",
+      "culture",
+      "literature",
+      "food",
+      "atlantic",
+      "mediterranean"
+    ],
+    "images": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Medina_of_Tangier_%2823354554876%29.jpg"
+      }
+    ],
+    "places": [
+      {
+        "name": "Kasbah of Tangier",
+        "category": "sightseeing",
+        "latitude": 35.789,
+        "longitude": -5.8142,
+        "tags": [
+          "sightseeing",
+          "history",
+          "outdoor",
+          "medina"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Kasbah%2C_Tangier.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Kasbah Museum (Dar el Makhzen)",
+        "category": "museum",
+        "latitude": 35.7887,
+        "longitude": -5.8137,
+        "tags": [
+          "museum",
+          "history",
+          "culture",
+          "art"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah_Museum_of_Tangier_17092021_001.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Place de la Kasbah",
+        "category": "sightseeing",
+        "latitude": 35.7888,
+        "longitude": -5.814,
+        "tags": [
+          "sightseeing",
+          "square",
+          "history",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Place_de_la_Kasbah_Tanger_Marokko.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Kasbah Mosque",
+        "category": "religious",
+        "latitude": 35.7888,
+        "longitude": -5.8139,
+        "tags": [
+          "religious",
+          "mosque",
+          "history",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Medina of Tangier",
+        "category": "sightseeing",
+        "latitude": 35.787,
+        "longitude": -5.813,
+        "tags": [
+          "sightseeing",
+          "medina",
+          "history",
+          "shopping",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Medina_of_Tangier_%2823354554876%29.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Grand Socco",
+        "category": "sightseeing",
+        "latitude": 35.7867,
+        "longitude": -5.8114,
+        "tags": [
+          "sightseeing",
+          "square",
+          "market",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grand_Socco_Tangier.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Petit Socco",
+        "category": "sightseeing",
+        "latitude": 35.7863,
+        "longitude": -5.8119,
+        "tags": [
+          "sightseeing",
+          "square",
+          "cafes",
+          "literature",
+          "medina"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cafe_el_Manara_-_Hotel_Fuentes%2C_Petit_Socco%2C_Tanger.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mendoubia Gardens",
+        "category": "park",
+        "latitude": 35.787,
+        "longitude": -5.8123,
+        "tags": [
+          "park",
+          "outdoor",
+          "garden",
+          "history"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco_Tangier_Mendoubia.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Dar Niaba",
+        "category": "sightseeing",
+        "latitude": 35.7868,
+        "longitude": -5.8127,
+        "tags": [
+          "sightseeing",
+          "history",
+          "architecture",
+          "medina"
+        ],
+        "images": []
+      },
+      {
+        "name": "Tomb of Ibn Battuta",
+        "category": "sightseeing",
+        "latitude": 35.7868,
+        "longitude": -5.814,
+        "tags": [
+          "sightseeing",
+          "history",
+          "medina"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Inside_Ibn_Battuta%27s_Tomb_-_Tangier.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Grand Mosque of Tangier",
+        "category": "religious",
+        "latitude": 35.7856,
+        "longitude": -5.8094,
+        "tags": [
+          "religious",
+          "mosque",
+          "history",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grand_Mosque_of_Tangier.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Sidi Bou Abib Mosque",
+        "category": "religious",
+        "latitude": 35.7865,
+        "longitude": -5.8115,
+        "tags": [
+          "religious",
+          "mosque",
+          "architecture",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sidi_Bou_Abib_Mosque.jpg"
+          }
+        ]
+      },
+      {
+        "name": "American Legation Museum",
+        "category": "museum",
+        "latitude": 35.784,
+        "longitude": -5.8107,
+        "tags": [
+          "museum",
+          "history",
+          "culture",
+          "diplomacy"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/American-legation-tangier-2.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Saint Andrew's Church",
+        "category": "religious",
+        "latitude": 35.782,
+        "longitude": -5.8107,
+        "tags": [
+          "religious",
+          "church",
+          "history",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Andrew_church_Tangier.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Gran Teatro Cervantes",
+        "category": "culture",
+        "latitude": 35.7873,
+        "longitude": -5.8108,
+        "tags": [
+          "culture",
+          "theatre",
+          "architecture",
+          "history"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gran_Teatro_Cervantes%2C_T%C3%A1nger%2C_Marruecos%2C_2015-12-11%2C_DD_50.JPG"
+          }
+        ]
+      },
+      {
+        "name": "Cinema Rif",
+        "category": "culture",
+        "latitude": 35.7866,
+        "longitude": -5.811,
+        "tags": [
+          "culture",
+          "cinema",
+          "history",
+          "nightlife"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Continental",
+        "category": "sightseeing",
+        "latitude": 35.7858,
+        "longitude": -5.8087,
+        "tags": [
+          "sightseeing",
+          "history",
+          "architecture",
+          "hotel"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hotel_Continental%2C_T%C3%A1nger%2C_Marruecos%2C_2015-12-11%2C_DD_25.JPG"
+          }
+        ]
+      },
+      {
+        "name": "Hotel El Minzah",
+        "category": "sightseeing",
+        "latitude": 35.7868,
+        "longitude": -5.8088,
+        "tags": [
+          "sightseeing",
+          "history",
+          "hotel",
+          "nightlife"
+        ],
+        "images": []
+      },
+      {
+        "name": "Boulevard Pasteur",
+        "category": "sightseeing",
+        "latitude": 35.781,
+        "longitude": -5.8085,
+        "tags": [
+          "sightseeing",
+          "shopping",
+          "food",
+          "outdoor"
+        ],
+        "images": []
+      },
+      {
+        "name": "Café Hafa",
+        "category": "food",
+        "latitude": 35.7915,
+        "longitude": -5.8218,
+        "tags": [
+          "food",
+          "cafe",
+          "sea view",
+          "history"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tangier_cafe_al_haffa.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Forbes Museum (Palais Mendoub)",
+        "category": "museum",
+        "latitude": 35.792,
+        "longitude": -5.819,
+        "tags": [
+          "museum",
+          "history",
+          "culture",
+          "architecture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco_Tangier_Mendoub_Palace.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Tangier Corniche",
+        "category": "beach",
+        "latitude": 35.78,
+        "longitude": -5.7995,
+        "tags": [
+          "beach",
+          "outdoor",
+          "seafront",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tangier_banner_Beachfront.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Tangier Port",
+        "category": "transport",
+        "latitude": 35.786,
+        "longitude": -5.804,
+        "tags": [
+          "transport",
+          "port",
+          "ferry",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco_Tangier_Port.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Cap Spartel",
+        "category": "nature",
+        "latitude": 35.8006,
+        "longitude": -5.9061,
+        "tags": [
+          "nature",
+          "outdoor",
+          "atlantic",
+          "strait of gibraltar",
+          "viewpoint"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cap_Spartel.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Cap Spartel Lighthouse",
+        "category": "sightseeing",
+        "latitude": 35.7918,
+        "longitude": -5.9216,
+        "tags": [
+          "sightseeing",
+          "lighthouse",
+          "outdoor",
+          "viewpoint"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Phare_du_Cap_Spartel.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Caves of Hercules",
+        "category": "sightseeing",
+        "latitude": 35.7603,
+        "longitude": -5.9392,
+        "tags": [
+          "sightseeing",
+          "cave",
+          "myth",
+          "outdoor",
+          "atlantic"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cave_of_Hercules%2C_Tangiers%2C_Morroco.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Achakar Beach",
+        "category": "beach",
+        "latitude": 35.764,
+        "longitude": -5.94,
+        "tags": [
+          "beach",
+          "outdoor",
+          "atlantic",
+          "nature"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Achakar_beach_tangier_city_Morroco.JPG"
+          }
+        ]
+      },
+      {
+        "name": "Cape Malabata",
+        "category": "nature",
+        "latitude": 35.817,
+        "longitude": -5.7483,
+        "tags": [
+          "nature",
+          "outdoor",
+          "lighthouse",
+          "mediterranean",
+          "viewpoint"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Phare_Cape_Malabata.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Tangier Ibn Battouta Airport",
+        "category": "transport",
+        "latitude": 35.7269,
+        "longitude": -5.9169,
+        "tags": [
+          "transport",
+          "airport"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tangier_Airport.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Tanger-Ville Railway Station",
+        "category": "transport",
+        "latitude": 35.7748,
+        "longitude": -5.774,
+        "tags": [
+          "transport",
+          "train",
+          "al boraq"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tanger_Ville_Railway_Station.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Tanger Med Port",
+        "category": "transport",
+        "latitude": 35.887,
+        "longitude": -5.499,
+        "tags": [
+          "transport",
+          "port",
+          "ferry",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tanger_Med_-_01.JPG"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Laayoune",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 27.15,
+    "longitude": -13.1989,
+    "tags": [
+      "desert",
+      "atlantic",
+      "sahara",
+      "hassaniya culture",
+      "spanish heritage",
+      "beach"
+    ],
+    "images": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Laayoune%2CBlvdMekka.jpg"
+      }
+    ],
+    "places": [
+      {
+        "name": "St. Francis of Assisi Cathedral",
+        "category": "sightseeing",
+        "latitude": 27.1632,
+        "longitude": -13.2057,
+        "tags": [
+          "sightseeing"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Laayoune_Cathedral_2011.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Spanish_cathedral%2C_city_of_Laayoune_in_the_south_of_Morocco.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Laayoune Hassan I Airport",
+        "category": "transport",
+        "latitude": 27.1517,
+        "longitude": -13.2192,
+        "tags": [
+          "transport"
+        ],
+        "images": []
+      },
+      {
+        "name": "Sheikh Mohamed Laghdaf Stadium",
+        "category": "entertainment",
+        "latitude": 27.1583,
+        "longitude": -13.2133,
+        "tags": [
+          "entertainment",
+          "outdoor"
+        ],
+        "images": []
+      },
+      {
+        "name": "Moulay Rachid Stadium",
+        "category": "entertainment",
+        "latitude": 27.1461,
+        "longitude": -13.1917,
+        "tags": [
+          "entertainment",
+          "outdoor"
+        ],
+        "images": []
+      },
+      {
+        "name": "Dune de Laayoune",
+        "category": "outdoor",
+        "latitude": 27.1742,
+        "longitude": -13.2139,
+        "tags": [
+          "outdoor",
+          "sightseeing"
+        ],
+        "images": []
+      },
+      {
+        "name": "Foum El Oued Beach",
+        "category": "outdoor",
+        "latitude": 27.1791,
+        "longitude": -13.3964,
+        "tags": [
+          "outdoor",
+          "sightseeing"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Al Massira",
+        "category": "lodging",
+        "latitude": 27.1564,
+        "longitude": -13.2015,
+        "tags": [
+          "lodging",
+          "nightlife",
+          "food"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hotel Laayoune",
+        "category": "lodging",
+        "latitude": 27.1293,
+        "longitude": -13.1712,
+        "tags": [
+          "lodging"
+        ],
+        "images": []
+      },
+      {
+        "name": "Saguia el-Hamra",
+        "category": "sightseeing",
+        "latitude": 27.1536,
+        "longitude": -13.2033,
+        "tags": [
+          "sightseeing",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Laayoune%2CSaguia-el-Hamra.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Saguia_el-Hamra%2C_Laayoune.jpg"
+          }
+        ]
+      },
+      {
+        "name": "El Marsa Port",
+        "category": "transport",
+        "latitude": 27.067,
+        "longitude": -13.4,
+        "tags": [
+          "transport",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Port_de_Laayoune.jpg"
+          }
+        ]
+      }
+    ]
   }
 ]
