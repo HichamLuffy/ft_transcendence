@@ -22,11 +22,8 @@
         "latitude": 30.4294,
         "longitude": -9.6242,
         "tags": [
-          "kasbah",
-          "historic",
-          "landmark",
-          "panoramic views",
-          "heritage"
+          "sightseeing",
+          "outdoor"
         ],
         "images": [
           {
@@ -40,11 +37,8 @@
         "latitude": 30.42239,
         "longitude": -9.61751,
         "tags": [
-          "marina",
-          "boats",
-          "harbor",
-          "waterfront",
-          "yachting"
+          "transport",
+          "outdoor"
         ],
         "images": []
       },
@@ -54,11 +48,9 @@
         "latitude": 30.424491,
         "longitude": -9.628001,
         "tags": [
-          "fishing port",
-          "harbor",
-          "boats",
-          "seafood",
-          "waterfront"
+          "transport",
+          "food",
+          "outdoor"
         ],
         "images": [
           {
@@ -72,11 +64,8 @@
         "latitude": 30.41604,
         "longitude": -9.59713,
         "tags": [
-          "museum",
-          "amazigh",
-          "berber culture",
-          "heritage",
-          "artifacts"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -86,11 +75,9 @@
         "latitude": 30.424603,
         "longitude": -9.59708,
         "tags": [
-          "garden",
-          "park",
-          "portuguese heritage",
-          "walking",
-          "culture"
+          "outdoor",
+          "entertainment",
+          "sightseeing"
         ],
         "images": [
           {
@@ -104,11 +91,7 @@
         "latitude": 30.41918,
         "longitude": -9.59275,
         "tags": [
-          "park",
-          "garden",
-          "walking",
-          "jogging",
-          "family"
+          "outdoor"
         ],
         "images": []
       },
@@ -118,12 +101,7 @@
         "latitude": 30.41963,
         "longitude": -9.60213,
         "tags": [
-          "park",
-          "zoo",
-          "birds",
-          "animals",
-          "family",
-          "walking"
+          "outdoor"
         ],
         "images": []
       },
@@ -133,12 +111,7 @@
         "latitude": 30.410753,
         "longitude": -9.604345,
         "tags": [
-          "beach",
-          "ocean",
-          "swimming",
-          "sunset",
-          "walking",
-          "surfing"
+          "outdoor"
         ],
         "images": [
           {
@@ -152,11 +125,7 @@
         "latitude": 30.44948,
         "longitude": -9.661578,
         "tags": [
-          "beach",
-          "surfing",
-          "ocean",
-          "fishing",
-          "coast"
+          "outdoor"
         ],
         "images": []
       },
@@ -166,11 +135,8 @@
         "latitude": 30.37849,
         "longitude": -9.57245,
         "tags": [
-          "medina",
-          "amazigh architecture",
-          "crafts",
-          "heritage",
-          "museum",
+          "sightseeing",
+          "entertainment",
           "shopping"
         ],
         "images": []
@@ -181,12 +147,7 @@
         "latitude": 30.41278,
         "longitude": -9.57959,
         "tags": [
-          "souk",
-          "market",
           "shopping",
-          "handicrafts",
-          "spices",
-          "clothing",
           "food"
         ],
         "images": []
@@ -197,11 +158,8 @@
         "latitude": 30.4167,
         "longitude": -9.6,
         "tags": [
-          "museum",
-          "art",
-          "moroccan art",
-          "amazigh heritage",
-          "culture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -211,11 +169,8 @@
         "latitude": 30.423,
         "longitude": -9.62,
         "tags": [
-          "museum",
-          "earthquake history",
-          "1960 earthquake",
-          "heritage",
-          "history"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -225,11 +180,7 @@
         "latitude": 30.419,
         "longitude": -9.597,
         "tags": [
-          "stadium",
-          "football",
-          "sports",
-          "events",
-          "hassania agadir"
+          "entertainment"
         ],
         "images": []
       },
@@ -239,12 +190,9 @@
         "latitude": 30.40796,
         "longitude": -9.60039,
         "tags": [
-          "hotel",
-          "resort",
-          "beachfront",
-          "pool",
-          "spa",
-          "all inclusive"
+          "lodging",
+          "outdoor",
+          "sightseeing"
         ],
         "images": []
       },
@@ -254,11 +202,8 @@
         "latitude": 30.40209,
         "longitude": -9.5994,
         "tags": [
-          "hotel",
-          "resort",
-          "beachfront",
-          "spa",
-          "adults only"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -268,11 +213,7 @@
         "latitude": 30.41343,
         "longitude": -9.59821,
         "tags": [
-          "hotel",
-          "pool",
-          "spa",
-          "city center",
-          "resort"
+          "lodging"
         ],
         "images": []
       },
@@ -282,11 +223,7 @@
         "latitude": 30.39672,
         "longitude": -9.59394,
         "tags": [
-          "hotel",
-          "spa",
-          "pool",
-          "founty",
-          "wellness"
+          "lodging"
         ],
         "images": []
       },
@@ -296,12 +233,8 @@
         "latitude": 30.3931344,
         "longitude": -9.596515,
         "tags": [
-          "hotel",
-          "luxury",
-          "resort",
-          "beachfront",
-          "spa",
-          "pool"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -311,12 +244,8 @@
         "latitude": 30.39161,
         "longitude": -9.59819,
         "tags": [
-          "hotel",
-          "spa",
-          "thalasso",
-          "wellness",
-          "beachfront",
-          "luxury"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -326,11 +255,9 @@
         "latitude": 30.42381,
         "longitude": -9.61046,
         "tags": [
-          "hotel",
-          "beachfront",
-          "garden",
-          "pool",
-          "family"
+          "lodging",
+          "nightlife",
+          "outdoor"
         ],
         "images": []
       },
@@ -340,11 +267,8 @@
         "latitude": 30.42342485,
         "longitude": -9.6062994,
         "tags": [
-          "hotel",
-          "spa",
-          "pool",
-          "city center",
-          "sea views"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -354,11 +278,8 @@
         "latitude": 30.41199,
         "longitude": -9.59693,
         "tags": [
-          "hotel",
-          "luxury",
-          "pool",
-          "spa",
-          "beachfront"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -368,11 +289,8 @@
         "latitude": 30.41086,
         "longitude": -9.59641,
         "tags": [
-          "hotel",
-          "resort",
-          "beachfront",
-          "pool",
-          "all inclusive"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -382,11 +300,8 @@
         "latitude": 30.40704,
         "longitude": -9.59757,
         "tags": [
-          "hotel",
-          "pool",
-          "spa",
-          "city center",
-          "beach access"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -396,11 +311,8 @@
         "latitude": 30.4173,
         "longitude": -9.60258,
         "tags": [
-          "hotel",
-          "city center",
-          "pool",
-          "spa",
-          "beach access"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -410,10 +322,7 @@
         "latitude": 30.4247,
         "longitude": -9.59298,
         "tags": [
-          "hotel",
-          "budget",
-          "talborjt",
-          "city center"
+          "lodging"
         ],
         "images": []
       },
@@ -423,10 +332,7 @@
         "latitude": 30.42454,
         "longitude": -9.60155,
         "tags": [
-          "hotel",
-          "city center",
-          "budget",
-          "talborjt"
+          "lodging"
         ],
         "images": []
       },
@@ -436,11 +342,9 @@
         "latitude": 30.40163,
         "longitude": -9.59126,
         "tags": [
-          "hotel",
-          "founty",
-          "pool",
-          "beach access",
-          "apartments"
+          "lodging",
+          "entertainment",
+          "outdoor"
         ],
         "images": []
       },
@@ -450,11 +354,8 @@
         "latitude": 30.40323,
         "longitude": -9.59997,
         "tags": [
-          "hotel",
-          "beachfront",
-          "resort",
-          "pool",
-          "family"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -464,11 +365,8 @@
         "latitude": 30.40336,
         "longitude": -9.60018,
         "tags": [
-          "hotel",
-          "beachfront",
-          "resort",
-          "pool",
-          "family"
+          "lodging",
+          "outdoor"
         ],
         "images": []
       },
@@ -478,12 +376,9 @@
         "latitude": 30.4224334,
         "longitude": -9.6186831,
         "tags": [
-          "restaurant",
-          "seafood",
-          "mediterranean",
-          "fine dining",
-          "marina",
-          "romantic"
+          "food",
+          "transport",
+          "outdoor"
         ],
         "images": []
       },
@@ -493,11 +388,7 @@
         "latitude": 30.41606,
         "longitude": -9.59542,
         "tags": [
-          "restaurant",
-          "italian",
-          "pasta",
-          "pizza",
-          "dinner"
+          "food"
         ],
         "images": []
       },
@@ -507,12 +398,9 @@
         "latitude": 30.4085619,
         "longitude": -9.5987285,
         "tags": [
-          "restaurant",
-          "seafood",
-          "italian",
-          "mediterranean",
-          "fine dining",
-          "piano bar"
+          "food",
+          "nightlife",
+          "outdoor"
         ],
         "images": []
       },
@@ -522,11 +410,7 @@
         "latitude": 30.4227,
         "longitude": -9.6018,
         "tags": [
-          "restaurant",
-          "moroccan",
-          "pizza",
-          "burgers",
-          "cafe"
+          "food"
         ],
         "images": []
       },
@@ -536,12 +420,9 @@
         "latitude": 30.407,
         "longitude": -9.601,
         "tags": [
-          "restaurant",
-          "fine dining",
-          "international",
-          "moroccan",
-          "sea view",
-          "cabaret"
+          "food",
+          "nightlife",
+          "outdoor"
         ],
         "images": []
       },
@@ -551,11 +432,8 @@
         "latitude": 30.407,
         "longitude": -9.605,
         "tags": [
-          "restaurant",
-          "seafood",
-          "mediterranean",
-          "waterfront",
-          "dinner"
+          "food",
+          "outdoor"
         ],
         "images": []
       },
@@ -565,11 +443,7 @@
         "latitude": 30.402,
         "longitude": -9.593,
         "tags": [
-          "restaurant",
-          "family",
-          "moroccan",
-          "international",
-          "dinner"
+          "food"
         ],
         "images": []
       },
@@ -579,10 +453,7 @@
         "latitude": 30.40209,
         "longitude": -9.5994,
         "tags": [
-          "restaurant",
-          "bar",
-          "terrace",
-          "international",
+          "food",
           "nightlife"
         ],
         "images": []
@@ -593,12 +464,7 @@
         "latitude": 30.421,
         "longitude": -9.598,
         "tags": [
-          "restaurant",
-          "bbq",
-          "steak",
-          "pizza",
-          "grill",
-          "smokehouse"
+          "food"
         ],
         "images": []
       },
@@ -608,11 +474,7 @@
         "latitude": 30.417,
         "longitude": -9.602,
         "tags": [
-          "restaurant",
-          "mediterranean",
-          "breakfast",
-          "cafe",
-          "family"
+          "food"
         ],
         "images": []
       },
@@ -622,11 +484,8 @@
         "latitude": 30.4259944,
         "longitude": -9.5926181,
         "tags": [
-          "supermarket",
-          "groceries",
           "shopping",
-          "food",
-          "daily essentials"
+          "food"
         ],
         "images": []
       },
@@ -636,11 +495,8 @@
         "latitude": 30.41406,
         "longitude": -9.59347,
         "tags": [
-          "supermarket",
-          "groceries",
           "shopping",
-          "food",
-          "daily essentials"
+          "food"
         ],
         "images": []
       },
@@ -650,11 +506,9 @@
         "latitude": 30.389,
         "longitude": -9.527,
         "tags": [
-          "shopping mall",
-          "shops",
-          "restaurants",
-          "fashion",
-          "family"
+          "shopping",
+          "food",
+          "outdoor"
         ],
         "images": []
       },
@@ -664,11 +518,7 @@
         "latitude": 30.4129,
         "longitude": -9.57984,
         "tags": [
-          "market",
-          "souk",
-          "handicrafts",
-          "souvenirs",
-          "clothing",
+          "shopping",
           "food"
         ],
         "images": []
@@ -679,10 +529,7 @@
         "latitude": 30.418,
         "longitude": -9.597,
         "tags": [
-          "supermarket",
-          "groceries",
-          "shopping",
-          "daily essentials"
+          "shopping"
         ],
         "images": []
       },
@@ -692,11 +539,8 @@
         "latitude": 30.413,
         "longitude": -9.58,
         "tags": [
-          "market",
-          "leather",
-          "fruit",
           "shopping",
-          "local products"
+          "food"
         ],
         "images": []
       },
@@ -706,11 +550,8 @@
         "latitude": 30.40209,
         "longitude": -9.5994,
         "tags": [
-          "nightclub",
-          "dance",
-          "dj",
-          "late night",
-          "hotel nightlife"
+          "nightlife",
+          "lodging"
         ],
         "images": []
       },
@@ -720,10 +561,7 @@
         "latitude": 30.419,
         "longitude": -9.598,
         "tags": [
-          "nightclub",
-          "dance",
-          "dj",
-          "late night"
+          "nightlife"
         ],
         "images": []
       },
@@ -733,11 +571,7 @@
         "latitude": 30.392,
         "longitude": -9.598,
         "tags": [
-          "lounge",
-          "nightlife",
-          "music",
-          "cocktails",
-          "late night"
+          "nightlife"
         ],
         "images": []
       },
@@ -747,11 +581,8 @@
         "latitude": 30.414,
         "longitude": -9.602,
         "tags": [
-          "nightclub",
-          "fine dining",
-          "live music",
-          "dj",
-          "late night"
+          "nightlife",
+          "food"
         ],
         "images": []
       },
@@ -761,10 +592,7 @@
         "latitude": 30.4241,
         "longitude": -9.5928,
         "tags": [
-          "cinema",
-          "movies",
-          "entertainment",
-          "culture"
+          "entertainment"
         ],
         "images": []
       },
@@ -774,8 +602,6 @@
         "latitude": 30.424,
         "longitude": -9.596,
         "tags": [
-          "cinema",
-          "movies",
           "entertainment"
         ],
         "images": []
@@ -786,11 +612,7 @@
         "latitude": 30.4594,
         "longitude": -9.6654,
         "tags": [
-          "dolphins",
-          "family",
-          "animal show",
-          "entertainment",
-          "marine life"
+          "entertainment"
         ],
         "images": []
       },
@@ -800,11 +622,8 @@
         "latitude": 30.39,
         "longitude": -9.56,
         "tags": [
-          "water park",
-          "amusement park",
-          "slides",
-          "family",
-          "entertainment"
+          "entertainment",
+          "outdoor"
         ],
         "images": []
       },
@@ -814,10 +633,8 @@
         "latitude": 30.43,
         "longitude": -9.58,
         "tags": [
-          "amusement park",
-          "family",
-          "rides",
-          "entertainment"
+          "entertainment",
+          "outdoor"
         ],
         "images": []
       },
@@ -827,11 +644,7 @@
         "latitude": 30.4178,
         "longitude": -9.5931,
         "tags": [
-          "bus",
-          "coach",
-          "intercity",
-          "travel",
-          "tickets"
+          "transport"
         ],
         "images": []
       },
@@ -841,9 +654,6 @@
         "latitude": 30.42032,
         "longitude": -9.56044,
         "tags": [
-          "bus station",
-          "coach",
-          "intercity",
           "transport"
         ],
         "images": []
@@ -854,9 +664,7 @@
         "latitude": 30.427755,
         "longitude": -9.598107,
         "tags": [
-          "taxi",
-          "local transport",
-          "city transfer"
+          "transport"
         ],
         "images": []
       },
@@ -866,10 +674,7 @@
         "latitude": 30.418,
         "longitude": -9.598,
         "tags": [
-          "tourist transport",
-          "taxi",
-          "airport transfer",
-          "private transfer"
+          "transport"
         ],
         "images": []
       },
@@ -879,10 +684,7 @@
         "latitude": 30.41670036,
         "longitude": -9.60000038,
         "tags": [
-          "car rental",
-          "rental cars",
-          "transport",
-          "tourism"
+          "transport"
         ],
         "images": []
       },
@@ -892,11 +694,8 @@
         "latitude": 30.428,
         "longitude": -9.624,
         "tags": [
-          "cable car",
-          "panoramic views",
-          "mountain",
-          "ocean views",
-          "attraction"
+          "sightseeing",
+          "outdoor"
         ],
         "images": []
       },
@@ -906,12 +705,7 @@
         "latitude": 30.414,
         "longitude": -9.603,
         "tags": [
-          "corniche",
-          "waterfront",
-          "walking",
-          "sunset",
-          "ocean views",
-          "cycling"
+          "outdoor"
         ],
         "images": []
       },
@@ -921,11 +715,8 @@
         "latitude": 30.424,
         "longitude": -9.621,
         "tags": [
-          "waterfront",
-          "walking",
-          "boats",
-          "ocean views",
-          "sunset"
+          "outdoor",
+          "transport"
         ],
         "images": []
       },
@@ -935,11 +726,8 @@
         "latitude": 30.419,
         "longitude": -9.589,
         "tags": [
-          "park",
-          "garden",
-          "walking",
-          "green space",
-          "family"
+          "outdoor",
+          "lodging"
         ],
         "images": []
       }
@@ -978,13 +766,11 @@
         "latitude": 31.6259,
         "longitude": -7.9892,
         "tags": [
-          "square",
-          "medina",
-          "market",
+          "sightseeing",
+          "shopping",
           "food",
           "nightlife",
-          "culture",
-          "unesco"
+          "entertainment"
         ],
         "images": [
           {
@@ -998,11 +784,7 @@
         "latitude": 31.6238,
         "longitude": -7.9936,
         "tags": [
-          "mosque",
-          "landmark",
-          "minaret",
-          "historic",
-          "architecture"
+          "sightseeing"
         ],
         "images": [
           {
@@ -1019,11 +801,7 @@
         "latitude": 31.6218,
         "longitude": -7.9836,
         "tags": [
-          "palace",
-          "historic",
-          "architecture",
-          "heritage",
-          "medina"
+          "sightseeing"
         ],
         "images": [
           {
@@ -1043,11 +821,7 @@
         "latitude": 31.6194,
         "longitude": -7.987,
         "tags": [
-          "palace",
-          "ruins",
-          "historic",
-          "saadian",
-          "heritage"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1057,11 +831,7 @@
         "latitude": 31.6167,
         "longitude": -7.9881,
         "tags": [
-          "tombs",
-          "saadian",
-          "historic",
-          "heritage",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1071,11 +841,7 @@
         "latitude": 31.6339,
         "longitude": -7.989,
         "tags": [
-          "madrasa",
-          "islamic architecture",
-          "historic",
-          "medina",
-          "heritage"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1085,10 +851,7 @@
         "latitude": 31.634,
         "longitude": -7.9895,
         "tags": [
-          "almoravid",
-          "historic",
-          "architecture",
-          "heritage"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1098,11 +861,9 @@
         "latitude": 31.6332,
         "longitude": -7.9882,
         "tags": [
-          "garden",
-          "riad",
-          "architecture",
-          "medina",
-          "nature"
+          "outdoor",
+          "sightseeing",
+          "lodging"
         ],
         "images": []
       },
@@ -1112,11 +873,9 @@
         "latitude": 31.6416,
         "longitude": -8.0035,
         "tags": [
-          "garden",
-          "plants",
-          "art",
-          "landmark",
-          "nature"
+          "outdoor",
+          "sightseeing",
+          "entertainment"
         ],
         "images": [
           {
@@ -1133,11 +892,9 @@
         "latitude": 31.6415,
         "longitude": -8.0038,
         "tags": [
-          "museum",
-          "fashion",
-          "art",
-          "design",
-          "yves saint laurent"
+          "sightseeing",
+          "entertainment",
+          "shopping"
         ],
         "images": []
       },
@@ -1147,11 +904,8 @@
         "latitude": 31.6417,
         "longitude": -8.0039,
         "tags": [
-          "museum",
-          "amazigh",
-          "berber",
-          "art",
-          "culture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1161,11 +915,8 @@
         "latitude": 31.6204,
         "longitude": -7.9819,
         "tags": [
-          "museum",
-          "moroccan art",
-          "crafts",
-          "heritage",
-          "architecture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1175,11 +926,8 @@
         "latitude": 31.6341,
         "longitude": -7.9898,
         "tags": [
-          "museum",
-          "art",
-          "culture",
-          "medina",
-          "heritage"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1189,11 +937,8 @@
         "latitude": 31.6336,
         "longitude": -7.9873,
         "tags": [
-          "photography",
-          "museum",
-          "morocco",
-          "history",
-          "culture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1203,11 +948,8 @@
         "latitude": 31.6351,
         "longitude": -7.9972,
         "tags": [
-          "museum",
-          "palace",
-          "culture",
-          "architecture",
-          "heritage"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1217,11 +959,8 @@
         "latitude": 31.632,
         "longitude": -7.9907,
         "tags": [
-          "museum",
-          "music",
-          "culture",
-          "medina",
-          "architecture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1231,11 +970,9 @@
         "latitude": 31.6328,
         "longitude": -7.9867,
         "tags": [
-          "museum",
-          "textiles",
-          "rugs",
-          "art",
-          "crafts"
+          "sightseeing",
+          "entertainment",
+          "shopping"
         ],
         "images": []
       },
@@ -1245,11 +982,8 @@
         "latitude": 31.6343,
         "longitude": -7.9892,
         "tags": [
-          "museum",
-          "culture",
-          "art",
-          "heritage",
-          "medina"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1259,11 +993,9 @@
         "latitude": 31.6309,
         "longitude": -7.9859,
         "tags": [
-          "museum",
-          "food",
-          "moroccan cuisine",
-          "culture",
-          "cooking"
+          "sightseeing",
+          "entertainment",
+          "food"
         ],
         "images": []
       },
@@ -1273,11 +1005,8 @@
         "latitude": 31.6349,
         "longitude": -7.987,
         "tags": [
-          "museum",
-          "perfume",
-          "culture",
-          "crafts",
-          "medina"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1287,11 +1016,8 @@
         "latitude": 31.636,
         "longitude": -7.9911,
         "tags": [
-          "museum",
-          "moroccan culture",
-          "design",
-          "lifestyle",
-          "medina"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1301,11 +1027,8 @@
         "latitude": 31.6314,
         "longitude": -7.991,
         "tags": [
-          "museum",
-          "women",
-          "culture",
-          "history",
-          "morocco"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1315,10 +1038,8 @@
         "latitude": 31.6332,
         "longitude": -7.9858,
         "tags": [
-          "museum",
-          "modern art",
-          "moroccan art",
-          "culture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1328,11 +1049,9 @@
         "latitude": 31.6756,
         "longitude": -7.9567,
         "tags": [
-          "museum",
-          "art",
-          "garden",
-          "palm grove",
-          "culture"
+          "sightseeing",
+          "entertainment",
+          "outdoor"
         ],
         "images": []
       },
@@ -1342,10 +1061,8 @@
         "latitude": 31.6345,
         "longitude": -7.992,
         "tags": [
-          "museum",
-          "african art",
-          "culture",
-          "contemporary art"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1355,11 +1072,8 @@
         "latitude": 31.6087,
         "longitude": -8.0181,
         "tags": [
-          "garden",
-          "olive trees",
-          "historic",
-          "water basin",
-          "nature"
+          "outdoor",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1369,11 +1083,8 @@
         "latitude": 31.6038,
         "longitude": -7.9765,
         "tags": [
-          "garden",
-          "historic",
-          "orchards",
-          "water",
-          "nature"
+          "outdoor",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1383,11 +1094,8 @@
         "latitude": 31.6224,
         "longitude": -8.0024,
         "tags": [
-          "park",
-          "garden",
-          "nature",
-          "walking",
-          "technology"
+          "outdoor",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1397,11 +1105,9 @@
         "latitude": 31.6322,
         "longitude": -8.0116,
         "tags": [
-          "park",
-          "garden",
-          "walking",
-          "nature",
-          "gueliz"
+          "outdoor",
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1411,11 +1117,9 @@
         "latitude": 31.6271,
         "longitude": -8.0067,
         "tags": [
-          "garden",
-          "art",
-          "culture",
-          "nature",
-          "walking"
+          "outdoor",
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1425,11 +1129,10 @@
         "latitude": 31.6215,
         "longitude": -8.0082,
         "tags": [
-          "avenue",
-          "walking",
-          "shopping",
-          "restaurants",
-          "modern"
+          "sightseeing",
+          "food",
+          "outdoor",
+          "shopping"
         ],
         "images": []
       },
@@ -1439,11 +1142,8 @@
         "latitude": 31.6755,
         "longitude": -7.955,
         "tags": [
-          "palm grove",
-          "nature",
-          "palms",
           "outdoor",
-          "camel rides"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1453,11 +1153,8 @@
         "latitude": 31.631,
         "longitude": -7.988,
         "tags": [
-          "medina",
-          "unesco",
-          "historic",
-          "souks",
-          "architecture"
+          "sightseeing",
+          "shopping"
         ],
         "images": []
       },
@@ -1465,13 +1162,10 @@
         "name": "Marrakech Ramparts",
         "category": "historic",
         "latitude": 31.631,
-        "longitude": -8.0,
+        "longitude": -8,
         "tags": [
-          "ramparts",
-          "walls",
-          "historic",
-          "medina",
-          "architecture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1481,11 +1175,7 @@
         "latitude": 31.6169,
         "longitude": -7.9887,
         "tags": [
-          "gate",
-          "historic",
-          "almohad",
-          "architecture",
-          "medina"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1495,10 +1185,7 @@
         "latitude": 31.6368,
         "longitude": -8.0026,
         "tags": [
-          "gate",
-          "historic",
-          "medina",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1508,11 +1195,8 @@
         "latitude": 31.638,
         "longitude": -7.9987,
         "tags": [
-          "gate",
-          "historic",
-          "medina",
-          "market",
-          "architecture"
+          "sightseeing",
+          "shopping"
         ],
         "images": []
       },
@@ -1522,10 +1206,7 @@
         "latitude": 31.6167,
         "longitude": -7.9787,
         "tags": [
-          "gate",
-          "historic",
-          "medina",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1535,10 +1216,7 @@
         "latitude": 31.631,
         "longitude": -7.9767,
         "tags": [
-          "gate",
-          "historic",
-          "medina",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1548,10 +1226,8 @@
         "latitude": 31.6202,
         "longitude": -8.0003,
         "tags": [
-          "gate",
-          "historic",
-          "medina",
-          "architecture"
+          "sightseeing",
+          "nightlife"
         ],
         "images": []
       },
@@ -1561,11 +1237,8 @@
         "latitude": 31.6202,
         "longitude": -7.9839,
         "tags": [
-          "square",
-          "medina",
-          "crafts",
-          "metalwork",
-          "souks"
+          "sightseeing",
+          "shopping"
         ],
         "images": []
       },
@@ -1575,11 +1248,8 @@
         "latitude": 31.6204,
         "longitude": -7.9825,
         "tags": [
-          "jewish quarter",
-          "historic",
-          "heritage",
-          "medina",
-          "culture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1589,11 +1259,7 @@
         "latitude": 31.62,
         "longitude": -7.9822,
         "tags": [
-          "synagogue",
-          "jewish heritage",
-          "historic",
-          "mellah",
-          "religion"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1603,11 +1269,9 @@
         "latitude": 31.6294,
         "longitude": -7.989,
         "tags": [
-          "souk",
           "shopping",
-          "crafts",
-          "textiles",
-          "medina"
+          "food",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1617,11 +1281,9 @@
         "latitude": 31.6268,
         "longitude": -7.9894,
         "tags": [
-          "souk",
-          "spices",
-          "food",
           "shopping",
-          "medina"
+          "food",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1631,11 +1293,9 @@
         "latitude": 31.6305,
         "longitude": -7.9867,
         "tags": [
-          "souk",
-          "blacksmiths",
-          "crafts",
-          "metalwork",
-          "medina"
+          "shopping",
+          "food",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1645,11 +1305,9 @@
         "latitude": 31.6324,
         "longitude": -7.9874,
         "tags": [
-          "souk",
-          "leather",
-          "crafts",
           "shopping",
-          "medina"
+          "food",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1659,11 +1317,9 @@
         "latitude": 31.6351,
         "longitude": -7.9874,
         "tags": [
-          "souk",
-          "textiles",
-          "dyeing",
-          "crafts",
-          "medina"
+          "shopping",
+          "food",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1673,11 +1329,9 @@
         "latitude": 31.6315,
         "longitude": -7.987,
         "tags": [
-          "souk",
-          "crafts",
-          "metalwork",
-          "medina",
-          "shopping"
+          "shopping",
+          "food",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1687,9 +1341,7 @@
         "latitude": 31.6313,
         "longitude": -7.989,
         "tags": [
-          "square",
-          "spices",
-          "souk",
+          "sightseeing",
           "shopping",
           "food"
         ],
@@ -1701,10 +1353,7 @@
         "latitude": 31.627,
         "longitude": -7.9968,
         "tags": [
-          "historic",
-          "palace",
-          "architecture",
-          "medina"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1714,11 +1363,7 @@
         "latitude": 31.638,
         "longitude": -7.9934,
         "tags": [
-          "zaouia",
-          "religious",
-          "historic",
-          "heritage",
-          "medina"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1728,11 +1373,7 @@
         "latitude": 31.6315,
         "longitude": -7.9908,
         "tags": [
-          "mosque",
-          "saadian",
-          "historic",
-          "medina",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1742,10 +1383,7 @@
         "latitude": 31.6341,
         "longitude": -7.9896,
         "tags": [
-          "mosque",
-          "historic",
-          "medina",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1755,11 +1393,7 @@
         "latitude": 31.617,
         "longitude": -7.9894,
         "tags": [
-          "mosque",
-          "kasbah",
-          "historic",
-          "almohad",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1769,11 +1403,8 @@
         "latitude": 31.6347,
         "longitude": -8.0105,
         "tags": [
-          "square",
-          "gueliz",
-          "modern",
-          "shopping",
-          "city"
+          "sightseeing",
+          "shopping"
         ],
         "images": []
       },
@@ -1783,10 +1414,7 @@
         "latitude": 31.6346,
         "longitude": -8.01,
         "tags": [
-          "historic",
-          "gueliz",
-          "architecture",
-          "city"
+          "sightseeing"
         ],
         "images": []
       },
@@ -1797,10 +1425,7 @@
         "longitude": -8.0098,
         "tags": [
           "nightlife",
-          "club",
-          "music",
-          "entertainment",
-          "hivernage"
+          "entertainment"
         ],
         "images": []
       },
@@ -1810,10 +1435,7 @@
         "latitude": 31.6294,
         "longitude": -8.018,
         "tags": [
-          "train",
-          "transport",
-          "railway",
-          "gueliz"
+          "transport"
         ],
         "images": []
       },
@@ -1823,10 +1445,7 @@
         "latitude": 31.6069,
         "longitude": -8.0363,
         "tags": [
-          "airport",
-          "transport",
-          "travel",
-          "international"
+          "transport"
         ],
         "images": []
       },
@@ -1836,11 +1455,8 @@
         "latitude": 31.6302,
         "longitude": -8.0125,
         "tags": [
-          "theatre",
-          "culture",
-          "performances",
-          "architecture",
-          "gueliz"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -1850,10 +1466,8 @@
         "latitude": 31.6212,
         "longitude": -8.0069,
         "tags": [
-          "events",
-          "conference",
-          "hivernage",
-          "architecture"
+          "entertainment",
+          "sightseeing"
         ],
         "images": []
       },
@@ -1863,11 +1477,9 @@
         "latitude": 31.6207,
         "longitude": -8.0087,
         "tags": [
-          "mall",
           "shopping",
-          "restaurants",
-          "entertainment",
-          "hivernage"
+          "food",
+          "entertainment"
         ],
         "images": []
       },
@@ -1877,10 +1489,8 @@
         "latitude": 31.6372,
         "longitude": -8.0104,
         "tags": [
-          "mall",
           "shopping",
-          "restaurants",
-          "gueliz",
+          "food",
           "entertainment"
         ],
         "images": []
@@ -1892,10 +1502,8 @@
         "longitude": -8.0005,
         "tags": [
           "entertainment",
-          "casino",
-          "hotel",
-          "hivernage",
-          "nightlife"
+          "nightlife",
+          "lodging"
         ],
         "images": []
       },
@@ -1905,11 +1513,9 @@
         "latitude": 31.6222,
         "longitude": -8.001,
         "tags": [
-          "garden",
-          "historic",
-          "hotel",
-          "architecture",
-          "nature"
+          "outdoor",
+          "sightseeing",
+          "lodging"
         ],
         "images": []
       },
@@ -1919,10 +1525,7 @@
         "latitude": 31.6137,
         "longitude": -7.9896,
         "tags": [
-          "palace",
-          "royal",
-          "historic",
-          "kasbah"
+          "sightseeing"
         ],
         "images": []
       }
@@ -1962,12 +1565,7 @@
         "latitude": 34.0313,
         "longitude": -6.8367,
         "tags": [
-          "kasbah",
-          "historic",
-          "unesco",
-          "architecture",
-          "atlantic",
-          "medina"
+          "sightseeing"
         ],
         "images": [
           {
@@ -1987,12 +1585,7 @@
         "latitude": 34.0241,
         "longitude": -6.8222,
         "tags": [
-          "tower",
-          "landmark",
-          "almohad",
-          "historic",
-          "architecture",
-          "unesco"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2012,12 +1605,8 @@
         "latitude": 34.0239,
         "longitude": -6.8221,
         "tags": [
-          "mausoleum",
-          "royal",
-          "historic",
-          "architecture",
-          "islamic art",
-          "heritage"
+          "sightseeing",
+          "entertainment"
         ],
         "images": [
           {
@@ -2034,12 +1623,7 @@
         "latitude": 34.0065,
         "longitude": -6.8221,
         "tags": [
-          "archaeology",
-          "roman",
-          "merinid",
-          "necropolis",
-          "historic",
-          "unesco"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2059,12 +1643,8 @@
         "latitude": 34.0256,
         "longitude": -6.837,
         "tags": [
-          "medina",
-          "unesco",
-          "souks",
-          "shopping",
-          "historic",
-          "crafts"
+          "sightseeing",
+          "shopping"
         ],
         "images": [
           {
@@ -2078,11 +1658,8 @@
         "latitude": 34.031,
         "longitude": -6.837,
         "tags": [
-          "garden",
-          "andalusian",
-          "nature",
-          "kasbah",
-          "walking"
+          "outdoor",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2096,12 +1673,9 @@
         "latitude": 34.0315,
         "longitude": -6.836,
         "tags": [
-          "cafe",
-          "tea",
-          "kasbah",
-          "atlantic",
-          "view",
-          "food"
+          "food",
+          "outdoor",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2115,11 +1689,8 @@
         "latitude": 34.0165,
         "longitude": -6.834,
         "tags": [
-          "museum",
-          "modern art",
-          "contemporary art",
-          "culture",
-          "architecture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": [
           {
@@ -2133,11 +1704,8 @@
         "latitude": 34.0187,
         "longitude": -6.8352,
         "tags": [
-          "museum",
-          "archaeology",
-          "history",
-          "roman",
-          "morocco"
+          "sightseeing",
+          "entertainment"
         ],
         "images": [
           {
@@ -2151,11 +1719,8 @@
         "latitude": 34.0187,
         "longitude": -6.8352,
         "tags": [
-          "museum",
-          "archaeology",
-          "history",
-          "artifacts",
-          "roman"
+          "sightseeing",
+          "entertainment"
         ],
         "images": [
           {
@@ -2169,11 +1734,8 @@
         "latitude": 34.0195,
         "longitude": -6.8356,
         "tags": [
-          "theatre",
-          "culture",
-          "performances",
-          "music",
-          "architecture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": [
           {
@@ -2187,11 +1749,8 @@
         "latitude": 34.0157,
         "longitude": -6.8316,
         "tags": [
-          "art",
-          "museum",
-          "culture",
-          "exhibitions",
-          "modern art"
+          "sightseeing",
+          "entertainment"
         ],
         "images": [
           {
@@ -2205,11 +1764,7 @@
         "latitude": 34.0156,
         "longitude": -6.831,
         "tags": [
-          "gate",
-          "historic",
-          "almohad",
-          "architecture",
-          "heritage"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2223,11 +1778,8 @@
         "latitude": 34.0255,
         "longitude": -6.845,
         "tags": [
-          "gate",
-          "medina",
-          "historic",
-          "shopping",
-          "architecture"
+          "sightseeing",
+          "shopping"
         ],
         "images": [
           {
@@ -2241,11 +1793,7 @@
         "latitude": 34.03,
         "longitude": -6.8457,
         "tags": [
-          "gate",
-          "historic",
-          "medina",
-          "architecture",
-          "heritage"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2259,11 +1807,7 @@
         "latitude": 34.0119,
         "longitude": -6.8345,
         "tags": [
-          "gate",
-          "historic",
-          "walls",
-          "architecture",
-          "heritage"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2277,11 +1821,7 @@
         "latitude": 34.0148,
         "longitude": -6.8357,
         "tags": [
-          "gate",
-          "historic",
-          "architecture",
-          "heritage",
-          "city walls"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2295,12 +1835,8 @@
         "latitude": 34.0273,
         "longitude": -6.839,
         "tags": [
-          "street",
-          "medina",
-          "shopping",
-          "crafts",
-          "souks",
-          "historic"
+          "sightseeing",
+          "shopping"
         ],
         "images": [
           {
@@ -2314,11 +1850,9 @@
         "latitude": 34.0268,
         "longitude": -6.8391,
         "tags": [
-          "souk",
-          "market",
-          "crafts",
           "shopping",
-          "medina"
+          "food",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2332,11 +1866,7 @@
         "latitude": 34.0262,
         "longitude": -6.8388,
         "tags": [
-          "mosque",
-          "religious",
-          "medina",
-          "architecture",
-          "historic"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2350,11 +1880,7 @@
         "latitude": 34.0276,
         "longitude": -6.8398,
         "tags": [
-          "mosque",
-          "medina",
-          "historic",
-          "religious",
-          "architecture"
+          "sightseeing"
         ],
         "images": []
       },
@@ -2364,10 +1890,8 @@
         "latitude": 34.016,
         "longitude": -6.846,
         "tags": [
-          "mosque",
-          "religious",
-          "architecture",
-          "rabat"
+          "sightseeing",
+          "shopping"
         ],
         "images": []
       },
@@ -2377,11 +1901,9 @@
         "latitude": 34.0206,
         "longitude": -6.8328,
         "tags": [
-          "avenue",
-          "architecture",
-          "shopping",
-          "walking",
-          "city"
+          "sightseeing",
+          "outdoor",
+          "shopping"
         ],
         "images": [
           {
@@ -2395,11 +1917,7 @@
         "latitude": 34.0188,
         "longitude": -6.8359,
         "tags": [
-          "government",
-          "architecture",
-          "landmark",
-          "capital",
-          "city"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2413,11 +1931,7 @@
         "latitude": 34.0097,
         "longitude": -6.8324,
         "tags": [
-          "royal",
-          "palace",
-          "architecture",
-          "government",
-          "historic"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2431,11 +1945,7 @@
         "latitude": 34.01,
         "longitude": -6.832,
         "tags": [
-          "royal",
-          "palace",
-          "historic",
-          "architecture",
-          "royal complex"
+          "sightseeing"
         ],
         "images": []
       },
@@ -2445,11 +1955,8 @@
         "latitude": 34.0148,
         "longitude": -6.8338,
         "tags": [
-          "train",
           "transport",
-          "railway",
-          "city",
-          "architecture"
+          "sightseeing"
         ],
         "images": [
           {
@@ -2463,11 +1970,7 @@
         "latitude": 33.9987,
         "longitude": -6.85,
         "tags": [
-          "train",
-          "transport",
-          "railway",
-          "high-speed",
-          "travel"
+          "transport"
         ],
         "images": [
           {
@@ -2481,10 +1984,7 @@
         "latitude": 34.023,
         "longitude": -6.839,
         "tags": [
-          "tram",
-          "transport",
-          "public transport",
-          "city"
+          "transport"
         ],
         "images": [
           {
@@ -2498,11 +1998,10 @@
         "latitude": 34.0334,
         "longitude": -6.8305,
         "tags": [
-          "marina",
-          "boats",
-          "bouregreg",
-          "waterfront",
-          "leisure"
+          "transport",
+          "sightseeing",
+          "entertainment",
+          "outdoor"
         ],
         "images": [
           {
@@ -2516,11 +2015,8 @@
         "latitude": 34.0345,
         "longitude": -6.832,
         "tags": [
-          "river",
-          "waterfront",
-          "walking",
-          "views",
-          "nature"
+          "outdoor",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2534,11 +2030,7 @@
         "latitude": 34.0325,
         "longitude": -6.85,
         "tags": [
-          "beach",
-          "atlantic",
-          "surfing",
-          "ocean",
-          "leisure"
+          "outdoor"
         ],
         "images": [
           {
@@ -2552,11 +2044,8 @@
         "latitude": 34.0306,
         "longitude": -6.85,
         "tags": [
-          "beach",
-          "atlantic",
-          "surfing",
-          "kasbah",
-          "ocean"
+          "outdoor",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2570,11 +2059,7 @@
         "latitude": 34.0265,
         "longitude": -6.853,
         "tags": [
-          "beach",
-          "atlantic",
-          "surfing",
-          "walking",
-          "ocean"
+          "outdoor"
         ],
         "images": []
       },
@@ -2584,11 +2069,7 @@
         "latitude": 34.039,
         "longitude": -6.849,
         "tags": [
-          "beach",
-          "atlantic",
-          "surfing",
-          "nature",
-          "ocean"
+          "outdoor"
         ],
         "images": []
       },
@@ -2598,11 +2079,8 @@
         "latitude": 34.034,
         "longitude": -6.833,
         "tags": [
-          "viewpoint",
-          "bouregreg",
-          "river",
-          "salé",
-          "panoramic"
+          "sightseeing",
+          "outdoor"
         ],
         "images": []
       },
@@ -2612,11 +2090,8 @@
         "latitude": 34.0187,
         "longitude": -6.8395,
         "tags": [
-          "park",
-          "garden",
-          "nature",
-          "walking",
-          "city"
+          "outdoor",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2630,11 +2105,9 @@
         "latitude": 34.0198,
         "longitude": -6.8585,
         "tags": [
-          "park",
-          "nature",
-          "walking",
-          "family",
-          "green space"
+          "outdoor",
+          "sightseeing",
+          "lodging"
         ],
         "images": [
           {
@@ -2648,11 +2121,8 @@
         "latitude": 34.0184,
         "longitude": -6.8512,
         "tags": [
-          "botanical",
-          "garden",
-          "plants",
-          "nature",
-          "education"
+          "outdoor",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2666,11 +2136,8 @@
         "latitude": 34.0115,
         "longitude": -6.8527,
         "tags": [
-          "botanical",
-          "garden",
-          "plants",
-          "nature",
-          "walking"
+          "outdoor",
+          "sightseeing"
         ],
         "images": [
           {
@@ -2684,11 +2151,8 @@
         "latitude": 33.9754,
         "longitude": -6.889,
         "tags": [
-          "zoo",
-          "animals",
-          "family",
-          "nature",
-          "wildlife"
+          "outdoor",
+          "entertainment"
         ],
         "images": [
           {
@@ -2702,10 +2166,9 @@
         "latitude": 34.005,
         "longitude": -6.85,
         "tags": [
-          "garden",
-          "green space",
-          "walking",
-          "nature"
+          "outdoor",
+          "sightseeing",
+          "lodging"
         ],
         "images": []
       },
@@ -2715,11 +2178,8 @@
         "latitude": 34.0252,
         "longitude": -6.845,
         "tags": [
-          "square",
-          "medina",
-          "market",
-          "city",
-          "historic"
+          "sightseeing",
+          "shopping"
         ],
         "images": [
           {
@@ -2733,11 +2193,10 @@
         "latitude": 34.0217,
         "longitude": -6.8374,
         "tags": [
-          "square",
-          "city",
-          "cafes",
-          "architecture",
-          "walking"
+          "sightseeing",
+          "shopping",
+          "food",
+          "outdoor"
         ],
         "images": []
       },
@@ -2747,11 +2206,10 @@
         "latitude": 34.021,
         "longitude": -6.8322,
         "tags": [
-          "square",
-          "city",
-          "architecture",
-          "walking",
-          "tram"
+          "sightseeing",
+          "shopping",
+          "transport",
+          "outdoor"
         ],
         "images": []
       },
@@ -2761,11 +2219,9 @@
         "latitude": 34.0195,
         "longitude": -6.832,
         "tags": [
-          "square",
-          "architecture",
-          "city",
-          "government",
-          "walking"
+          "sightseeing",
+          "shopping",
+          "outdoor"
         ],
         "images": [
           {
@@ -2779,10 +2235,8 @@
         "latitude": 34.0204,
         "longitude": -6.8306,
         "tags": [
-          "art",
-          "culture",
-          "exhibition",
-          "architecture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -2792,11 +2246,9 @@
         "latitude": 34.0068,
         "longitude": -6.8495,
         "tags": [
-          "library",
-          "culture",
-          "education",
-          "architecture",
-          "research"
+          "sightseeing",
+          "entertainment",
+          "outdoor"
         ],
         "images": [
           {
@@ -2810,10 +2262,8 @@
         "latitude": 34.0058,
         "longitude": -6.8425,
         "tags": [
-          "education",
-          "islamic studies",
-          "architecture",
-          "culture"
+          "sightseeing",
+          "entertainment"
         ],
         "images": []
       },
@@ -2823,11 +2273,8 @@
         "latitude": 34.0028,
         "longitude": -6.8505,
         "tags": [
-          "university",
-          "education",
-          "research",
-          "modern",
-          "technology"
+          "sightseeing",
+          "outdoor"
         ],
         "images": []
       },
@@ -2837,10 +2284,7 @@
         "latitude": 33.9985,
         "longitude": -6.848,
         "tags": [
-          "university",
-          "students",
-          "education",
-          "agdal"
+          "sightseeing"
         ],
         "images": []
       },
@@ -2850,11 +2294,8 @@
         "latitude": 33.999,
         "longitude": -6.85,
         "tags": [
-          "neighborhood",
-          "cafes",
-          "restaurants",
           "shopping",
-          "modern"
+          "food"
         ],
         "images": []
       },
@@ -2864,11 +2305,9 @@
         "latitude": 34.0215,
         "longitude": -6.829,
         "tags": [
-          "neighborhood",
-          "historic",
-          "government",
-          "architecture",
-          "city"
+          "shopping",
+          "food",
+          "sightseeing"
         ],
         "images": []
       },
@@ -2878,11 +2317,9 @@
         "latitude": 34.027,
         "longitude": -6.849,
         "tags": [
-          "neighborhood",
-          "atlantic",
-          "beach",
-          "residential",
-          "cafes"
+          "shopping",
+          "food",
+          "outdoor"
         ],
         "images": []
       },
@@ -2892,11 +2329,10 @@
         "latitude": 33.9535,
         "longitude": -6.8725,
         "tags": [
-          "neighborhood",
-          "modern",
           "shopping",
-          "restaurants",
-          "business"
+          "food",
+          "lodging",
+          "transport"
         ],
         "images": []
       },
@@ -2907,10 +2343,8 @@
         "longitude": -6.8705,
         "tags": [
           "shopping",
-          "restaurants",
-          "cafes",
-          "modern",
-          "hay riad"
+          "food",
+          "lodging"
         ],
         "images": []
       },
@@ -2920,10 +2354,8 @@
         "latitude": 34.0025,
         "longitude": -6.849,
         "tags": [
-          "mall",
           "shopping",
-          "restaurants",
-          "cinema",
+          "food",
           "entertainment"
         ],
         "images": [
@@ -2938,11 +2370,9 @@
         "latitude": 33.989,
         "longitude": -6.8535,
         "tags": [
-          "mall",
           "shopping",
-          "restaurants",
-          "entertainment",
-          "ice skating"
+          "food",
+          "entertainment"
         ],
         "images": []
       },
@@ -2952,10 +2382,8 @@
         "latitude": 33.9735,
         "longitude": -6.867,
         "tags": [
-          "education",
-          "school",
-          "hay riad",
-          "international"
+          "sightseeing",
+          "lodging"
         ],
         "images": []
       },
@@ -2965,11 +2393,10 @@
         "latitude": 34.0002,
         "longitude": -6.851,
         "tags": [
-          "street",
-          "cafes",
-          "restaurants",
+          "sightseeing",
           "shopping",
-          "walking"
+          "food",
+          "outdoor"
         ],
         "images": []
       },
@@ -2979,11 +2406,9 @@
         "latitude": 34.033,
         "longitude": -6.829,
         "tags": [
-          "viewpoint",
-          "bouregreg",
-          "marina",
-          "sunset",
-          "photography"
+          "sightseeing",
+          "outdoor",
+          "transport"
         ],
         "images": []
       }
