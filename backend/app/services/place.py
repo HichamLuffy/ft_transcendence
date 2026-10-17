@@ -6,7 +6,9 @@ from app.models.city import City
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
 import math
-from sqlalchemy import and_ 
+from sqlalchemy import and_, cast
+from sqlalchemy.dialects.postgresql import JSONB
+
 # from app.models.trip import TripCityRead, Trip
 # class imageItem(SQLModel):
 #     url: Optional[str] = None
@@ -136,9 +138,10 @@ def place_del(session: Session, id: str):
 # def place_update(session: Session, id: str):
 #     query = select()
 
-def get_city_places(session: Session, name: str, city_id: str, offset: int = 1):
-    query = select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"))).offset((offset - 1) * 10).limit(10)
-    total = int(session.exec(select(func.count()).select_from(select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"))).subquery())).one())
+def get_city_places(session: Session, name: str, city_id: str, offset: int = 1, tags: list[str] = []):
+    tags_b = cast(Places.tags, JSONB)
+    query = select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"), tags_b.contains(tags))).offset((offset - 1) * 10).limit(10)
+    total = int(session.exec(select(func.count()).select_from(select(Places).where(and_(Places.city_id == city_id, Places.name.ilike(f"%{name}%"), tags_b.contains(tags))).subquery())).one())
     results = session.exec(query).all()
     return results, total
     
