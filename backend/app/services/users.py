@@ -283,6 +283,7 @@ def login_with_google(session: Session, credential: str):
             google_id=google_id
         )
         user.profile = UserProfile(full_name=full_name, image_url=picture)
+        user.settings = UserSettings()
         session.add(user)
         session.commit()
         session.refresh(user)
