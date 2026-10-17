@@ -78,9 +78,9 @@ def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | Non
     )
 
 @router.get("/search/{city_id}", response_model=APIResponse[paginated_places])
-def get_places_city(user: CurrentUser, session: sessionDeps, city_id: str, offset: Annotated[int, Query()] = 1):
+def get_places_city(user: CurrentUser, session: sessionDeps, name: Annotated[str, Query()], city_id: str, offset: Annotated[int, Query()] = 1):
     try:
-        results, total = crud.get_city_places(session=session, city_id=city_id, offset=offset)
+        results, total = crud.get_city_places(session=session, name=name, city_id=city_id, offset=offset)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
