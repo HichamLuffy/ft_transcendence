@@ -22,6 +22,7 @@ import PlacePage from "./pages/Placepage";
 import LegalsLayout from "./components/LegalsLayout";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsPage from "./pages/TermsPage";
+import OTPPage from "./pages/OTPPage";
 // import SearchPage from "./pages/SearchPage"
 
 function App() {
@@ -49,6 +50,7 @@ function App() {
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
               <Route path="new-password" element={<PasswordPage />} />
+              <Route path="otp" element={<OTPPage />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>
