@@ -314,12 +314,12 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                     </div>
 
                     <div className="">
-                        <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'> 2 Factors Authentication</h2>
+                        <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'>2 Steps verification</h2>
                         <div className="flex items-center justify-between">
                             <div className="space-y-1">
                                 
                                 <p className="text-sm text-slate-500">
-                                    Secure your account with an additional layer of security.
+                                    On every login verify your identity using your email.
                                 </p>
                             </div>
                             <Switch

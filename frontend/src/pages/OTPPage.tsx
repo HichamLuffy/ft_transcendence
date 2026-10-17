@@ -1,12 +1,59 @@
 import Button from '@/components/common/Button'
+import { customFetch } from '@/lib/utils'
 import { useAuth } from '@/providers/AuthProvider'
+import { useToast } from '@/providers/ToastProvider'
 import { ArrowLeft } from 'lucide-react'
-import React, { useState } from 'react'
-import { Link } from 'react-router'
+import React, { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 
 function OTPPage() {
     const { user } = useAuth()
-    const [otpCode, setOtpCode] = useState<number>()
+    const [otpCode, setOtpCode] = useState<string>()
+    const { showToast } = useToast()
+    const navigate = useNavigate()
+
+
+   
+
+
+    async function requestOTP() {
+        try {
+            const res = await customFetch("/users/me/otp/request", { method: 'POST' })
+
+            if (!res.success) {
+                throw new Error(res.message)
+            }
+
+            showToast("Check your email for a code")
+            
+        }
+        catch (err) {
+            showToast(err instanceof Error ? err.message : "Could not finalize request","error")
+        }
+    }
+
+    async function validateOTP() {
+        try {
+            const res = await customFetch("/users/me/otp/verify", { method: 'POST', body: JSON.stringify({ otp: otpCode }), headers: { 'Content-Type': 'application/json' } })
+
+            if (!res.success) {
+                throw new Error(res.message)
+            }
+
+            navigate("/home")
+
+        }
+        catch (err) {
+            showToast(err instanceof Error ? err.message : "Could not finalize request", "error")
+        }
+    }
+    useEffect(()=> {
+        requestOTP()
+        console.log("requested");
+        
+        
+    }, [])
+
     return (
         <section className=' p-2 md:p-6 max-w-xl mx-auto'>
             <Link to={"/auth/login"} className='flex text-sm items-center text-secondary-foreground  
@@ -35,14 +82,14 @@ function OTPPage() {
                       focus:border-primary focus:bg-white focus:outline-none focus:ring-4
                        focus:ring-primary/10"
                     onChange={(e) => {
-                      
+
                         const value = e.target.value.replace(/\D/g, "");
-                        
-                        setOtpCode(parseInt(value) || 0)
+
+                        setOtpCode(value)
                     }}
                 />
-                <Button className='w-full p-3 rounded' onClick={()=> console.log(otpCode)
-                }>Confirm</Button>
+                <Button
+                    className='w-full p-3 rounded' onClick={validateOTP} disabled={otpCode?.length != 6}>Confirm</Button>
                 <Button variant={"ghost"} className='w-full p-3 rounded'>Resend Code</Button>
             </div>
 
