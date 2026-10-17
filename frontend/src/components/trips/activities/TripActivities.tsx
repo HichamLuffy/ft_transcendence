@@ -101,7 +101,7 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity, onProgress
                     onChange={setActiveDay}
                 />
             </div>
-            <div className="bg-background rounded-md border p-4 space-y-4" >
+            <div className="rounded-md border p-4 space-y-4" >
             {daysWithActivities.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-6">
                     No activities planned yet.
@@ -130,7 +130,7 @@ function TripActivities({ tripId, startDate, endDate, canAddActivity, onProgress
             {canAddActivity && (
                 <button
                     onClick={() => setModalOpen(true)}
-                    className="w-full border border-dashed rounded-xl py-3 flex items-center justify-center gap-2 text-primary text-sm font-medium hover:bg-secondary/30 transition-colors"
+                    className="w-full border border-dashed rounded-xl py-3 flex items-center justify-center gap-2 text-primary text-sm font-medium hover:bg-[var(--tint)] transition-colors cursor-pointer"
                 >
                     <Plus size={16} />
                     Add Activity
