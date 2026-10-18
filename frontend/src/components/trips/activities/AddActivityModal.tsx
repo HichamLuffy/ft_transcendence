@@ -86,7 +86,7 @@ function AddActivityModal({
     const [time, setTime] = useState("09:00")
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
-    const [category, setCategory] = useState("sightseeing")
+    const [category, setCategory] = useState("other")
 
     const [placeName, setPlaceName] = useState("")
     const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
@@ -106,7 +106,7 @@ function AddActivityModal({
         setTime("09:00")
         setTitle("")
         setDescription("")
-        setCategory("sightseeing")
+        setCategory("other")
         setPlaceName("")
         setSelectedPlaceId(null)
         setPlaces([])

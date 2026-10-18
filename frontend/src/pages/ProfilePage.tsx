@@ -162,7 +162,7 @@ function ProfilePage() {
   const { showToast } = useToast();
 
   //! Hicham Part
-  const [activeTab, setActiveTab] = useState<"trips" | "places">("trips");
+  const [activeTab, setActiveTab] = useState<"trips" | "places" | "cities">("trips");
 
   useEffect(() => {
     // console.log(currUser);
@@ -298,6 +298,7 @@ function ProfilePage() {
               tabs={[
                 { value: "trips", label: "Trips" },
                 { value: "places", label: "Places Visited" },
+                { value: "cities", label: "Cities Visited" },
               ]}
               activeTab={activeTab}
               onChange={(value) => setActiveTab(value as "trips" | "places")}
@@ -305,6 +306,9 @@ function ProfilePage() {
 
             {activeTab === "trips" && <TripsTab profileUserId={id!} />}
             {activeTab === "places" && (
+              <p className="text-muted-foreground text-sm">Coming soon.</p>
+            )}
+            {activeTab === "cities" && (
               <p className="text-muted-foreground text-sm">Coming soon.</p>
             )}
           </div>
