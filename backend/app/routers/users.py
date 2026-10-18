@@ -127,6 +127,9 @@ def update_otp_status(session: sessionDeps, user: CurrentUser, otp: Annotated[bo
         raise HTTPException(detail=str(e), status_code=400)
 
 
+# class OTPVerifyRequest(BaseModel):
+#     otp: str
+
 @router.post("/me/otp/request", response_model=APIResponse[None])
 def request_otp(session: sessionDeps, user: CurrentUserSelf, bg_task: BackgroundTasks):
     try:    
@@ -135,63 +138,71 @@ def request_otp(session: sessionDeps, user: CurrentUserSelf, bg_task: Background
         u = user.user
         now = datetime.now()
 
-        code = generate_otp()
-
-        u.otp = OTP(otp=code, expires_at=now + timedelta(minutes=5))
-
-        session.add(u)
-        session.commit()
+        if u.otp and not u.otp.used_at and u.otp.expires_at > now:
+            code = u.otp.otp
+        else:
+            code = generate_otp()
+            if u.otp:
+                u.otp.otp = code
+                u.otp.expires_at = now + timedelta(minutes=5)
+                u.otp.used_at = None
+                session.add(u.otp)
+            else:
+                otp_entry = OTP(user_id=u.id, otp=code, expires_at=now + timedelta(minutes=5))
+                session.add(otp_entry)
+            session.commit()
 
         bg_task.add_task(
-                    send_email,
-                    to=user.user.email, # type: ignore
-                    subject="Confirm it's you",
-                    body="",
-                    html=compose_html("otp.html",
-                                      {"username": u.profile.full_name, "otp": code})
-                )
+            send_email,
+            to=u.email, # type: ignore
+            subject="Confirm it's you",
+            body="",
+            html=compose_html("otp.html", {"username": u.profile.full_name, "otp": code})
+        )
 
-        return APIResponse(message="A code has been sent")
+        return APIResponse(message="A code has been sent, check your email")
 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.post("/me/otp/verify")
-def verify_otp(res: Response, session: sessionDeps, user: CurrentUserSelf, otp: Annotated[int, Body(embed=True)]):
+def verify_otp(res: Response, session: sessionDeps, user: CurrentUserSelf, otp: Annotated[str, Body(embed=True)]):
     try:
         now = datetime.now()
+        u = user.user
+        
         if not user.need_otp:
             raise ValueError("You don't need to validate otp")
-        if not user.user.otp:
-            raise ValueError("Invaid code")
-        if user.user.otp.otp != str(otp):
-            raise ValueError("invalid code, please try again")
-        if user.user.otp.expires_at < now:
-            raise ValueError("code expired please request another one")
-        if user.user.otp.used_at:
-            raise ValueError("code is already used")
+        if not u.otp:
+            raise ValueError("Invalid code")
+        if u.otp.otp != otp.strip():
+            raise ValueError(f"Invalid code, please try again : otp was {u.otp.otp}")
+        if u.otp.expires_at < now:
+            raise ValueError("Code expired, please request another one")
+        if u.otp.used_at:
+            raise ValueError("Code is already used")
 
-        user.user.otp.used_at = now
-
-        session.add(user.user)
+        u.otp.used_at = now
+        session.add(u.otp)
+        session.add(u)
         session.commit()
 
         access_token_expires = timedelta(minutes=JWT_EXPIRES_IN_MINUTES)
-        token = generate_jwt_token(user.user.id, access_token_expires)
+        token = generate_jwt_token(u.id, access_token_expires)
 
         res.set_cookie(
-                key="access_token",
-                value=token,
-                samesite="lax",
-                httponly=True,
-                secure=True,
-                max_age=access_token_expires.seconds,
-                path="/"
-            )
-        return APIResponse(message="identity verified")
+            key="access_token",
+            value=token,
+            samesite="lax",
+            httponly=True,
+            secure=True,
+            max_age=int(access_token_expires.total_seconds()),
+            path="/"
+        )
+        return APIResponse(message="Identity verified")
     except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.delete("/me/avatar", response_model=APIResponse[UserProfile])
 def delete_my_image(session: sessionDeps, user: CurrentUser):

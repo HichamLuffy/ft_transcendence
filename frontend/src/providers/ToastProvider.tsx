@@ -36,7 +36,7 @@ export function ToastProvider({children}: {children: React.ReactNode}){
           // return 
         })
 
-        setTimeout(() => dismissToast(id), 4000)
+        setTimeout(() => dismissToast(id), 40000)
     } ,[dismissToast])
 
     return(
@@ -85,11 +85,11 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   return (
     <div
       role="status"
-      className={`animate-slide-in flex items-center justify-between gap-3 rounded-sm border p-4 md:p-5 
+      className={`animate-slide-in flex items-center hover:scale-101 transition-transform duration-100 ease-in justify-between gap-3 rounded-xl border p-4 md:p-5 
         text-sm shadow-xs ${styles[toast.type]}`}
     >
-      <span className="font-bold">{toast.message}</span>
-      <button onClick={onDismiss} className="opacity-60 hover:opacity-100 shrink-0" aria-label="Dismiss">
+      <span className="font-extralight text-lg capitalize">{toast.message}</span>
+      <button onClick={onDismiss} className="opacity-60 border bg-black/10 rounded-md h-10 w-10 hover:opacity-100 shrink-0" aria-label="Dismiss">
         ✕
       </button>
     </div>
