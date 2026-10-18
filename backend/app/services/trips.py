@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead, TripActivityUpdate
 from app.models.places import Places
 from app.models.user import UserProfile
-from app.services.chat.conversation import create_group_conversation, add_new_member_to_group
+from app.services.chat.conversation import create_group_conversation, add_new_member_to_group, delete_conversation, remove_user_from_conversation
 from app.models.city import City
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
@@ -313,6 +313,7 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) 
 
 def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
     require_permission(session, trip_id, user_id, "trip:delete")
+    delete_conversation(get_trip_by_id(session, trip_id, user_id).conversation_id, session)
     trip = get_trip_by_id(session, trip_id, user_id)
     session.delete(trip)
     session.commit()
@@ -326,6 +327,8 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
         raise ValueError("You can't remove the trip cget_reator")
     if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
         raise ValueError("Only the creator can remove an organizer")
+
+    remove_user_from_conversation(get_trip_by_id(session, trip_id, target_user_id).conversation_id, target_user_id, session)
 
     session.delete(member_to_remove)
     session.commit()
