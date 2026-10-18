@@ -5,7 +5,7 @@ from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
 import datetime
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 from sqlalchemy.exc import IntegrityError
 from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead, TripActivityUpdate
 from app.models.places import Places
@@ -555,8 +555,13 @@ def _activity_to_read(activity: TripActivity) -> TripActivityRead:
 
 def set_activity_done(session: Session, user_id: str, trip_id: str, activity_id: str, is_done: bool) -> TripActivityRead:
     require_permission(session, trip_id, user_id, "activity:managment")
+    trip = get_trip_by_id(session, trip_id, user_id)
+
     activity = get_activity_by_id(session, trip_id, activity_id)
     activity.is_done = is_done
+    activity_day = trip.start_date + timedelta(days=activity.day_number - 1)
+    if is_done and activity_day > date.today():
+        raise ValueError("you can't mark an activity as done before its day")
     session.add(activity)
     session.commit()
     session.refresh(activity)
