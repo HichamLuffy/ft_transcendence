@@ -33,5 +33,6 @@ __all__ = [
     # "placeImage",
     "City",
     "Places",
-    "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead" 
+    "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead"
+    "VisitedCityRead", "VisitedCitiesRead", "VisitedPlaceRead", "VisitedPlacesRead" 
 ]
