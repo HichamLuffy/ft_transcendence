@@ -36,7 +36,7 @@ export function ToastProvider({children}: {children: React.ReactNode}){
           // return 
         })
 
-        setTimeout(() => dismissToast(id), 40000)
+        setTimeout(() => dismissToast(id), 4000)
     } ,[dismissToast])
 
     return(
