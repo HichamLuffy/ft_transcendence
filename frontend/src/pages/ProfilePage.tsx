@@ -25,6 +25,8 @@ import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
 import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 
 import type { Friendship, APIData } from "@/lib/dtos";
+import PlacesTabs from "@/components/places/placesTab";
+import CitiesTab from "@/components/cities/citiesTab";
 
 
 
@@ -305,12 +307,10 @@ function ProfilePage() {
             />
 
             {activeTab === "trips" && <TripsTab profileUserId={id!} />}
-            {activeTab === "places" && (
-              <p className="text-muted-foreground text-sm">Coming soon.</p>
-            )}
-            {activeTab === "cities" && (
-              <p className="text-muted-foreground text-sm">Coming soon.</p>
-            )}
+            {activeTab === "places" && <PlacesTabs profileUserId={id!} />}
+            {activeTab === "cities" && <CitiesTab profileUserId={id!} />}
+            
+            
           </div>
         </div>
       </div>
