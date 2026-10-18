@@ -110,21 +110,21 @@ function TripsTab({ profileUserId }: TripsTabProps) {
   return (
     <div>
       <div className="mb-4">
-        <SegmentedControl
+        {/* <SegmentedControl
           options={[
             { value: "trips", label: "Trips" },
             { value: "invites", label: "Invites" },
           ]}
           value={subTab}
           onChange={(v) => setSubTab(v as "trips" | "invites")}
-        />
+        /> */}
       </div>
 
       {loading ? (
         <Loading className="h-40" message={subTab === "trips" ? "Loading trips" : "Loading invitations"} />
       ) : subTab === "trips" ? (
         <>
-          <div className="relative mb-4">
+          {/* <div className="relative mb-4">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
@@ -133,17 +133,17 @@ function TripsTab({ profileUserId }: TripsTabProps) {
               onChange={(e) => setQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
-          </div>
+          </div> */}
           {trips.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase())).length === 0 ? (
             <p className="text-muted-foreground text-sm py-8 text-center">
               {trips.length === 0 ? "No trips yet." : "No trips match your search."}
             </p>
           ) : (
-            <div className="grid grid-cols-2  xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
               {trips
                 .filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase()))
                 .map((trip) => (
-                  <TripCard key={trip.id} trip={trip} rounded={false} />
+                  <TripCard key={trip.id} trip={trip} className="rounded-sm" />
                 ))}
             </div>
           )}
