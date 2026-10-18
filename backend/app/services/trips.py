@@ -328,7 +328,7 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
     if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
         raise ValueError("Only the creator can remove an organizer")
 
-    remove_user_from_conversation(get_trip_by_id(session, trip_id, target_user_id).conversation_id, target_user_id, session)
+    remove_user_from_conversation(get_trip_by_id(session, trip_id, target_user_id).conversation_id, target_user_id, session) 
 
     session.delete(member_to_remove)
     session.commit()
