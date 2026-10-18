@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { formatDateRange } from "@/lib/utils"
+import { cn, formatDateRange } from "@/lib/utils"
 
 interface CityRead {
   id: string
@@ -23,7 +23,7 @@ export interface Trip {
 
 interface TripCardProps {
   trip: Trip
-  rounded?: boolean
+  className?: string
 }
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
@@ -50,7 +50,7 @@ function getNights(start: string, end: string) {
   return n > 0 ? `${n} ${n === 1 ? "night" : "nights"}` : null
 }
 
-function TripCard({ trip, rounded = true }: TripCardProps) {
+function TripCard({ trip, className }: TripCardProps) {
   const { city } = trip
   const status = getStatus(trip.start_date, trip.end_date)
   const nights = getNights(trip.start_date, trip.end_date)
@@ -59,9 +59,8 @@ function TripCard({ trip, rounded = true }: TripCardProps) {
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className={`flex h-full flex-col overflow-hidden border border-gray-300 bg-white
-        transition-colors hover:border-foreground/30
-        ${rounded ? "rounded-xl" : "rounded-none"}`}
+      className={cn("flex h-full flex-col overflow-hidden border border-gray-300 bg-white \
+         transition-colors hover:border-foreground/30 rounded-xl", className)}
     >
       <img
         src={city.images?.[0] || FALLBACK_IMAGE}
