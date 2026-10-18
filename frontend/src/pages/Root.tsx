@@ -1,13 +1,11 @@
-import Button from "@/components/common/Button";
-import { GoogleAuthButton } from "@/components/GoogleAuthButton";
-import { useToast } from "@/providers/ToastProvider";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
 
 export default function Root() {
   
   return (
-     <main className="p-6 max-w-350 mx-auto bg-white h-[10000px] relative">
+     <main className="bg-white h-[10000px] relative">
       <nav className="p-2 sticky top-3 bg-white/70 backdrop-blur-md rounded-full
        border border  flex justify-between items-center z-50">
         <div className="px-4">
@@ -21,14 +19,14 @@ export default function Root() {
           <ArrowRight size={18} />
         </Link>
       </nav>
-      <div className="overflow-hidden relative  mx-auto rounded-b-4xl mt-16">
+      <div className="overflow-hidden relative">
         <img src="/friends.png" className="w-full h-full object-cover" />
 
-        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div className="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent"></div>
 
-        <div className="absolute bottom-10 left-10 right-10 z-10 text-white">
-          <h1 className="text-4xl font-bold text-primary">Waypoint.</h1>
-          <p className="text-lg mt-2 text-secondary">Explore, Connect and Organize trips.</p>
+        <div className="absolute top-1/2 left-10 right-10 z-10 text-white">
+          <h1 className="lg:text-[188px] font-bold">Waypoint.</h1>
+          <p className="lg:text-[100px] mt-2 text-secondary">Explore, Connect and Organize trips.</p>
         </div>
       </div>
     </main>
