@@ -152,7 +152,7 @@ class OTP(SQLModel, table=True):
     __tablename__ = "user_otps" # type: ignore
 
     id: int | None = Field(default=None, primary_key=True)
-    user_id: str | None = Field(default=None, foreign_key="users.id", nullable=False, max_length=7)
+    user_id: str | None = Field(default=None, foreign_key="users.id", nullable=False, unique=True, max_length=7)
     otp: str = Field(index=True)
     expires_at: datetime
     used_at: datetime | None = Field(default=None)
