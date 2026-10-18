@@ -148,9 +148,9 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         ) : (
                             messages.map((message) => {
                                 const member =  conv?.members.find((m) => m.id === message.sender_id);
-                                message.sender_id = member.id
-                                message.full_name = member.full_name;
-                                message.img = member.img;
+                                message.sender_id = member?.id || ''
+                                message.full_name = member?.full_name || "unknown";
+                                message.img = member?.img || "/default.png";
                                 
                                 return <Message key={message.id} message={message} />
                         })
