@@ -3094,5 +3094,1394 @@
         ]
       }
     ]
-  }
+  },
+    {
+    "name": "Massa",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 29.993,
+    "longitude": -9.645,
+    "tags": [
+      "souss-massa",
+      "national park",
+      "birdwatching",
+      "atlantic",
+      "beach",
+      "amazigh culture"
+    ],
+    "images": [
+      {
+        "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcmk7DD4uNP9NXc0kf2sYnwmMJkgDFf23OQyGuuJLfs3yS9f3_qUfi4DFr_fbIul59JY3jeNRiazEhxVe6Uzwe5ypfgz-GFqm6oFhvn0yCDkLGMN-tvlQA6FGbt9dXV6zkBpLDNIQ=s4800-w800-h600"
+      }
+    ],
+    "places": [
+      {
+        "name": "Bab Ouzgare",
+        "category": "sightseeing",
+        "latitude": 29.9674,
+        "longitude": -9.6437,
+        "tags": [
+          "sightseeing",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdxJn6mVE5DZkqu_o2HvRxJCvdJGpCgPxq9b9Q6CerCKylDElj4fDyO3-XPujDWEwJenxNsvqtoGcbXGabPusEAKX0sZkzaO-Y04QLFB8fa6QiPdM8ArcYWtRjrEdgD9ACtuQyl=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcHHD5PugLYmekm8YshIUnSPHnmKvwaAY_2kg4WOtM7D2ars1oIvE6sr5t8uzdHMBpPR5td67-FV6sxpfsp4pttMaUQJf2xbPmwv6N9nl79NFrhOK18O6FTOJ-1-Xoo39fLVl02ZS-0O4Zw=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Tassila Wall",
+        "category": "sightseeing",
+        "latitude": 29.9724,
+        "longitude": -9.6427,
+        "tags": [
+          "sightseeing"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeMfseEymqKIPCKeTu1RvIiAe68B-sQ9QtwPkt-X6mfuoCZgUestgqrIIjOAT6eVoX6QBxP15_AY2IFelmaJAkqXRYg77ms-B_q862W5DOdOsBZegoAhBhpehZXmA-4b_axH-Z2=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcjDVIpwoK2L7sf7qYCM0LVDbfN7OZARL8WPxNMIjJipFasZ-WdqpLTkecAygjtmFJkZM6rSGESV84iXjY8zRwP1Q43K8IgGxbm8v4M_4xIwcm_HDLTMmj9AHlsyMMGYuUzWCZa=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Great Mosque of Tassila",
+        "category": "sightseeing",
+        "latitude": 29.968,
+        "longitude": -9.6446,
+        "tags": [
+          "sightseeing"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfsZ0hG9bX4M-iy9-qxag88ddKA9VKfqtPfrQqVPETABUrHnZBvy1IvBRFmOw1pjwFbhLXlv3Q6y4tePkPVpmljLCCuNaW2wWnMbriVf29HUD6px471f9z6x9JvhhfU0NKGzZH15pTbg3Y=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc_W8pF7Grhi0bJ38IrbBrHLBS7U5UDkGX87Eldt8eeTxsyJxm8DZvPeuryZBInqJIAmXZEXSNGhmCiu_yT-XFAvNmlw_AqqwnB8mWtizddCYAQxUwP5L2RcRDW-pYAsx6BIx-R=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Agdal Tassila Mosque",
+        "category": "sightseeing",
+        "latitude": 29.9653,
+        "longitude": -9.6372,
+        "tags": [
+          "sightseeing"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeVYj72UgRAmG-f6Ne4GhvDTv6_bHrvfl4u2QNQrZSe0fnrEfBpy4JH_HtvQVxiQztoqpA1ue6Ypm2Y8Od0oFNUlfEygF7uCKo7Xr-7Elg2x9Kd2HSrmN3vTTGZsqrll3E9r4NbRA=s4800-w705-h600"
+          }
+        ]
+      },
+      {
+        "name": "Mountazah Picnic Park",
+        "category": "outdoor",
+        "latitude": 29.9889,
+        "longitude": -9.6551,
+        "tags": [
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcbn965NpFxe7Ii_nwd5dcGe9ERp8n-uQTMQbS5kzty2u09QPxmXgfqBKv7YgbMRDapTwhWWZKv5-xh7Wr8M2yz4tQOqkx7x-8NQqVuDOki635bfDv94NtZ6nUUNh01CEepSXdz=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdWFCy-mJDtKayqJkRoj-XHmRDVHBxn8Xl6zVbDqkKrxLYW5dtL2OqicM9uiDCdPsRQMZs2XXEVC0NEhDS4c7lmc4di-ZWCXk4E-vSiR1B73yC-LCu0Atr6FzTi-Mlj8vAnLRwWIilh_Lc2=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Equitation Massa",
+        "category": "entertainment",
+        "latitude": 29.9879,
+        "longitude": -9.6396,
+        "tags": [
+          "entertainment",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd1pHlPQdGHAxgPNMebvuOXI7J49aYH9ws-JhOAMDFBGFNEO-hhYuf4XB8eMhO_mOXi0giVufL0szayCbFwfolE9cCpToDhXj5RzIOEQpHFvpiv61Pj_aP8enULpVjKJbqzj51orILt-Jw=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeM_GgRH8ADIv57nsY7E3RmjQWGNgDcr_qIF0Xjb1d2TcMITAxucvnyy1MRMqxoVTbJnXZosQCgS_JGu83_wUGyLaYEB8ee8i5YB1kJwiot1yxZWBMr7oHYGof18Bm2_lC4bJes=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Souss-Massa National Park (Ecomusée)",
+        "category": "outdoor",
+        "latitude": 30.0577,
+        "longitude": -9.6548,
+        "tags": [
+          "outdoor",
+          "sightseeing"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcmk7DD4uNP9NXc0kf2sYnwmMJkgDFf23OQyGuuJLfs3yS9f3_qUfi4DFr_fbIul59JY3jeNRiazEhxVe6Uzwe5ypfgz-GFqm6oFhvn0yCDkLGMN-tvlQA6FGbt9dXV6zkBpLDNIQ=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcNpaf8HRMtpY0J6Sg62IvbCs0H3dmBtKi1ld0Cu4AsWYNhJlVgP7So2TYlRoOFZ9tGxKFY0vHLng0YoQ9C0xtIzDHiGJv4Wmb2M_JxQCcha1LOznhD-wn589H47DQ8rZNzTdldcA=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Oued Massa",
+        "category": "outdoor",
+        "latitude": 30.0082,
+        "longitude": -9.6533,
+        "tags": [
+          "outdoor",
+          "sightseeing"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdnuE-e2UY2L4DIIk_usV5a1XcbPx-1HhA2T6GP6SVGN2gSYBbO4LXneGO9f9TdyVijyMu3f5mgU8swCYpW8dIVSjiWYEOOVguP4EvgEiDTS0WcgZI3eklB_51S-EUuzdZLDWai=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfHCuyFNeVSUaJsaTtR4NNOVt9FFDPX0erFf9yeXrEMMQQzr39XcLsiyYRoAhSATrZCQYxGbu8rTdCF09FdA4g5C1eV9WgCielqLRIu-BLAeWrf1kVtRPltUs80JQsr2qEpWKLirAVeBFZL=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Plage Sidi Rbat",
+        "category": "outdoor",
+        "latitude": 30.0873,
+        "longitude": -9.6665,
+        "tags": [
+          "outdoor",
+          "entertainment"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdP9jJNkDJrFGv7QVNxysdsMXs4boclF5JZ-8yv5sHM9ShRtVuVEs76Vd2ojBNo6Sa8VdoL00C27mL0Z8PGBQt5YlrF0Kz-FDeAlzPtIQVIHxnO3fOrg4aecMyMWErFOTDzQ06MNw=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcyYmBGTF-0J02AlpggAwYDZRvnV4c3k8DnwKVyCGfysdExqimYlXv2fED3-OShR01ddO2dboYCqNdXtEWacxbCTtAsa90nC8vXMa4Jjwcl5H4iNqFmoYDcKFmb1ODu51PXl0X8CyLBylM=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Massa Trips Tours (park guide)",
+        "category": "entertainment",
+        "latitude": 30.0835,
+        "longitude": -9.6623,
+        "tags": [
+          "entertainment",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcRxbxO6Xsl4WpryvSkPx1xGzehCVSGS0RByOhVmt9y43zLRs7nhvEvTq1W9GPd2KoG2rdDwbriYnCmm3RoM7uDFWVEuiT1147VorfLAMJ4IYqkBb46AecPrCtQ7wIuWq7Xm1lN_LjH1Ws=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLep_NqJjsQ7fGKDtdfkzBRn0nMQpGbQVEEvkg058G7cAZHHSFOYfjV4IaZ65SrKMoBu8jmk1SpLbVQZH_Swmd5oXhllhbU6UZtkDU0z1Qm6_On1_M6NgZJh3JgTcpkT2xORDnpxba9sqtfu=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Auberge la Dune Sidi Rbat",
+        "category": "lodging",
+        "latitude": 30.0857,
+        "longitude": -9.6637,
+        "tags": [
+          "lodging",
+          "food",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcG-6y17iE2cz1w0Mhg4px5GNlE53ZhajdKi4t2Lx4uVV_q_jtce0_SeC8zPE-QLeYJk2Qvm9HBrQrgVYyEZUL9ACzkmVtYLAlGD8fQR1dmhhY6imk3BSO31WGTFQbNoeZrPhZxDllSh7ZJ=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfQjLvVLjoIybTXtf30giWS5x3Gacn9vvgY2-nTlMRhKi536ozNfEKFCT0FHZg5A8wzwWeR7u0tt2jAVnmZFLa92qS4X8SgY3SV0V3b-fo6jgY9exttIU7b2g4ZWl_yPjk7aaOgIlC_PHGt=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Le gîte de Sidi Rbat",
+        "category": "lodging",
+        "latitude": 30.0851,
+        "longitude": -9.6628,
+        "tags": [
+          "lodging"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLep5MgUL2BHB8rab8GZ9I3cKhPFZoTaum0D6MFqv2NVteoZPS9Dr4ekj3e3C4Pr4RQmhco46oRd05X7AACUO1WW3dERW9PcPufH5RgEJj545fZg5KOH1-h2959RpFiQD2u7DSFlbw=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcpYSeUkbie5KSelGjqeorH6zagEbTNRcfqW109VBXqKIXFE0oG0L6uAdUdvKmNl3CSyoDkuZrvtSIIi2VPEggeYitRny7UqWxthz55m1lY4SGof5PFmE1w4lOBDoxlEXrQtuaDkA=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Ksar Massa",
+        "category": "lodging",
+        "latitude": 30.0854,
+        "longitude": -9.6663,
+        "tags": [
+          "lodging",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLedJ6Gg08geKOIxBhr_3j-GM-0P1TJ5W0eZLQby1M7GUcmmn1x8tGREGqt_dibHpP_sefixLXvu4mToub7QsqHYud0x29Jx7P7Cmv34lFbirI9ixKyDqLWH8iQHQWtvLGnf9QM=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLer6o-D3YnCOGZ1-IoauHPUOpAMGbC_hjdJAjfLzRWS-Nu1tUKlLokZI-Zdm8YOBU93eNJCzpFjE6XexsUbp4zrvLkAWhv5qAaTPelCXZt7fQMH1LJf0BxKP_BhqC1Ghp1qAwm1Jmm--K0M=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Résidence Fanti",
+        "category": "lodging",
+        "latitude": 30.0579,
+        "longitude": -9.6868,
+        "tags": [
+          "lodging"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeH1UJmg64TnCPhP5_PNidS-5EAC6Tc32D5jLzP0Y7GRTPJJUoNJwkhbJpQKeuMOWmKRka1wRUJI2XNzNpzn53DYxlznPoep3rmJjfi_HzQf4cgmmeQWLNXpiEc2odMBY82dCE=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdWWpV2JCJYMvFQ2Asc9oo-StP7_YMR5aRLKDCxTYkHqZxU-7GMosaoSMR6cLmAnT_0AWq4NdICsQ_Z1RvYL0mVf-SO69VlyKcuC0dWeSEhNO38pJTrhHlqkPzOjKX8ZGexwOVa=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "House Bella",
+        "category": "lodging",
+        "latitude": 30.0536,
+        "longitude": -9.6496,
+        "tags": [
+          "lodging"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcOGOhY7NNwWEZVfLH0y47JWqmcJTLeXWk3cZV21T-0zZsL_2GgBqjfvwmnNW3RPTAir6FsP_LP7pbBToGVkwMMbyk1-r0rD7h1Av5lungAX4hudvvPt6QM7cQf6c6jqcdf9kfxG6CUk560=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc7bqwiliEgtju4jDbgJeP15W14egeKXcbFn0Bx7ykW-otLk6f4N_HkzAoYqKjCVbGtrPKBPS7_3WeGwPVuJyQoS0a3XjNHXRHBpVcEphWhykIrZjT-3JdrttongQ2V2hROKPKAJMkl28TP=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "La Palmeraie de Massa",
+        "category": "lodging",
+        "latitude": 29.9638,
+        "longitude": -9.6614,
+        "tags": [
+          "lodging",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe03HA_pFsado0FjVF8A14u_TxuJPJjtQXd52oLejXF1VY00B01_QUERZ1wglR5fxIsAZtx6t5yeoCUf-fnxuuVRHeoPjBwNte-u-hjnkeT7sUOqWeqKMUdmpNCc62T-XdVfA4u=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf_4mrPUAyV7zCvSUriXUxegzww5QHmxI-HfLBvUyeIUtCFbBpiAcy9RPS-BhICR5pxnA2E1bwy6nTX0hNX4iHDd_2nXmLNByOr5o_JZ1trFBzX7pPbql1TcKmZFCXBEaIe5ats693ZasA=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Ryad Bouzkik",
+        "category": "lodging",
+        "latitude": 29.9606,
+        "longitude": -9.6622,
+        "tags": [
+          "lodging"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLel1YWVQpLLVZTRj8HZsKFzaqxql5_FauYL-LlYfu7LdB9gzh1H6DjC01eE-A6Dx9a18RET7OWuWXZXzuMTOtWBv3Rs6zsF3z-FBNaTF6a4jLVszE3UvIeWZCr61aFn_yO_FmUpRMGj0hzr=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcC7nXXhssv-bNNePsWKkuNBv8whdqWJib-0HY-9X4ggmHJitr-Y7pPjht2YU043Kph2RFvPqoX2zZz1RGfTsBwf-4jVXm3_jsW4-s6rXE90lUnBOf4w3Afkw06_TZgAHq2AwwK=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Camping Sidi Wassay",
+        "category": "lodging",
+        "latitude": 30.0559,
+        "longitude": -9.6886,
+        "tags": [
+          "lodging",
+          "outdoor"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd94jHpuu1-bunvMfPEM_1w2-dHDBswx5QoZI8I3mBeRh8lnOqcaq5xLxbtGKSffpJwkmps9Jrqt2aKwkmRa33ovo_E2R0ynGIFrddDzpX4Ds0zKmC8A-Y5rSOQFH13olpPWF_8iA=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdg7gs20g2KH3P4KlshUgKLHyHeTGtsg3Tfqvb3EWcSFvLG3uSnyi2Txly3-UY380fDZ6x56jojIEMlTJ41Z2dvnoK0KOTtgNZFANKtRJNySxQ2hucIE9ZgA-mhDPf56cVE-6h5YgZ_JeHq=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Restaurant Oued Massa Paradis Berber",
+        "category": "food",
+        "latitude": 30.0039,
+        "longitude": -9.641,
+        "tags": [
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcYH5bveGE1MAxeuYS9yU2t2CqGvi_Qnngw0gFV6LfVpGnmRw8Q8W8FBGQBj5HvAyCrvBrG8bpP1smpDNnkv4Wbz_Wlaoe1-p8j8qEZ-VINIny1EBz4yBsnYY6sEWsNJMlBfwnv=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLftpMq6lMK-mfBjrBT4mFO001nUzt9F9gMLhMf0vHEYP7Ue4wNB9o4qhb2dAqa2YG6O_gaGK6q7--jFFMzarsw_gQwT01e2bl2oOymXEWYUabBoYqUXTLQywh01QWSf0JPxjwY=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Café Restaurant IBIS",
+        "category": "food",
+        "latitude": 30.0564,
+        "longitude": -9.6887,
+        "tags": [
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfbam_q6QNVNWewvduh9eX14V645XAcri3x3QvMd6H_kXzLHinK-10YOaNvdWjsJpZvTYRLBksbQS8wFY-D-gXFaBzlgB46SPh1ApJP7GpE_QVtURL1VCMTcZ-v-gyov1pH3V9rl3h-Y-Jd=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcg4JP7dehpiZUuYNMyV_2GWGkgKy72ARl9XLs3sBRypgqleRCHBvfhZw-X1kbDASbbqEL6jhSmhctHkQ0Va2n6dnv6fDuejJTk9Oh29hLdwA26Gs-x2zUQynd4DllTOyK1AOX-wDdjvXs8=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Café & Restaurant Assbane",
+        "category": "food",
+        "latitude": 29.9749,
+        "longitude": -9.6343,
+        "tags": [
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfT5cyAvqIN8roveA-kcD8EmQQSqarVMQmp7T9IwNKhek8bzJE4LBVV0nFmyz9jCRKECZaXAImOk0fveUSd4lUIF6cpIbwJZPU7bbvt97IhMna1tPFqmQpZMFWMxr9PqJgocm0afzADA0xy=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdKSAe4w79snf7cDo0uUycaWzRuREe1R-lSQ03ZOEaPFUSKfl0rB5OsCgtW2UkIDTXtoQG1aw1yzd_JLGkIA_65iJRK7gySQPnbr9Hhx9AHHvY9VzYov46enkwR0g5oHwHkBAc0ebxY0Xs=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Café Restaurant Timitar",
+        "category": "food",
+        "latitude": 29.9735,
+        "longitude": -9.6374,
+        "tags": [
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe78My0547o3y6XkVEPK3p9k5_ZlZ8FCV4gwGJ57yMHi4qH0COUDBOrZwAhc3Fz7jcOuLnz47Bzv0Hg_-0p4cKynUfnU9PvU542pBrfLzregpDzPHDfUmQ0FDmWdI_uXLkIKOO7JQ=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcA8F0rIl0_PBpPfsIcsn6VDFrrpbKaQoPvJJBJlNsdxnU0uxtn7IY4cZWr0fxrpUVmQhUV7Z_yX1H55H7bBXPcE405608a9NQGjf6eduUst309I0Gfz22jEAtQQCRYwny8-LUL=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Café Tafarnout",
+        "category": "food",
+        "latitude": 29.9709,
+        "longitude": -9.6415,
+        "tags": [
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLchZR2ySDKiE789HCQdOdynQhKLREus1COCzNXYjIpdvoOtvWgfNO9dhyUg5LJFh7Vtm0FAi-Zbz-bcjaTi9asRaqfGMrZk8yHM15vLLc4MPY49mKtfIU58eLpT6deZYvsX68EH=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcoqaPE5c_Bx-r7pa9WhVXi-x27UslG0_nw23s_4sFMzIIlbf7BAV8L0wFan-AxSa-84PVGeS063uHFT6VnWyGp8tGllUi57HGUnQfWeNR2IFvNrVD-RDG1U7QwIKuQp-f4H9S3kOL877nm=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Pâtisserie Yakot Massa",
+        "category": "food",
+        "latitude": 29.9724,
+        "longitude": -9.64,
+        "tags": [
+          "food",
+          "shopping"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLer1octCGOjZScf3w5AE8NJHDZvkW86Fd5lGC0dkORNyfBa2DNHdyJmfrGmCB7PB8f0cfv__UhWirktJsn1YZHZgXpEaYUGe3r9Hfbh8XPBX8YqaJM1H7DA41N85jZYUpDyJdP64Q=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdn3U38tKl59baIMUOuVcFpm3RczGhqJmgOsOBPVviubDMdxYhqXHQKOintJNrUVOv1U51pfqQfeKs5QuyzFxqg_JSiGvJt51Ne8nKgOgUtIRQsA0PCLTMKpDUKXnM2lhQZuWYSGA=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Pâtisserie Tafarnout Aghebalou",
+        "category": "food",
+        "latitude": 30.0256,
+        "longitude": -9.6345,
+        "tags": [
+          "food",
+          "shopping"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd5EKu8CYFhx9FmbhCU689iCOlR_0-OkGZoRC_LJsjjHI-ilJieJRSZsOdyLKLYC20Pg1uYRJQeQr1bdHMmCkOObjdUB_I385w4eS835kvjwFp3P0qrlMDa51AVO_E6puwJ31qe=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLemUnosPoKkP_jh37vFBYA86BI3WlCwG5Q7MMNHIITFguEdh-ZoJp2qHgHQykwzhs6OZVAJtq2v6AGebFB2dGT3qNXg1bA8oYwxJ11rv2J1ZNEG_DeKauRtWzPpmJvSm9zsgUNdjg=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Café & Restaurant Souss Massa",
+        "category": "food",
+        "latitude": 29.9886,
+        "longitude": -9.5916,
+        "tags": [
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeiicrrdCdv9V0NLvcKp_1L8V5V0PpCztdvtKwJI4j7FC8a67ksoM2DhqHNghbBhsl-V_SaNxvN6Xag6xBNe7NMPLewgmBgcGXVpXTEjbUqZR3YAwLJ7kHLdkXX8yD4Cqo0czvbLQ=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcA_PerjaNrYso6T_VREyu2GllMMyXD_xnRtSiqSa8oKsI6SiLJUKFOpFvBnLGHwc7XvDTH_JA2EdCfEFaWny7TLoA3vc0UG9cj5HaiqmrIYWjk4_R3ujTfR3FZmIwWj-W2vHVk=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Complexe Houssam Massa",
+        "category": "entertainment",
+        "latitude": 29.9692,
+        "longitude": -9.6421,
+        "tags": [
+          "entertainment",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfamhYUQ9GHTeCImJqlunz1DtlLw5wuW0BAqBVXJ-_2m4WgPShlZ6jvDcFn91eNB6x7qz1xqUDWtvD9fEnniAxjpA6Pdg2s5Ms6px92uifILzS7QMM2ZQWLaxvHoTLE2bxX9Ury2RHO76_K=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe9-E5UaLALxWm-AE8p4rxRp0CTlVdCB1y8A1JGLt4j_aPW1vmzdBPt9O8Wv3wuitwvH7M7duC68CO0Ql34Yrdy3uHNmKw06HAmn_Gv_C7jsJpgKzwAdKBb4aBy-SyaYRw1Als2rSvdNiYq=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Supermarché Noumri",
+        "category": "shopping",
+        "latitude": 29.9727,
+        "longitude": -9.6395,
+        "tags": [
+          "shopping",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdHP5pnL1JNn6xrdwveq8OyKKGuKJwsoyDu4tM4p98yjXfE3_gsWV3ihqBtlFzDAY42SgfZYEj6aR0git6HNMByAvzk39Mgo8sj9Y2FPuvFTo5Z15iIkZqd7YOR1aESs-lKtljG=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Super Marché Tafawin",
+        "category": "shopping",
+        "latitude": 29.9736,
+        "longitude": -9.6408,
+        "tags": [
+          "shopping",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcUFm3XMsMkbz3IqESxplF4d58zWUrnD8SAF-qR95MHxjktxPoavnoV98-8bA3LrhLJXtyb4yRkWFexcFTMRE1WPdb7LWN86EfsyyW2G6K3T9j60-E3pnmoCe9pbR_NOVkQdGRx=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfsNkdYmylqlfqHTuK1vUueXUNmEMMGOAfFx-cXwixzvYSXtk5QKxv3WqAau2G4el-eZ0cRt-m6oHjIfy4QjyKWSl3gA7IcUSXpgwbw5DhnNXs9wcQCPnRvXAXN9E4CBB-v-iAM=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Tidfy Market",
+        "category": "shopping",
+        "latitude": 29.9708,
+        "longitude": -9.6404,
+        "tags": [
+          "shopping",
+          "food"
+        ],
+        "images": [
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeLtiALownJeqV1J0pSY1-Y7SvfAGpuIt2-CqLQ-GjBUoyAFh96qlx5TCHXrAUwOy7vvAjHPl7c6uje4tuy2sJY3-2NCPatlhZ5tskGUO4L3fkN-PgUQhMFC1kLG_6lMhi4GXxzRiIQsEYr=s4800-w800-h600"
+          },
+          {
+            "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf5BmUqBUW0R0fVQ5o-1bmUgf5pajcCXMldz55shmvtL9Nz67sYQ0iAPxhsSy-1wO6ZP9frRnB2ZSoEIUpkcMCPkqJ6JgltytmcmeYAsxk81S9H9XJ_MED0taMjt3MUxlfAgOjKVrLrhI5o=s4800-w800-h600"
+          }
+        ]
+      },
+      {
+        "name": "Super Market Moustapha",
+        "category": "shopping",
+        "latitude": 30.0198,
+        "longitude": -9.6351,
+        "tags": [
+          "shopping"
+        ],
+        "images": []
+      },
+      {
+        "name": "Super marche",
+        "category": "shopping",
+        "latitude": 29.9702,
+        "longitude": -9.6468,
+        "tags": [
+          "shopping"
+        ],
+        "images": []
+      },
+      {
+        "name": "Station Massa (bus)",
+        "category": "transport",
+        "latitude": 29.9781,
+        "longitude": -9.6267,
+        "tags": [
+          "transport"
+        ],
+        "images": []
+      }
+    ]
+  },
+  {
+  "name": "Guelmim",
+  "country": "Morocco",
+  "category": "city",
+  "latitude": 28.987,
+  "longitude": -10.057,
+  "tags": [
+    "gateway to the sahara",
+    "camel market",
+    "oasis",
+    "desert",
+    "sahrawi culture",
+    "souk"
+  ],
+  "images": [
+    {
+      "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfhIHPC_x0ZwnrCz-rFEuS-AL13Mj-cg9t2tM3YjDPJeBh7LdFGni-OmM8misdyvyqlOqL-sZ5NDOGgoozxuL54GnUGaqTvgnWh-n4S9GlEWhNPf75YFZUk9k6Jt0Jcm22RNlU=s4800-w800-h600"
+    }
+  ],
+  "places": [
+    {
+      "name": "Guelmim Arch",
+      "category": "sightseeing",
+      "latitude": 28.9757,
+      "longitude": -10.081,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfG4fZKIjseDscSt1IqeYsZgPxYsrmJIlDxWFFIiHtG62qbAlP8iRtt0I3wblbY9FWdGU3uqDHCmjNZELiynpDq5OwzuipzI5XYb4mJee-YyGyUECViC-PkaBVHKjh4blxAT2ATIfrxcio=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeRLBjkgiDotnlnNP8-6e5itjdrcWQh2zom8iu_vz5gFh28YSw29jbv9gLtRODeu13ohmT8ZVjhdk9HJkUbKZ-wfy7hHcyLEkawX_-uOmOAehQ_h01j-vt_t6l_ypLIGcJk5FPLhGh2kmg=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Bab Sahara Monument",
+      "category": "sightseeing",
+      "latitude": 28.9935,
+      "longitude": -10.0348,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd1JeOGgyrUDP5eDFdQlhOEcAOWgeGqA0kYAkoPj-wMWKy_3Jc9fdTpRtRgemfv1aRDLt5VEmRPW9kyiYsaqH0YEJoeMjKMA8TmZMSoDSH9wkS6SLHpIKcayMtgYtR5LHw5lAHDcg=s4800-w720-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfv4Btq3fNbblfpZmDKYJ_hXd-wrWXNJdsupRUyvaTKTQbB5fXTyfTSmIKwsugiQVzn0-97h38sW2mwKAuZmYmuLltxrMzGSKIVA6vxM7WsrfO3BXlq0EopqKP9ZejjWxuwUxXFIQ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Guelmim City Center Clock Tower",
+      "category": "sightseeing",
+      "latitude": 28.9882,
+      "longitude": -10.0572,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcel3myie2TgLwU8ccJonp4os8y52Kb4C_xwEOImiN8lEPAfiZeBQRnHcZkeZEgZAg8MMdOFDuKr3928siyAQbLcCxyWvXdesSVYGuXdNX3hSW0lsuT_OwL3-KFwdX2Fb8rPso1WQ=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe21dnD_gMCSaoQS04RCS-fIiOlHp8IzeKOFkPusvdOjzUbY8mRH-XtB27sKURt-TS_191Udeb5tEQllb-lIKYCIUKjl9rZTLE3HKYkl57P6G78gdZ_4C-uESUVyq4LIHHPVEc=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Kasbah Caravansérail de Tighmert",
+      "category": "sightseeing",
+      "latitude": 28.9413,
+      "longitude": -9.9588,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcvqXNoPGDspXaYTd2waa1wRJctlZ9GsK7MWB3dwkrghM92RPvhjj-aV8Rfjn_CquZ_p65HG60Z67nTOQUhYpanIIzDTP2uJxQd6IFqKM4rEMx1sAnzA3Bo04KXYIhXZWQWmYHE5w=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcjJRxGOudoiR2u81JTFrgUeQKDga2s9y-qYVdCZ5-FjnjVNyNkW1Bo-yUFAEUnr4g_RVPVWs3GRSz_hhlbkB_hhY0WRhdBi-nh6RAUz2l9LoqxstMVfeOQuaqGwdkj44o-gVJQ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Mineral Spring",
+      "category": "outdoor",
+      "latitude": 28.9205,
+      "longitude": -9.8445,
+      "tags": [
+        "outdoor",
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfVbNuAp7R__JUHJQbu4dOSMd3lK7Sk25ulh7UwexSuwaECtbRQ6HPPi21e9k_CnbrXgjJCTU4SLY_7t5KhFSCgP8JjkFYZfAkLeCksN33S8TBVDSD3odKdnhZHrAT7LQsRbfdM=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeyXre_4illO79fyEnjXxHN6n5yrFF0M_Btolx8wCdE409FA3mL_KB5Gm4jG5a3p7-fH3ytyRke0UZRcBjfU9KtMRDYzwWpM_ElFiXzJkHz9lErKX2O9nJhCUkxjkIDGNfqbEX9=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Paradise Camp",
+      "category": "other",
+      "latitude": 28.9884,
+      "longitude": -10.0527,
+      "tags": [
+        "other"
+      ],
+      "images": []
+    },
+    {
+      "name": "Great Mosque",
+      "category": "sightseeing",
+      "latitude": 28.9913,
+      "longitude": -10.0554,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfjvy7MFWj6Kiv5FnqLGBM9FkOgdRagySPlSMGGZ0LramGeElnj9ObbkIlvgmFQegNO1MNEBokZHwi3aAjWL4StIt0zZ22EC0A0W7xBG_6xUrvXNXHjqrx-WZzuZzUFTBNjjqg=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLccs7z2VNzytN6Ac9XWL8DeVQWGUXmVgcfwHX1nZhrKZz69HZs_19fV-KS5BhqS04J2XOUc6FNzgkwC4yuAnf5VEAMER8ZieyPKpKPfz4YWjGmG19oTphaadH_hmizh7VV2jsA=s4800-w720-h600"
+        }
+      ]
+    },
+    {
+      "name": "Al Massira Mosque",
+      "category": "sightseeing",
+      "latitude": 28.9912,
+      "longitude": -10.0622,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe54Acvnge4Us4cs5rWT7nM9m0II93_Ciehk9FUdpkVO8ylPPA-I1VieTCkW9fEbi3AwxqtdgUKx9bmJobGjdp83acKeMT5gWl7Uio21B5DFjrsAvrtw9lp8HROAydJ1RAXxkDz=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcQPsT7CCUXGX6KAVxIyWmyop14S0LZ-2uKeR9V1caLmeF4fltdTkOe7Gcs6ibF8vtD4wxm9kPKfo0kcyNgV4XW1uc8tWuoQsLcOdGTn_eOYiopx99dLmLQuYS3-evy6PyXIQafwQ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Hassan II Mosque",
+      "category": "sightseeing",
+      "latitude": 28.9872,
+      "longitude": -10.057,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcb5yPlUgKColOSAeq1oK4jLPCMIl5v29ufwy2kVK9tDOImBXDu0vvj4HeC7goIpieVy-HMyqiYAK_qcgpqaIT5RklEMdRfZ-MiZrKyUDUD9G2zQSq6rxADr0XZnGgXjSvDNUsl=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcnmBpeZxondwbKzUyw8hWaaLeLrmC6oZqcCcgMJgwgo-rDpGE28wPQmauYn6US33bsSJv2N9gou7BprN7gmOQHTnaagd2G6rauzJgPP9iA6jLzcMnrt0pUSYiOviGxIlwy_AAobQ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Al Rahma Mosque",
+      "category": "sightseeing",
+      "latitude": 28.9871,
+      "longitude": -10.0494,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdtkkzCmC459kDuXf8PKEkTPVUGrGWQByqoyRScVQl95ZqFU-NcFN15NR0-ZThJPS5A6f_IIHqy7YhaiGQMhkmp1wrUJP4ePSgyZAYEeqXadHzMZbj_91mmTMNYlpK16C8EpoN5lw=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLexjEzBjyYW3Oa2ZVT8YEoMojNjP0_k0svPoYef9SkQyUW32kas8vKupBeD_YuQteO7Ox6dpt5jWwNDw47v0pnwjHQMohstXnW5jWVfSFa7BgGT3_4jD_HQTQMOs7tIOtHOVS0g_aT82cpl=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Old Mosque (Al Atiq)",
+      "category": "sightseeing",
+      "latitude": 28.9799,
+      "longitude": -10.056,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe3juaPEKUwXBW02L53hy82QwsWr6fy4tH1M0ywihFM9-oZ6oJwXm2AG_sVH4E4IqFERHVEiTDHAgM3GJFrDcn_Aic4LocgNJFYRYkrcNo_sqtsKoSm0iOty_wC8U7Cat0OAAfl=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeJYk6bd1-1NxN76AS4_uAUM09TngdIPdOSlHN2RHAHNqeqnNg4TsTTH2AsdMmCm416Yyzhm5YVG5jYe4nWhtkO31w8PkJiBf3FK8q-rK9SSaxITCD6qSj7H488TsYK8sgEbpawZw=s4800-w540-h600"
+        }
+      ]
+    },
+    {
+      "name": "Club Paradise",
+      "category": "entertainment",
+      "latitude": 28.9726,
+      "longitude": -10.0517,
+      "tags": [
+        "entertainment",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcd0B08oYO6VB2H6mRBn0yetjFrwTArsbv368FsFCHNxl6VAeUOIaLL_ZtuvvEfFwL6I_CWsDdTPbbsRiOcW0aW08o72WcgSU35SRWLWyEvQvUcN4Htv1K75jqrWjN-gclJIapTpLr5j3Y=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdg6FUIx6fJwSEKa2elYL7_mgvTjuvHzSFrsCVDNyvaO068rowSFN2qao5tVF9mo4Tm8I90S4eeTdMUMp2J2lQ0xhk2amho1Pe35dpu4g5ihx1mAFpy8CTDQ8x1JLf1xlBQl-w3QrjskYkU=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Park Arena",
+      "category": "entertainment",
+      "latitude": 29.0084,
+      "longitude": -10.041,
+      "tags": [
+        "entertainment",
+        "outdoor"
+      ],
+      "images": []
+    },
+    {
+      "name": "Complexe Touristique Bou Jerif",
+      "category": "lodging",
+      "latitude": 29.082,
+      "longitude": -10.3314,
+      "tags": [
+        "lodging",
+        "outdoor",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcMkIIoYTKN6mCeqjBd-BO4TSdSfksOYxw_IGK-dXnoEu-EBbOQtmxW6J8emLBlhSGVavoO870eakcNwWzUdL31o6TsqgZxDeG2eTsY2vlcZmGBoNwcDj5Cm8ICdRucHyDSTiIu9A=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf5xjahmBegWyUGtiwjqiqPbYDE_k99NitlwtTd5Z4limz2bcwCPVPMfDMoWo2H02vZ3EbT8M5OyIyh3B3xy_abEDGnprJOUMGGbSDx9yDxG01Brnc3XWIiQT7wx_qO-GTXZ0yU=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Hôtel Oasis Palm",
+      "category": "lodging",
+      "latitude": 29.0309,
+      "longitude": -9.9996,
+      "tags": [
+        "lodging",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcN6hduKooSlPq3Gt-aN5KPRBtgfW3CTwuf4fOkeNYYnmijilLKJxe1iOyQfI6KIFuaBOoe_0GXG5sfCyKHil7xC8eXC0VPtQ9LwjjUm-O9UT0ZMPnN7Xh7vPCQW3j1h03Dlx3_=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdywqN7NdDwf_SequV7M4bBCU4y-AwjOD9ayWxDSTxwnRu_iUuBpQB9a1fNRaMIt5J3l8X9SfnQkyFb_uSdL-Fy8wMdb7HmuvjVLzKfnf6kUOFeM-zpYwxUb7vvSRjEc8vnyZ2uyw=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Maison Etoile du Désert",
+      "category": "lodging",
+      "latitude": 28.9413,
+      "longitude": -9.9593,
+      "tags": [
+        "lodging",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf5vRKOhHFXeDvXkwfYM-8_3bvXWe44yiIs1h8UIY7RSQq6Q0JmlHs939MOnqtJvg7MvhWrT6fr2e-_u5EM8XL4Oxd1KWffbj_upP2XiwMC8oC79VS3LurHlEXsBdUvNYvES9gE7w=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfcT-9gzeS13SAhJHjHanniXDmxauPXat0WAjP5_SMeR2MZHuBEX4rmqJwMDTyWOWmohPaebJUKFnzG1CJvfIouKK209hDfyU3xtnvmnlSN2ZLgSEHpWIpox67AhvxY5NNGU4-IwhHjM8c=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Hôtel Adil Moussafir",
+      "category": "lodging",
+      "latitude": 29.0028,
+      "longitude": -10.0474,
+      "tags": [
+        "lodging"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe-VazeYbNhOQQOXX9zLZbjkQ9mWrdIM2Yqi7FSh6HI8agkmB1nUVuEFYWYKa89w_BPle_r5rdv8NODBYFRUd7lI-xY34ZxgicrXqcbeVT2BqU5wznQ8UjXch2z3I27A7wQQwzT-Q9ScSY=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLelu7xAXFkQolEU4Xy6GWR1EwSexKEDH0ZjLqkjMGqpsFJo--YYhxDEIR1bzqpLLBvU_oz5zRTohMeUZAX47-eXn8finAj1bKnfvfHC5ML0lmJveCfgIAriyJypoEOffj8rFPC9=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Hotel Junction",
+      "category": "lodging",
+      "latitude": 28.9874,
+      "longitude": -10.0575,
+      "tags": [
+        "lodging"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcqge_rYTreFdTGQey6p_dsr04QIbtX92firITHNg0aIbItEsYvFegDBNAzPMKniaD1QfwIQewn3sPlG4HhgrN7iLo0F0CWc410QpnY_F37G-KmkRVlwKbKLSZdb_GG0Q5iKeTu=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfiyYaPneFWfIB1nKaHsLNcdSEXICB4qA491BK_mS1yma7Izy0eCSDNhzdzKhES3ywgvnCyK9j6pJbMkOfHUcPIIeApSpaWXNjtNxYAwPqhnkOTKHdIWDU7iOE-qio-e_hCT88MMw=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "La Maison de l'homme bleu",
+      "category": "lodging",
+      "latitude": 28.9434,
+      "longitude": -9.9654,
+      "tags": [
+        "lodging",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfujo1Hz2nSHKUYHs4im3bW6o_QAsP1qOFZQRLRCg9LQ5fz7UR1s-OgTGDWEI5D-Kj0d3y3I-qrB0kIn1tEX-_0yRHRZOsYEUT78285PmF4ZKDZoBX-qGCndfxpnRrhbKNhjl2D=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeOXvXJo1thSM5UEUBZXKtXYdMRx-gc445agdbFVzhqx65vgKswQLAia1C5XOtT8rQBYeRvpjbDhmTAa7FQJIxr6dGGm2RimO-j6wPPR-dJZsLB7xW3o1_OKLZRLrJ01Gk1PmcR=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Camping l'Oasis Tighmert",
+      "category": "lodging",
+      "latitude": 28.9452,
+      "longitude": -9.9448,
+      "tags": [
+        "lodging",
+        "outdoor"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc2BNIwhjoY280FIUD6Ol5i4ewBdUnmZPgtwDmU1bf7u9Qwt3aW1SsOHafYheLq1vedyeo73gGRLVix-iJbByarO3gSmEhY9UAFV-VcBOckeLs9-Vba_QlfOKmrMjNMm2q2curKAA=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfBRBrt2a2jhwsviYOEWPc9RCZpJy5wvYFbSl8W01v9ycnzZLTUbbVdy2-yAuBLjcTK4ATM09JQfvyM_WNJit_TbF9AZikzNLgnyuG0fNuco7PRPs6vLs_4OdfcDGOEGlz_tZZV=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Camping Auberge Touareg",
+      "category": "lodging",
+      "latitude": 28.9427,
+      "longitude": -9.9496,
+      "tags": [
+        "lodging",
+        "outdoor"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfu6d5gjU59EZNqtpkrx8BdUXjFY15YTKIYV0Iq1YTNTZOMvnNlFgGeFTqzZXj1ILYKMM7s_1ffTX8SnR_XDivbyJhNE5mmKXTjtRJHcuQgHvHPKltJ38FBhwWn5EiL4of_sxOU=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcm-UWF-WscSsqGgJGW-XLXPxudOFV9JqNf24Mv9vc9LMeiurfjmULCnnlW80bxnIaxAWtTEda5VefW09uCxLcRC15wt7jbdjh43Kh4jJnO6_QSxTAm05W6HYf9dVeTIjCezp7Nqw=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Tarmguist",
+      "category": "lodging",
+      "latitude": 28.9725,
+      "longitude": -9.9265,
+      "tags": [
+        "lodging",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe4tiC9WIZe1l-N-6ofwwMh4tZA4UsPHCWEnLcu_ZcIIK5xuIQ6LTnmaOfPGRrvzjS-D2g6YnKC9cahGM_D2KyHclnht2jyaIr5-GIS9-BtRxSpJiAVyR-xl-hrPa4airyhBbCWNQ=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdIAkZU1uQiG4Jb3cphwFKNqxDpl7XC1idL2fBaK0ouSdES2XPKZqfXVMoJar7JnH2zspyiaro1UtcJFniY5DHqqDpdZZCgwHJYKFperCMSLiF9zli-DiX0K9iVC7FKBIHNG-DwLJ0OQqWH=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Restaurant 33",
+      "category": "food",
+      "latitude": 28.9858,
+      "longitude": -10.0605,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdK_YLLq-ifH20wxve2pck4NGfpnfgfag_YwpDH_D6Z7xt0JJgZzzotUNp8r0rq66h5DPBmPEIC1iX5xO3eVwg3_xTPbqIswU-aldpCrFezv44mqCz2gfje0VTCPlCXEcsBR0XOj9k69Vsq=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeQddXvgOur6SrBAM4Gd7VZAGhCoWK6ngUTYuldAvibHE3yP-Rrtev-oCaFjQ3DOO2k8T1jtKWWKoHUCkoKWUJpc7TBbjo3eOnEE974oK250meU2Kz70UlcDniYclrAyXU5NR81aOMMOFQr=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "La Signature Coffee & Restaurant",
+      "category": "food",
+      "latitude": 29.0089,
+      "longitude": -10.0415,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeIXQXwgunjM0DUjf9g9gk589_L3_OVnNXObF3gyZ38oO1MuBO7oo_eVRYxQ3mqVts2Ogm7aeG69HEc5uff5wpvjXBYohcCtlPpUzLBikhTdxTPTU6kQfV3Xs623CbncAVJ5m6G0IuoK-0u=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLecl5CsX_Jv3PguPWvktR3wElDavBEXQ5vKS9Md3Wyq6Ah6toFVKkfcFhfLoXWFjicpvP1kAOzM6rS8MAghUUprrvcrEoVKdUO2e_Zod3id_XMq0vQcvi8fEV6gPCghsFEFGOIA7EyYwQEA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Anwal de Rome",
+      "category": "food",
+      "latitude": 28.9903,
+      "longitude": -10.0642,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLctWeiHdPYcTfn-OkWfS6HwF0WGBebudKShaPsiqBTyK5mCCSVfTg-Q5b06kOBRILxAUPJ2mpZ-cWvWrOG7dsT20r6zbIm5DAu9Cb9IF9HDQ_R6k8QAi17wXpmxdapnVzrakvW1JIBHO5Zq=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd01gd7918MBbxoBVnaktaRfyWbaWCVwYRe6LpqO8dEQsdLVIWzXTzupw7I9C-oVLXa5BZn5Fr6ctkdpfokNnYHYFNNA876B3I8JZCb0tku-3u4eriGo3lmaST09JygkdCzOfh-LsaDqxTr=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Marina Fish",
+      "category": "food",
+      "latitude": 28.9922,
+      "longitude": -10.0675,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc8mOKCWJq2_Nd1AIeUTGMolh6iYb4HIGrY4LjN9BUN7GMJupqtQwEBJr7oYn8P3vhRAL11jFH4PfLGFx5yy28PcCgAwI98BDQbAkwWdT_HlWDTEk1a15iq1WrelxuFSc3LgT_k=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeUwkgyhc7UCLninNCtmyhOlFKrUKG_UEb9BofwCNSvq3X4ThOsn2rglVlSxaa4gIej0Z5LlXgBEsrNl2mwfsoRQAXJLZUtfmcUbMLIhtm3tTqPHaO3ANLble3xu4zXpuoooE8T1A=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Amina",
+      "category": "food",
+      "latitude": 28.9926,
+      "longitude": -10.0636,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc0afVFoP41Z_IIOXkp3MRpp7h3NkSWdUvJRq7FXYIyWL0FowNRRNTwWqn185VNvdOz-cZZXUm5tjFeM0fMN7P2DWqzGRvDgecTOyU9lsSdUR5-Bbe4FvbFdQuKU4sQ_2BdUxbpay5zsVMW=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcGtigHO_jwcJNshgiA_OwGyf2YlkEJ6F7Nc8tZmjxayTIv6A3w_OygljUiNOWVQzKkQ7XTT0VRkyPip-b8jEftYsjsfLxPb1f9ukP7F34iMSgvsvP07dw5eU7Lmeo-2Z9n757pddAsx7_p=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Gold Coffee Shop",
+      "category": "food",
+      "latitude": 28.9825,
+      "longitude": -10.0519,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd3506CCYOWWXeSOu_Jlklb1gLwRtqkEgkunIxhN5X69yIHE2lTyNyMcW7cx4QrSpfSQ14LftScTcg3EUUx5FeQJ2-Tizw5RQvcp2wEAn4Str9IeL-1NOxCb3UwEa7Pjc5AkUYdLw=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfnP_VDNZK6wteugUgo4hPqIPz8BN1PFT4BZo-e_mfi36cMTIlvswzusitnrGK5RsOjKHdw1nLBqUJ6taN0regA70OWa5d_kxnxZtOG6wQLwAwVdNF5WiyCrO3OyQhtq316Z0FEOra6cYaF=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "La Crème",
+      "category": "food",
+      "latitude": 28.9938,
+      "longitude": -10.0659,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd7fpO3tRPbPuXB5QGP9K7AmG6sJBDQZOlbg2Chc8XLVnHNSAFeyAAeGhFQgHt1Vk8DzgYy28Zgh7P3j8jKw8VEgofLUGqeTmqb1f65IUZKsuJ28eRpvzeARVufjjBHk4QmlP4=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcNy6vGu4Wel03i9LPbpa8qlsiO2n4FJ5y0bFvN2shm2R5nqJQaA-hir6VsT47-HDyB10LTeb0gTETeXluShlxdgrchpjwFvSeBmy0uDU9AQkkmmKpDdTxvHUbzxCKD0CPXARtp=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "London Coffee",
+      "category": "food",
+      "latitude": 28.9901,
+      "longitude": -10.0656,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeaezuimNx7b2U2BjkUjMtXoWdr-0_Rwvb0WJbwJHHttWep0yLlrMEGtvOoAw9tTx1zexlC-wZWhARBd0YyDFqw_8QTDtKcCHGGAIkYhqjiJCu-cX7MYivXe2t9p-6sJpG5B9qGrw=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc3M-AbKYdqtr4lsl5fa9YyzYFwNRWnunU4sCaNJHTMsdCon3UFKlbQ6xP57T-yjFXIiM0gNpEKq8N46Re6ZvU_QanxXpvJgMDQv9d5y7TXJ3XZ2g3KSoxcFhY_tj1BgDOIoasq=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Basma",
+      "category": "food",
+      "latitude": 28.991,
+      "longitude": -10.0568,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdfZKmdawGBI01r54e66Qt-BTf6OM0spOHCrpEtGiMQL12_GjDTI-3MtCv4oKAsq6PlTj7I36vWfMAIslZ6oX7Z2IjOS8Ytdy8omfZ6UTyXeYL_6oZCUZzvwKV4S2vnLZovZKs=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdVe0bQnXIXplJGuiYCFgYLpki5rZ3sdIH4dWh-Xr1fedVIGS9GBXhNYJq5ZGGWWWhru5tXH32DwnWzFJ0NToIPREC497Kto_PW0r7OvbZ5PjOIOcA0en3pEXkDwVtsXdc0FNn26Q=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Tasty Food Guelmim",
+      "category": "food",
+      "latitude": 28.9857,
+      "longitude": -10.057,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcugzcedAr8LeN6nyDTsXWN3p6VdLmVyh7PgcgKFPQGpx2K-go5se3KUsFWv9Qtm0znReFzrNdYl9siMQICPoNBSFqKxt6z7ZtNcViTizPaJaWdcJjnyQUmBB_EKEhP6jDDvA4=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcWyl9mVbY2WN5RPn9yHvFRdfyBKlRCaTTHONw6-xe6Cj6h01d2FoTN420sD33GRe1kvY6gpTbQNJOPsMDR4Vlr6M_DDoKoYEsctld-0MuZ7xFPvaLofkLitje5hF4QnCKywb3rNwfliGNh=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Pizza Dwitch",
+      "category": "food",
+      "latitude": 28.9936,
+      "longitude": -10.0574,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc3jdTMwA9jbabrYsHBsTr-tx-G5T1s7qDR788jZ0wYC_P68wro_TUgFp6sOM8gJ0SzHTt3Vhx4Wtz1VjBD9FgOHPQQk0D3zQU_uxaJQi_ofeaWHDthlqVED9FN_UTRZm2pbnj2Xs3MtpZO=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeIPwNrtPaUks_IkSZBMhr65UrQN-zQ7xa4nqE628dJ0niq0B2V0xHRfLSosTaboaXCDRSJSSOAxkihDQoZ1il_0Xh_fRLLhYbZzFBhKl-8c1iiZa8UlXow67od-5ggTdFcfXHwMDI0m-QD=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Fast Food (Av. Ibn Rochd)",
+      "category": "food",
+      "latitude": 28.9856,
+      "longitude": -10.0527,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcnexSm4S5Cnz8rSsVjC3ZLBaUZSGKy5uPPLnhiycvv0z2c6LMPBVdaoh9c6B38L61dExt3TF3jKG1P1GhKtke5D72Z1vKZUcF7Yq9NFykbZWKmrexpEqXNfgPT8ybbuOevqOw1=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfsRGwe4MVyMA3GoTTf2-8_qm_eCMJEawlVf0doDhOWszOhOcNKxUfgcWTHqenP64knMPIvaXS-IOV58MVGBTr66agf2_yaMOnGnNd6CJiwKSVujSGmbgnfyQbGTqVUGo4BsPrvhA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Yassine",
+      "category": "food",
+      "latitude": 28.9859,
+      "longitude": -10.0573,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeIsgqFjYa3cbfmf_3MweEI9ixCG1AYC5y-m5oACqzFCi7TR17HumqRX7ro75zpUWNErABEZ-z0CxwZUWHzLoRvUBMUByHROzME_0QGlZeQDAX6rbCGLfp0Sbq9QdGYP309VvJn=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfFlIGavt3qTIAan9GWewiTeX7RpZeu39QG6fQ_44oE8vLTNmx16lh3kSwyB2lveMUVLASQAq3ca_3dulQDrVX6mStTr2fkH1New5sx-Ep2CVFy2Qtr50GrjbHeDahlPELDuvE=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Wenon Food",
+      "category": "food",
+      "latitude": 28.9866,
+      "longitude": -10.0583,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLci69d0qtD16GgtTrFTz1Y2lhEGGLWRKyA3TYBLcW_LVJp2tdJ-XoH8bTjtwVjLnLqgPhyo7oH2EPcPzPSKoyKEgFkWoSSRxKPxO6MHhQYOcpfYIaeIN3waGevBNxob0WZ4p_iPTg=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdGTlm3YYdMJ2fBEHJATZnCXnYS-ix69l6DnbNqgCiTV3aMHG-NFk7gJ2w7cOwcJrZGEKKOeOA4HQajZkRi1_DPsf1BTTF8gE6pXkmPyTh5w1acNYSC93ZCtVPAx3iZ4uEEHo1r=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Saturday Souk Amhayrich",
+      "category": "shopping",
+      "latitude": 28.9825,
+      "longitude": -10.0731,
+      "tags": [
+        "shopping",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeRjjd_kF2U1fExen07-cQwS1UKVirzaSv5hxkImlFXCTrh7MvmuYDdRXlo2Ld4YkQCftiFaRM4hnsGnZm-e2qwH7BZoWpWJLHlIdJuxIcXXOX_Gy8TyWPdzf_6BVZo_Hwp1mc-oghHhcHL=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfyHxTKMZsanGsCH4lEL-qS8oVwkp_kj8jgRTnWx6gY6IbFu6OEFSjHyvc598S2HrxSyg4_ElHUvZaLF0I9dTmKajkXpUbEjzayayqTOp5fhAAGb_vRSWT-jgjy9BiyrFz99hcMD-dPOQ3a=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Camel Market (Souk Amhayrich)",
+      "category": "shopping",
+      "latitude": 28.9819,
+      "longitude": -10.0745,
+      "tags": [
+        "shopping",
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfhIHPC_x0ZwnrCz-rFEuS-AL13Mj-cg9t2tM3YjDPJeBh7LdFGni-OmM8misdyvyqlOqL-sZ5NDOGgoozxuL54GnUGaqTvgnWh-n4S9GlEWhNPf75YFZUk9k6Jt0Jcm22RNlU=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdyutEAUrNYLrwQ-zPNdHlIVdEF24WaY7nRQDRlGFmMgk7VeeW8vwXnnrrHxOQ-YQb2KCG7mWKV9XxEF6wC0YK72sElrQ-COBQVPQyX_KOjghfVpmkzODjbDfnUA9pIaEofvq2G=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Souk L7am",
+      "category": "shopping",
+      "latitude": 28.9826,
+      "longitude": -10.0571,
+      "tags": [
+        "shopping",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcAZXNEj3GAyqZ5SORtHTru9z3LUseCYY10wN6MvB5LtYbKNCBrv92xOtBWNj_dY75r2SdemQXVi4q5YCbAV0l2HOEQAEiEKEZnVJXNKHGx6DM4TppqWyDDzVX8OYfsv0jAsaCQsmZ1m4oA=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe1zfu5w__-kdkp7cNwGhJMR1ELQhGFqHElZIZJruc2rOseCQoXoXtt5XLUAHbdjnDOBkY68kWP1cyb4Qh_vxjSyKmmAEIXfe6naRWY64rFsD7BAq7Sxsc2ywRZRQDxm-GnEHg=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Bazar Al Quds",
+      "category": "shopping",
+      "latitude": 28.9877,
+      "longitude": -10.0514,
+      "tags": [
+        "shopping"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfLyqL0hTKxW_dnI7fFqb3n1KJnxlCixqBIxzNuICuKVZYxAhkXt6nVx_yIUaP_Uj6Pl5nUkIqPjQOppiFBfeHSdGOzW8LlnS7Z1ic-YZe1sQ4SIkBxQZD8zejfZi2Kwl5ybxGH4Q=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd8r-2aNpwuHaLGSzFDMohGcqFeAWns8zNaA46tnCJAXf3Ul8NWVnnWv6yWuLn2j8CBBS4Aq5Tgz7MOn1CKx7Rxm6U82MJFfVXGfNoX8FotBqpc8pvbHHqj8tbB8XjXychsPnco4Q=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Bazar (Avenue Mohammed VI)",
+      "category": "shopping",
+      "latitude": 28.9901,
+      "longitude": -10.0556,
+      "tags": [
+        "shopping"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcDndXREI1u1Naz7SRCHUUj01NRXfDgo00_12BsHVppqxIe-z52sDilKQZaJ4xZMoCJuizX2qTLcrqDSevUT9Ti8sWna28LUvIhN2m3KPFRh9GORhKrfZqkerZRVChv4CD7gMBpsA=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLferaA4g2mIL6s5n25VY9W_-L3-vtYlqlPFIONfw7G6XmOiEOnClnPYvh2Pd1Vk_IPlK3PaZ_mdCfPNKF9TI0osAurKi2N7AyoAutbX5tOAkwneN26hmjQXb_PVW7DZLONQpAs=s4800-w400-h600"
+        }
+      ]
+    },
+    {
+      "name": "Marjane Guelmim",
+      "category": "shopping",
+      "latitude": 28.9686,
+      "longitude": -10.0327,
+      "tags": [
+        "shopping",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeyL7lUUNTa-tU_UxXdV58S36yZ7sHCC7ullHWaEeKIzglU1p49QoxULDgxHbGYbZNQzp9eVQMZz4hOfqn-s41jEVQJyukgMyvNnjFLFCFkon-Jsz6zrz09a2qdkvxh2S-P7rQn=s4800-w656-h580"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeHrBsrUsOLOhUzpL7bn6BXbxqhHYkZgo_SnPDxb3oLpgK5r9f2fpTji5NHyb5XFqbi9g1Z26Z1kUkUVatzOe-LPEYGodFxMF0-m9NpbWY3tKItJeesrzRnP42c7cypTUCick3w=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "La Grande Pharmacie de Guelmim",
+      "category": "other",
+      "latitude": 28.9882,
+      "longitude": -10.0575,
+      "tags": [
+        "other"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcLwask4W3Ep6exEBk7ofP-L3GHXqMsDwZkO2IiLA7bh4hV8NSsoMooNAzZQxFOEmZvF3n_HMfGc45DSzudIYOt3meORbwT3-tgVcp3VCfKxsq8Z8xHoUUzhpqx1N_KO9MpDVZWhw=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Health Pharmacy",
+      "category": "other",
+      "latitude": 28.9916,
+      "longitude": -10.055,
+      "tags": [
+        "other"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcfeShsw1YbznF23vRdlsdsDzBoCUF8-OMFAvNhuv-vKUUi_Bn4qFSFg8Dtu9usmVkKCbm6mwHHMT11DAg9MbvFSvJE5NWdooVJxsErA3OI15bXm2ziUbbWe3LfuQx2zOJE2cEg=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Guelmim Bus Station",
+      "category": "transport",
+      "latitude": 28.9949,
+      "longitude": -10.0573,
+      "tags": [
+        "transport"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeydxEzrLKfUJMtkx_AH3P2jssZNFQw9plC2w4VB3r8TEKXpVfsuofakVXVWaOKiGpZ7NZi-7IB65hvw3bY8aiEUpQRWHThTnwmNMI1yGxQZMoamzFAL8hETAlnfXkXEjbcSbMsJA=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLerBM2euUGLMiUDs0wYBVUwnCh4OByW8kqLY93irntAPo2RcAD_WvkxHUTKBNvYuqAnAxNL6rg0hl_9xrPJA6ZU-oWj9uH7CPHW6Loj22v3mT0Tyb1EMcUhzltzcrwww77rIP3p=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Guelmim Airport",
+      "category": "transport",
+      "latitude": 29.0168,
+      "longitude": -10.0513,
+      "tags": [
+        "transport"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLftclncasfVYlae07gtSGBWcktFkt3RKOKRZuY8UEz51xdcl8rd_hotbSuCEKN8nr6f3j8LMkSKad7NB3xH9w5fuNTSf2rHTCSB-bh-G38x4zIIizmlx3QYDikCnckUWxTqsVxW=s4800-w720-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcgq3dEXYS8b5l82AInrIg0UiROK9x_ahhZhkCB9IMfb804lUzJr57X9CL6xWfhOqN73Pa6YZfQibvV3R37mJl4ZTOXNkmVEsYtw23TsBLfv9xO3XiwFntwbGnTzgEBQTh_s0yO=s4800-w720-h600"
+        }
+      ]
+    },
+    {
+      "name": "Assa Zag Taxi Station",
+      "category": "transport",
+      "latitude": 28.9815,
+      "longitude": -10.0576,
+      "tags": [
+        "transport"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLevf3bZKLAcVkmoe4BTCacwhwkx1ZEL1TAPKjKJ8IeGmefDbKriCn83C7oh7Y3Hsiu6HcPeeC3f8LT_7E3Vv51StDAXfonqJGkI1RicpC8UTg6R7ihuhVKSUUt57wSIMRExfF3vsQ=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfwMG9YZ4pvjdZMiNCJopugASPKtEaTbi7q-AkqP0e4-WqcqylVV5VEtPS19xp_MJcGCiwpH4C2xPeZXdYyYjjfS74pXWUnvCuVrqvAmkhzMIjfFOJVSzOI9mE_x4th4URbfGl_=s4800-w720-h600"
+        }
+      ]
+    }
+  ]
+}
 ]
