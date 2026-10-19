@@ -29,8 +29,8 @@ function Message({ message, isHead }: { message: ChatMessage, isHead: boolean })
             <div
                 className={`rounded-2xl border px-4 py-2 text-lg  ${
                     message.sender_id === user_id
-                    ? "rounded-br-sm bg-primary text-primary-foreground"
-                    : "rounded-bl-sm bg-white text-foreground"
+                    ? `rounded-br-xs bg-[var(--accent-deep)] text-primary-foreground`
+                    : `rounded-bl-xs bg-[var(--tint)] text-foreground`
                 }`}
             >
                 <h1 className={`  ${message.sender_id === user_id ? "text-right " : "" } `}>{message.full_name}</h1>

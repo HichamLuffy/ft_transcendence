@@ -118,7 +118,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     }
 
     return (
-        <section className="flex h-screen flex-col min-h-0 w-full  bg-red-50">
+        <section className="flex h-screen flex-col min-h-0 w-full bg-]">
             {convFound ? (
                 <> 
                     <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
@@ -179,7 +179,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         <button
                             type="submit"
                             aria-label="Send message"
-                            className="grid size-10  place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                            className="grid size-10   place-items-center rounded-full bg-[var(--accent)] transition-opacity hover:opacity-90 disabled:opacity-50"
                             disabled={!draft.trim()}
                         >
                             <Send size={16} />
