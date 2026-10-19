@@ -67,6 +67,8 @@ function ConversationPage(){
         <main className={`flex h-screen w-full`}>
 
             <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
+
+                <h1 className="px-3 text-3xl font-bold" >Messages</h1>
                 
                 <label htmlFor="search for conversation" className="flex" >
                     <input
