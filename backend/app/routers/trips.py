@@ -23,13 +23,7 @@ def create_trip(session: sessionDeps, user: CurrentUser, trip_in: TripCreate):
     )
 
 
-@router.get("/", response_model=APIResponse[list[TripRead]])
-def get_user_trips(session: sessionDeps, user: CurrentUser):
-    trips: list[Trip] = crud.get_user_trips(session, user)
-    return APIResponse(
-        data=[TripRead.model_validate(trip) for trip in trips],
-        message="list of trips"
-    )
+
 
 @router.get("/tripslist", response_model=APIResponse[list[TripPublicListRead]])
 def get_trips(session: sessionDeps):
@@ -95,7 +89,7 @@ def search_trips(session: sessionDeps, user: CurrentUser, q: str | None = None, 
     trips, total = crud.search_public_trips(session, q, page, page_size)
     return APIResponse(data=[TripRead.model_validate(t) for t in trips], message="public trips")
 
-@router.get("/upcoming", response_model=APIResponse[TripRead])
+@router.get("/upcoming", response_model=APIResponse[TripRead | None])
 def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
     try:
         upcoming_trip = crud.get_upcoming_trip(session, user.id)
@@ -105,6 +99,7 @@ def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
         data=upcoming_trip,
         message="upcoming trip"
     )
+
 
 
 @router.get("/{trip_id}/public", response_model=APIResponse[TripPublicRead])
@@ -230,3 +225,12 @@ def update_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, 
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=updated_activity, message="activity updated")
+
+
+@router.get("/{user_id}", response_model=APIResponse[list[TripRead]])
+def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
+    trips: list[Trip] = crud.get_user_trips(session, user, user_id)
+    return APIResponse(
+        data=[TripRead.model_validate(trip) for trip in trips],
+        message="list of trips"
+    )
