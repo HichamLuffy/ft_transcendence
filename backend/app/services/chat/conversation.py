@@ -8,7 +8,7 @@ from app.models.chat.message import Message, MessageCreate, MessageRead
 from sqlmodel import select, update, delete, Session
 from app.models.user import User
 from sqlalchemy import func
-from pydantic import BaseModel
+from pydantic import ValidationError
 from datetime import datetime
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
@@ -52,6 +52,12 @@ def create_group_conversation(session: sessionDeps, user_id: str, trip: Trip) ->
 
     conv: Conversation = Conversation(type=ConversationType.group, name=trip.name)
 
+
+    try:
+        Conversation.model_validate(conv)
+    except:
+        raise ValueError("Bad Input")
+       
     try:
         session.add(conv)
         session.commit()
