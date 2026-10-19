@@ -177,7 +177,7 @@ def verify_otp(res: Response, session: sessionDeps, user: CurrentUserSelf, otp: 
         if not u.otp:
             raise ValueError("Invalid code")
         if u.otp.otp != otp.strip():
-            raise ValueError(f"Invalid code, please try again : otp was {u.otp.otp}")
+            raise ValueError("Invalid code, please try again")
         if u.otp.expires_at < now:
             raise ValueError("Code expired, please request another one")
         if u.otp.used_at:
