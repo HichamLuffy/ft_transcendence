@@ -25,17 +25,27 @@ function Home() {
   const { showToast } = useToast()
 
   useEffect(() => {
-    const fetchupcomingTrip = async () => {
+    const fetchUpcomingTrip = async () => {
       try {
-        setLoading(true)
-        const res = await customFetch("/trips/upcoming")
-        setUpcomingTrip(res.data)
-      } catch (err) { /* empty */ } finally {
-        setLoading(false)
+        setLoading(true);
+
+        const res = await customFetch("/trips/upcoming");
+        setUpcomingTrip(res.data ?? null);
+      } catch (err) {
+        console.error("Failed to fetch upcoming trip:", err);
+        setUpcomingTrip(null);
+      } finally {
+        setLoading(false);
       }
+    };
+
+    if (user) {
+      fetchUpcomingTrip();
+    } else {
+      setUpcomingTrip(null);
+      setLoading(false);
     }
-    fetchupcomingTrip()
-  }, [user])
+  }, [user]);
 
   useEffect(() => {
     if (tab != "trips") return;
@@ -43,11 +53,16 @@ function Home() {
       try {
         setTripsLoading(true);
         const res = await customFetch("/trips/tripslist");
+        console.log("Public trips response:", res);
         setTrips(res.data || []);
-      } catch (err) {
-        showToast("failt to fetch trips", "error");
-        setTrips([])
-
+        setTrips(res.data || []);
+      }catch (err) {
+        console.error("Failed to fetch public trips:", err);
+        setTrips([]);
+        showToast(
+          err instanceof Error ? err.message : "Failed to fetch public trips",
+          "error"
+        );
       } finally {
         setTripsLoading(false)
       }

@@ -64,7 +64,7 @@ def create_group_conversation(session: sessionDeps, user_id: str, trip: Trip) ->
             session.add(ConversationMember(conversation_id=conv.id, user_id=id))
         session.commit()
     except:
-        session.delete(conv);
+        session.delete(conv)
         ValueError("Failed to register group conversation")    
     
     return ConversationRead.model_validate(conv)

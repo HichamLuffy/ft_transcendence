@@ -34,31 +34,33 @@ function TripsTab({ profileUserId }: TripsTabProps) {
   const [query, setQuery] = useState("")
   const { showToast } = useToast()
 
-  useEffect(() => {
-    if (!isOwnProfile) {
-      setLoading(false)
-      return
-    }
+ 
+    useEffect(() => {
+      const fetchForTab = async () => {
+        try {
+          setLoading(true)
 
-    const fetchForTab = async () => {
-      try {
-        setLoading(true)
-        if (subTab === "trips"){
-          const res = await customFetch("/trips/")
-          setTrips(res.data || [])
-        } else{
-          const res = await customFetch("/trips/invitations")
-          setInvitations(res.data || [])
+          if (subTab === "trips") {
+            const res = await customFetch(
+              `/trips/${profileUserId}`
+            )
+            setTrips(res.data || [])
+          } else if (isOwnProfile) {
+            const res = await customFetch("/trips/invitations")
+            setInvitations(res.data || [])
+          }
+        } catch (err) {
+          showToast(
+            err instanceof Error ? err.message : "Could not fetch trips",
+            "error"
+          )
+        } finally {
+          setLoading(false)
         }
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : "Could not fetch trips", "error")
-      } finally {
-        setLoading(false)
       }
-    }
 
-    fetchForTab()
-  }, [isOwnProfile, subTab])
+      fetchForTab()
+    }, [isOwnProfile, profileUserId, subTab])
 
   
   const handleAccept = async (invitation: MyInvitation) => {
@@ -88,16 +90,7 @@ function TripsTab({ profileUserId }: TripsTabProps) {
     }
   }
   
-  if (!isOwnProfile) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <Lock size={32} className="text-muted-foreground mb-3" />
-        <p className="text-muted-foreground text-sm">
-          This user has made their trips private.
-        </p>
-      </div>
-    )
-  }
+
 
   if (loading) {
     return <Loading className="h-40" message="Loading trips" />
@@ -110,21 +103,23 @@ function TripsTab({ profileUserId }: TripsTabProps) {
   return (
     <div>
       <div className="mb-4">
-        {/* <SegmentedControl
-          options={[
-            { value: "trips", label: "Trips" },
-            { value: "invites", label: "Invites" },
-          ]}
-          value={subTab}
-          onChange={(v) => setSubTab(v as "trips" | "invites")}
-        /> */}
+        {isOwnProfile && (
+          <SegmentedControl
+            options={[
+              { value: "trips", label: "Trips" },
+              { value: "invites", label: "Invites" },
+            ]}
+            value={subTab}
+            onChange={(v) => setSubTab(v as "trips" | "invites")}
+          />
+        )}
       </div>
 
       {loading ? (
         <Loading className="h-40" message={subTab === "trips" ? "Loading trips" : "Loading invitations"} />
       ) : subTab === "trips" ? (
         <>
-          {/* <div className="relative mb-4">
+          <div className="relative mb-4">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
@@ -133,7 +128,7 @@ function TripsTab({ profileUserId }: TripsTabProps) {
               onChange={(e) => setQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
-          </div> */}
+          </div>
           {trips.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase())).length === 0 ? (
             <p className="text-muted-foreground text-sm py-8 text-center">
               {trips.length === 0 ? "No trips yet." : "No trips match your search."}
