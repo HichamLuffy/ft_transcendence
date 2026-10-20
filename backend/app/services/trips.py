@@ -13,6 +13,7 @@ from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation, add_new_member_to_group, delete_conversation, remove_user_from_conversation
 from app.models.city import City
 from sqlalchemy.orm import selectinload
+from sqlalchemy import or_
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -136,49 +137,39 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
         members=members,
     )
 
+def _trip_to_public_list(trip: Trip) -> TripPublicListRead | None:
+    creator_membership = next(
+        (m for m in trip.members if m.user_id == trip.created_by),
+        None,
+    )
+    if creator_membership is None:
+        return None
+
+    return TripPublicListRead(
+        **TripRead.model_validate(trip).model_dump(exclude={"conversation_id"}),
+        member_count=len(trip.members),
+        creator_full_name=creator_membership.user.profile.full_name,
+        creator_image_url=creator_membership.user.profile.image_url,
+        member_avatars=[m.user.profile.image_url for m in trip.members[:5]],
+    )
+
+
+def _public_trips_options():
+    return (
+        selectinload(Trip.city),
+        selectinload(Trip.members)
+        .selectinload(TripMember.user)
+        .selectinload(User.profile),
+    )
+
 def get_trips(session: Session) -> list[TripPublicListRead]:
     query = (
         select(Trip)
         .where(Trip.is_public == True)
-        .options(
-            selectinload(Trip.city),
-            selectinload(Trip.members)
-            .selectinload(TripMember.user)
-            .selectinload(User.profile),
-        )
+        .options(*_public_trips_options())
     )
-
     trips = session.exec(query).all()
-    result = []
-
-    for trip in trips:
-        creator_membership = next(
-            (
-                member for member in trip.members
-                if member.user_id == trip.created_by
-            ),
-            None,
-        )
-
-        if creator_membership is None:
-            continue
-
-        result.append(
-            TripPublicListRead(
-                **TripRead.model_validate(trip).model_dump(
-                    exclude={"conversation_id"}
-                ),
-                member_count=len(trip.members),
-                creator_full_name=creator_membership.user.profile.full_name,
-                creator_image_url=creator_membership.user.profile.image_url,
-                member_avatars=[
-                    member.user.profile.image_url
-                    for member in trip.members[:5]
-                ],
-            )
-        )
-
-    return result
+    return [r for r in (_trip_to_public_list(t) for t in trips) if r is not None]
 
 
 def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
@@ -383,18 +374,69 @@ def leave_trip(session: Session, trip_id: str, user_id: str):
 
 
 ## search trips
-def search_public_trips(session: Session, q: str | None, page: int, page_size: int) -> tuple[list[Trip], int]:
-    base_query = select(Trip).where(Trip.is_public == True)
+TRIP_STATUSES = {"upcoming", "ongoing", "past"}
+TRIP_SORTS = {"newest", "soonest"}
+def search_public_trips(
+    session: Session,
+    q: str | None,
+    page: int,
+    page_size: int,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    destination_city_ids: list[str] | None = None,
+    status: str | None = None,
+    sort: str = "newest",
+) -> list[TripPublicListRead]:
+    if page < 1:
+        raise ValueError("page must be at least 1")
+    if page_size < 1 or page_size > 50:
+        raise ValueError("page_size must be between 1 and 50")
+    if date_from and date_to and date_from > date_to:
+        raise ValueError("date_from cannot be after date_to")
+    if status and status not in TRIP_STATUSES:
+        raise ValueError("status must be upcoming, ongoing or past")
+    if sort not in TRIP_SORTS:
+        raise ValueError("sort must be newest or soonest")
+    if destination_city_ids and len(destination_city_ids) > 10:
+        raise ValueError("you can filter by at most 10 cities")
+
+    query = select(Trip).where(Trip.is_public == True)
+
     if q and q.strip():
-        pattern = f"%{q.strip()}%"
-        base_query = base_query.where(col(Trip.name).ilike(pattern))
-        # add destination name matching once Places/City search exists
+        query = query.where(col(Trip.name).icontains(q.strip(), autoescape=True))
+    if date_from:
+        query = query.where(Trip.end_date >= date_from)
+    if date_to:
+        query = query.where(Trip.start_date <= date_to)
+    if destination_city_ids:
+        query = query.where(col(Trip.destination_city_id).in_(destination_city_ids))
+
+    if status:
+        today = date.today()
+        if status == "upcoming":
+            query = query.where(Trip.start_date > today)
+        elif status == "ongoing":
+            query = query.where(Trip.start_date <= today, Trip.end_date >= today)
+        else:  # past
+            query = query.where(Trip.end_date < today)
+
+    if sort == "soonest":
+        order = (col(Trip.start_date).asc(), col(Trip.id))
+    else:
+        order = (col(Trip.created_at).desc(), col(Trip.id))
+
     
-    count_query = select(func.count()).select_from(base_query.subquery())
-    total_count = session.exec(count_query).one()
-    offset = (page - 1) * page_size
-    trips = session.exec(base_query.offset(offset).limit(page_size)).all()
-    return trips, total_count
+
+    query = (
+        query
+        .options(*_public_trips_options())
+        .order_by(*order)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    trips = session.exec(query).all()
+    return [r for r in (_trip_to_public_list(t) for t in trips) if r is not None]
+
 
 def get_public_trip_detail(session: Session, trip_id: str) -> TripPublicRead:
     trip = session.get(Trip, trip_id)
