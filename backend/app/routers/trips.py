@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
@@ -6,6 +6,8 @@ from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
 from app.models.trip_member import TripRoleUpdate, TripRole
 from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate, ActivityDoneUpdate
+from datetime import date
+
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -36,7 +38,52 @@ def get_trips(session: sessionDeps):
         message="trip list"
     )
 
-@router.get("/{user_id}", response_model=APIResponse[list[TripRead]])
+@router.get("/invitations", response_model=APIResponse[list[MyInvitationRead]])
+def get_my_invitations(session: sessionDeps, user: CurrentUser):
+    invitations = crud.get_my_invitations(session, user.id)
+    return APIResponse(
+        data=invitations,
+        message="your pending invitations"
+    )
+
+@router.get("/search", response_model=APIResponse[list[TripPublicListRead]])
+def search_trips(
+    session: sessionDeps,
+    user: CurrentUser,
+    q: str | None = None,
+    page: int = 1,
+    page_size: int = 10,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    destination_city_ids: list[str] | None = Query(default=None),
+    status: str | None = None,
+    sort: str = "newest",
+):
+    try:
+        trips = crud.search_public_trips(
+            session, q, page, page_size,
+            date_from=date_from,
+            date_to=date_to,
+            destination_city_ids=destination_city_ids,
+            status=status,
+            sort=sort,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=trips, message="public trips")
+
+@router.get("/upcoming", response_model=APIResponse[TripRead | None])
+def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
+    try:
+        upcoming_trip = crud.get_upcoming_trip(session, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(
+        data=upcoming_trip,
+        message="upcoming trip"
+    )
+
+@router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])
 def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
     trips: list[Trip] = crud.get_user_trips(session, user, user_id)
     return APIResponse(
@@ -84,29 +131,7 @@ def get_trip_activities(session: sessionDeps, user: CurrentUser, trip_id: str, d
     )
 
 
-@router.get("/invitations", response_model=APIResponse[list[MyInvitationRead]])
-def get_my_invitations(session: sessionDeps, user: CurrentUser):
-    invitations = crud.get_my_invitations(session, user.id)
-    return APIResponse(
-        data=invitations,
-        message="your pending invitations"
-    )
 
-@router.get("/search", response_model=APIResponse[list[TripRead]])
-def search_trips(session: sessionDeps, user: CurrentUser, q: str | None = None, page: int = 1, page_size: int = 10):
-    trips, total = crud.search_public_trips(session, q, page, page_size)
-    return APIResponse(data=[TripRead.model_validate(t) for t in trips], message="public trips")
-
-@router.get("/upcoming", response_model=APIResponse[TripRead | None])
-def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
-    try:
-        upcoming_trip = crud.get_upcoming_trip(session, user.id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    return APIResponse(
-        data=upcoming_trip,
-        message="upcoming trip"
-    )
 
 
 
