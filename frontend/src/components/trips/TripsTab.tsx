@@ -42,7 +42,7 @@ function TripsTab({ profileUserId }: TripsTabProps) {
 
           if (subTab === "trips") {
             const res = await customFetch(
-              `/trips/${profileUserId}`
+              `/trips/user/${profileUserId}`
             )
             setTrips(res.data || [])
           } else if (isOwnProfile) {

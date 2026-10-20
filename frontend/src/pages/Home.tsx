@@ -146,7 +146,7 @@ function Home() {
       </div>
 
         {/* RIGHT SIDE */}
-        <div className="p-5 space-y-3 bg-[#f8fafc] max-md:hidden">
+        <div className="p-5 space-y-3 bg-[#f8fafc] max-lg:hidden">
           <div className="relative">
             <Search
                 size={18}
