@@ -22,7 +22,8 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "member:remove": {TripRole.creator, TripRole.organizer},
     "role:set": {TripRole.creator},
     "role:remove": {TripRole.creator},
-    "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
+    "invitation:create": {TripRole.creator, TripRole.organizer},
+    "invitation:approve": {TripRole.creator, TripRole.organizer},
     "trip:visibility": {TripRole.creator},
     "activity:managment": {TripRole.creator, TripRole.organizer},
 }
