@@ -136,9 +136,19 @@ function TripPage() {
     if (!trip) {
         return <Navigate to="/home" />
     }
-    const coverImage = trip.city.images?.[0] || "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
-    // member-only derived data — only valid when isMember is true
-    const members = trip.members 
+    const coverImage =
+        trip.city?.images?.[0] ||
+        "https://images.unsplash.com/photo-1528360983277-13d401cdc186";    // member-only derived data — only valid when isMember is true
+    const today = new Date();
+    const todayString = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    const tripHasNotEnded = trip.end_date.slice(0, 10) >= todayString;
+    
+        const members = trip.members 
     // const visibleAvatars = members.slice(0, 4)
     // const extraCount = members.length - visibleAvatars.length
     const memberCount = isMember ? members.length : (trip as TripPublicView).member_count
@@ -287,19 +297,32 @@ function TripPage() {
                     </Button>
                 </>
                 ) : (
-                <Button
-                    variant="primary"
-                    shape="pill"
-                    className="flex items-center gap-2 hover:scale-101 transition-transform"
-                    onClick={() =>
-                    navigate(
-                        `/trips/create?destination=${trip.destination_place_id}`
-                    )
-                    }
-                >
-                    <MapPin size={16} />
-                    <span >Create trip to same destination</span>
-                </Button>
+                    <>
+                    {tripHasNotEnded && (
+                        <Button
+                            variant="primary"
+                            shape="pill"
+                            className="flex items-center gap-2 hover:scale-101 transition-transform"
+                        >
+                            <UserPlus size={16} />
+                            <span >Request join</span>
+                        </Button>
+                    )}
+                    
+                    <Button
+                        variant="secondary"
+                        shape="pill"
+                        className="flex items-center gap-2 hover:scale-101 transition-transform"
+                        onClick={() =>
+                        navigate(
+                            `/trips/create?destination=${trip.destination_city_id}`
+                        )
+                        }
+                    >
+                        <MapPin size={16} />
+                        <span >Create trip to same destination</span>
+                    </Button>
+                    </>
                 )}
             </div>
 

@@ -158,26 +158,6 @@ export default function DesktopSideBar() {
               )}
             </Link>
             <Link
-              to="/Trips"
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/Trips")
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
-            >
-              <div className="flex items-center gap-3">
-                <Plane
-                  className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/Trips")
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
-                    }`}
-                />
-                <h5 className="text-base">Trips</h5>
-              </div>
-            </Link>
-
-
-
-            <Link
               to={"/friends"}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/friends")
                   ? "bg-[var(--tint)] text-foreground font-medium"

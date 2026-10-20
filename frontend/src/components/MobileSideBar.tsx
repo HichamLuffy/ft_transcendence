@@ -1,78 +1,239 @@
-import { useState } from 'react'
-import Button from './common/Button'
-import { MapPin, Menu, X } from 'lucide-react'
+import { useEffect, useState } from "react";
+import {
+  Bell,
+  Bookmark,
+  Home,
+  LogOut,
+  Menu,
+  MessageCircle,
+  Plane,
+  Search,
+  User,
+  Users2,
+  X,
+} from "lucide-react";
+import { Link, useLocation } from "react-router";
+import Button from "./common/Button";
+import { useAuth } from "@/providers/AuthProvider";
+import CreateTripForm from "@/components/trips/CreateTripForm";
+import { customFetch } from "@/lib/utils";
 
 function MobileSideBar() {
-    const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
+  const [unreads, setUnreads] = useState(0);
+  const [createTripOpen, setCreateTripOpen] = useState(false);
 
-    return (
-        <>
-            <header className="w-full h-14 px-4 sticky top-0 z-30 bg-white border-b flex items-center justify-between shrink-0">
-                <Button
-                    variant="ghost"
-                    // size="icon"
-                    onClick={() => setOpen(true)}
-                    aria-label="Open Menu"
+  const { user, logout } = useAuth();
+  const location = useLocation();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function getUnreads() {
+      try {
+        const res = await customFetch("/chat/unreads");
+        if (!cancelled) setUnreads(res.data);
+      } catch {
+        console.log("Failed to get unreads");
+      }
+    }
+
+    getUnreads();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  const isActiveLink = (path: string) =>
+    location.pathname.startsWith(path);
+
+  const navItems = [
+    { to: "/home", label: "Home", icon: Home },
+    { to: "/search", label: "Search", icon: Search },
+    {
+      to: "/notifiacations",
+      label: "Notifications",
+      icon: Bell,
+      badge: 1,
+    },
+    {
+      to: "/messages",
+      label: "Messages",
+      icon: MessageCircle,
+      badge: unreads,
+    },
+    { to: "/friends", label: "Friends", icon: Users2 },
+    { to: "/Trips", label: "Trips", icon: Plane },
+    { to: "/bucket_list", label: "Bucket list", icon: Bookmark },
+    {
+      to: `/profile/${user?.user_id}`,
+      label: "Profile",
+      icon: User,
+    },
+  ];
+
+  return (
+    <>
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between border-b bg-[#f8fafc] px-4">
+        <Button
+          variant="ghost"
+          onClick={() => setOpen(true)}
+          aria-label="Open Menu"
+        >
+          <Menu size={24} />
+        </Button>
+
+        <Link to="/home" className="h-10 w-28">
+          <img
+            src="/logo-figma.png"
+            alt="Waypoint"
+            className="h-full w-full object-contain"
+          />
+        </Link>
+
+        <div className="w-9" />
+      </header>
+
+      {open && (
+        <div
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-40 bg-black/30"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-3/4 max-w-xs flex-col overflow-y-auto border-r bg-[#f8fafc] p-3 transition-transform duration-300 ease-in-out ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <Button
+          variant="ghost"
+          onClick={() => setOpen(false)}
+          aria-label="Close Menu"
+          className="absolute right-2 top-2 rounded-full"
+        >
+          <X size={22} />
+        </Button>
+
+        <Link to="/home" className="mx-auto mt-5 block w-4/5">
+          <img
+            src="/logo-figma.png"
+            alt="Waypoint"
+            className="h-full w-full object-contain"
+          />
+        </Link>
+
+        <div className="mt-8">
+          <p className="text-base text-muted-foreground">
+            Online friends
+          </p>
+
+          <div className="mt-2 flex flex-wrap gap-2">
+            {[1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="relative h-10 w-10">
+                <div className="h-full w-full overflow-hidden rounded-full bg-accent">
+                  <img
+                    src="/default.png"
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[#f8fafc]" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <p className="text-base text-muted-foreground">Shortcuts</p>
+
+          <nav className="mt-2 space-y-1">
+            {navItems.map(({ to, label, icon: Icon, badge }) => {
+              const active = isActiveLink(to);
+
+              return (
+                <Link
+                  key={label}
+                  to={to}
+                  onClick={() => setOpen(false)}
+                  className={`group flex items-center justify-between rounded-full px-4 py-3 transition-colors ${
+                    active
+                      ? "bg-[var(--tint)] font-medium text-foreground"
+                      : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                  }`}
                 >
-                    <Menu size={24} />
-                </Button>
+                  <div className="flex items-center gap-3">
+                    <Icon
+                      className={`h-6 w-6 transition-colors ${
+                        active
+                          ? "text-[var(--accent-deep)]"
+                          : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                      }`}
+                    />
+                    <span className="text-base">{label}</span>
+                  </div>
 
-                {/* Logo / Title */}
-                <div className="font-semibold text-base">
-                    Waypoint
-                </div>
+                  {!!badge && badge > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#A8CFFF] px-1 text-xs text-[#12304A]">
+                      {badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-                {/* Empty element to balance the flex layout so the logo stays centered */}
-                <div className="w-9" />
-            </header>
-            <div
-                onClick={() => setOpen(false)}
-                className={`fixed inset-0 bg-black/10 z-40 transition-opacity duration-300 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-                    }`}
-            /> 
-             <aside
-                className={`fixed top-0 left-0 min-h-screen border-r-2 bg-background
-                     backdrop-blur w-3/4 pt-12 rounded-r-2xl  p-1 z-50 transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "-translate-x-full"
-                    }`}
-            >
-                <Button
-                    variant={"ghost"}
-                    onClick={() => setOpen(false)}
-                    className='absolute top-2 right-2 p-2'
-                >
-                    <X />
-                </Button>
+        <div className="mt-5 flex justify-center">
+          <Button
+            className="w-full rounded-full py-5 font-bold"
+            onClick={() => setCreateTripOpen(true)}
+          >
+            Create Trip
+          </Button>
+        </div>
 
-                <div className='text-primary font-bold text-3xl p-2 text-center'>
-                    Waypoint
-                </div>
-                <div className='mt-10'>
-                    <label htmlFor="online-friends" className='text-muted-foreground'>Online friends</label>
-                    <div className='flex flex-wrap gap-2 mt-2'>
-                        {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
-                            <div key={idx} className='bg-accent w-10 h-10 flex items-center justify-center rounded-full'>
-                                <div>F</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+        <div className="group mt-auto flex items-center gap-2 rounded-full border bg-muted/50 p-2">
+          <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-accent">
+            <img
+              src={user?.image_url || "/default.png"}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover"
+            />
+          </div>
 
-                <div className='p-1 bg-secondary mt-4'>
-                    links by hicham mobile
+          <p className="min-w-0 flex-1 truncate text-sm font-medium">
+            {user?.full_name}
+          </p>
 
-                </div>
+          <Button
+            variant="ghost"
+            aria-label="Logout"
+            onClick={async () => {
+              setOpen(false);
+              await logout();
+            }}
+            className="shrink-0 rounded-full text-destructive hover:bg-destructive/5 hover:text-destructive"
+          >
+            <LogOut size={18} />
+          </Button>
+        </div>
+      </aside>
 
-                <div className='mt-4'>
-                    <label className='text-muted-foreground'>Shortcuts</label>
-                    <div className='mt-2'>
-                        <div className='flex items-center gap-2 text-primary p-2 bg-secondary/50 border rounded-sm'>
-                            <MapPin /> <h5>My trips</h5>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-        </>
-    )
+      <CreateTripForm
+        open={createTripOpen}
+        onClose={() => setCreateTripOpen(false)}
+      />
+    </>
+  );
 }
 
-export default MobileSideBar
+export default MobileSideBar;
