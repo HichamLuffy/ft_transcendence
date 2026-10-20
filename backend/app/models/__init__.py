@@ -16,7 +16,14 @@ from app.models.chat.message import Message
 from app.models.city import City
 from app.models.places import Places
 from app.models.trip_activities import TripActivity, TripActivityCreate, TripActivityRead, TripActivityBase
-
+from app.models.trip_join_request import TripJoinRequest
+from app.models.trip_join_request import (
+    JoinRequestStatus,
+    TripJoinRequest,
+    TripJoinRequestCreate,
+    TripJoinRequestRead,
+    MyJoinRequestRead,
+)
 __all__ = [
     "User", "UserBase", "UserRead", "UserCreate", "Token", "ResetPassword",
     "Trip", "TripBase", "TripRead", "TripCreate",
@@ -33,6 +40,7 @@ __all__ = [
     # "placeImage",
     "City",
     "Places",
-    "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead"
-    "VisitedCityRead", "VisitedCitiesRead", "VisitedPlaceRead", "VisitedPlacesRead" 
+    "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead",
+    "VisitedCityRead", "VisitedCitiesRead", "VisitedPlaceRead", "VisitedPlacesRead",
+    "JoinRequestStatus", "TripJoinRequest", "TripJoinRequestCreate", "TripJoinRequestRead", "MyJoinRequestRead",
 ]
