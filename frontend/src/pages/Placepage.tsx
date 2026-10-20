@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Users, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { customFetch } from "@/lib/utils";
@@ -6,6 +6,7 @@ import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
 import { getCover, type Place, type PlaceImage } from "@/components/places/PlaceCard";
 import type { TripMember } from "@/components/trips/Tripsettingsmodal";
+import type { User } from "@/providers/AuthProvider";
 // import Button from "@/components/common/Button";
 
 // Matches PlacesRead on the backend (id, name, lat/lng + PlacesBase fields)
@@ -42,6 +43,13 @@ export interface TripDetail {
   members: TripMember[]
 }
 
+export interface reviews {
+  user_id: { id: string; profile: { full_name: string; image_url: string | null } | null }
+  comment: str
+  rating: int
+  created_at: datetime
+}
+
 
 function PlacePage() {
   const { id } = useParams<{ id: string }>();
@@ -56,6 +64,14 @@ function PlacePage() {
   const [nearby, setNearby] = useState<{ places: PlaceDetail[]; distances: number[] }>({places: [], distances: []})
   const [trips, setTrips] = useState<TripDetail[]>([])
   const [rating, setRating] = useState(0)
+  const [comment, setComment] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const [page, setPage] = useState(1)
+  const [comments, setComments] = useState<reviews[]>([])
+  const [total, setTotal] = useState(0)
+
+  // <User></User>
+
 
   // Load this place
   useEffect(() => {
@@ -125,11 +141,10 @@ function PlacePage() {
       return ;
     }
     let cancelled = false
-    customFetch(`/trips/${place?.city_id}/travelers`)
+    customFetch(`/trips/${cityId}/travelers`)
     .then((res) => {
       if (!cancelled)
         setTrips(res.data)
-      console.log(res.data)
     })
     .catch(() => {
       if (!cancelled)
@@ -138,11 +153,55 @@ function PlacePage() {
     return () => { cancelled = true }
   }, [cityId])
 
-  // function handlesubmit() {
-    // console.log("apah")
-    // console.log(`apah: ${trips}` )
-  // }
+  useEffect(() => {
+    if (!place?.id){
+      setComments([])
+      setTotal(0)
+      return ;
+    }
+    let cancelled = false
+    let path = `/reviews/page/?index=${page}&`
+    place?.city ? path = path + `place_id=${place?.id}` : path = path + `city_id=${place?.id}`
+    customFetch(path)
+    .then((res) => {
+      if (!cancelled) {
+        setComments([...comments, ...res.data.reviews])
+        setTotal(res.data.total)
+      }
+    })
+    .catch(() => {
+      if (!cancelled) {
+        setComment([])
+        setTotal(0)
+      }
+    })
+    return () => { cancelled = false }
+  }, [place?.id, page])
 
+  async function handlesubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!place)
+      return
+    if (rating < 1) {
+      showToast("Pick a rating first", "error")
+      return
+    }
+    setSubmitting(true)
+    try {
+      await customFetch("/reviews/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating: rating, comment: comment.trim(), ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
+      })
+      showToast("Review added", "success")
+      setRating(0)
+      setComment("")
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Could not post review", "error")
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   // De-duplicate images (the cover is also stored as images[0])
   const gallery: PlaceImage[] = useMemo(() => {
@@ -156,6 +215,14 @@ function PlacePage() {
   }, [place]);
 
 
+  let comm = []
+
+  for (let index = 0; index < comments.length; index++) {
+    comm.push(<div className="border-2 rounded-2xl">
+      <img src={comments[index].user_id.image_url} alt="profile image" />
+    </div>)
+    
+  }
 
   if (loading)
     return <Loading className="h-full" message="Loading place" />;
@@ -176,168 +243,193 @@ function PlacePage() {
   const hasCoords = place.latitude != null && place.longitude != null;
 
   return (
-    <div className="flex flex-col gap-6 p-6 lg:flex-row">
-      {/* ---------- Main column ---------- */}
-      <div className="min-w-0 flex-1 space-y-6">
-        {/* Hero */}
-        <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
-          {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-
-          <Link
-            to="/search"
-            className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur hover:bg-black/60"
-          >
-            <ArrowLeft size={14} /> Back
-          </Link>
-
-          <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-            {subtitle && (
-              <div className="flex items-center gap-1 text-xs text-white/80">
-                <MapPin size={12} />
-                <span>{subtitle}</span>
-              </div>
-            )}
-            <h1 className="mt-1 text-3xl font-bold leading-tight">{place.name}</h1>
-          </div>
-        </div>
-
-        {/* Thumbnails */}
-        {gallery.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {gallery.map((img, i) => (
-              <button
-                key={img.url}
-                onClick={() => setSelected(i)}
-                className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                  i === selected ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100"
-                }`}
-              >
-                <img src={img.small_url ?? img.url ?? ""} alt="" loading="lazy" className="h-full w-full object-cover" />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-3">
-          <Stat icon={<Users size={18} />} label="visited" value={"—"} />
-          <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
-          <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
-          <Stat icon={<Star size={18} />} label="best time" value={"—"} />
-        </div>
-
-        {/* Tags */}
-        {!!place.tags?.length && (
-          <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
-            <div className="flex flex-wrap gap-2">
-              {place.tags.map((t) => (
-                <span key={t} className="rounded-full border px-3 py-1 text-sm">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-        {(trips.length === 0) ? (
-        <div>
-          <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available trips to {place.name}</h2>
-          <p className="text-sm font-semibold text-muted-foreground">no available trips here for now</p>
-        </div>
-        ) : (
-        <div>
-          <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available trips to {place.name}</h2>
-          
-
-        </div>
-        )}
-      </div>
-
-      {/* ---------- Side column ---------- */}
-      <aside className="w-full shrink-0 space-y-4 lg:w-80">
-        {hasCoords && (
-          <div className="rounded-2xl border p-4">
-            <p className="text-sm font-semibold text-muted-foreground">Location</p>
-            <p className="mt-2 text-sm">
-              {place.latitude!.toFixed(4)}, {place.longitude!.toFixed(4)}
-            </p>
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
+    <>
+      <div className="flex flex-col gap-6 p-6 lg:flex-row">
+        {/* ---------- Main column ---------- */}
+        <div className="min-w-0 flex-1 space-y-6">
+          {/* Hero */}
+          <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
+            {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+{/* 
+            <Link
+              to="/search"
+              className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur hover:bg-black/60"
             >
-              Open in map <ExternalLink size={12} />
-            </a>
-          </div>
-        )}
+              <ArrowLeft size={14} /> Back
+            </Link> */}
 
-        {nearby.places.length > 0 && (
-          <div className="rounded-2xl border p-4">
-            <p className="text-sm font-semibold text-muted-foreground">Near this place</p>
-            <div className="mt-3 space-y-3">
-              {/* {nearby.map(({ place: p, km }) => {
-                const cover = getCover(p, true);
-                return (
-                  <Link key={p.id} to={`/places/${p.id}`} */}
-                  {/* {nearby.map((p) => {
-                  const cover = getCover(p, true);
-                  const km = distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!);
-                  return (
-                    <Link key={p.id} to={`/places/${p.id}`}
-                   className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{p.name}</p>
-                      <p className="text-xs text-muted-foreground">{Math.round(km)} km away</p>
-                    </div>
-                  </Link>
-                );
-              })} */}
-              {nearby.places.map((p, i) => {
-                const cover = getCover(p, true)
-                const km = nearby.distances[i]
-                  return (
-                    <Link key={p.id} to={`/places/id/${p.id}`}
-                   className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{p.name}</p>
-                      <p className="text-xs text-muted-foreground">{km} km away</p>
-                    </div>
-                  </Link>
-                );
-              })}
+            <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
+              {subtitle && (
+                <div className="flex items-center gap-1 text-xs text-white/80">
+                  <MapPin size={12} />
+                  <span>{subtitle}</span>
+                </div>
+              )}
+              <h1 className="mt-1 text-3xl font-bold leading-tight">{place.name}</h1>
             </div>
           </div>
-        )}
-          <div className="flex flex-col justify-center items-center gap-6 p-3 border-2 rounded-2xl">
-            <div className="inline">
-              {[1, 2, 3, 4, 5].map((i) => (
+
+          {/* Thumbnails */}
+          {gallery.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {gallery.map((img, i) => (
                 <button
-                value={i + 1}
-                onClick={() => {
-                  setRating(i + 1)
-                }}
-                className="justify-center items-center gap-6 pl-3 pr-3 pt-3"
-                key={i + 1}
+                  key={img.url}
+                  onClick={() => setSelected(i)}
+                  className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                    i === selected ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100"
+                  }`}
                 >
-                  <Star className={i + 1 <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
+                  <img src={img.small_url ?? img.url ?? ""} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
-              <form >
-                <p className="text-sm font-semibold text-muted-foreground">comment</p>
-                <textarea className="border-2 rounded-2xl p-2 mb-2" type="text" />
-              </form>
+          )}
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-3">
+            <Stat icon={<Users size={18} />} label="visited" value={"—"} />
+            <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
+            <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
+            <Stat icon={<Star size={18} />} label="best time" value={"—"} />
           </div>
-      </aside>
-    </div>
+
+          {/* Tags */}
+          {!!place.tags?.length && (
+            <div>
+              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
+              <div className="flex flex-wrap gap-2">
+                {place.tags.map((t) => (
+                  <span key={t} className="rounded-full border px-3 py-1 text-sm">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {(trips.length === 0) ? (
+          <div>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users in {place.name}</h2>
+            <p className="text-sm font-semibold text-muted-foreground">no available trips here for now</p>
+          </div>
+          ) : (
+          <div>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available trips to {place.name}</h2>
+            {trips.map((t) => (
+                <img src={t.image_url} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
+            ))}
+          </div>
+          )}
+        </div>
+
+        {/* ---------- Side column ---------- */}
+        <aside className="w-full shrink-0 space-y-4 lg:w-80">
+          {hasCoords && (
+            <div className="rounded-2xl border p-4">
+              <p className="text-sm font-semibold text-muted-foreground">Location</p>
+              <p className="mt-2 text-sm">
+                {place.latitude!.toFixed(4)}, {place.longitude!.toFixed(4)}
+              </p>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
+              >
+                Open in map <ExternalLink size={12} />
+              </a>
+            </div>
+          )}
+
+          {nearby.places.length > 0 && (
+            <div className="rounded-2xl border p-4">
+              <p className="text-sm font-semibold text-muted-foreground">Near this place</p>
+              <div className="mt-3 space-y-3">
+                {/* {nearby.map(({ place: p, km }) => {
+                  const cover = getCover(p, true);
+                  return (
+                    <Link key={p.id} to={`/places/${p.id}`} */}
+                    {/* {nearby.map((p) => {
+                    const cover = getCover(p, true);
+                    const km = distanceKm(place.latitude!, place.longitude!, p.latitude!, p.longitude!);
+                    return (
+                      <Link key={p.id} to={`/places/${p.id}`}
+                    className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{p.name}</p>
+                        <p className="text-xs text-muted-foreground">{Math.round(km)} km away</p>
+                      </div>
+                    </Link>
+                  );
+                })} */}
+                {nearby.places.map((p, i) => {
+                  const cover = getCover(p, true)
+                  const km = nearby.distances[i]
+                    return (
+                      <Link key={p.id} to={`/places/id/${p.id}`}
+                    className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{p.name}</p>
+                        <p className="text-xs text-muted-foreground">{km} km away</p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+            <div className="flex flex-col justify-center items-center gap-6 p-3 border-2 rounded-2xl">
+              <div className="inline">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <button
+                  value={i + 1}
+                  onClick={() => {
+                    setRating(i)
+                  }}
+                  className="justify-center items-center gap-6 pl-3 pr-3 pt-3"
+                  key={i + 1}
+                  >
+                    <Star className={i <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
+                  </button>
+                ))}
+              </div>
+                <form onSubmit={handlesubmit}>
+                  <p className="text-sm font-semibold text-muted-foreground">comment</p>
+                  <textarea className="border-2 rounded-2xl p-2 mb-2" type="text" value={comment} onChange={(e) => {
+                    setComment(e.target.value)
+                  }}/>
+                  <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
+                </form>
+            </div>
+        </aside>
+      </div>
+      <div className="space-y-3 px-6 pb-6">
+        {comments.map((c, i) => (
+          <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
+            <img
+              src={c.user_id.profile?.image_url}
+              alt="profile"
+              className="h-10 w-10 rounded-full object-cover"
+            />
+            <div>
+              <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
+              <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+              <p className="text-sm">{c.comment}</p>
+            </div>
+          </div>
+        ))}
+        {total > page && (<div className="flex justify-center"><button type="button" className="flex justify-center text-sm font-semibold hover:bg-gray-500 border-2 rounded-2xl p-2" onClick={() => {
+          setPage(page + 1)
+        }}>show more</button></div>)}
+      </div>
+    </>
   );
 }
 

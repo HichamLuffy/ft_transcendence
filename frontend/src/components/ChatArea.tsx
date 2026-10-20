@@ -15,7 +15,7 @@ import { useNavigate, useParams } from "react-router"
 function ChatArea({update_conversations, conversation_id }: { update_conversations: (conversation_id:string, content:string ) => void ,  conversation_id: string }) {
 
     // check if this is draft Conversation
-    console.log(conversation_id)
+    // console.log(conversation_id)
     const  user_id: string = useAuth().user?.user_id || ""
     
     const [conv, setConv] = useState<ConversationInfo>()
@@ -79,6 +79,9 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         const newMsg : ChatMessage = {id:tmp_id, content: text, sender_id: user_id, created_at:"now", status:"sending" }
         setMessages((currentMessages) => [...currentMessages, newMsg])
         setDraft("")
+        if (draftInputRef.current) {
+            draftInputRef.current.style.height = "auto"
+        }
         try
         {
             // need more improvement in UX
@@ -117,8 +120,10 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         }
     }
 
+    let message_sender_id: string = ""
+
     return (
-        <section className="flex h-screen flex-col min-h-0 w-full  bg-red-50">
+        <section className="flex h-screen flex-col min-h-0 w-full bg-]">
             {convFound ? (
                 <> 
                     <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
@@ -139,21 +144,29 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                     </div>
                     </header>
 
-                    <div className="flex flex-1 flex-col gap-3 px-4 py-6 overflow-y-scroll"
+                    <div className="flex flex-1 flex-col gap- px-4 py-6 overflow-y-scroll"
                         onScroll={handleScroll}>
                         {messages.length === 0 ? (
                             <p className="m-auto text-sm text-muted-foreground">
                                 Start the conversation
                             </p>
                         ) : (
-                            messages.map((message) => {
-                                const member =  conv?.members.find((m) => m.id === message.sender_id);
-                                message.sender_id = member?.id || ''
-                                message.full_name = member?.full_name || "unknown";
-                                message.img = member?.img || "/default.png";
-                                
-                                return <Message key={message.id} message={message} />
-                        })
+
+                                messages.map((message) => {
+                                    const member =  conv?.members.find((m) => m.id === message.sender_id);
+                                    let isHead = false;
+                                    if (message_sender_id !== member?.id)
+                                    {
+                                        message_sender_id = member?.id || '';
+                                        isHead = true;
+                                    }
+
+                                    message.sender_id = member?.id || ''
+                                    message.full_name = member?.full_name || "unknown";
+                                    message.img = member?.img || "/default.png";
+                                    
+                                    return <Message key={message.id} message={message} isHead={isHead} />
+                                })
                         )}
                     </div>
 
@@ -162,6 +175,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
                     >
                         <textarea
+                            onKeyDown={(e)=> {if (e.key === "Enter" && !e.shiftKey) {e.preventDefault(); e.currentTarget.form?.requestSubmit(); e.currentTarget.rows=1}}}
                             ref={draftInputRef}
                             value={draft}
                             onChange={(event) => {
@@ -179,7 +193,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         <button
                             type="submit"
                             aria-label="Send message"
-                            className="grid size-10  place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                            className="grid size-10   place-items-center rounded-full bg-[var(--accent)] transition-opacity hover:opacity-90 disabled:opacity-50"
                             disabled={!draft.trim()}
                         >
                             <Send size={16} />
