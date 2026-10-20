@@ -12,6 +12,7 @@ import InviteMemberModal from '@/components/trips/InviteMemberModal'
 import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
 import { useAuth } from "@/providers/AuthProvider"
 import TripActivities from "@/components/trips/activities/TripActivities"
+import TripMemories from "@/components/trips/memories/TripMemories"
 
 
 interface TripMember {
@@ -370,6 +371,11 @@ function TripPage() {
                 canAddActivity={canAddActivity}
                 onProgressChange={setProgress}
                 />
+            </div>
+            <div className="rounded-md space-y-4 px-4">
+                <TripMemories isMember={isMember}>
+
+                </TripMemories>
             </div>
             </div>
 
