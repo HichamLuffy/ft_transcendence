@@ -71,34 +71,27 @@ def get_page_city(session: sessionDeps, index: int = 1):
     cities = session.exec(query)
     return cities, total
 
-import math
+class NearbyPLace(SQLModel):
+    distance: float = 0.0
+    target: City
+
 
 def km_between(lat1, lon1, lat2, lon2):
-    dy = (lat2 - lat1) * 111                                   # 1° of latitude ≈ 111 km
-    dx = (lon2 - lon1) * 111 * math.cos(math.radians(lat1))    # longitude shrinks away from the equator
+    dy = (lat2 - lat1) * 111
+    dx = (lon2 - lon1) * 111 * math.cos(math.radians(lat1))
     return math.sqrt(dx * dx + dy * dy)
 
-def nearby_get(session, lat: float, long: float, exclude_id: str | None = None):
-    # 1. Ask the database for everything within about 1 degree
-    rows = session.exec(
-        select(City).where(
-            col(City.latitude).between(lat - 1, lat + 1),
-            col(City.longitude).between(long - 1, long + 1),
-        )
-    ).all()
-
-    # 2. Remove the place you're currently looking at
-    rows = [c for c in rows if c.id != exclude_id]
-
-    # 3. Sort by distance and keep the 4 closest
-    rows.sort(key=lambda c: km_between(lat, long, c.latitude, c.longitude))
-    rows = rows[:4]
-
-    # 4. Build the second list: one distance per place, in the same order
-    distances = [round(km_between(lat, long, c.latitude, c.longitude), 1) for c in rows]
-
-    return rows, distances
-
+def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, rating: bool = False):
+    query = select(City).where(col(City.latitude).between(lat - 0.449, lat + 0.449), col(City.longitude).between(long - 0.53, long + 0.53), col(City.id) != exclude_id)
+    if rating:
+        query = query.order_by(City.avg_rating.desc())
+    rows = session.exec(query).all()
+    res: list[NearbyPLace] = []
+    for place in rows:
+        nb = NearbyPLace(target=place, distance=km_between(lat, long, place.latitude, place.longitude))
+        res.append(nb)
+    res.sort(key=lambda c: c.distance)
+    return res
 def city_del(session: Session, id: str):
     query = select(City).where(City.id == id)
     city = session.exec(query).first()
