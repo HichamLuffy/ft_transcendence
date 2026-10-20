@@ -39,6 +39,7 @@ class PlacesRead(PlacesBase):
     longitude: Optional[float] = None
     review_count: int = 0
     avg_rating: float = 0
+    city_id: Optional[str] = None
     
     @field_validator("images", mode="before")
     @classmethod
