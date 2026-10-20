@@ -2,12 +2,13 @@ from fastapi import APIRouter, HTTPException, Query
 from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
+import app.services.trip_join_request as join_request_crud
 from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
 from app.models.trip_member import TripRoleUpdate, TripRole
 from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate, ActivityDoneUpdate
 from datetime import date
-
+from app.models.trip_join_request import TripJoinRequestRead, TripJoinRequestCreate
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -81,6 +82,16 @@ def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
     return APIResponse(
         data=upcoming_trip,
         message="upcoming trip"
+    )
+
+@router.get("/join-requests", response_model=APIResponse[list[TripJoinRequestRead]])
+def get_pending_join_requests(session: sessionDeps, user: CurrentUser):
+    requests = join_request_crud.get_pending_join_requests(
+        session, user.id
+    )
+    return APIResponse(
+        data=requests,
+        message="pending join requests",
     )
 
 @router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])
@@ -192,6 +203,68 @@ def decline_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
     return APIResponse(data=None, message="invitation declined")
+
+@router.post("/{trip_id}/join-requests/{request_id}/approve")
+def approve_join_request(
+    session: sessionDeps,
+    user: CurrentUser,
+    trip_id: str,
+    request_id: str,
+):
+    try:
+        join_request_crud.approve_join_request(
+            session, trip_id, request_id, user.id
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+    return APIResponse(
+        data=None,
+        message="join request approved",
+    )
+
+@router.post(
+    "/{trip_id}/join-requests",
+    response_model=APIResponse[TripJoinRequestRead],
+)
+def create_join_request(
+    session: sessionDeps,
+    user: CurrentUser,
+    trip_id: str,
+    payload: TripJoinRequestCreate,
+):
+    try:
+        request = join_request_crud.create_join_request(session, trip_id, user.id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return APIResponse(
+        data=request,
+        message="join request sent",
+    )
+
+
+
+
+
+@router.post("/{trip_id}/join-requests/{request_id}/decline")
+def decline_join_request(
+    session: sessionDeps,
+    user: CurrentUser,
+    trip_id: str,
+    request_id: str,
+):
+    try:
+        join_request_crud.decline_join_request(
+            session, trip_id, request_id, user.id
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+    return APIResponse(
+        data=None,
+        message="join request declined",
+    )
 
 @router.patch("/{trip_id}", response_model=APIResponse[TripRead])
 def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: TripUpdate):
