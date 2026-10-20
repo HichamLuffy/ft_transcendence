@@ -100,6 +100,8 @@ function TripPage() {
     })
     const { showToast } = useToast()
     const navigate = useNavigate()
+    const [requestingJoin, setRequestingJoin] = useState(false)
+    const [hasRequestedJoin, setHasRequestedJoin] = useState(false)
 
 
     useEffect(() => {
@@ -194,6 +196,30 @@ function TripPage() {
             ))}
         </div>
     )
+
+    const handleRequestJoin = async () => {
+        try {
+            setRequestingJoin(true)
+
+            await customFetch(`/trips/${trip.id}/join-requests`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ message: null }),
+            })
+
+            setHasRequestedJoin(true)
+            showToast("Join request sent successfully!", "success")
+        } catch (err) {
+            showToast(
+                err instanceof Error ? err.message : "Could not send join request",
+                "error"
+            )
+        } finally {
+            setRequestingJoin(false)
+        }
+    }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 min-h-full">
@@ -303,9 +329,17 @@ function TripPage() {
                             variant="primary"
                             shape="pill"
                             className="flex items-center gap-2 hover:scale-101 transition-transform"
+                            onClick={handleRequestJoin}
+                            disabled={requestingJoin || hasRequestedJoin}
                         >
                             <UserPlus size={16} />
-                            <span >Request join</span>
+                            <span>
+                                {requestingJoin
+                                    ? "Sending..."
+                                    : hasRequestedJoin
+                                    ? "Request sent"
+                                    : "Request join"}
+                            </span>
                         </Button>
                     )}
                     
