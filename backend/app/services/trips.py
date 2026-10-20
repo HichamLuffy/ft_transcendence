@@ -12,6 +12,7 @@ from app.models.places import Places
 from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation, add_new_member_to_group, delete_conversation, remove_user_from_conversation
 from app.models.city import City
+from sqlalchemy.orm import selectinload
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -81,8 +82,16 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     return db_trip
 
 
-def get_user_trips(session: Session, user: User) -> list[TripRead]:
-    return [membership.trip for membership in user.trip_memberships]
+def get_user_trips(session: Session, user: User, profile_user_id: str) -> list[TripRead]:
+    query = (
+        select(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(TripMember.user_id == profile_user_id)
+    )
+    if user.id != profile_user_id:
+        query = query.where(Trip.is_public == True)
+    
+    return list(session.exec(query).all())
 
 
 def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
@@ -128,15 +137,26 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
     )
 
 def get_trips(session: Session) -> list[TripPublicListRead]:
-    trips = session.exec(
-        select(Trip).where(Trip.is_public == True)
-    ).all()
+    query = (
+        select(Trip)
+        .where(Trip.is_public == True)
+        .options(
+            selectinload(Trip.city),
+            selectinload(Trip.members)
+            .selectinload(TripMember.user)
+            .selectinload(User.profile),
+        )
+    )
 
+    trips = session.exec(query).all()
     result = []
 
     for trip in trips:
         creator_membership = next(
-            (m for m in trip.members if m.role == TripRole.creator),
+            (
+                member for member in trip.members
+                if member.user_id == trip.created_by
+            ),
             None,
         )
 
@@ -151,7 +171,10 @@ def get_trips(session: Session) -> list[TripPublicListRead]:
                 member_count=len(trip.members),
                 creator_full_name=creator_membership.user.profile.full_name,
                 creator_image_url=creator_membership.user.profile.image_url,
-                member_avatars=[m.user.profile.image_url for m in trip.members[:5]],
+                member_avatars=[
+                    member.user.profile.image_url
+                    for member in trip.members[:5]
+                ],
             )
         )
 
@@ -414,7 +437,7 @@ def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
     trip = session.exec(query).first()
 
     if trip is None:
-        raise ValueError("no upcoming trip")
+        return None
 
     return TripRead.model_validate(trip)
 
