@@ -1,0 +1,194 @@
+
+from datetime import date, datetime, timezone
+
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Session, select
+
+from app.models.trip import Trip
+from app.models.trip_member import TripMember, TripRole
+from app.models.user import User
+from app.models.trip_join_request import (
+    TripJoinRequest,
+    JoinRequestStatus,
+    TripJoinRequestCreate,
+    TripJoinRequestRead,
+)
+from app.services.chat.conversation import add_new_member_to_group
+from app.services.trips import require_permission, get_trip_by_id
+
+APPROVER_ROLES = {TripRole.creator, TripRole.organizer}
+
+def _require_active_trip(trip: Trip) -> None:
+    if trip.end_date < date.today():
+        raise ValueError("this trip has already ended")
+
+
+def _request_to_read(
+    request: TripJoinRequest,
+) -> TripJoinRequestRead:
+    return TripJoinRequestRead(
+        id=request.id,
+        trip_id=request.trip_id,
+        trip_name=request.trip.name,
+        requester_id=request.requester_id,
+        requester_full_name=request.requester.profile.full_name,
+        requester_image_url=request.requester.profile.image_url,
+        message=request.message,
+        status=request.status,
+        created_at=request.created_at,
+    )
+
+
+def create_join_request(
+    session: Session,
+    trip_id: str,
+    requester_id: str,
+    payload: TripJoinRequestCreate,
+) -> TripJoinRequestRead:
+    trip = session.get(Trip, trip_id)
+    if trip is None:
+        raise ValueError("trip not found")
+
+    _require_active_trip(trip)
+
+    if not trip.is_public:
+        raise ValueError("you cannot request to join a private trip")
+
+    if session.exec(
+        select(TripMember).where(
+            TripMember.trip_id == trip_id,
+            TripMember.user_id == requester_id,
+        )
+    ).first():
+        raise ValueError("you are already a member of this trip")
+
+    existing = session.exec(
+        select(TripJoinRequest).where(
+            TripJoinRequest.trip_id == trip_id,
+            TripJoinRequest.requester_id == requester_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        )
+    ).first()
+
+    if existing:
+        raise ValueError("you already have a pending request for this trip")
+
+    request = TripJoinRequest(
+        trip_id=trip_id,
+        requester_id=requester_id,
+        message=payload.message,
+    )
+    session.add(request)
+    session.commit()
+    session.refresh(request)
+
+    return _request_to_read(request)
+
+
+def get_pending_join_requests(
+    session: Session, user_id: str
+) -> list[TripJoinRequestRead]:
+    memberships = session.exec(
+        select(TripMember).where(
+            TripMember.user_id == user_id,
+            TripMember.role.in_(APPROVER_ROLES),
+        )
+    ).all()
+
+    trip_ids = [membership.trip_id for membership in memberships]
+    if not trip_ids:
+        return []
+
+    requests = session.exec(
+        select(TripJoinRequest)
+        .where(
+            TripJoinRequest.trip_id.in_(trip_ids),
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        )
+        .order_by(TripJoinRequest.created_at.desc())
+    ).all()
+
+    return [_request_to_read(request) for request in requests]
+
+
+def approve_join_request(
+    session: Session,
+    trip_id: str,
+    request_id: str,
+    approver_id: str,
+) -> None:
+    trip = get_trip_by_id(session, trip_id, approver_id)
+    require_permission(session, trip_id, approver_id, "invitation:approve")
+    _require_active_trip(trip)
+
+    request = session.exec(
+        select(TripJoinRequest).where(
+            TripJoinRequest.id == request_id,
+            TripJoinRequest.trip_id == trip_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        )
+    ).first()
+
+    if request is None:
+        raise ValueError("pending join request not found")
+
+    if session.exec(
+        select(TripMember).where(
+            TripMember.trip_id == trip_id,
+            TripMember.user_id == request.requester_id,
+        )
+    ).first():
+        raise ValueError("user is already a member of this trip")
+
+    request.status = JoinRequestStatus.accepted
+    request.responded_at = datetime.now(timezone.utc)
+    request.responded_by_id = approver_id
+
+    session.add(TripMember(
+        trip_id=trip_id,
+        user_id=request.requester_id,
+    ))
+
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise ValueError("could not add user to the trip")
+
+    if trip.conversation_id:
+        try:
+            add_new_member_to_group(
+                request.requester_id,
+                trip.conversation_id,
+                session,
+            )
+        except Exception:
+            # Log this and retry/synchronize conversation membership separately.
+            pass
+
+
+def decline_join_request(
+    session: Session,
+    trip_id: str,
+    request_id: str,
+    approver_id: str,
+) -> None:
+    require_permission(session, trip_id, approver_id, "invitation:approve")
+
+    request = session.exec(
+        select(TripJoinRequest).where(
+            TripJoinRequest.id == request_id,
+            TripJoinRequest.trip_id == trip_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        )
+    ).first()
+
+    if request is None:
+        raise ValueError("pending join request not found")
+
+    request.status = JoinRequestStatus.declined
+    request.responded_at = datetime.now(timezone.utc)
+    request.responded_by_id = approver_id
+    session.add(request)
+    session.commit()
