@@ -36,6 +36,14 @@ def get_trips(session: sessionDeps):
         message="trip list"
     )
 
+@router.get("/{user_id}", response_model=APIResponse[list[TripRead]])
+def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
+    trips: list[Trip] = crud.get_user_trips(session, user, user_id)
+    return APIResponse(
+        data=[TripRead.model_validate(trip) for trip in trips],
+        message="list of trips"
+    )
+
 @router.get("/{city_id}/travelers", response_model=APIResponse[list[CityTravelerRead]])
 def get_city_travelers(city_id: str, session: sessionDeps, user: CurrentUser):
     try:
@@ -227,10 +235,3 @@ def update_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, 
     return APIResponse(data=updated_activity, message="activity updated")
 
 
-@router.get("/{user_id}", response_model=APIResponse[list[TripRead]])
-def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
-    trips: list[Trip] = crud.get_user_trips(session, user, user_id)
-    return APIResponse(
-        data=[TripRead.model_validate(trip) for trip in trips],
-        message="list of trips"
-    )
