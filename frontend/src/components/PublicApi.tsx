@@ -2,8 +2,9 @@ import { customFetch } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import { useEffect, useState } from "react";
 import { useToast } from "@/providers/ToastProvider";
-import { Clipboard } from "lucide-react";
-
+import { Clipboard, RefreshCcw } from "lucide-react";
+import Loading from "./Loading";
+import Button from "./common/Button";
 
 
 function PublicApi(){
@@ -47,6 +48,7 @@ function PublicApi(){
             const res = await customFetch('/users/me/api_key', {method:'POST'});
             setApiKey(await res.data)
             setGenerate(false)
+            showToast("new API key generated", "success")
         }
         catch{
             setError(true)
@@ -64,34 +66,41 @@ function PublicApi(){
 
     return (
         <div>
-            <h1 className="font-bold text-secondary-foreground text-lg flex justify-between uppercase">Public Api</h1>
+            <h1 
+            className="mb-2 font-bold text-secondary-foreground text-lg flex justify-between uppercase"
+            >
+                Public Api
+            </h1>
             {   error 
                 ? <p>failed</p>
+                
                 : isLoading 
-                    ? <p>loading api key</p> 
+                    ? <Loading></Loading>
                     : ( 
                         generate 
-                        ? (<button 
-                            className="border rounded-2xl " 
-                            onClick={generateKey}>generate key</button>)
-                        :   <div>
-                                <h1>key:</h1> 
+                        ?   <Button 
+                                className="" 
+                                onClick={generateKey}>generate key
+                            </Button>
+                        :   <div
+                            className="flex gap-3"
+                            > 
                                 <input
-                                    className="border cursor-not-allowed" 
+                                    className="border border-secondary/30 rounded-sm bg-secondary/25 text-center cursor-not-allowed" 
                                     readOnly type="password" value={apiKey}
                                 />
-                                <button 
-                                    className=" flex justify-center items-center border size-10 rounded-full hover:cursor-copy"
+                                
+                                <Clipboard
+                                    className="  size-10  hover:cursor-copy"
                                     onClick={copyToClipboard}
-                                >
-                                    <Clipboard></Clipboard>
-                                </button> 
-                                <button 
-                                    className=" border rounded-b-2xl"
+                                ></Clipboard>
+                                
+                                <div className="flex-1"></div>
+                                <Button 
                                     onClick={generateKey}
                                 >
-                                    regenerate
-                                </button>
+                                    <RefreshCcw></RefreshCcw>
+                                </Button>
                             </div>
                     )
             }
