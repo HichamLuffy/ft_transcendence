@@ -131,7 +131,7 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
 
     for member in conv.members:
         other_user : User = get_user_by_id(session, member.user_id)
-        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url, isBlocked=member.is_blocked)        
+        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url  , isBlocked=member.is_blocked)        
         return_conversation.members.append(member_info)
     
     return return_conversation
