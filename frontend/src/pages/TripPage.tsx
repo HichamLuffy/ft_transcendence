@@ -13,6 +13,7 @@ import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
 import { useAuth } from "@/providers/AuthProvider"
 import TripActivities from "@/components/trips/activities/TripActivities"
 import TripMemories from "@/components/trips/memories/TripMemories"
+import PendingRequests from "@/components/trips/PendingRequests"
 
 
 interface TripMember {
@@ -170,6 +171,7 @@ function TripPage() {
         ? members.find((m) => m.user_id === currentUser?.user_id)?.role ?? "member"
         : "member"
     const canAddActivity = isMember && ["creator", "organizer"].includes(currentUserRole)
+    const canManageRequests = isMember && ["creator", "organizer"].includes(currentUserRole)
 
     const addInvitation = (invitation: TripInvitationRead) => {
         setInvitations((current) => [...current, invitation])
@@ -456,6 +458,24 @@ function TripPage() {
 
                     </div>
                 </div>
+
+                {canManageRequests && (
+                    <PendingRequests
+                        tripId={trip.id}
+                        invitations={invitations}
+                        onInvitationCancelled={(invitationId) =>
+                            setInvitations((current) => current.filter((inv) => inv.id !== invitationId))
+                        }
+                        onMemberApproved={(member) => {
+                            setInvitations((current) => current.filter((inv) => inv.invitee_id !== member.user_id))
+                            setTrip((c) =>
+                                c && !c.members.some((m) => m.user_id === member.user_id)
+                                    ? { ...(c as TripDetail), members: [...(c as TripDetail).members, member] }
+                                    : c
+                            )
+                        }}
+                    />
+                )}
             </div>
 
             {/* MODALS */}

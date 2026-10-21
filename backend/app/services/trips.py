@@ -4,6 +4,7 @@ from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, 
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
+from app.models.trip_join_request import TripJoinRequest, JoinRequestStatus
 import datetime
 from datetime import datetime, timezone, date, timedelta
 from sqlalchemy.exc import IntegrityError
@@ -239,6 +240,20 @@ def get_trip_invitations(session: Session, trip_id: str, user_id: str) -> list[T
     invitations = session.exec(query).all()
     return [_invitation_to_read(i) for i in invitations]
 
+def cancel_invitation(session: Session, trip_id: str, user_id: str, invitation_id: str) -> None:
+    require_permission(session, trip_id, user_id, "invitation:create")
+
+    invitation = session.exec(select(TripInvitation).where(
+        TripInvitation.id == invitation_id,
+        TripInvitation.trip_id == trip_id,
+        TripInvitation.status == InvitationStatus.pending,
+    )).first()
+    if invitation is None:
+        raise ValueError("pending invitation not found")
+
+    session.delete(invitation)
+    session.commit()
+
 def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMember:
     result = session.exec(
         update(TripInvitation).where(
@@ -250,23 +265,40 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
     if result.rowcount == 0:
         raise ValueError("invitation not found or already responded to")
 
-    new_member = TripMember(
-        trip_id=trip_id,
-        user_id=invitee_id,
+    # the user is joining, so a pending join request of theirs is no longer needed
+    session.exec(
+        update(TripJoinRequest).where(
+            TripJoinRequest.trip_id == trip_id,
+            TripJoinRequest.requester_id == invitee_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        ).values(status=JoinRequestStatus.accepted, responded_at=datetime.now(timezone.utc))
     )
-    session.add(new_member)
-    try:
+
+    # already joined through a join request: just close the stale invitation
+    new_member = session.exec(select(TripMember).where(
+        TripMember.trip_id == trip_id,
+        TripMember.user_id == invitee_id,
+    )).first()
+    if new_member is not None:
         session.commit()
-    except IntegrityError:
-        session.rollback()
-        raise ValueError("user is already a member of this trip")
-    session.refresh(new_member)
-    conversation_id: str = session.get(Trip, trip_id).conversation_id
-    try:
-        add_new_member_to_group(new_member.user_id, conversation_id, session)
-    except:
-        # HICHAM fix this
-        print("--------------------failed--------------------")
+    else:
+        new_member = TripMember(
+            trip_id=trip_id,
+            user_id=invitee_id,
+        )
+        session.add(new_member)
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            raise ValueError("user is already a member of this trip")
+        session.refresh(new_member)
+        conversation_id: str = session.get(Trip, trip_id).conversation_id
+        try:
+            add_new_member_to_group(new_member.user_id, conversation_id, session)
+        except:
+            # HICHAM fix this
+            print("--------------------failed--------------------")
     return TripMemberRead(
         user_id=new_member.user_id,
         role=new_member.role,
