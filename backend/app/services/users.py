@@ -192,7 +192,8 @@ def find_all_users(
     q: str | None, 
     page: int, 
     page_size: int, 
-    exclude_friends: bool | None
+    exclude_friends: bool | None,
+    country: str | None
 ):
     def apply_filters(statement):
         statement = statement.where(UserProfile.user_id != user_id)
@@ -200,7 +201,10 @@ def find_all_users(
         if q and q.strip():
             pattern = f"%{q.strip()}%"
             statement = statement.where(col(UserProfile.full_name).ilike(pattern))
-            
+        if country and country.strip():
+            pattern = f"%{country.strip()}%"
+            statement = statement.where(col(UserProfile.country).ilike(pattern))
+
         if exclude_friends:
             from app.services.friends import get_user_frienships
             friends = get_user_frienships(session, user_id)
