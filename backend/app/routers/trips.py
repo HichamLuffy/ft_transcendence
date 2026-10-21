@@ -185,6 +185,22 @@ def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=invitations, message="pending invitations")
 
+@router.delete("/{trip_id}/invitations/{invitation_id}", response_model=APIResponse[None])
+def cancel_invitation(session: sessionDeps, user: CurrentUser, trip_id: str, invitation_id: str):
+    try:
+        crud.cancel_invitation(session, trip_id, user.id, invitation_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=None, message="invitation cancelled")
+
+@router.get("/{trip_id}/join-requests", response_model=APIResponse[list[TripJoinRequestRead]])
+def get_trip_join_requests(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        requests = join_request_crud.get_trip_pending_join_requests(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=requests, message="pending join requests")
+
 @router.post("/{trip_id}/accept_invitation", response_model=APIResponse[TripMemberRead])
 def accept_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
     try:
