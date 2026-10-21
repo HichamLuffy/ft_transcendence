@@ -65,3 +65,14 @@ def get_unreads(user: CurrentUser, session: sessionDeps):
         return APIResponse(message="ok", data=count)
     except ValueError as e :
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.patch('/block_unblock_user', response_model=APIResponse[str])
+def block_unblock_user(session: sessionDeps, user: CurrentUser, conversation_id: Annotated[str, Query()], target_user: Annotated [str, Query()]):
+    res = crud.block_unblock_user(session, user, conversation_id, target_user)
+
+    msg:str = "blocked"
+    if not res:
+        msg = "unblocked"
+    return APIResponse(message=msg)
+    
