@@ -113,6 +113,7 @@ class CityTravelerRead(SQLModel):
 # ---------- input ----------
 class TripCreate(TripBase):
     destination_city_id: str
+    copy_from_trip_id: str | None = Field(default=None, max_length=7)
 
 
 class TripUpdate(SQLModel):
