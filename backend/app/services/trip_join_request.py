@@ -7,6 +7,7 @@ from sqlmodel import Session, select
 
 from app.models.trip import Trip
 from app.models.trip_member import TripMember, TripRole
+from app.models.trip_invitation import TripInvitation, InvitationStatus
 from app.models.user import User
 from app.models.trip_join_request import (
     TripJoinRequest,
@@ -112,6 +113,23 @@ def get_pending_join_requests(
     return [_request_to_read(request) for request in requests]
 
 
+def get_trip_pending_join_requests(
+    session: Session, trip_id: str, user_id: str
+) -> list[TripJoinRequestRead]:
+    require_permission(session, trip_id, user_id, "invitation:approve")
+
+    requests = session.exec(
+        select(TripJoinRequest)
+        .where(
+            TripJoinRequest.trip_id == trip_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        )
+        .order_by(TripJoinRequest.created_at.desc())
+    ).all()
+
+    return [_request_to_read(request) for request in requests]
+
+
 def approve_join_request(
     session: Session,
     trip_id: str,
@@ -133,17 +151,29 @@ def approve_join_request(
     if request is None:
         raise ValueError("pending join request not found")
 
+    request.status = JoinRequestStatus.accepted
+    request.responded_at = datetime.now(timezone.utc)
+    request.responded_by_id = approver_id
+
+    # the user is joining, so a pending invitation to them is no longer needed
+    session.exec(
+        update(TripInvitation).where(
+            TripInvitation.trip_id == trip_id,
+            TripInvitation.invitee_id == request.requester_id,
+            TripInvitation.status == InvitationStatus.pending,
+        ).values(status=InvitationStatus.accepted, responded_at=datetime.now(timezone.utc))
+    )
+
+    # already joined through an invitation: just close the stale request
     if session.exec(
         select(TripMember).where(
             TripMember.trip_id == trip_id,
             TripMember.user_id == request.requester_id,
         )
     ).first():
-        raise ValueError("user is already a member of this trip")
-
-    request.status = JoinRequestStatus.accepted
-    request.responded_at = datetime.now(timezone.utc)
-    request.responded_by_id = approver_id
+        session.add(request)
+        session.commit()
+        return
 
     session.add(TripMember(
         trip_id=trip_id,

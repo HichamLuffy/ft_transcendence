@@ -7,10 +7,12 @@ export interface UserProfile {
 }
 
 export interface Friendship {
+  created_at: string;
+  updated_at: string;
   id: number;
-  status: string;
   requester_id: string;
   addresse_id: string;
+  status: "pending" | "accepted" | "rejected";
   conversation_id: string | null
 }
 
