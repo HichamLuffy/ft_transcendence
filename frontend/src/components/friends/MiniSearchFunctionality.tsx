@@ -10,6 +10,7 @@ export interface UserProfile {
   bio: string;
   image_url: string;
   country: string;
+  travel_style?: string[]
 }
 
 export interface Friendship {
@@ -19,6 +20,7 @@ export interface Friendship {
   requester_id: string;
   addresse_id: string;
   status: "pending" | "accepted" | "rejected";
+  conversation_id: string | null
 }
 
 export interface User {
