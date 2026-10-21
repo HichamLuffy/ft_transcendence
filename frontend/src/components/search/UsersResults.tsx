@@ -11,6 +11,7 @@ import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 import { FriendshipButton } from "@/pages/ProfilePage";
 import type { Friendship } from "@/lib/dtos";
 import { useAuth } from "@/providers/AuthProvider";
+import TravelStyleBadge from "../common/TravelStyleBadge";
 
 // Matches the backend's ProfileOut: { id, profile: { full_name, image_url, ... } | null }
 // type UserItem = {
@@ -40,35 +41,62 @@ interface UserSeachFilter {
 
 
 function UserSearchCard({ user, onChange }: { user: User, onChange: (user: User) => void }) {
-  const {user: currUser} = useAuth()
+  const { user: currUser } = useAuth()
+
   return (
-    <div className="border rounded-xl p-3 flex">
-      <div className="rounded-full w-25 h-25 overflow-hidden">
-        <img src={user.profile.image_url || "/default.png"} className="object-cover w-full h-full" referrerPolicy="no-referrer" />
+    <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:gap-4 sm:p-3">
+      {/* Avatar: responsive sizing + shrink-0 to prevent compression */}
+      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full sm:h-16 sm:w-16">
+        <img
+          src={user.profile.image_url || "/default.png"}
+          alt={user.profile.full_name}
+          className="h-full w-full object-cover"
+          referrerPolicy="no-referrer"
+        />
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+
+      {/* Main Info */}
+      <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <h3 className="truncate text-sm font-semibold text-gray-900 sm:text-base dark:text-white">
             {user.profile.full_name}
           </h3>
-          <span className="text-gray-300 dark:text-gray-700">|</span>
-          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-gray-300 dark:text-gray-700">|</span>
+          <h4 className="shrink-0 text-xs font-medium text-gray-500 sm:text-sm dark:text-gray-400">
             <span>{user.profile.country}</span>
           </h4>
         </div>
-        <p className="text-xs text-secondary-foreground truncate">{user.profile.bio}</p>
-        <div className="flex items-center  gap-2">
-          {user.profile.travel_style && user.profile.travel_style.map((s) => (
-            <span className={cn("text-xs bg-muted/50 block rounded-full px-1")} style={{color: TRAVEL_STYLE_MAP[s].color}}>
-              {s}
-            </span>
-          ))}
-        </div>
+
+        {user.profile.bio && (
+          <p
+            className="truncate text-[11px] text-muted-foreground sm:text-xs"
+            title={user.profile.bio}
+          >
+            {user.profile.bio}
+          </p>
+        )}
+
+        {/* Travel Style Badges */}
+        {user.profile.travel_style && user.profile.travel_style.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1 pt-0.5 sm:gap-1.5">
+            {user.profile.travel_style.map((s) => (
+              <TravelStyleBadge key={s} style={s} />
+            ))}
+          </div>
+        )}
       </div>
-      <div className="">
-        <FriendshipButton friendship={user.friendship} currUser={currUser} otherUser={user.id} onChange={function (f: Friendship | null): void {
-          onChange({...user, friendship: f})
-        } } />
+
+      {/* Action Button: shrink-0 keeps it from collapsing */}
+      <div className="shrink-0 self-center">
+        <FriendshipButton
+          friendship={user.friendship}
+          currUser={currUser}
+          iconOnly
+          otherUser={user.id}
+          onChange={(f: Friendship | null) => {
+            onChange({ ...user, friendship: f })
+          }}
+        />
       </div>
     </div>
   )
@@ -117,10 +145,10 @@ export default function UsersResults({ search }: { search: string }) {
   const total_pages = Math.ceil(total / PAGE_SIZE)
 
   return (
-    <div className="border p-4 mt-10 h-full">
-      <div className="space-y-2 h-full border">
+    <div className=" p-4 mt-10 h-full">
+      <div className="space-y-2 h-full ">
         {users.map((u) => (
-          <UserSearchCard key={u.id} user={u} onChange={(user: User) => setUsers((prev) => prev.map((u) => (u.id === user.id ? user: u )))} />
+          <UserSearchCard  key={u.id} user={u} onChange={(user: User) => setUsers((prev) => prev.map((u) => (u.id === user.id ? user: u )))} />
         ))}
       </div>
 
