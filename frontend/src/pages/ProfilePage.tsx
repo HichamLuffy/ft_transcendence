@@ -31,7 +31,7 @@ import CitiesTab from "@/components/cities/citiesTab";
 
 
 
-function FriendshipButton({
+export function FriendshipButton({
   friendship,
   currUser,
   otherUser,
