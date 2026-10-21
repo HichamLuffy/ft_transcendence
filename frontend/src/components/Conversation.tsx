@@ -9,8 +9,9 @@ export type ConversationInfo = {
     lastMessage:string
     updated_at:string
     unreadCount:number
-    type:string
-    members:[{id:string, full_name: string, img:string}]
+    type:string 
+    isUserBlocked: boolean
+    members:[{id:string, full_name: string, img:string, isBlocked:boolean}]
 }
 
 
