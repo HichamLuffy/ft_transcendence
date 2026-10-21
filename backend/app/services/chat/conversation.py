@@ -84,8 +84,10 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not found")
 
-    if not is_conversation_member(conversation_id, session, user):
+    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).one()
+    if not conv_membership:
         raise HTTPException(status_code=403, detail="User is not member")
+
 
     try:
 
@@ -124,11 +126,12 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
                             updated_at=conv.updated_at,
                             lastMessage=last_message,
                             unreadCount=unreadCount,
+                            isBlockedUser=conv_membership.is_blocked,
                             members = [])
 
     for member in conv.members:
         other_user : User = get_user_by_id(session, member.user_id)
-        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url)        
+        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url, isBlocked=member.is_blocked)        
         return_conversation.members.append(member_info)
     
     return return_conversation
@@ -256,10 +259,34 @@ def patch_last_read_at(conversation_id: str, user: User, session: Session):
         raise HTTPException(status_code=500, detail="failed to set last_read_at")
 
 
+def block_unblock_user(session: Session, user: User, conversation_id:str, target_id:str)-> bool :
+    if target_id == user.id:
+        raise HTTPException(status_code=400, detail="can't patch your self")
+    
+    conv: Conversation = session.get(Conversation, conversation_id)
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation Not Found")
+    
+    target_user = session.get(User, target_id)
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User Not Found")
+
+    target_member = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == target_id)).one()
+    if not target_member:
+        raise HTTPException(status_code=403, detail="Member Not Found")
+
+    target_member.is_blocked = not target_member.is_blocked
+    session.add(target_member)
+    session.commit()
+    session.refresh(target_member)
+    
+    return target_member.is_blocked
+
 
 # -------------- Message ----------------------
 
 def create_message(payload: MessageCreate, session: sessionDeps, user: CurrentUser) -> MessageRead :
+
 
     conv = session.get(Conversation, payload.conversation_id)
     if not conv:
@@ -322,11 +349,14 @@ def get_messages(conversation_id: str, index: int, session: Session, user: User)
 #-------- Utils ----------------------------------------------
 
 def is_conversation_member(conversation_id: str, session:sessionDeps, user:CurrentUser):
-    return len(session.exec(select(ConversationMember)
+    member = session.exec(select(ConversationMember)
                         .where(
                             ConversationMember.conversation_id == conversation_id, 
                             ConversationMember.user_id == user.id
-                            )).all()) > 0
+                            )).one()
+    if not member or member.is_blocked:
+        return False
+    return True
 
 
 def does_conversation_exist_between_pair(otherUserId: str, user: CurrentUser, session: sessionDeps) ->  str:
