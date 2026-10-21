@@ -8,22 +8,20 @@ function AppLayout() {
   const isMobile = useMobile()
 
 
- if (localStorage.getItem("need_onboarding") === "true") {
-      return <Navigate to={"/onboarding"} />
-    }
+  if (localStorage.getItem("need_onboarding") === "true") {
+    return <Navigate to={"/onboarding"} />
+  }
 
   return (
-    <main className="bg-white  h-screen max-w-[1500px] lg:flex mx-auto overflow-hidden ">
+    <main className="bg-white h-screen max-w-[1500px] flex flex-col lg:flex-row mx-auto overflow-hidden">
+  {isMobile ? <MobileSideBar /> : <DesktopSideBar />}
 
-      {isMobile ? <MobileSideBar /> : <DesktopSideBar />}
-
-      <section className="flex flex-1 flex-col overflow-y-auto">
-        <section className="flex-1">
-          <Outlet />
-        </section>
-
-      </section>
-    </main>
+  <section className="flex flex-1 flex-col min-w-0 min-h-0">
+    <section className="flex-1 overflow-y-auto">
+      <Outlet />
+    </section>
+  </section>
+</main>
   )
 }
 
