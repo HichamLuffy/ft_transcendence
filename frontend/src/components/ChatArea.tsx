@@ -1,12 +1,14 @@
-import {Filter, Send } from "lucide-react"
+import { Send, Settings } from "lucide-react"
 import { useState, useEffect, useRef} from "react"
 import type { FormEvent, UIEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
 import Message, {type ChatMessage} from "@/components/messge"
 import { customFetch } from "@/lib/utils"
-import Button from "./common/Button"
 import { useAuth } from "@/providers/AuthProvider"
 import { useNavigate, useParams } from "react-router"
+import { useToast } from "@/providers/ToastProvider"
+import ConversationSettings from "@/components/conversationSettings"
+
 
 
 
@@ -25,9 +27,13 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     const navigate = useNavigate()
     const [index, setIndex] = useState(1);
     const [loading, setLoading] = useState(false)
-    
-
     const [convFound, setConvFound] = useState<boolean>(false);
+    const { showToast } = useToast()
+    const [isConvBlocked, setIsConvBlocked] = useState(false)
+    const [isBlockedUser, setIsBlockedUser] = useState(false)
+
+    const [showSettings, setShowSettings] = useState(false)
+    
 
 
 
@@ -49,24 +55,27 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         }
     }
 
-    async function fetchMessages() {
-            try
-            {
-                
-                const convData = await customFetch(`chat/conversation?id=${conversation_id}`)
-                setConv(convData.data)
-                await load_messages(1)
-                const status_patch = await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
-                setConvFound(true)
-            }
-            catch{
-            }
+    async function fetchConversation() {
+        try
+        {
+            const convData = await customFetch(`chat/conversation?id=${conversation_id}`)
+            await load_messages(1)
+            await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
+            setConv(await convData.data)
+            setIsBlockedUser(await convData.data?.isBlockedUser)
+            // showToast(`----- ${isBlockedUser}`, 'info')
+            setConvFound(true)
         }
+        catch{
+            showToast("failed to get Conversation", "error")
+        }
+
+    }
 
     useEffect(()=> {
         setMessages([])
         setIndex(1)
-        fetchMessages()
+        fetchConversation()
     }, [conversation_id])
 
 
@@ -120,12 +129,37 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         }
     }
 
-    let message_sender_id: string = ""
+    function updateUserCallBack(user:{id:string, isBlocked:boolean}){
+
+        setConv((conversation) => {
+            return {
+                ...conversation,
+                members: conversation.members.map((m) =>
+                    m.id === user.id 
+                        ? { ...m, isBlocked: user.isBlocked } 
+                        : m
+                )
+            };
+        });
+    }
+    
+    let message_sender_id = ""
+
 
     return (
         <section className="flex h-screen flex-col min-h-0 w-full bg-]">
             {convFound ? (
-                <> 
+            
+                <>
+                    {showSettings && 
+                        <ConversationSettings 
+                            conv={conv} 
+                            open={showSettings} 
+                            closeCallBack={() => {setShowSettings(false)}}
+                            updateUserCallBack={updateUserCallBack}
+                        > 
+                        </ConversationSettings>
+                    } 
                     <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
                     <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
                         back
@@ -136,12 +170,13 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         alt=""
                         className="size-10 rounded-full object-cover"
                     />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                         <h1 className="truncate font-semibold text-foreground">
                             {conv ? conv.name : "none"}
                         </h1>
                         <p className="text-xs text-muted-foreground">Conversation</p>
                     </div>
+                    { <Settings onClick={() => setShowSettings(true)}></Settings>}
                     </header>
 
                     <div className="flex flex-1 flex-col gap- px-4 py-6 overflow-y-scroll"
@@ -170,7 +205,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         )}
                     </div>
 
-                    <form
+                    {!isBlockedUser && <form
                         onSubmit={handleSubmit}
                         className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
                     >
@@ -198,7 +233,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                         >
                             <Send size={16} />
                         </button>
-                    </form> 
+                    </form>}
                 </>) 
                 :
                 <>
