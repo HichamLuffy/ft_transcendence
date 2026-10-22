@@ -118,6 +118,14 @@ def get_all_city_visited(city_id: str, session: sessionDeps, user: CurrentUser):
         raise HTTPException(status_code=404, detail=str(e))
     return APIResponse(data=visited_Count, message="Visited count")
 
+@router.get("/{place_id}/place_visited_count", response_model=APIResponse[int])
+def get_all_place_visited(place_id: str, session: sessionDeps, user: CurrentUser):
+    try:
+        visited_count = crud.get_all_place_visited(session, place_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(data=visited_count, message="Visited count")
+
 
 @router.post("/{trip_id}/activity/create", response_model=APIResponse[TripActivityRead])
 def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, playload: TripActivityCreate):

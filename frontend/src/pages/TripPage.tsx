@@ -14,7 +14,7 @@ import { useAuth } from "@/providers/AuthProvider"
 import TripActivities from "@/components/trips/activities/TripActivities"
 import TripMemories from "@/components/trips/memories/TripMemories"
 import PendingRequests from "@/components/trips/PendingRequests"
-
+import CloneTripForm from "@/components/trips/CloneTripForm"
 
 interface TripMember {
     user_id: string
@@ -104,7 +104,7 @@ function TripPage() {
     const navigate = useNavigate()
     const [requestingJoin, setRequestingJoin] = useState(false)
     const [hasRequestedJoin, setHasRequestedJoin] = useState(false)
-
+    const [createModalOpen, setCreateModalOpen] = useState(false)
 
     useEffect(() => {
         if (!id) return
@@ -350,14 +350,10 @@ function TripPage() {
                         variant="secondary"
                         shape="pill"
                         className="flex items-center gap-2 hover:scale-101 transition-transform"
-                        onClick={() =>
-                        navigate(
-                            `/trips/create?destination=${trip.destination_city_id}`
-                        )
-                        }
+                        onClick={() => setCreateModalOpen(true)}
                     >
                         <MapPin size={16} />
-                        <span >Create trip to same destination</span>
+                        <span className="max-md:hidden">Plan a similar trip</span>
                     </Button>
                     </>
                 )}
@@ -537,6 +533,18 @@ function TripPage() {
                 />
             </>
             )}
+            <CloneTripForm
+                open={createModalOpen}
+                onClose={() => setCreateModalOpen(false)}
+                source={{
+                    id: trip.id,
+                    name: trip.name,
+                    theme_description: trip.theme_description,
+                    start_date: trip.start_date,
+                    end_date: trip.end_date,
+                    city: trip.city,
+                }}
+            />
         </div>
     )
 }
