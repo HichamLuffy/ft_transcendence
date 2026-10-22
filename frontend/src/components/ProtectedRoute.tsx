@@ -16,7 +16,7 @@ function ProtectedRoute() {
     }
 
     if (!user){
-        return <Navigate to={"/auth/login?from=p_route"} state={{from: location }} replace/>
+        return <Navigate to={"/auth/login"} state={{from: location }} replace/>
     }
     if (user.need_otp){
         return <Navigate to={"/auth/otp"} state={{from: location }} replace/>
