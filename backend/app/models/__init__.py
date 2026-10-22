@@ -6,6 +6,8 @@ from app.models.trip_invitation import TripInvitation, InvitationStatus
 from app.models.shared import TimeStamped
 from app.models.friendship import Friendship
 
+from app.models.public_api import PublicApi
+
 from app.models.chat.conversation import Conversation
 from app.models.chat.conversation_member import ConversationMember
 from app.models.chat.message import Message
@@ -43,4 +45,5 @@ __all__ = [
     "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead",
     "VisitedCityRead", "VisitedCitiesRead", "VisitedPlaceRead", "VisitedPlacesRead",
     "JoinRequestStatus", "TripJoinRequest", "TripJoinRequestCreate", "TripJoinRequestRead", "MyJoinRequestRead",
+    "PublicApi",
 ]

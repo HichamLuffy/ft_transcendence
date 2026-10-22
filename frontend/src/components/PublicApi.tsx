@@ -71,10 +71,7 @@ function PublicApi(){
             >
                 Public Api
             </h1>
-            {   error 
-                ? <p>failed</p>
-                
-                : isLoading 
+            {   isLoading 
                     ? <Loading></Loading>
                     : ( 
                         generate 
