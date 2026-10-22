@@ -6,8 +6,7 @@ from sqlmodel import  Session, select
 
 
 
-from typing import Annotated, Sequence
-from datetime import timedelta
+from typing import Annotated
 from app.dependencies import CurrentUser
 from app.services.users import get_user_by_id
 
@@ -20,23 +19,19 @@ class GenerateNotification:
         title: str,
         body: str,
         user_id: int,
-        is_read: bool = False,
-        is_seen: bool = False,
         type_enum: NotificationType = ...,
         reference_id: int | None = None,
-        create_at: dt.datetime | None = None,
-        update_at: dt.datetime | None = None,
     ) -> Notification:
         return Notification(
             title=title,
             body=body,
             user_id=user_id,
-            is_read=is_read,
-            is_seen=is_seen,
+            is_read=False, 
+            is_seen=False,
             type_enum=type_enum,
             reference_id=reference_id,
-            create_at=create_at or dt.datetime.now(dt.timezone.utc),
-            update_at=update_at,
+            create_at=dt.datetime.now(dt.timezone.utc),
+            update_at=dt.datetime.now(dt.timezone.utc)
         )
 
 class NotificationService:
@@ -53,7 +48,7 @@ class NotificationService:
             user=user,
         )
 
-    
+
 def create_new_notification(
     notification: Notification,
     session: Session,
@@ -65,8 +60,8 @@ def create_new_notification(
     if notification.is_seen:
         raise ValueError("A new notification cannot be marked as seen.")
 
-    # Add authorization/business validation here.
-    # Example: verify that user may notify notification.user_id.
+    #:TODO:  validation here.
+   
 
     try:
         session.add(notification)
@@ -76,6 +71,7 @@ def create_new_notification(
     except Exception:
         session.rollback()
         raise
+    
 
 #TODO the return of create boolean or what
 

@@ -1,4 +1,3 @@
-from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 import datetime as dt
 import json
@@ -6,8 +5,7 @@ from app.utils.api_response import APIResponse
 from app.dependencies import sessionDeps
 
 from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
-from typing import Annotated, Sequence
-from datetime import timedelta
+from typing import Annotated
 from app.dependencies import CurrentUser
 from app.models.notifications.notifications_model import Notification , UpdateNotification
 import app.services.notifications.notification_services as crud
