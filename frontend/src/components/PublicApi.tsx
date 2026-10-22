@@ -83,15 +83,15 @@ function PublicApi(){
                                 onClick={generateKey}>generate key
                             </Button>
                         :   <div
-                            className="flex gap-3"
+                            className="flex gap-3 items-center"
                             > 
                                 <input
-                                    className="border border-secondary/30 rounded-sm bg-secondary/25 text-center cursor-not-allowed" 
+                                    className="border border-secondary/30 py-2 rounded-sm bg-secondary/25 text-center cursor-not-allowed" 
                                     readOnly type="password" value={apiKey}
                                 />
                                 
                                 <Clipboard
-                                    className="  size-10  hover:cursor-copy"
+                                    className="  size-8  hover:cursor-copy"
                                     onClick={copyToClipboard}
                                 ></Clipboard>
                                 
