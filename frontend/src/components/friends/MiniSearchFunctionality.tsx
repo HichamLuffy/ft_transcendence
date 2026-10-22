@@ -62,7 +62,7 @@ function MiniSearchFunctionality() {
       <div className="flex justify-between items-center mb-2">
         <h5 className="font-semibold">New friends</h5>
         <Link
-          to={"#"}
+          to={"/search"}
           className="text-xs text-primary mt-1  hover:underline"
         >
           Go to advanced search <ChevronRight className="inline" size={16} />
