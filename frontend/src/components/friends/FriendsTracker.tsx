@@ -9,19 +9,20 @@ import Loading from "../Loading";
 import { Info } from "lucide-react";
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
 import type { FriendshipItem } from "@/lib/dtos";
+import { EmptyState } from "../common/EmptyState";
 
 
 
-function EmptyState({ message = "No results found" }: { message?: string }) {
-  return (
-    <div className="flex gap-2 flex-col h-full items-center justify-center p-6 text-center">
-      <div className="text-muted-foreground  flex items-center justify-center">
-        <Info size={28} />
-      </div>
-      <p className="text-sm font-medium text-muted-foreground">{message}</p>
-    </div>
-  );
-}
+// function EmptyState({ message = "No results found" }: { message?: string }) {
+//   return (
+//     <div className="flex gap-2 flex-col h-full items-center justify-center p-6 text-center">
+//       <div className="text-muted-foreground  flex items-center justify-center">
+//         <Info size={28} />
+//       </div>
+//       <p className="text-sm font-medium text-muted-foreground">{message}</p>
+//     </div>
+//   );
+// }
 
 function FriendsTracker() {
   const [tab, setTab] = React.useState<
