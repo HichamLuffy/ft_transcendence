@@ -2,6 +2,8 @@ from app.dependencies import sessionDeps
 from sqlmodel import select, SQLModel, func, col, Session
 from app.models.city import City, PostCity
 from app.dependencies import sessionDeps
+from app.models.reviews import reviews
+from fastapi import HTTPException
 from typing import Optional
 import math
 from sqlalchemy import and_
@@ -91,9 +93,24 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
         nb = NearbyPLace(target=place, distance=km_between(lat, long, place.latitude, place.longitude))
         res.append(nb)
     res.sort(key=lambda c: c.distance)
-    return res
+    return res[:4]
+
 def city_del(session: Session, id: str):
     query = select(City).where(City.id == id)
     city = session.exec(query).first()
     session.delete(city)
     return city
+
+# def city_update(session: Session, id: str, avg_rating: int, review_count: int):
+#     city = session.get(City, id)
+#     if city is None:
+#         raise HTTPException(status_code=404, detail="not found")
+#     if review_count == 1:
+#         city.review_count = city.review_count + 1
+#     if avg_rating == 1:
+#         res = session.exec(select(func.avg(reviews.rating))).one()
+#         city.avg_rating = int(res)
+#     session.add(city)
+#     session.commit()
+#     session.refresh(city)
+#     return city

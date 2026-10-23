@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead, TripConflictRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 import app.services.trip_join_request as join_request_crud
@@ -92,6 +92,19 @@ def get_pending_join_requests(session: sessionDeps, user: CurrentUser):
     return APIResponse(
         data=requests,
         message="pending join requests",
+    )
+
+@router.get("/check-overlap", response_model=APIResponse[TripConflictRead | None])
+def check_trip_overlap(session: sessionDeps, user: CurrentUser, start_date: date, end_date: date):
+    if end_date < start_date:
+        raise HTTPException(status_code=400, detail="end date cannot be before start date")
+    conflict = crud.find_overlapping_trip(session, user.id, start_date, end_date)
+    return APIResponse(
+        data=TripConflictRead(
+            trip_id=conflict.id, name=conflict.name,
+            start_date=conflict.start_date, end_date=conflict.end_date,
+        ) if conflict else None,
+        message="overlap check",
     )
 
 @router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])

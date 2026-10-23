@@ -226,6 +226,7 @@ export default function UsersResults({ search }: { search: string }) {
             <div className="mt-10 flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-1.5  dark:border-gray-800 dark:bg-gray-900 mx-auto w-fit">
               <button
                 disabled={page === 1}
+                onClick={()=> setPage(prev => prev - 1)}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -237,6 +238,7 @@ export default function UsersResults({ search }: { search: string }) {
 
               <button
                 disabled={page === total_pages}
+                onClick={()=> setPage(prev => prev + 1)}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
               >
                 <ChevronRight className="h-4 w-4" />
