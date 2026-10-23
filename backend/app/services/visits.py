@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 from sqlmodel import Session, select, func, col
-
+from collections import Counter
+from calendar import month_name
 from app.models.city import City
 from app.models.places import Places
 from app.models.trip import Trip
@@ -8,25 +9,6 @@ from app.models.trip_activities import TripActivity
 from app.models.trip_member import TripMember
 from app.models.visits import *
 
-def _first_image(images) -> str | None:
-    for item in images or []:
-        if isinstance(item, str):
-            return item
-        if isinstance(item, dict):
-            url = item.get("url") or item.get("small_url")
-            if url:
-                return url
-    return None
-
-from datetime import date, timedelta
-from sqlmodel import Session, select, func, col
-
-from app.models.city import City
-from app.models.places import Places
-from app.models.trip import Trip
-from app.models.trip_activities import TripActivity
-from app.models.trip_member import TripMember
-from app.models.visits import *
 
 
 def _first_image(images) -> str | None:
@@ -108,3 +90,37 @@ def get_visited_places(session: Session, user_id: str, viewer_id: str) -> Visite
 
     places = sorted(visited.values(), key=lambda p: p.visited_on, reverse=True)
     return VisitedPlacesRead(total=len(places), places=places)
+
+
+def get_city_best_time(session: Session, city_id: str,) -> CityBestTimeRead:
+    if session.get(City, city_id) is None:
+        raise ValueError("City not found")
+
+    query = (
+        select(Trip.start_date)
+        .where(Trip.destination_city_id == city_id)
+    )
+
+    start_dates = session.exec(query).all()
+
+    month_counts = Counter(
+        trip_date.month for trip_date in start_dates
+    )
+
+    best_months = sorted(
+        month_counts.items(),
+        key=lambda item: (-item[1], item[0]),
+    )[:2]
+
+    return CityBestTimeRead(
+        city_id=city_id,
+        total_trips=len(start_dates),
+        best_months=[
+            BestTimeMonth(
+                month=month,
+                month_name=month_name[month],
+                trips_count=count,
+            )
+            for month, count in best_months
+        ],
+    )
