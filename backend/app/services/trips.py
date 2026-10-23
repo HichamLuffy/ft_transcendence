@@ -162,7 +162,17 @@ def get_TripMember_by_id(session: Session, trip_id: str, user_id: str) -> TripMe
     return membership
 
 def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
-    trip = get_trip_by_id(session, trip_id, user_id)
+    if not is_user_in_trip(session, trip_id, user_id):
+        if session.get(Trip, trip_id) is None:
+            raise ValueError("trip not found")
+        raise ValueError("you are not a member of this trip")
+
+    trip = session.exec(
+        select(Trip)
+        .where(Trip.id == trip_id)
+        .options(*_public_trips_options())
+    ).one()
+    
     members = [
         TripMemberRead(
             user_id=m.user_id,
