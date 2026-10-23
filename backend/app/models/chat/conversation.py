@@ -51,6 +51,7 @@ class t_messageMember(SQLModel):
     id: str
     full_name:str
     img:str
+    isBlocked:bool
 
 class t_conversation(SQLModel):
     id:str
@@ -60,6 +61,7 @@ class t_conversation(SQLModel):
     updated_at: datetime
     lastMessage:str
     unreadCount:int
+    isBlockedUser:bool
     members: list[t_messageMember]
 
     

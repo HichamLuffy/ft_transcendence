@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from sqlmodel import SQLModel
 from alembic import context
-
+from app.models import reviews  # noqa: F401
 
 import app.models
 from app.models.notifications.notifications_model import Notification

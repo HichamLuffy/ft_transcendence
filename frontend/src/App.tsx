@@ -14,7 +14,7 @@ import PasswordPage from "./pages/PasswordPage";
 import NotFound from "./pages/NotFound";
 import TripPage from "./pages/TripPage";
 import Friends from "./pages/Friends";
-import TripsPage from "./pages/TripsPage";
+
 
 import MessagesPage from "./pages/MessagesPage";
 import SearchPage from "./pages/search";
@@ -67,7 +67,6 @@ function App() {
                 {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
                 <Route path="/messages/:id" element={<MessagesPage />} />
                 <Route path="/friends" element={<Friends />} />
-                <Route path="/trips" element={<TripsPage />} />
                 <Route path="/search" element={<SearchPage />} />
               </Route>
               <Route path="*" element={<NotFound />} />

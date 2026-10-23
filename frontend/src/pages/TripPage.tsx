@@ -12,7 +12,9 @@ import InviteMemberModal from '@/components/trips/InviteMemberModal'
 import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
 import { useAuth } from "@/providers/AuthProvider"
 import TripActivities from "@/components/trips/activities/TripActivities"
-
+import TripMemories from "@/components/trips/memories/TripMemories"
+import PendingRequests from "@/components/trips/PendingRequests"
+import CloneTripForm from "@/components/trips/CloneTripForm"
 
 interface TripMember {
     user_id: string
@@ -100,7 +102,9 @@ function TripPage() {
     })
     const { showToast } = useToast()
     const navigate = useNavigate()
-
+    const [requestingJoin, setRequestingJoin] = useState(false)
+    const [hasRequestedJoin, setHasRequestedJoin] = useState(false)
+    const [createModalOpen, setCreateModalOpen] = useState(false)
 
     useEffect(() => {
         if (!id) return
@@ -136,9 +140,19 @@ function TripPage() {
     if (!trip) {
         return <Navigate to="/home" />
     }
-    const coverImage = trip.city.images?.[0] || "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
-    // member-only derived data — only valid when isMember is true
-    const members = trip.members 
+    const coverImage =
+        trip.city?.images?.[0] ||
+        "https://images.unsplash.com/photo-1528360983277-13d401cdc186";    // member-only derived data — only valid when isMember is true
+    const today = new Date();
+    const todayString = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    const tripHasNotEnded = trip.end_date.slice(0, 10) >= todayString;
+    
+        const members = trip.members 
     // const visibleAvatars = members.slice(0, 4)
     // const extraCount = members.length - visibleAvatars.length
     const memberCount = isMember ? members.length : (trip as TripPublicView).member_count
@@ -157,6 +171,7 @@ function TripPage() {
         ? members.find((m) => m.user_id === currentUser?.user_id)?.role ?? "member"
         : "member"
     const canAddActivity = isMember && ["creator", "organizer"].includes(currentUserRole)
+    const canManageRequests = isMember && ["creator", "organizer"].includes(currentUserRole)
 
     const addInvitation = (invitation: TripInvitationRead) => {
         setInvitations((current) => [...current, invitation])
@@ -184,6 +199,30 @@ function TripPage() {
             ))}
         </div>
     )
+
+    const handleRequestJoin = async () => {
+        try {
+            setRequestingJoin(true)
+
+            await customFetch(`/trips/${trip.id}/join-requests`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ message: null }),
+            })
+
+            setHasRequestedJoin(true)
+            showToast("Join request sent successfully!", "success")
+        } catch (err) {
+            showToast(
+                err instanceof Error ? err.message : "Could not send join request",
+                "error"
+            )
+        } finally {
+            setRequestingJoin(false)
+        }
+    }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 min-h-full">
@@ -287,19 +326,36 @@ function TripPage() {
                     </Button>
                 </>
                 ) : (
-                <Button
-                    variant="primary"
-                    shape="pill"
-                    className="flex items-center gap-2 hover:scale-101 transition-transform"
-                    onClick={() =>
-                    navigate(
-                        `/trips/create?destination=${trip.destination_place_id}`
-                    )
-                    }
-                >
-                    <MapPin size={16} />
-                    <span >Create trip to same destination</span>
-                </Button>
+                    <>
+                    {tripHasNotEnded && (
+                        <Button
+                            variant="primary"
+                            shape="pill"
+                            className="flex items-center gap-2 hover:scale-101 transition-transform"
+                            onClick={handleRequestJoin}
+                            disabled={requestingJoin || hasRequestedJoin}
+                        >
+                            <UserPlus size={16} />
+                            <span>
+                                {requestingJoin
+                                    ? "Sending..."
+                                    : hasRequestedJoin
+                                    ? "Request sent"
+                                    : "Request join"}
+                            </span>
+                        </Button>
+                    )}
+                    
+                    <Button
+                        variant="secondary"
+                        shape="pill"
+                        className="flex items-center gap-2 hover:scale-101 transition-transform"
+                        onClick={() => setCreateModalOpen(true)}
+                    >
+                        <MapPin size={16} />
+                        <span className="max-md:hidden">Plan a similar trip</span>
+                    </Button>
+                    </>
                 )}
             </div>
 
@@ -313,6 +369,11 @@ function TripPage() {
                 canAddActivity={canAddActivity}
                 onProgressChange={setProgress}
                 />
+            </div>
+            <div className="rounded-md space-y-4 px-4">
+                <TripMemories isMember={isMember}>
+
+                </TripMemories>
             </div>
             </div>
 
@@ -393,6 +454,24 @@ function TripPage() {
 
                     </div>
                 </div>
+
+                {canManageRequests && (
+                    <PendingRequests
+                        tripId={trip.id}
+                        invitations={invitations}
+                        onInvitationCancelled={(invitationId) =>
+                            setInvitations((current) => current.filter((inv) => inv.id !== invitationId))
+                        }
+                        onMemberApproved={(member) => {
+                            setInvitations((current) => current.filter((inv) => inv.invitee_id !== member.user_id))
+                            setTrip((c) =>
+                                c && !c.members.some((m) => m.user_id === member.user_id)
+                                    ? { ...(c as TripDetail), members: [...(c as TripDetail).members, member] }
+                                    : c
+                            )
+                        }}
+                    />
+                )}
             </div>
 
             {/* MODALS */}
@@ -454,6 +533,18 @@ function TripPage() {
                 />
             </>
             )}
+            <CloneTripForm
+                open={createModalOpen}
+                onClose={() => setCreateModalOpen(false)}
+                source={{
+                    id: trip.id,
+                    name: trip.name,
+                    theme_description: trip.theme_description,
+                    start_date: trip.start_date,
+                    end_date: trip.end_date,
+                    city: trip.city,
+                }}
+            />
         </div>
     )
 }

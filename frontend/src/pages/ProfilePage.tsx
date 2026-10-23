@@ -27,20 +27,23 @@ import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 import type { Friendship, APIData } from "@/lib/dtos";
 import PlacesTabs from "@/components/places/placesTab";
 import CitiesTab from "@/components/cities/citiesTab";
+import TravelStyleBadge from "@/components/common/TravelStyleBadge";
 
 
 
 
-function FriendshipButton({
+export function FriendshipButton({
   friendship,
   currUser,
   otherUser,
   onChange,
+  iconOnly = false,
 }: {
   friendship: Friendship | null;
   currUser: User;
   otherUser: string;
   onChange: (f: Friendship | null) => void;
+  iconOnly?: boolean;
 }) {
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
@@ -87,70 +90,103 @@ function FriendshipButton({
   if (!friendship)
     return (
       <Button
+        size="sm"
         onClick={async () => await addFriend("send")}
         disabled={loading}
-        className="border flex items-center gap-2 rounded-full"
+        title="Add friend"
+        className={cn(
+          "border flex items-center justify-center rounded-full",
+          iconOnly ? "h-8 w-8 p-0" : "gap-2"
+        )}
         variant="primary"
       >
         <UserPlus size={16} />
-        <span>Add friend</span>
+        {!iconOnly && <span>Add friend</span>}
       </Button>
     );
   else if (friendship.status === "pending") {
     if (currUser.user_id == friendship.requester_id)
       return (
         <Button
+          size="sm"
           disabled={loading}
           onClick={async () => await removeFriend("cancel")}
-          className="border flex items-center gap-2 rounded-full"
+          title="Cancel request"
+          className={cn(
+            "border flex items-center justify-center rounded-full",
+            iconOnly ? "h-8 w-8 p-0" : "gap-2"
+          )}
           variant="secondary"
         >
           <UserX size={16} />
-          <span>Cancel request</span>
+          {!iconOnly && <span>Cancel request</span>}
         </Button>
       );
     else {
       return (
-        <div className="flex gap-2">
+        <div className="flex items-center gap-1.5">
           <Button
+            size="sm"
             disabled={loading}
             onClick={async () => await removeFriend("reject")}
-            className="border flex items-center gap-2 rounded-full"
+            title="Reject"
+            className={cn(
+              "border flex items-center justify-center rounded-full",
+              iconOnly ? "h-8 w-8 p-0" : "gap-2"
+            )}
             variant="danger"
           >
             <Minus size={16} />
-            <span>Reject</span>
+            {!iconOnly && <span>Reject</span>}
           </Button>
           <Button
+            size="sm"
             onClick={async () => await addFriend("accept")}
             disabled={loading}
-            className="border flex items-center gap-2 rounded-full"
+            title="Accept"
+            className={cn(
+              "border flex items-center justify-center rounded-full",
+              iconOnly ? "h-8 w-8 p-0" : "gap-2"
+            )}
             variant="secondary"
           >
             <Check size={16} />
-            <span>Accept</span>
+            {!iconOnly && <span>Accept</span>}
           </Button>
         </div>
       );
     }
   } else {
     return (
-      <div className="flex gap-2">
+      <div className="flex items-center gap-1.5">
         <ButtonAreYouSure
+          size="sm"
           disabled={loading}
           onClick={async () => await removeFriend("undfriend")}
-          className="border flex items-center gap-2 rounded-full"
+          title="Unfriend"
+          className={cn(
+            "border flex items-center justify-center rounded-full",
+            iconOnly ? "h-8 w-8 p-0" : "gap-2"
+          )}
           variant="danger"
           description={
             "This action cannot be undone. To be friends again, you will need to send a new request. Do you want to proceed?"
           }
-          // title={`?`}
         >
           <UserMinus2 size={16} />
-          <span>Unfriend</span>
+          {!iconOnly && <span>Unfriend</span>}
         </ButtonAreYouSure>
-        <Link to={`/messages/${friendship.conversation_id || ""}`} className="flex  items-center gap-2 py-1 px-4 bg-muted border rounded-full">
-        <MessageCircle size={18} /> <span >Chat</span></Link>
+        <Link
+          to={`/messages/${friendship.conversation_id || ""}`}
+          title="Chat"
+          className={cn(
+            "flex items-center justify-center bg-muted border rounded-full transition-colors hover:bg-muted/80",
+            iconOnly ? "h-8 w-8 p-0" : "gap-2 py-1 px-4 text-sm"
+          )}
+        >
+          <MessageCircle size={16} />
+          {!iconOnly && <span>Chat</span>}
+        </Link>
       </div>
     );
   }
@@ -279,18 +315,7 @@ function ProfilePage() {
             <h6 className="font-bold text-muted-foreground text-sm">Travel style</h6>
             <div className="flex gap-1 mt-2">
               {data.profile.travel_style?.map((style) => (
-                <span
-                key={style}
-                  className={cn(
-                    "text-xs py-1 px-4 rounded-full block font-medium",
-                  )}
-                  style={{
-                    backgroundColor: `color-mix(in srgb, ${TRAVEL_STYLE_MAP[style]?.color} 25%, transparent)`,
-                    color: TRAVEL_STYLE_MAP[style]?.color,
-                  }}
-                >
-                  {style}
-                </span>
+                <TravelStyleBadge key={style} style={style} />
               ))}
             </div>
           </div>

@@ -108,21 +108,34 @@ def get_places_city(
         message="places got",
     )
 
-class nearby_data(SQLModel):
-    places: list[PlacesRead]
-    distances: list[float]
+class NearbyPLace(SQLModel):
+    distance: float = 0.0
+    target: Places
 
 
-@router.get("/nearby/", response_model=APIResponse[nearby_data])
-def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
+# @router.get("/nearby/", response_model=APIResponse[nearby_data])
+# def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
+#     try:
+#         results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
+#     except ValueError as e:
+#         raise HTTPException(status_code=400, detail=str(e))
+#     # if not results:
+#     #     raise HTTPException(status_code=404, detail="Not Found")
+#     return APIResponse(
+#         data=nearby_data(places=results, distances=distances),
+#         message="data got"
+#     )
+
+@router.get("/nearby/", response_model=APIResponse[list[NearbyPLace]])
+def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()], rating: Annotated[bool, Query()] = False):
     try:
-        results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
+        results = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude, rating=rating)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     # if not results:
     #     raise HTTPException(status_code=404, detail="Not Found")
     return APIResponse(
-        data=nearby_data(places=results, distances=distances),
+        data=results,
         message="data got"
     )
 
@@ -158,6 +171,11 @@ def del_place(place_id: str, user: CurrentUser, session: sessionDeps):
         data=results,
         message="place deleted"
     )
+
+# @router.get("/recommended", response_model=APIResponse[Places])
+# def get_recommended(session: sessionDeps, user: CurrentUser, lat: Annotated[float, Query()], long: Annotated[float, Query()], exclude_id: Annotated[str, Query()]):
+#     try:
+#         results: crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude_id)
 
 # @router.patch("/id/{place_id}/update", response_model=APIResponse[Places])
 # def update_place(place_id: str, user: CurrentUser, session: sessionDeps):

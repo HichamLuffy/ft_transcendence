@@ -49,19 +49,34 @@ def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | Non
         message="data got"
     )
 
-class nearby_data(SQLModel):
-    places: list[CityGet]
-    distances: list[float]
+# class nearby_data(SQLModel):
+#     places: list[CityGet]
+#     distances: list[float]
+class NearbyPLace(SQLModel):
+    distance: float = 0.0
+    target: City
+# @router.get("/nearby/", response_model=APIResponse[nearby_data])
+# def get_nearby(user: CurrentUser, session: sessionDeps, lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()], rating: Annotated[bool, Query()] = False):
+#     try:
+#         results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
+#     except ValueError as e:
+#         raise HTTPException(status_code=400, detail=str(e))
+#     return APIResponse(
+#         data=nearby_data(places=results, distances=distances),
+#         message="nearby sent"
+#     )
 
-@router.get("/nearby/", response_model=APIResponse[nearby_data])
-def get_nearby(user: CurrentUser, session: sessionDeps, lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
+@router.get("/nearby/", response_model=APIResponse[list[NearbyPLace]])
+def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()], rating: Annotated[bool, Query()] = False):
     try:
-        results, distances = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude)
+        results = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude, rating=rating)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    # if not results:
+    #     raise HTTPException(status_code=404, detail="Not Found")
     return APIResponse(
-        data=nearby_data(places=results, distances=distances),
-        message="nearby sent"
+        data=results,
+        message="data got"
     )
 
 @router.get("/id/{city_id}", response_model=APIResponse[CityGet])

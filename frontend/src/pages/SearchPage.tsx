@@ -9,6 +9,8 @@ function SearchSection() {
   const [searchType, setSearchType] = useState<"users" | "trips" | "places">(
     "users",
   );
+  const [submittedQuery, setSubmittedQuery] = useState<string>("")
+
   return (
     <div className="p-2">
       <h2 className="text-2xl font-bold">Discover Waypoint</h2>
@@ -58,23 +60,12 @@ function SearchSection() {
             <option value="places">Places</option>
             <option value="trips">Trips</option>
           </select>
-          <Button className="h-11 rounded-full px-6">Search</Button>
+          <Button className="h-11 rounded-full px-6" onClick={()=> setSubmittedQuery(query)}>Search</Button>
         </div>
       </div>
 
-      <div className="rounded-lg border bg-card p-6 text-card-foreground  mt-10">
-        <h3 className="font-semibold leading-none tracking-tight mb-2">
-          Next Steps
-        </h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          Because filter requirements vary by resource, a universal filter
-          cannot be used. Ayoub, Hicham, and Amine will each implement advanced
-          filtering for their respective resources.
-        </p>
-        <div className="rounded-md bg-muted p-3 font-mono text-xs">
-          GET /resource?query={"{query}"}&filter1=value1&filter2=value2
-        </div>
-      </div>
+          {/* {searchType == "places" } */}
+      
     </div>
   );
 }

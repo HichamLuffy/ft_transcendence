@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { Lock } from "lucide-react"
 import { cn, formatDateRange } from "@/lib/utils"
 
 interface CityRead {
@@ -15,6 +16,7 @@ export interface Trip {
   start_date: string
   end_date: string
   theme_description: string | null
+  is_public?: boolean
   destination_city_id: string
   created_by: string
   created_at: string
@@ -37,11 +39,22 @@ function getStatus(start: string, end: string) {
   const s = startOfDay(new Date(start))
   const e = startOfDay(new Date(end))
 
+  if (Number.isNaN(s) || Number.isNaN(e)) {
+    return { label: "", state: "invalid" }
+  }
+
   if (today < s) {
     const days = Math.round((s - today) / DAY_MS)
-    return { label: days === 1 ? "Tomorrow" : `In ${days} days`, state: "upcoming" }
+    return {
+      label: days === 1 ? "Tomorrow" : `In ${days} days`,
+      state: "upcoming",
+    }
   }
-  if (today <= e) return { label: "Ongoing", state: "ongoing" }
+
+  if (today <= e) {
+    return { label: "Ongoing", state: "ongoing" }
+  }
+
   return { label: "Ended", state: "past" }
 }
 
@@ -51,23 +64,50 @@ function getNights(start: string, end: string) {
 }
 
 function TripCard({ trip, className }: TripCardProps) {
-  const { city } = trip
+  if (
+    !trip?.id ||
+    !trip.start_date ||
+    !trip.end_date ||
+    Number.isNaN(new Date(trip.start_date).getTime()) ||
+    Number.isNaN(new Date(trip.end_date).getTime())
+  ) {
+    return null
+  }
+  const city = trip.city
   const status = getStatus(trip.start_date, trip.end_date)
   const nights = getNights(trip.start_date, trip.end_date)
-  const location = [city.name, city.country].filter(Boolean).join(", ")
+  const isPrivate = trip.is_public === false
+  const location = [city?.name, city?.country]
+    .filter(Boolean)
+    .join(", ")
 
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className={cn("flex h-full flex-col overflow-hidden border border-gray-300 bg-white \
-         transition-colors hover:border-foreground/30 rounded-xl", className)}
+      className={cn(
+        "flex h-full flex-col overflow-hidden border border-gray-300 bg-white transition-colors hover:border-foreground/30 rounded-xl",
+        className
+      )}
     >
-      <img
-        src={city.images?.[0] || FALLBACK_IMAGE}
-        alt={location || trip.name}
-        loading="lazy"
-        className="aspect-[16/10] w-full bg-muted object-cover"
-      />
+      <div className="relative">
+
+        <img
+          src={city?.images?.[0] || FALLBACK_IMAGE}
+          alt={location || trip.name}
+          loading="lazy"
+          className="aspect-[16/10] w-full bg-muted object-cover"
+        />
+        {isPrivate && (
+            <span
+              title="Private trip: only members can see it"
+              aria-label="Private trip"
+              className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm"
+            >
+              <Lock className="size-3" aria-hidden="true" />
+              Private
+            </span>
+        )}
+      </div>
 
       <div className="flex flex-1 flex-col p-3.5">
         <div className="flex items-baseline justify-between gap-2">

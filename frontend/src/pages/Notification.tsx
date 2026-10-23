@@ -5,18 +5,20 @@ import NotificationHeader from "@/components/notifications/Notification";
 
 
 import React, { useState, useEffect } from "react";
+import { data } from "react-router";
 
 // Updated interface to match your exact backend schema payload
 interface NotificationItem {
-  name: string;
-  id: number;
   title: string;
-  body: string;
-  type_enum: "MESSAGE" | string;
-  is_read: boolean;
+  user_id: string;
   is_seen: boolean;
-  reference_id: number;
-  create_at: string;
+  reference_id: string;
+  updated_at: string;
+  is_read: boolean;
+  id: string;
+  body: string;
+  type_enum: "FRIEND" | string;
+  created_at: string;
 }
 
 export const Notification = () => {
@@ -44,47 +46,50 @@ export const Notification = () => {
       });
   }, []);
   console.log(notifications.length)
-  return (
-    <div style={{ padding: "20px" }}>
-      < NotificationHeader length={notifications.length} />
-      {loading ? (
-        <p>Loading...</p>
-      ) : notifications.length === 0 ? (
-        <p>No notifications found.</p>
-      ) : (
-        <ul style={{ listStyleType: "none", padding: 0 }}>
-          {notifications.map((notif) => (
-            <li 
-              key={notif.id} 
-              style={{
-                padding: "12px",
-                margin: "8px 0",
-                border: "1px solid #ddd",
-                borderRadius: "6px",
-                backgroundColor: notif.is_read ? "#f9f9f9" : "#fff",
-                borderLeft: notif.is_read ? "1px solid #ddd" : "4px solid #007bff"
-              }}
-            >   
-              <p className="body">
+  console.log(data)
+  console.log("data.name")
 
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10" alt="test image" />
+  // return (
+  //   <div style={{ padding: "20px" }}>
+  //     < NotificationHeader length={notifications.length} />
+  //     {loading ? (
+  //       <p>Loading...</p>
+  //     ) : notifications.length === 0 ? (
+  //       <p>No notifications found.</p>
+  //     ) : (
+  //       <ul style={{ listStyleType: "none", padding: 0 }}>
+  //         {notifications.map((notif) => (
+  //           <li 
+  //             key={notif.id} 
+  //             style={{
+  //               padding: "12px",
+  //               margin: "8px 0",
+  //               border: "1px solid #ddd",
+  //               borderRadius: "6px",
+  //               backgroundColor: notif.is_read ? "#f9f9f9" : "#fff",
+  //               borderLeft: notif.is_read ? "1px solid #ddd" : "4px solid #007bff"
+  //             }}
+  //           >   
+  //             <p className="body">
 
-                <span>{notif.name ? notif.name : " username test"} <br /></span>
+  //               <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10" alt="test image" />
 
-                {notif.type_enum}
+  //               <span>{notif.name ? notif.name : " username test"} <br /></span>
 
-                {notif.body}
+  //               {notif.type_enum}
 
-              </p>
-              <small style={{ color: "#aaa" }}>
-                {new Date(notif.create_at).toLocaleDateString()}
-              </small>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+  //               {notif.body}
+
+  //             </p>
+  //             <small style={{ color: "#aaa" }}>
+  //               {new Date(notif.create_at).toLocaleDateString()}
+  //             </small>
+  //           </li>
+  //         ))}
+  //       </ul>
+  //     )}
+  //   </div>
+  // );
 };
 
 

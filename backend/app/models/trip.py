@@ -113,6 +113,7 @@ class CityTravelerRead(SQLModel):
 # ---------- input ----------
 class TripCreate(TripBase):
     destination_city_id: str
+    copy_from_trip_id: str | None = Field(default=None, max_length=7)
 
 
 class TripUpdate(SQLModel):
@@ -121,3 +122,10 @@ class TripUpdate(SQLModel):
     end_date: date | None = None
     theme_description: str | None = None
     is_public: bool | None = None
+
+class TripSearchParams(SQLModel):
+    model_config = {"extra": "forbid"}
+
+    q: str | None = Field(default=None, max_length=100)
+    page: int = Field(default=1, ge=1)
+    page_size: int = Field(default=10, ge=1, le=50)
