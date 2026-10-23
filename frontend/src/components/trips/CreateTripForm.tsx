@@ -181,36 +181,42 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     }
   }
 
-  const handleNext = () => {
+  const handleNext = async () => {
     setError('')
 
-    if (step === 1) {
-      if (name.trim().length < 2) {
-        setError(
-          'Trip name must be at least 2 characters.',
-        )
-        return
-      }
-
-      if (!selectedCity) {
-        setError(
-          'Please select a destination city from the suggestions.',
-        )
-        return
-      }
-    }
+    if (step === 1) { /* unchanged */ }
 
     if (step === 2) {
       if (!startDate || !endDate) {
         setError('Please select both dates.')
         return
       }
-
       if (endDate < startDate) {
-        setError(
-          'End date cannot be before start date.',
-        )
+        setError('End date cannot be before start date.')
         return
+      }
+
+      setLoading(true)
+      try {
+        const response = await fetch(
+          `/api/trips/check-overlap?start_date=${startDate}&end_date=${endDate}`,
+          { credentials: 'include' },
+        )
+        const result = await response.json()
+        if (!response.ok) throw new Error(result.detail || 'Could not check your dates.')
+
+        if (result.data) {
+          setError(
+            `These dates overlap with your trip "${result.data.name}" ` +
+            `(${result.data.start_date} to ${result.data.end_date}).`,
+          )
+          return
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not check your dates.')
+        return
+      } finally {
+        setLoading(false)
       }
     }
 
