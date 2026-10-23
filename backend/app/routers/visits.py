@@ -3,7 +3,7 @@ from app.models.visits import VisitedCitiesRead, VisitedPlacesRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.visits as crud
 from app.utils.api_response import APIResponse
-from app.models.visits import VisitedPlacesRead, VisitedCitiesRead
+from app.models.visits import VisitedPlacesRead, VisitedCitiesRead, CityBestTimeRead
 from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/visits", tags=["Visits"])
@@ -30,4 +30,19 @@ def get_visited_places(session: sessionDeps, user: CurrentUser, user_id: str):
     return APIResponse(
         data=places,
         message="visited places",
+    )
+
+@router.get("/cities/{city_id}/best-time", response_model=APIResponse[CityBestTimeRead],)
+def get_city_best_time(city_id: str, session: sessionDeps, user: CurrentUser):
+    try:
+        result = crud.get_city_best_time(session, city_id)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e),
+        )
+
+    return APIResponse(
+        data=result,
+        message="Best time to visit city",
     )
