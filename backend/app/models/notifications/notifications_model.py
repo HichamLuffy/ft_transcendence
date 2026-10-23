@@ -10,32 +10,32 @@ from datetime import datetime, timezone
 class NotificationType(Enum):
     FRIEND = 'FRIEND' 
     LIKE = 'LIKE'
-    NEW_FOLLOWER = 'NEW_FOLLOWER'
     TRIP = 'TRIP'
     TRIP_INVITATIONS = 'TRIP_INVITATIONS'
-    
     SYSTEM = 'SYSTEM'
 
 
 
-class Notification(SQLModel, table=True):
-    __tablename__ = 'notifications'
-    
-    id: str | None = Field(default_factory=generate_id, primary_key=True, index=True)
-    title: str = Field(index=True)
-    body: str = Field(index=True)
+class NotificationBase(SQLModel):
+    title: str = Field()
+    body: str = Field()
+    type_enum: NotificationType = Field(default=NotificationType.SYSTEM)
+    reference_id: str | None = Field(default=None)
+
+
+class Notification(NotificationBase, table=True):
+    __tablename__ = 'notifications' # type: ignore
     
     user_id: str = Field(index=True, foreign_key="users.id")
-    is_read: bool = Field(default=False)
-    is_seen: bool = Field(default=False)
-    type_enum: NotificationType = Field()
-    
-    reference_id: str = Field()
+    id: str | None = Field(default_factory=generate_id, primary_key=True, index=True)
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)
     )
     updated_at: datetime | None = Field(default=None)
 
+    is_read: bool = Field(default=False)
+    is_seen: bool = Field(default=False)
+    
     # recipient: Optional["User"] = Relationship(
     #     back_populates="notifications_received", 
     #     sa_relationship_kwargs={"foreign_keys": "Notification.user_id"}

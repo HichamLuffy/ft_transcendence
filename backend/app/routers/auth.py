@@ -14,6 +14,8 @@ from app.services.email import send_email, compose_html
 
 from sqlmodel import SQLModel
 
+from google.auth.exceptions import GoogleAuthError
+
 router = APIRouter(prefix="/auth", tags=["Authentication/Authorization"])
 
 
@@ -60,7 +62,7 @@ class GoogleAuthRes(SQLModel):
 def google_auth(session: sessionDeps, response: Response,  credential: Annotated[str, Body(embed=True)]):
     try:
         user, is_new_user = crud.login_with_google(session, credential)
-    except ValueError as e:
+    except (ValueError, GoogleAuthError) as e:
         raise HTTPException(status_code=400, detail=str(e))
     
     
@@ -74,7 +76,7 @@ def google_auth(session: sessionDeps, response: Response,  credential: Annotated
         samesite="lax",
         httponly=True,
         secure=True,
-        max_age=access_token_expires.seconds,
+        max_age=int(access_token_expires.total_seconds()),
         path="/"
     )
     return APIResponse(message="google login is successfull", data=GoogleAuthRes(is_new_user=is_new_user))
