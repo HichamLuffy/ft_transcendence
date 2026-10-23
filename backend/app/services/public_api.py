@@ -9,6 +9,7 @@ from app.models.public_api import PublicApi
 from datetime import datetime, timezone
 
 
+
 def get_api_key(session: Session, user: User)-> PublicApi:
     api = session.get(PublicApi, user.id)
     if not api:
@@ -54,8 +55,22 @@ def validate_api_key(session:Session, x_api_key: str) -> str :
     api = session.exec(select(PublicApi).where(PublicApi.hash_key == hashed_key)).first()
 
     if not api :
-        raise HTTPException(status_code=401, detail="User not autorized")
+        raise HTTPException(status_code=401, detail="Api key not valid")
 
-    return api.user_id
+    #
+
+    return api.user
 
 
+def delete_api_key(session: Session, user:User):
+    api = session.get(PublicApi, user.id)
+    if not api:
+        raise HTTPException(status_code=404, detail="user have no api Key")
+
+    try:
+        api.hash_key = ""
+        session.add(api)
+        session.commit()
+    except Exception :
+        session.rollback()
+        raise HTTPException(status_code=500, detail="failed to delete api key")
