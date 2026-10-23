@@ -58,7 +58,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         finally {
             setLoading(false)
         }
-    }
+    }ser: CurrentUser,
+    offset: int = 0,
+    limit: Annotated[in
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -110,7 +112,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         await fetchCurrUser()
         return r?.data?.is_new_user || false;
-
     }
 
     const logout = async () => {
