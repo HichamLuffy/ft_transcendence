@@ -20,3 +20,6 @@ backend/app/cities_places_seed_data.json
 docs/trips/book
 backend/app/cities_places_seed_data.json 
 node_modules/
+
+Notes.md
+.gitignore
