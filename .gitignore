@@ -21,5 +21,13 @@ docs/trips/book
 backend/app/cities_places_seed_data.json 
 node_modules/
 
-Notes.md
-.gitignore
+
+backend/app/seed_data.py
+backend/app/cities_places_seed_data.json
+node_modules/
+backend/app/seed_data.py
+
+backend/app/cities_places_seed_data.json
+node_modules/
+backend/app/cities_places_seed_data.json 
+node_modules/

@@ -14,6 +14,14 @@ export interface Place {
   city_id: string | null
   // continent?: string | null;
   images?: PlaceImage[];
+  city?: string | null;
+  tags?: string[];
+  top_category?: string | null;
+  avg_rating?: float | null;
+  review_count?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+
 }
 
 // images[0] is always the cover (create_place prepends cover_photo_url).
@@ -28,7 +36,7 @@ function PlaceCard({ place }: { place: Place }) {
 
   return (
     <Link
-      to={`/places/id/${place.id}`} alt={`/city/id/${place.id}`}
+      to={`/places/id/${place.id}/?${place?.city ? "kind=place" : "kind=city"}`} alt={`/city/id/${place.id}?${place?.city ? "kind=place" : "kind=city"}`}
       className="group relative block aspect-4/3 w-full overflow-hidden rounded-2xl bg-muted cursor-pointer"
     >
       {cover ? (

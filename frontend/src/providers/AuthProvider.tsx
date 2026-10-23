@@ -59,7 +59,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setLoading(false)
         }
     }
-
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchCurrUser()
@@ -110,7 +109,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         await fetchCurrUser()
         return r?.data?.is_new_user || false;
-
     }
 
     const logout = async () => {
