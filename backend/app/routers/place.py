@@ -1,5 +1,5 @@
 from sqlmodel import SQLModel
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Body
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
@@ -110,7 +110,7 @@ def get_places_city(
 
 class NearbyPLace(SQLModel):
     distance: float = 0.0
-    target: Places
+    target: PlacesRead
 
 
 # @router.get("/nearby/", response_model=APIResponse[nearby_data])
@@ -149,7 +149,7 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
         data=paginated_places(places=places, total=total),
         message="data got"
     )
-
+# get /apit/places/id/ASDasd1
 @router.get("/id/{place_id}/trips", response_model=APIResponse[list])
 def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, Query()]):
     try:
@@ -177,10 +177,10 @@ def del_place(place_id: str, user: CurrentUser, session: sessionDeps):
 #     try:
 #         results: crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude_id)
 
-# @router.patch("/id/{place_id}/update", response_model=APIResponse[Places])
-# def update_place(place_id: str, user: CurrentUser, session: sessionDeps):
+# @router.patch("/update/{place_id}", response_model=APIResponse[PlacesRead])
+# def update_place(place_id: str, user: CurrentUser, session: sessionDeps, review_count: Annotated[int, Body()], avg_rating: Annotated[int, Body()]):
 #     try:
-#         results = crud.place_update(session=session, id=place_id)
+#         results = crud.place_update(session=session, id=place_id, review_count=review_count, avg_rating=avg_rating)
 #     except ValueError as e:
 #         raise HTTPException(status_code=400, detail=str(e))
 #     return APIResponse(
