@@ -13,6 +13,7 @@ from app.models.places import Places
 from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation, add_new_member_to_group, delete_conversation, remove_user_from_conversation
 from app.models.city import City
+from app.models.places import Places
 from sqlalchemy.orm import selectinload
 from sqlalchemy import or_
 
@@ -161,7 +162,17 @@ def get_TripMember_by_id(session: Session, trip_id: str, user_id: str) -> TripMe
     return membership
 
 def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
-    trip = get_trip_by_id(session, trip_id, user_id)
+    if not is_user_in_trip(session, trip_id, user_id):
+        if session.get(Trip, trip_id) is None:
+            raise ValueError("trip not found")
+        raise ValueError("you are not a member of this trip")
+
+    trip = session.exec(
+        select(Trip)
+        .where(Trip.id == trip_id)
+        .options(*_public_trips_options())
+    ).one()
+    
     members = [
         TripMemberRead(
             user_id=m.user_id,
@@ -748,20 +759,35 @@ def get_all_city_visited(session: Session, city_id: str) -> int:
     if session.get(City, city_id) is None:
         raise ValueError("City not found")
 
-    rows = session.exec(
-        select(Trip, TripMember)
-        .select_from(Trip)
+    count = session.exec(
+        select(func.count(func.distinct(TripMember.user_id)))
+        .select_from(TripActivity)
+        .join(Places, Places.id == TripActivity.place_id)
+        .join(Trip, Trip.id == TripActivity.trip_id)
         .join(TripMember, TripMember.trip_id == Trip.id)
         .where(
-            Trip.destination_city_id == city_id,
+            Places.city_id == city_id,
+            TripActivity.is_done == True,
+            Trip.start_date <= date.today(),
         )
-    ).all()
-    visited_count = 0
-    seen: set[str] = set()
-    for trip, member in rows:
-        if member.user_id in seen:
-            continue
-        seen.add(member.user_id)
-        visited_count += 1
+    ).one()
 
-    return visited_count
+    return count
+
+def get_all_place_visited(session: Session, place_id: str) -> int:
+    if session.get(Places, place_id) is None:
+        raise ValueError("Place not found")
+
+    count = session.exec(
+        select(func.count(func.distinct(TripMember.user_id)))
+        .select_from(TripActivity)
+        .join(Trip, Trip.id == TripActivity.trip_id)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            TripActivity.place_id == place_id,
+            TripActivity.is_done == True,
+            Trip.start_date <= date.today(),
+        )
+    ).one()
+
+    return count
