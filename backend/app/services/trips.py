@@ -14,8 +14,9 @@ from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation, add_new_member_to_group, delete_conversation, remove_user_from_conversation
 from app.models.city import City
 from app.models.places import Places
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, aliased
 from sqlalchemy import or_
+
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -30,6 +31,71 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "activity:managment": {TripRole.creator, TripRole.organizer},
 }
 
+def find_overlapping_trip(
+    session: Session,
+    user_id: str,
+    start_date: date,
+    end_date: date,
+    exclude_trip_id: str | None = None,
+) -> Trip | None:
+    query = (
+        select(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            TripMember.user_id == user_id,
+            Trip.start_date <= end_date,   # their trip starts before mine ends
+            Trip.end_date >= start_date,   # and ends after mine starts
+        )
+    )
+    if exclude_trip_id:
+        query = query.where(Trip.id != exclude_trip_id)
+    return session.exec(query).first()
+
+
+def assert_no_trip_overlap(
+    session: Session,
+    user_id: str,
+    start_date: date,
+    end_date: date,
+    exclude_trip_id: str | None = None,
+) -> None:
+    conflict = find_overlapping_trip(session, user_id, start_date, end_date, exclude_trip_id)
+    if conflict:
+        raise ValueError(
+            f'these dates overlap with your trip "{conflict.name}" '
+            f"({conflict.start_date} to {conflict.end_date})"
+        )
+
+def assert_no_member_overlap(
+    session: Session,
+    trip_id: str,
+    start_date: date,
+    end_date: date,
+) -> None:
+    other_trip = aliased(Trip)
+    other_membership = aliased(TripMember)
+
+    row = session.exec(
+        select(UserProfile.full_name, other_trip)
+        .select_from(TripMember)
+        .join(other_membership, other_membership.user_id == TripMember.user_id)
+        .join(other_trip, other_trip.id == other_membership.trip_id)
+        .join(UserProfile, UserProfile.user_id == TripMember.user_id)
+        .where(
+            TripMember.trip_id == trip_id,       # members of THIS trip
+            other_trip.id != trip_id,            # ...who are in a DIFFERENT trip
+            other_trip.start_date <= end_date,   # that overlaps the new dates
+            other_trip.end_date >= start_date,
+        )
+    ).first()
+
+    if row:
+        full_name, conflict = row
+        raise ValueError(
+            f'{full_name} is already in the trip "{conflict.name}" '
+            f"({conflict.start_date} to {conflict.end_date}), "
+            "which overlaps with these dates"
+        )
 
 
 def require_permission(session: Session, trip_id: str, user_id: str, permission: str) -> TripMember:
@@ -72,6 +138,8 @@ def _copy_activities(session: Session, source_trip_id: str, new_trip: Trip, user
 def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     if trip_in.end_date < trip_in.start_date:
         raise ValueError("end date cannot be before start date")
+
+    assert_no_trip_overlap(session, user_id, trip_in.start_date, trip_in.end_date)
 
     city = session.get(City, trip_in.destination_city_id)
 
@@ -304,6 +372,12 @@ def cancel_invitation(session: Session, trip_id: str, user_id: str, invitation_i
     session.commit()
 
 def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMember:
+    trip = session.get(Trip, trip_id)
+    if trip is None:
+        raise ValueError("trip not found")
+    assert_no_trip_overlap(
+        session, invitee_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id
+    )
     result = session.exec(
         update(TripInvitation).where(
             TripInvitation.trip_id == trip_id,
@@ -396,12 +470,22 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) 
     if "is_public" in update_data:
         require_permission(session, trip_id, user_id, "trip:visibility")
 
+    # work out the dates the trip WOULD have after the update
+    new_start = update_data.get("start_date") or current_trip.start_date
+    new_end = update_data.get("end_date") or current_trip.end_date
+
+    if new_end < new_start:
+        raise ValueError("end date cannot be before start date")
+
+    dates_changed = (
+        new_start != current_trip.start_date or new_end != current_trip.end_date
+    )
+    if dates_changed:
+        assert_no_member_overlap(session, trip_id, new_start, new_end)
+
     for field, value in update_data.items():
         setattr(current_trip, field, value)
 
-    if current_trip.end_date < current_trip.start_date:
-        raise ValueError("end date cannot be befor start date")
-    
     session.add(current_trip)
     session.commit()
     session.refresh(current_trip)

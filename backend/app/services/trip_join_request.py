@@ -16,7 +16,7 @@ from app.models.trip_join_request import (
     TripJoinRequestRead,
 )
 from app.services.chat.conversation import add_new_member_to_group
-from app.services.trips import require_permission, get_trip_by_id
+from app.services.trips import require_permission, get_trip_by_id, assert_no_trip_overlap
 
 APPROVER_ROLES = {TripRole.creator, TripRole.organizer}
 
@@ -64,6 +64,7 @@ def create_join_request(
     ).first():
         raise ValueError("you are already a member of this trip")
 
+    assert_no_trip_overlap(session, requester_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id)
     existing = session.exec(
         select(TripJoinRequest).where(
             TripJoinRequest.trip_id == trip_id,
@@ -150,6 +151,9 @@ def approve_join_request(
 
     if request is None:
         raise ValueError("pending join request not found")
+
+    assert_no_trip_overlap(
+        session, request.requester_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id)
 
     request.status = JoinRequestStatus.accepted
     request.responded_at = datetime.now(timezone.utc)
