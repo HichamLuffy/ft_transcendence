@@ -1,5 +1,5 @@
 from sqlmodel import SQLModel
-from fastapi import HTTPException, APIRouter, Query
+from fastapi import HTTPException, APIRouter, Query, Body
 from app.utils.api_response import APIResponse
 from typing import Optional, Annotated
 from app.dependencies import sessionDeps, CurrentUser
@@ -113,3 +113,14 @@ def del_city(city_id: str, user: CurrentUser, session: sessionDeps):
         data=results,
         message="place deleted"
     )
+
+# @router.patch("/update/{city_id}", response_model=APIResponse[CityGet])
+# def update_city(city_id: str, user: CurrentUser, session: sessionDeps, review_count: Annotated[int, Body()], avg_rating: Annotated[int, Body()]):
+#     try:
+#         results = crud.city_update(session=session, id=city_id, review_count=review_count, avg_rating=avg_rating)
+#     except ValueError as e:
+#         raise HTTPException(status_code=400, detail=str(e))
+#     return APIResponse(
+#         data=results,
+#         message="city updated"
+#     )

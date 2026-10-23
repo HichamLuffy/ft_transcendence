@@ -1,10 +1,12 @@
 from sqlmodel import select, func, col, Session, SQLModel
 # from typing import Optional
-from app.models.places import Places, PlacePost
+from app.models.places import Places, PlacePost, PlacesRead
+from fastapi import HTTPException
 from app.models.city import City
 # from app.dependencies import sessionDeps
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
+# from app.models.reviews import reviews
 import math
 from sqlalchemy import and_, cast
 from sqlalchemy.dialects.postgresql import JSONB
@@ -89,7 +91,7 @@ def get_data_query(session: Session, name: str | None = None, offset: int | None
 
 class NearbyPLace(SQLModel):
     distance: float = 0.0
-    target: Places
+    target: PlacesRead
 
 def km_between(lat1, lon1, lat2, lon2):
     dy = (lat2 - lat1) * 111
@@ -106,7 +108,7 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
         nb = NearbyPLace(target=place, distance=km_between(lat, long, place.latitude, place.longitude))
         res.append(nb)
     res.sort(key=lambda c: c.distance)
-    return res
+    return res[:4]
 
 
 def get_page_place(session: Session, index: str):
@@ -128,8 +130,20 @@ def place_del(session: Session, id: str):
     session.delete(place)
     return place
 
-# def place_update(session: Session, id: str):
-#     query = select()
+# def place_update(session: Session, id: str, avg_rating: int, review_count: int):
+#     place = session.get(Places, id)
+#     if place is None:
+#         raise HTTPException(status_code=404, detail="not found")
+#     if review_count == 1:
+#         place.review_count = place.review_count + 1
+#     if avg_rating == 1:
+#         res = session.exec(select(func.avg(reviews.rating))).one()
+#         place.avg_rating = int(res)
+#     session.add(place)
+#     session.commit()
+#     session.refresh(place)
+#     return place
+
 
 # def get_city_places(session: Session, name: str, city_id: str, offset: int = 1, tags: list[str] = []):
 #     tags_b = cast(Places.tags, JSONB)
@@ -138,13 +152,7 @@ def place_del(session: Session, id: str):
 #     results = session.exec(query).all()
 #     return results, total
 
-def get_city_places(
-    session: Session,
-    city_id: str,
-    name: str | None = None,
-    offset: int = 1,
-    tags: list[str] | None = None,
-):
+def get_city_places(session: Session, city_id: str, name: str | None = None, offset: int = 1, tags: list[str] | None = None):
     base = select(Places).where(Places.city_id == city_id)
     if name:
         base = base.where(Places.name.icontains(name, autoescape=True))
@@ -152,7 +160,5 @@ def get_city_places(
         base = base.where(cast(Places.tags, JSONB).contains(tags))
 
     total = int(session.exec(select(func.count()).select_from(base.subquery())).one())
-    results = session.exec(
-        base.order_by(Places.name, Places.id).offset((offset - 1) * 10).limit(10)
-    ).all()
+    results = session.exec(base.order_by(Places.name, Places.id).offset((offset - 1) * 10).limit(10)).all()
     return results, total
