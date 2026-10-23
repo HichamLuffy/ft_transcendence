@@ -29,12 +29,13 @@ def get_users(
     q: Annotated[str | None, Query(description="optional search query", max_length=25)] = None,
     page_size: Annotated[int, Query(le=100, gt=0)] = 10,
     page: Annotated[int, Query(gt=0)] = 1,
-    exclude_friends: Annotated[bool | None, Query()] = None
+    exclude_friends: Annotated[bool | None, Query()] = None,
+    country: Annotated[str | None, Query(max_length=25)] = None
                                     ):
         if exclude_friends is None:
             exclude_friends = False if q else True
         
-        users, count = crud.find_all_users(session, user.id, q, page, page_size, exclude_friends)
+        users, count = crud.find_all_users(session, user.id, q, page, page_size, exclude_friends, country)
 
 
         formatted = [ ProfileOut(id=profile.user_id, profile=profile, friendship=friendship) for profile, friendship in users ] # type: ignore
@@ -177,7 +178,7 @@ def verify_otp(res: Response, session: sessionDeps, user: CurrentUserSelf, otp: 
         if not u.otp:
             raise ValueError("Invalid code")
         if u.otp.otp != otp.strip():
-            raise ValueError(f"Invalid code, please try again : otp was {u.otp.otp}")
+            raise ValueError("Invalid code, please try again")
         if u.otp.expires_at < now:
             raise ValueError("Code expired, please request another one")
         if u.otp.used_at:

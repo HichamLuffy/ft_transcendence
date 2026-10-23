@@ -1,11 +1,14 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
+import app.services.trip_join_request as join_request_crud
 from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
 from app.models.trip_member import TripRoleUpdate, TripRole
 from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate, ActivityDoneUpdate
+from datetime import date
+from app.models.trip_join_request import TripJoinRequestRead, TripJoinRequestCreate
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -23,13 +26,7 @@ def create_trip(session: sessionDeps, user: CurrentUser, trip_in: TripCreate):
     )
 
 
-@router.get("/", response_model=APIResponse[list[TripRead]])
-def get_user_trips(session: sessionDeps, user: CurrentUser):
-    trips: list[Trip] = crud.get_user_trips(session, user)
-    return APIResponse(
-        data=[TripRead.model_validate(trip) for trip in trips],
-        message="list of trips"
-    )
+
 
 @router.get("/tripslist", response_model=APIResponse[list[TripPublicListRead]])
 def get_trips(session: sessionDeps):
@@ -40,6 +37,69 @@ def get_trips(session: sessionDeps):
     return APIResponse(
         data=trips,
         message="trip list"
+    )
+
+@router.get("/invitations", response_model=APIResponse[list[MyInvitationRead]])
+def get_my_invitations(session: sessionDeps, user: CurrentUser):
+    invitations = crud.get_my_invitations(session, user.id)
+    return APIResponse(
+        data=invitations,
+        message="your pending invitations"
+    )
+
+@router.get("/search", response_model=APIResponse[list[TripPublicListRead]])
+def search_trips(
+    session: sessionDeps,
+    user: CurrentUser,
+    q: str | None = None,
+    page: int = 1,
+    page_size: int = 10,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    destination_city_ids: list[str] | None = Query(default=None),
+    status: str | None = None,
+    sort: str = "newest",
+):
+    try:
+        trips = crud.search_public_trips(
+            session, q, page, page_size,
+            date_from=date_from,
+            date_to=date_to,
+            destination_city_ids=destination_city_ids,
+            status=status,
+            sort=sort,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=trips, message="public trips")
+
+@router.get("/upcoming", response_model=APIResponse[TripRead | None])
+def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
+    try:
+        upcoming_trip = crud.get_upcoming_trip(session, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(
+        data=upcoming_trip,
+        message="upcoming trip"
+    )
+
+@router.get("/join-requests", response_model=APIResponse[list[TripJoinRequestRead]])
+def get_pending_join_requests(session: sessionDeps, user: CurrentUser):
+    requests = join_request_crud.get_pending_join_requests(
+        session, user.id
+    )
+    return APIResponse(
+        data=requests,
+        message="pending join requests",
+    )
+
+@router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])
+def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
+    trips: list[Trip] = crud.get_user_trips(session, user, user_id)
+    return APIResponse(
+        data=[TripRead.model_validate(trip) for trip in trips],
+        message="list of trips"
     )
 
 @router.get("/{city_id}/travelers", response_model=APIResponse[list[CityTravelerRead]])
@@ -82,29 +142,8 @@ def get_trip_activities(session: sessionDeps, user: CurrentUser, trip_id: str, d
     )
 
 
-@router.get("/invitations", response_model=APIResponse[list[MyInvitationRead]])
-def get_my_invitations(session: sessionDeps, user: CurrentUser):
-    invitations = crud.get_my_invitations(session, user.id)
-    return APIResponse(
-        data=invitations,
-        message="your pending invitations"
-    )
 
-@router.get("/search", response_model=APIResponse[list[TripRead]])
-def search_trips(session: sessionDeps, user: CurrentUser, q: str | None = None, page: int = 1, page_size: int = 10):
-    trips, total = crud.search_public_trips(session, q, page, page_size)
-    return APIResponse(data=[TripRead.model_validate(t) for t in trips], message="public trips")
 
-@router.get("/upcoming", response_model=APIResponse[TripRead])
-def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
-    try:
-        upcoming_trip = crud.get_upcoming_trip(session, user.id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    return APIResponse(
-        data=upcoming_trip,
-        message="upcoming trip"
-    )
 
 
 @router.get("/{trip_id}/public", response_model=APIResponse[TripPublicRead])
@@ -146,6 +185,22 @@ def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=invitations, message="pending invitations")
 
+@router.delete("/{trip_id}/invitations/{invitation_id}", response_model=APIResponse[None])
+def cancel_invitation(session: sessionDeps, user: CurrentUser, trip_id: str, invitation_id: str):
+    try:
+        crud.cancel_invitation(session, trip_id, user.id, invitation_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=None, message="invitation cancelled")
+
+@router.get("/{trip_id}/join-requests", response_model=APIResponse[list[TripJoinRequestRead]])
+def get_trip_join_requests(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        requests = join_request_crud.get_trip_pending_join_requests(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=requests, message="pending join requests")
+
 @router.post("/{trip_id}/accept_invitation", response_model=APIResponse[TripMemberRead])
 def accept_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
     try:
@@ -164,6 +219,68 @@ def decline_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
     return APIResponse(data=None, message="invitation declined")
+
+@router.post("/{trip_id}/join-requests/{request_id}/approve")
+def approve_join_request(
+    session: sessionDeps,
+    user: CurrentUser,
+    trip_id: str,
+    request_id: str,
+):
+    try:
+        join_request_crud.approve_join_request(
+            session, trip_id, request_id, user.id
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+    return APIResponse(
+        data=None,
+        message="join request approved",
+    )
+
+@router.post(
+    "/{trip_id}/join-requests",
+    response_model=APIResponse[TripJoinRequestRead],
+)
+def create_join_request(
+    session: sessionDeps,
+    user: CurrentUser,
+    trip_id: str,
+    payload: TripJoinRequestCreate,
+):
+    try:
+        request = join_request_crud.create_join_request(session, trip_id, user.id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return APIResponse(
+        data=request,
+        message="join request sent",
+    )
+
+
+
+
+
+@router.post("/{trip_id}/join-requests/{request_id}/decline")
+def decline_join_request(
+    session: sessionDeps,
+    user: CurrentUser,
+    trip_id: str,
+    request_id: str,
+):
+    try:
+        join_request_crud.decline_join_request(
+            session, trip_id, request_id, user.id
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+    return APIResponse(
+        data=None,
+        message="join request declined",
+    )
 
 @router.patch("/{trip_id}", response_model=APIResponse[TripRead])
 def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: TripUpdate):
@@ -230,3 +347,5 @@ def update_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, 
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=updated_activity, message="activity updated")
+
+

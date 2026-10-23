@@ -9,6 +9,8 @@ import { Lock, Globe } from "lucide-react"
 import ActivityCard from "./activities/activvityCard";
 import { tripDayCount, dayDateLabel, type TripActivity } from "./activities/types"
 import ActivitiesSettings from "./activities/activitysettings";
+import { Switch } from "../common/Switch";
+
 
 export type TripRole = "creator" | "organizer" | "member"
 
@@ -311,22 +313,11 @@ function TripSettingsModal ({
                                     </div>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={isPublic}
+                                <Switch
+                                    checked={isPublic}
+                                    onChange={setIsPublic}
                                     disabled={!canEdit}
-                                    onClick={() => setIsPublic(!isPublic)}
-                                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
-                                        isPublic ? "bg-black" : "bg-gray-300"
-                                    }`}
-                                >
-                                    <span
-                                        className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-                                            isPublic ? "translate-x-5" : "translate-x-0"
-                                        }`}
-                                    />
-                                </button>
+                                />
                             </div>
                             
                             {canEdit ? (

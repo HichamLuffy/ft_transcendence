@@ -4,6 +4,7 @@ from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, 
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
+from app.models.trip_join_request import TripJoinRequest, JoinRequestStatus
 import datetime
 from datetime import datetime, timezone, date, timedelta
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +13,8 @@ from app.models.places import Places
 from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation, add_new_member_to_group, delete_conversation, remove_user_from_conversation
 from app.models.city import City
+from sqlalchemy.orm import selectinload
+from sqlalchemy import or_
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -20,7 +23,8 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "member:remove": {TripRole.creator, TripRole.organizer},
     "role:set": {TripRole.creator},
     "role:remove": {TripRole.creator},
-    "invitation:create": {TripRole.creator, TripRole.organizer, TripRole.member},
+    "invitation:create": {TripRole.creator, TripRole.organizer},
+    "invitation:approve": {TripRole.creator, TripRole.organizer},
     "trip:visibility": {TripRole.creator},
     "activity:managment": {TripRole.creator, TripRole.organizer},
 }
@@ -38,6 +42,32 @@ def require_permission(session: Session, trip_id: str, user_id: str, permission:
         raise ValueError ("you do not have permission to perform this action")
     return membership
 
+def _copy_activities(session: Session, source_trip_id: str, new_trip: Trip, user_id: str) -> int:
+    new_length = (new_trip.end_date - new_trip.start_date).days + 1
+    source_activities = session.exec(
+        select(TripActivity).where(TripActivity.trip_id == source_trip_id)
+    ).all()
+
+    copied = 0
+    for a in source_activities:
+        if a.day_number > new_length:   # the new trip is shorter, so skip these
+            continue
+        session.add(TripActivity(
+            trip_id=new_trip.id,
+            suggested_by_id=user_id,        # the new creator owns the copy
+            day_number=a.day_number,
+            time=a.time,
+            title=a.title,
+            description=a.description,
+            category=a.category,
+            tags=list(a.tags or []),
+            place_id=a.place_id,
+            place_name=a.place_name,
+            # is_done stays False, id and created_at are regenerated
+        ))
+        copied += 1
+    return copied
+
 def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     if trip_in.end_date < trip_in.start_date:
         raise ValueError("end date cannot be before start date")
@@ -47,8 +77,18 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     if not city:
         raise ValueError("destination city not found")
 
+    source_trip = None
+    if trip_in.copy_from_trip_id:
+        source_trip = session.get(Trip, trip_in.copy_from_trip_id)
+        if source_trip is None:
+            raise ValueError("trip to copy not found")
+        if not source_trip.is_public and not is_user_in_trip(session, source_trip.id, user_id):
+            raise ValueError("you can't copy a private trip")
+        if source_trip.destination_city_id != trip_in.destination_city_id:
+            raise ValueError("copied activities must use the same destination")
+
     db_trip = Trip.model_validate(
-        trip_in,
+        trip_in.model_dump(exclude={"copy_from_trip_id"}),
         update={"created_by": user_id},
     )
 
@@ -62,6 +102,8 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     )
 
     session.add(creator_membership)
+    if source_trip:
+        _copy_activities(session, source_trip.id, db_trip, user_id)
     session.commit()
 
     session.refresh(db_trip)
@@ -81,8 +123,16 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     return db_trip
 
 
-def get_user_trips(session: Session, user: User) -> list[TripRead]:
-    return [membership.trip for membership in user.trip_memberships]
+def get_user_trips(session: Session, user: User, profile_user_id: str) -> list[TripRead]:
+    query = (
+        select(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(TripMember.user_id == profile_user_id)
+    )
+    if user.id != profile_user_id:
+        query = query.where(Trip.is_public == True)
+    
+    return list(session.exec(query).all())
 
 
 def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
@@ -127,35 +177,39 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
         members=members,
     )
 
+def _trip_to_public_list(trip: Trip) -> TripPublicListRead | None:
+    creator_membership = next(
+        (m for m in trip.members if m.user_id == trip.created_by),
+        None,
+    )
+    if creator_membership is None:
+        return None
+
+    return TripPublicListRead(
+        **TripRead.model_validate(trip).model_dump(exclude={"conversation_id"}),
+        member_count=len(trip.members),
+        creator_full_name=creator_membership.user.profile.full_name,
+        creator_image_url=creator_membership.user.profile.image_url,
+        member_avatars=[m.user.profile.image_url for m in trip.members[:5]],
+    )
+
+
+def _public_trips_options():
+    return (
+        selectinload(Trip.city),
+        selectinload(Trip.members)
+        .selectinload(TripMember.user)
+        .selectinload(User.profile),
+    )
+
 def get_trips(session: Session) -> list[TripPublicListRead]:
-    trips = session.exec(
-        select(Trip).where(Trip.is_public == True)
-    ).all()
-
-    result = []
-
-    for trip in trips:
-        creator_membership = next(
-            (m for m in trip.members if m.role == TripRole.creator),
-            None,
-        )
-
-        if creator_membership is None:
-            continue
-
-        result.append(
-            TripPublicListRead(
-                **TripRead.model_validate(trip).model_dump(
-                    exclude={"conversation_id"}
-                ),
-                member_count=len(trip.members),
-                creator_full_name=creator_membership.user.profile.full_name,
-                creator_image_url=creator_membership.user.profile.image_url,
-                member_avatars=[m.user.profile.image_url for m in trip.members[:5]],
-            )
-        )
-
-    return result
+    query = (
+        select(Trip)
+        .where(Trip.is_public == True)
+        .options(*_public_trips_options())
+    )
+    trips = session.exec(query).all()
+    return [r for r in (_trip_to_public_list(t) for t in trips) if r is not None]
 
 
 def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
@@ -224,6 +278,20 @@ def get_trip_invitations(session: Session, trip_id: str, user_id: str) -> list[T
     invitations = session.exec(query).all()
     return [_invitation_to_read(i) for i in invitations]
 
+def cancel_invitation(session: Session, trip_id: str, user_id: str, invitation_id: str) -> None:
+    require_permission(session, trip_id, user_id, "invitation:create")
+
+    invitation = session.exec(select(TripInvitation).where(
+        TripInvitation.id == invitation_id,
+        TripInvitation.trip_id == trip_id,
+        TripInvitation.status == InvitationStatus.pending,
+    )).first()
+    if invitation is None:
+        raise ValueError("pending invitation not found")
+
+    session.delete(invitation)
+    session.commit()
+
 def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMember:
     result = session.exec(
         update(TripInvitation).where(
@@ -235,23 +303,40 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
     if result.rowcount == 0:
         raise ValueError("invitation not found or already responded to")
 
-    new_member = TripMember(
-        trip_id=trip_id,
-        user_id=invitee_id,
+    # the user is joining, so a pending join request of theirs is no longer needed
+    session.exec(
+        update(TripJoinRequest).where(
+            TripJoinRequest.trip_id == trip_id,
+            TripJoinRequest.requester_id == invitee_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        ).values(status=JoinRequestStatus.accepted, responded_at=datetime.now(timezone.utc))
     )
-    session.add(new_member)
-    try:
+
+    # already joined through a join request: just close the stale invitation
+    new_member = session.exec(select(TripMember).where(
+        TripMember.trip_id == trip_id,
+        TripMember.user_id == invitee_id,
+    )).first()
+    if new_member is not None:
         session.commit()
-    except IntegrityError:
-        session.rollback()
-        raise ValueError("user is already a member of this trip")
-    session.refresh(new_member)
-    conversation_id: str = session.get(Trip, trip_id).conversation_id
-    try:
-        add_new_member_to_group(new_member.user_id, conversation_id, session)
-    except:
-        # HICHAM fix this
-        print("--------------------failed--------------------")
+    else:
+        new_member = TripMember(
+            trip_id=trip_id,
+            user_id=invitee_id,
+        )
+        session.add(new_member)
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            raise ValueError("user is already a member of this trip")
+        session.refresh(new_member)
+        conversation_id: str = session.get(Trip, trip_id).conversation_id
+        try:
+            add_new_member_to_group(new_member.user_id, conversation_id, session)
+        except:
+            # HICHAM fix this
+            print("--------------------failed--------------------")
     return TripMemberRead(
         user_id=new_member.user_id,
         role=new_member.role,
@@ -360,18 +445,69 @@ def leave_trip(session: Session, trip_id: str, user_id: str):
 
 
 ## search trips
-def search_public_trips(session: Session, q: str | None, page: int, page_size: int) -> tuple[list[Trip], int]:
-    base_query = select(Trip).where(Trip.is_public == True)
+TRIP_STATUSES = {"upcoming", "ongoing", "past"}
+TRIP_SORTS = {"newest", "soonest"}
+def search_public_trips(
+    session: Session,
+    q: str | None,
+    page: int,
+    page_size: int,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    destination_city_ids: list[str] | None = None,
+    status: str | None = None,
+    sort: str = "newest",
+) -> list[TripPublicListRead]:
+    if page < 1:
+        raise ValueError("page must be at least 1")
+    if page_size < 1 or page_size > 50:
+        raise ValueError("page_size must be between 1 and 50")
+    if date_from and date_to and date_from > date_to:
+        raise ValueError("date_from cannot be after date_to")
+    if status and status not in TRIP_STATUSES:
+        raise ValueError("status must be upcoming, ongoing or past")
+    if sort not in TRIP_SORTS:
+        raise ValueError("sort must be newest or soonest")
+    if destination_city_ids and len(destination_city_ids) > 10:
+        raise ValueError("you can filter by at most 10 cities")
+
+    query = select(Trip).where(Trip.is_public == True)
+
     if q and q.strip():
-        pattern = f"%{q.strip()}%"
-        base_query = base_query.where(col(Trip.name).ilike(pattern))
-        # add destination name matching once Places/City search exists
+        query = query.where(col(Trip.name).icontains(q.strip(), autoescape=True))
+    if date_from:
+        query = query.where(Trip.end_date >= date_from)
+    if date_to:
+        query = query.where(Trip.start_date <= date_to)
+    if destination_city_ids:
+        query = query.where(col(Trip.destination_city_id).in_(destination_city_ids))
+
+    if status:
+        today = date.today()
+        if status == "upcoming":
+            query = query.where(Trip.start_date > today)
+        elif status == "ongoing":
+            query = query.where(Trip.start_date <= today, Trip.end_date >= today)
+        else:  # past
+            query = query.where(Trip.end_date < today)
+
+    if sort == "soonest":
+        order = (col(Trip.start_date).asc(), col(Trip.id))
+    else:
+        order = (col(Trip.created_at).desc(), col(Trip.id))
+
     
-    count_query = select(func.count()).select_from(base_query.subquery())
-    total_count = session.exec(count_query).one()
-    offset = (page - 1) * page_size
-    trips = session.exec(base_query.offset(offset).limit(page_size)).all()
-    return trips, total_count
+
+    query = (
+        query
+        .options(*_public_trips_options())
+        .order_by(*order)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    trips = session.exec(query).all()
+    return [r for r in (_trip_to_public_list(t) for t in trips) if r is not None]
+
 
 def get_public_trip_detail(session: Session, trip_id: str) -> TripPublicRead:
     trip = session.get(Trip, trip_id)
@@ -414,7 +550,7 @@ def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
     trip = session.exec(query).first()
 
     if trip is None:
-        raise ValueError("no upcoming trip")
+        return None
 
     return TripRead.model_validate(trip)
 

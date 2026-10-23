@@ -57,13 +57,50 @@ function ConversationPage(){
         
     }
 
+    const [searchDraft, setSearchDraft] = useState("")
+    const [unreadFilter, setUnreadFilter] = useState(false)
+    const [tripsFilter, settripsFilter] = useState(false)
+
+
 
     return (
         <main className={`flex h-screen w-full`}>
 
             <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
-            
-                {conversations.length > 0 ? conversations.map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation={conv} /> ) : <p className="m-auto">Found No Conversation</p>}
+
+                <h1 className="px-3 text-3xl font-bold" >Messages</h1>
+                
+                <label htmlFor="search for conversation" className="flex" >
+                    <input
+                        className="border rounded-full p-3  m-2 w-full"
+                        type="text" 
+                        placeholder="conversation name"
+                        onChange={(e) => {setSearchDraft(e.currentTarget.value);}}
+                    />
+                </label>
+                <label htmlFor="filters area" className="px-3 flex gap-1 mb-2">
+                    <button 
+                        className={`rounded-full border py-1 px-3 ${unreadFilter ? 'bg-[var(--accent-light)]': ''}`}
+                        onClick={() => {setUnreadFilter(!unreadFilter)}}
+                    >
+                    unread</button>
+                    <button 
+                        className={`rounded-full border py-1 px-3 ${tripsFilter ? 'bg-[var(--accent-light)]': ''}`}
+                        onClick={() => {settripsFilter(!tripsFilter)}}
+                    >
+                    trips</button>
+                </label>
+                {
+                    conversations.length > 0 
+                    ?
+                    conversations
+                        .filter(conv => conv.name.includes(searchDraft))
+                        .filter(conv => unreadFilter ? conv.unreadCount !== 0 : conv)
+                        .filter(conv => tripsFilter ? conv.type === 'group' : conv)
+                        .map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation={conv} />)
+                    : 
+                    <p className="m-auto">Found No Conversation</p>
+                }
             </section>
             <section className={`flex flex-1  ${id ? "" : "hidden md:flex"} `}>
                 {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="m-auto">select a conversation</p>}
