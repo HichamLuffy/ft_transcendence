@@ -46,5 +46,7 @@ class City(CitiesBase, table=True):
     name: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    avg_rating: float = 0
+    review_count: int = 0
     tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
 

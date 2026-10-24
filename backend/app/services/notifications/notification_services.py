@@ -1,9 +1,10 @@
-from app.models.notifications.notifications_model import Notification , NotificationType,  UpdateNotification
+from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase,  UpdateNotification
 
 import datetime as dt
 
 from sqlmodel import  Session, select
 
+from app.models.user import User
 
 
 from typing import Annotated
@@ -12,65 +13,53 @@ from app.services.users import get_user_by_id
 
 import datetime as dt
 
-class GenerateNotification:
-    @staticmethod
-    def generate_message_notification(
-        self,
-        title: str,
-        body: str,
-        user_id: int,
-        type_enum: NotificationType = ...,
-        reference_id: int | None = None,
-    ) -> Notification:
-        return Notification(
-            title=title,
-            body=body,
-            user_id=user_id,
-            is_read=False, 
-            is_seen=False,
-            type_enum=type_enum,
-            reference_id=reference_id,
-            create_at=dt.datetime.now(dt.timezone.utc),
-            update_at=dt.datetime.now(dt.timezone.utc)
-        )
 
-class NotificationService:
-
-    @staticmethod
-    def send_notification(
-        payload: Notification,
-        session: Session,
-        user: CurrentUser,
-    ) -> Notification:
-        return create_new_notification(
-            notification=payload,
-            session=session,
-            user=user,
-        )
+def generate_notification(
+    notification: NotificationBase,
+    user_id: str
+) -> Notification:
+    return Notification.model_validate(notification, update={
+        "user_id": user_id
+    })
 
 
-def create_new_notification(
-    notification: Notification,
+def send_notification(
+    payload: Notification,
     session: Session,
     user: CurrentUser,
 ) -> Notification:
-    if notification.is_read:
-        raise ValueError("A new notification cannot be marked as read.")
+    return create_new_notification(
+        notification=payload,
+        session=session,
+        user=user,
+    )
 
-    if notification.is_seen:
-        raise ValueError("A new notification cannot be marked as seen.")
 
-    #:TODO:  validation here.
+
+
+def create_new_notification(
+    notification: NotificationBase,
+    session: Session,
+    user: User,
+) -> Notification:
+    # if notification.is_read:
+    #     raise ValueError("A new notification cannot be marked as read.")
+
+    # if notification.is_seen:
+    #     raise ValueError("A new notification cannot be marked as seen.")
+
+    # #:TODO:  validation here.
    
 
     try:
-        session.add(notification)
+        to_add = generate_notification(notification, user.id)
+        session.add(to_add)
         session.commit()
-        session.refresh(notification)
-        return notification
+        session.refresh(to_add)
+        return to_add
     except Exception:
         session.rollback()
-        raise
+        raise ValueError("Error creating a notification")
     
 
 #TODO the return of create boolean or what

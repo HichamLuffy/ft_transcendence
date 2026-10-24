@@ -1,4 +1,4 @@
-from sqlmodel import SQLModel
+from sqlmodel import SQLModel, Field
 from datetime import date
 
 
@@ -26,3 +26,17 @@ class VisitedPlaceRead(SQLModel):
 class VisitedPlacesRead(SQLModel):
     total: int
     places: list[VisitedPlaceRead]
+
+
+class BestTimeMonth(SQLModel):
+    month: int
+    month_name: str
+    trips_count: int
+
+
+class CityBestTimeRead(SQLModel):
+    city_id: str
+    total_trips: int
+    best_months: list[BestTimeMonth] = Field(
+        default_factory=list
+    )

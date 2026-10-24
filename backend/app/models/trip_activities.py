@@ -80,7 +80,7 @@ class TripActivityUpdate(SQLModel):
     time_update: Optional[time] = None
     title: Optional[str] = None
     description: Optional[str] = None
-    category: Optional[str] = None
+    category: Optional[ActivityCategory] = None
     tags: Optional[list[str]] = None
     place_id: Optional[str] = None
     place_name: Optional[str] = None
