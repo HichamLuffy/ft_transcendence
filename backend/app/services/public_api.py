@@ -52,23 +52,13 @@ def create_api_key(session: Session, user: User) -> str:
 def validate_api_key(session:Session, x_api_key: str) -> str :
     hashed_key = hash_key(x_api_key)
 
-    api: PublicApi = session.exec(select(PublicApi).where(PublicApi.hash_key == hashed_key)).first()
+    api = session.exec(select(PublicApi).where(PublicApi.hash_key == hashed_key)).first()
 
     if not api :
         raise HTTPException(status_code=401, detail="Api key not valid")
 
     #
-    if api.last_used_at and (datetime.now(timezone.utc) - api.last_used_at).total_seconds() < 1:
-        raise HTTPException(status_code=429, detail="Too Many Requests")
 
-
-    api.last_used_at = datetime.now(timezone.utc)
-    try:
-        session.add(api)
-        session.commit()
-    except:
-        session.rollback()
-        raise HTTPException(status_code=500, detail="reset last_used_at")
     return api.user
 
 
