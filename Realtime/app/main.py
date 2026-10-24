@@ -48,9 +48,16 @@ async def websocket_endpoint(websocket: WebSocket):
             raw_event = await websocket.receive_json()
             print(raw_event)
             event_type = raw_event["type"]
-            
-            if event_type == "login":
+            if (event_type == "Notification"):
+                manager.send_to_notification(user_id, raw_event)
+            elif event_type == "login":
                 pass
+                """
+                TODO: 
+                First time login open web-socket to user
+                and if open new tabs open one new web-socket that enough
+
+                """
 
             elif event_type == "join":
                 manager.join_users_to_room(
