@@ -14,7 +14,8 @@ import PasswordPage from "./pages/PasswordPage";
 import NotFound from "./pages/NotFound";
 import TripPage from "./pages/TripPage";
 import Friends from "./pages/Friends";
-
+import NotificationCenter from "./components/realtime/NotificationCenter"
+import WebSocketDemo from "./components/realtime/WebSocketDemo";
 
 import MessagesPage from "./pages/MessagesPage";
 import SearchPage from "./pages/search";
@@ -60,7 +61,8 @@ function App() {
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/trips/:id" element={<TripPage />} />
-                <Route path="/notifiacations" element={<Noitifcation />} />
+                {/* <Route path="/notifiacations" element={<Noitifcation />} /> */}
+                <Route path="/notifiacations" element={< WebSocketDemo/>} />
                 <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/places/id/:id" element={<PlacePage />} /> 
