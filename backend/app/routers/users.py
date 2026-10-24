@@ -233,15 +233,18 @@ def logout(response: Response, user: CurrentUser):
 
 @router.get("/me/api_key", response_model=APIResponse[str])
 def get_api_key(session: sessionDeps, user: CurrentUser):
-    key = public_api.get_api_key(session, user)
-    return APIResponse(message="ok", data=key)
+    res = public_api.get_api_key(session, user)
+    return APIResponse(message="ok", data=res)
 
 @router.post("/me/api_key", response_model=APIResponse[str])
 def get_api_key(session: sessionDeps, user: CurrentUser):
     key = public_api.create_api_key(session, user)
-    return APIResponse(message="ok", data=key)
+    return APIResponse(message="created", data=key)
 
-
+@router.delete("/me/api_key", response_model=APIResponse[str])
+def get_api_key(session: sessionDeps, user: CurrentUser):
+    public_api.delete_api_key(session, user)
+    return APIResponse(message="deleted")
 
 
 
