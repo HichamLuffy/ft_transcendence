@@ -2,7 +2,7 @@ from sqlmodel import SQLModel
 from fastapi import HTTPException, APIRouter, Query, Body
 from app.utils.api_response import APIResponse
 from typing import Optional, Annotated
-from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
+from app.dependencies import sessionDeps, CurrentUser
 from app.services import city as crud
 from app.models.city import City, CityGet
 
@@ -20,7 +20,7 @@ def post_city(user: CurrentUser, city_post: crud.PostCity, session: sessionDeps)
     )
 
 @router.get("/all/", response_model=APIResponse[list])
-def get_all(user: CurrentUserAllowAPI, session: sessionDeps, offset: Annotated[int, Query()] = 0, limit: Annotated[int, Query()] = 10):
+def get_all(user: CurrentUser, session: sessionDeps, offset: Annotated[int, Query()] = 0, limit: Annotated[int, Query()] = 10):
     try:
         all_cities = crud.get_all_cities(session=session, offset=offset, limit=limit)
     except ValueError as e:
