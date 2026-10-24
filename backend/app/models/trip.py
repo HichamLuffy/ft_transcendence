@@ -129,3 +129,10 @@ class TripSearchParams(SQLModel):
     q: str | None = Field(default=None, max_length=100)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=10, ge=1, le=50)
+
+
+class TripConflictRead(SQLModel):
+    trip_id: str
+    name: str
+    start_date: date
+    end_date: date
