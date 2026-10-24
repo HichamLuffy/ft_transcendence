@@ -4,13 +4,13 @@ import json
 from app.utils.api_response import APIResponse
 from app.dependencies import sessionDeps
 
-from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response
+from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
 from app.dependencies import CurrentUser
 from app.models.notifications.notifications_model import Notification , UpdateNotification, NotificationBase
 import app.services.notifications.notification_services as crud
 
-router: APIRouter = APIRouter(prefix="/notifications", tags=["Notifations"])
+router: APIRouter = APIRouter(prefix="/notifications", tags=["Notification"])
 
 
 @router.post("/", response_model=APIResponse[Notification])
@@ -26,7 +26,7 @@ def create_notification(
     return APIResponse(data=notif, message="ok")
 
 
-@router.get("/", response_model=None)
+@router.get("/", response_model=APIResponse[Notification])
 def read_notifications(
     session: sessionDeps,
     user: CurrentUser,
@@ -37,7 +37,7 @@ def read_notifications(
     return APIResponse(data=notif, message="ok")
 
 
-@router.get("/{notification_id}", response_model=None)
+@router.get("/{notification_id}", response_model=APIResponse[Notification])
 def read_notification(
     notification_id: int, 
     session: sessionDeps,
@@ -50,7 +50,7 @@ def read_notification(
     return APIResponse(data=notif, message="ok")
 
 
-@router.patch("/{notification_id}", response_model=APIResponse[None]) # add response_model=Notification
+@router.patch("/{notification_id}", response_model=APIResponse[Notification])
 def update_notification(
     notification_id: int, 
     notificatio: UpdateNotification, 
@@ -63,7 +63,7 @@ def update_notification(
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=notification_db, message="ok")
     
-@router.delete("/{notification_id}", response_model=None)
+@router.delete("/{notification_id}", response_model=APIResponse[None])
 def delete_notification(
     notification_id: int, 
     session: sessionDeps,
