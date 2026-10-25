@@ -1,7 +1,7 @@
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 
-from sqlalchemy import update
+from sqlalchemy import update, or_, and_
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
@@ -17,6 +17,10 @@ from app.models.trip_join_request import (
 )
 from app.services.chat.conversation import add_new_member_to_group
 from app.services.trips import require_permission, get_trip_by_id, assert_no_trip_overlap
+
+
+
+RECENT_DECLINE_DAYS = 7
 
 APPROVER_ROLES = {TripRole.creator, TripRole.organizer}
 
@@ -225,4 +229,41 @@ def decline_join_request(
     request.responded_at = datetime.now(timezone.utc)
     request.responded_by_id = approver_id
     session.add(request)
+    session.commit()
+
+
+
+def get_my_sent_requests(session: Session, user_id: str) -> list[TripJoinRequestRead]:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYS)
+    requests = session.exec(
+        select(TripJoinRequest)
+        .join(Trip, Trip.id == TripJoinRequest.trip_id)
+        .where(
+            TripJoinRequest.requester_id == user_id,
+            Trip.end_date >= date.today(),
+            or_(
+                TripJoinRequest.status == JoinRequestStatus.pending,
+                and_(
+                    TripJoinRequest.status == JoinRequestStatus.declined,
+                    TripJoinRequest.responded_at >= cutoff,
+                ),
+            ),
+        )
+        .order_by(TripJoinRequest.created_at.desc())
+    ).all()
+    return [_request_to_read(r) for r in requests]
+
+
+def cancel_join_request(session: Session, trip_id: str, request_id: str, user_id: str) -> None:
+    request = session.exec(
+        select(TripJoinRequest).where(
+            TripJoinRequest.id == request_id,
+            TripJoinRequest.trip_id == trip_id,
+            TripJoinRequest.requester_id == user_id,      # only the sender can cancel
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        )
+    ).first()
+    if request is None:
+        raise ValueError("pending join request not found")
+    session.delete(request)
     session.commit()
