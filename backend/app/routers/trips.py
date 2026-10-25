@@ -1,10 +1,10 @@
 from fastapi import APIRouter, HTTPException, Query
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead, TripConflictRead
+from app.models.trip import TripCreate, FriendTravelerRead, TripRead, Trip, TripDetail, TripMemberRead, TripUpdate, TripPublicRead, TripPublicListRead, CityTravelerRead, TripConflictRead, SameDestinationTripsRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips as crud
 import app.services.trip_join_request as join_request_crud
 from app.utils.api_response import APIResponse
-from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead
+from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead, SentInvitationRead
 from app.models.trip_member import TripRoleUpdate, TripRole
 from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate, ActivityDoneUpdate
 from datetime import date
@@ -113,6 +113,34 @@ def get_user_current_trip(session: sessionDeps, user: CurrentUser):
     return APIResponse(
         data=current_trip,
         message="current trip"
+    )
+
+@router.get("/friends-on-the-move", response_model=APIResponse[list[FriendTravelerRead]])
+def get_friends_on_the_move(session: sessionDeps, user: CurrentUser):
+    return APIResponse(
+        data=crud.get_friends_on_the_move(session, user.id),
+        message="friends currently traveling",
+    )
+
+@router.get("/sent-invitations", response_model=APIResponse[list[SentInvitationRead]])
+def get_sent_invitations(session: sessionDeps, user: CurrentUser):
+    return APIResponse(data=crud.get_sent_invitations(session, user.id), message="invitations you sent")
+
+
+@router.get("/my-join-requests", response_model=APIResponse[list[TripJoinRequestRead]])
+def get_my_sent_join_requests(session: sessionDeps, user: CurrentUser):
+    return APIResponse(data=join_request_crud.get_my_sent_requests(session, user.id), message="join requests you sent")
+
+@router.get("/completed-count", response_model=APIResponse[int])
+def get_completed_trips_count(session: sessionDeps, user: CurrentUser):
+    return APIResponse(data=crud.get_completed_trips_count(session, user.id), message="completed trips")
+
+
+@router.get("/same-destination", response_model=APIResponse[SameDestinationTripsRead])
+def get_trips_same_destination(session: sessionDeps, user: CurrentUser):
+    return APIResponse(
+        data=crud.get_trips_same_destination(session, user.id),
+        message="public trips to your destinations",
     )
 
 @router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])
@@ -310,6 +338,14 @@ def decline_join_request(
         data=None,
         message="join request declined",
     )
+
+@router.delete("/{trip_id}/join-requests/{request_id}", response_model=APIResponse[None])
+def cancel_join_request(session: sessionDeps, user: CurrentUser, trip_id: str, request_id: str):
+    try:
+        join_request_crud.cancel_join_request(session, trip_id, request_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=None, message="join request cancelled")
 
 @router.patch("/{trip_id}", response_model=APIResponse[TripRead])
 def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: TripUpdate):
