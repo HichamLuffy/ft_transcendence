@@ -30,13 +30,14 @@ class ConnectionManager:
             except Exception:
                 self.disconnect(websocket, user_id)
 
-    async def send_to_users(self, user_ids: list[str], event: dict):
-        for user_id in set(user_ids):
-            await self.send_personal_event(user_id, event)
+    async def send_to_notification(self, user_id: str, event: dict):
+        await self.send_personal_event(user_id, event)
 
 
     async def send_to_all_users(self,  user_id:str ,conversation_id:str, event: dict):
         conversation: set = self.rooms.get(conversation_id)
+        if (conversation == None):
+            return
         for con in conversation:
             if con != user_id:
                 await self.send_personal_event(con, event)
