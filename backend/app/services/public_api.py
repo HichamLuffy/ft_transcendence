@@ -46,10 +46,10 @@ def hash_key(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def validate_api_key(session:Session, x_api_key: str) -> str :
+def validate_api_key(session:Session, x_api_key: str) -> User :
     hashed_key = hash_key(x_api_key)
 
-    api: PublicApi = session.exec(select(PublicApi).where(PublicApi.hash_key == hashed_key)).first()
+    api = session.exec(select(PublicApi).where(PublicApi.hash_key == hashed_key)).first()
 
     if not api :
         raise HTTPException(status_code=401, detail="Api key not valid")
