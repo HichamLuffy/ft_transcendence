@@ -466,19 +466,19 @@ useEffect(() => {
               </div>
             </div>
           )}
-          {(trips.length === 0) ? (
+          {(!place?.city) ? ((trips.length === 0) ? (
           <div>
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users in {place.name}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">no available trips here for now</p>
+            <p className="text-sm font-semibold text-muted-foreground">no available users here for now</p>
           </div>
           ) : (
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available trips to {place.name}</h2>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users to {place.name}</h2>
             {trips.map((t) => (
                 <img src={t.image_url} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
-          )}
+          )) : (null)}
         </div>
 
         {/* ---------- Side column ---------- */}
@@ -502,21 +502,6 @@ useEffect(() => {
           {nearby.length > 0 && (
             <div className="rounded-2xl border p-4">
               <p className="text-sm font-semibold text-muted-foreground">Near this place</p>
-
-              {/* <div className="mt-3 flex flex-wrap gap-2">
-                {TABS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setFilter(t)}
-                    className={`rounded-full border px-3 py-1 text-sm ${
-                      filter2 === t ? "bg-foreground text-background" : "hover:bg-muted"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div> */}
 
               <div className="mt-3 space-y-3">
                 {nearby.map(({ target: p, distance }) => {

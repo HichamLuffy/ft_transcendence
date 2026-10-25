@@ -7,6 +7,10 @@ from fastapi import HTTPException
 from typing import Optional
 import math
 from sqlalchemy import and_
+from app.models.trip_activities import TripActivity
+from app.models.trip import Trip
+from app.models.trip_member import TripMember
+from datetime import date
 
 
 
@@ -100,6 +104,47 @@ def city_del(session: Session, id: str):
     city = session.exec(query).first()
     session.delete(city)
     return city
+
+
+def get_page_place_A_Z(session: Session, index: str):
+    total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
+    query = select(City).order_by(City.name).offset((index - 1) * 10).limit(10)
+    places = session.exec(query)
+    return list(places), int(total)
+
+def get_page_place_rating(session: Session, index: str):
+    total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
+    query = select(City).order_by(City.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+    places = session.exec(query)
+    return list(places), int(total)
+
+def get_page_place_trending(session: Session, index: str):
+    visited = (
+        select(
+            TripActivity.place_id.label("place_id"),
+            func.count(func.distinct(TripMember.user_id)).label("visited_count"),
+        )
+        .select_from(TripActivity)
+        .join(Trip, Trip.id == TripActivity.trip_id)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            TripActivity.is_done == True,
+            Trip.start_date <= date.today(),
+        )
+        .group_by(TripActivity.place_id)
+        .subquery()
+    )
+    visited_count = func.coalesce(visited.c.visited_count, 0)
+    query = (
+        select(City, visited_count.label("visited_count"))
+        .outerjoin(visited, visited.c.place_id == City.id)
+        .order_by(visited_count.desc(), City.name, City.id)
+    )
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
+    places = [place for place, _count in rows]
+    return places, int(total)
+
 
 # def city_update(session: Session, id: str, avg_rating: int, review_count: int):
 #     city = session.get(City, id)

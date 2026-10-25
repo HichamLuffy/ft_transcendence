@@ -726,14 +726,17 @@ function SearchPage() {
       <label className="mt-6 flex items-center gap-2 rounded-xl border bg-muted/30 px-3 py-2.5 text-muted-foreground">
         <select className="m-0 rounded-[5px] border border-gray p-1" value={tab}
           onChange={(e) => setTab(e.target.value as Tab)}>
-          {Object.keys(TABS).map((t) => <option key={t} value={t}>{t}</option>)}
+          {["places", "cities", "users", "trips"].map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <Search size={16} />
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") setSearch(draft.trim()); }}
-          placeholder="Search cities, countries, regions..."
+          onKeyDown={(e) => { 
+            if (e.key === "Enter")
+              setSearch(draft.trim());
+          }}
+          placeholder="Search cities, places, trips..."
           className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
       </label>
