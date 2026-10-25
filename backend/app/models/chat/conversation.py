@@ -50,7 +50,7 @@ class ConversationRead(SQLModel):
 class t_messageMember(SQLModel):
     id: str
     full_name:str
-    img:str
+    img:str | None
     isBlocked:bool
 
 class t_conversation(SQLModel):
