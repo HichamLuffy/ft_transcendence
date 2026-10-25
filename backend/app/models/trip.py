@@ -136,3 +136,24 @@ class TripConflictRead(SQLModel):
     name: str
     start_date: date
     end_date: date
+
+
+class FriendTravelerRead(SQLModel):
+    user_id: str
+    full_name: str
+    image_url: str | None
+    trip_id: str
+    trip_name: str
+    trip_end_date: date
+    city_id: str
+    city_name: str | None
+    country: str | None
+    conversation_id: str | None
+
+
+class SameDestinationTripsRead(SQLModel):
+    ongoing_count: int
+    upcoming_count: int
+    city_ids: list[str]
+    city_names: list[str]
+    trips: list[TripPublicListRead]

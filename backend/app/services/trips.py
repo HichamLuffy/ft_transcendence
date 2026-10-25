@@ -1,9 +1,9 @@
 from sqlmodel import Session, select
 from sqlmodel import update, col, func
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicRead, TripPublicListRead, TripCityRead, CityTravelerRead
+from app.models.trip import Trip, TripCreate, FriendTravelerRead,TripDetail, TripRead, TripUpdate, TripPublicRead, TripPublicListRead, TripCityRead, CityTravelerRead, SameDestinationTripsRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
-from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead
+from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead, SentInvitationRead
 from app.models.trip_join_request import TripJoinRequest, JoinRequestStatus
 import datetime
 from datetime import datetime, timezone, date, timedelta
@@ -15,7 +15,8 @@ from app.services.chat.conversation import create_group_conversation, add_new_me
 from app.models.city import City
 from app.models.places import Places
 from sqlalchemy.orm import selectinload, aliased
-from sqlalchemy import or_
+from sqlalchemy import or_, and_
+from app.models.friendship import Friendship, FriendshipStatus
 
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
@@ -30,6 +31,8 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:visibility": {TripRole.creator},
     "activity:managment": {TripRole.creator, TripRole.organizer},
 }
+
+RECENT_DECLINE_DAYS = 7
 
 def find_overlapping_trip(
     session: Session,
@@ -454,6 +457,7 @@ def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]
             id=inv.id,
             trip_id=inv.trip_id,
             trip_name=inv.trip.name,
+            inviter_id=inv.inviter_id,
             inviter_full_name=inv.inviter.profile.full_name,
             inviter_image_url=inv.inviter.profile.image_url,
             message=inv.message,
@@ -875,3 +879,168 @@ def get_all_place_visited(session: Session, place_id: str) -> int:
     ).one()
 
     return count
+
+def get_user_current_trip(session: Session, user_id: str) -> TripRead:
+    today = date.today()
+    trip = session.exec(select(Trip)
+                        .join(TripMember, TripMember.trip_id == Trip.id)
+                        .where(
+                            TripMember.user_id == user_id,
+                            Trip.start_date <= today,
+                            Trip.end_date > today
+                        )
+                        .order_by(Trip.start_date.desc())
+                        .limit(1)
+                        ).first()
+    if trip is None:
+        raise ValueError("no current trips")
+    
+    return TripRead.model_validate(trip)
+
+
+def get_friends_on_the_move(session: Session, user_id: str) -> list[FriendTravelerRead]:
+    today = date.today()
+
+    # 1. my accepted friends (and the chat id of each friendship)
+    friendships = session.exec(
+        select(Friendship).where(
+            or_(Friendship.requester_id == user_id, Friendship.addresse_id == user_id),
+            Friendship.status == FriendshipStatus.ACCEPTED,
+        )
+    ).all()
+
+    chat_by_friend: dict[str, str | None] = {}
+    for f in friendships:
+        friend_id = f.addresse_id if f.requester_id == user_id else f.requester_id
+        chat_by_friend[friend_id] = f.conversation_id
+
+    if not chat_by_friend:
+        return []
+
+    # 2. which of them are in a public trip happening today
+    rows = session.exec(
+        select(Trip, TripMember, UserProfile, City)
+        .select_from(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .join(UserProfile, UserProfile.user_id == TripMember.user_id)
+        .join(City, City.id == Trip.destination_city_id)
+        .where(
+            col(TripMember.user_id).in_(list(chat_by_friend)),
+            Trip.is_public == True,
+            Trip.start_date <= today,
+            Trip.end_date >= today,
+        )
+        .order_by(Trip.end_date)
+    ).all()
+
+    seen: set[str] = set()
+    result: list[FriendTravelerRead] = []
+    for trip, member, profile, city in rows:
+        if member.user_id in seen:
+            continue
+        seen.add(member.user_id)
+        result.append(FriendTravelerRead(
+            user_id=member.user_id,
+            full_name=profile.full_name,
+            image_url=profile.image_url,
+            trip_id=trip.id,
+            trip_name=trip.name,
+            trip_end_date=trip.end_date,
+            city_id=city.id,
+            city_name=city.name,
+            country=city.country,
+            conversation_id=chat_by_friend.get(member.user_id),
+        ))
+    return result
+
+def get_sent_invitations(session: Session, user_id: str) -> list[SentInvitationRead]:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYS)
+    invitations = session.exec(
+        select(TripInvitation)
+        .join(Trip, Trip.id == TripInvitation.trip_id)
+        .where(
+            TripInvitation.inviter_id == user_id,
+            Trip.end_date >= date.today(),
+            or_(
+                TripInvitation.status == InvitationStatus.pending,
+                and_(
+                    TripInvitation.status == InvitationStatus.declined,
+                    TripInvitation.responded_at >= cutoff,
+                ),
+            ),
+        )
+        .order_by(TripInvitation.created_at.desc())
+    ).all()
+
+    return [
+        SentInvitationRead(
+            id=inv.id,
+            trip_id=inv.trip_id,
+            trip_name=inv.trip.name,
+            invitee_id=inv.invitee_id,
+            invitee_full_name=inv.invitee.profile.full_name,
+            invitee_image_url=inv.invitee.profile.image_url,
+            status=inv.status,
+            created_at=inv.created_at,
+            responded_at=inv.responded_at,
+        )
+        for inv in invitations
+    ]
+
+def get_completed_trips_count(session: Session, user_id: str) -> int:
+    return session.exec(
+        select(func.count(func.distinct(Trip.id)))
+        .select_from(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(TripMember.user_id == user_id, Trip.end_date < date.today())
+    ).one()
+
+
+def get_trips_same_destination(session: Session, user_id: str, limit: int = 4) -> SameDestinationTripsRead:
+    today = date.today()
+
+    # destinations of my current and upcoming trips
+    cities = session.exec(
+        select(City.id, City.name)
+        .join(Trip, Trip.destination_city_id == City.id)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(TripMember.user_id == user_id, Trip.end_date >= today)
+        .distinct()
+    ).all()
+    if not cities:
+        return SameDestinationTripsRead(
+            ongoing_count=0, upcoming_count=0, city_ids=[], city_names=[], trips=[]
+        )
+
+    city_ids = [cid for cid, _ in cities]
+    city_names = [name for _, name in cities if name]
+
+    my_trip_ids = select(TripMember.trip_id).where(TripMember.user_id == user_id)
+    base = (
+        Trip.is_public == True,
+        col(Trip.destination_city_id).in_(city_ids),
+        Trip.end_date >= today,
+        col(Trip.id).not_in(my_trip_ids),   # not trips I'm already in
+    )
+
+    ongoing = session.exec(
+        select(func.count()).select_from(Trip).where(*base, Trip.start_date <= today)
+    ).one()
+    upcoming = session.exec(
+        select(func.count()).select_from(Trip).where(*base, Trip.start_date > today)
+    ).one()
+
+    trips = session.exec(
+        select(Trip).where(*base)
+        .options(*_public_trips_options())
+        .order_by(col(Trip.start_date).asc(), col(Trip.id))
+        .limit(limit)
+    ).all()
+
+    return SameDestinationTripsRead(
+        ongoing_count=ongoing,
+        upcoming_count=upcoming,
+        city_ids=city_ids,
+        city_names=city_names,
+        trips=[r for r in (_trip_to_public_list(t) for t in trips) if r is not None],
+    )

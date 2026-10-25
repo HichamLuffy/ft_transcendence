@@ -3,14 +3,25 @@ import PlaceCard, { type Place } from "@/components/places/PlaceCard";
 import ResultsLayout from "./ResultsLayout";
 import { usePaginated, LIMIT } from "./usePaginated";
 
-const FILTERS = ["All", "Rating", "Trending"];
+const FILTERS = ["All", "A-Z", "Rating", "Trending"];
 
-// Defined outside the component so they are the same function on every render
-// (the hook re-fetches whenever these change).
-const buildPath = (page: number, search: string, _filter: string) =>
-  search
-    ? `/places/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}`
-    : `/places/page/?index=${page}`;
+const buildPath = (page: number, search: string, _filter: string) => {
+  let path;
+    if (_filter == "All") {
+      path = search ? `/places/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}` : `/places/page/?index=${page}`;
+    }
+    else if (_filter == "A-Z") {
+      path = search ? `/places/A-Z/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}` : `/places/A-Z/?index=${page}`;
+    }
+    else if (_filter == "Rating") {
+      path = search ? `/places/rating/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}` : `/places/rating/?index=${page}`; 
+    }
+    else if (_filter == "Trending") {
+      path = search ? `/places/trending/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}` : `/places/trending/?index=${page}`;
+    }
+    return path
+}
+
 
 const parse = (data: any) => ({
   items: (data.places ?? []) as Place[],
