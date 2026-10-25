@@ -112,16 +112,27 @@ function PlacePage() {
     }
     let cancelled = false
     const endpoint = place?.city ? "/places/nearby/" : "/city/nearby/"
+    const endpoint2 = place?.city ? "/places/trending/" : "/city/trending/"
+    let flag = false
     let path = ""
     if (filter2 === "recommended" || filter2 === "nearest")
       path = `${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=${filter2 === "recommended"}`
+    else {
+      path = `${endpoint2}?index=1&limit=4`
+      flag = true
+    }
     // else
     //   path = 
     console.log(path)
     customFetch(path)
     .then((res) => {
       if (!cancelled){
-        setRecom(res.data)
+        setRecom(
+              flag
+      ? (res.data?.places ?? []).slice(0, 4).map((p: PlaceDetail) => ({ target: p, distance: null }))
+      : (res.data ?? []).slice(0, 4)
+
+        )
       }
     })
     .catch(() => {
@@ -550,7 +561,7 @@ useEffect(() => {
         {...(filters)}
       </div>
       <div className="flex gap-3 overflow-x-auto px-6 pb-3">
-        {recommended.map(({target: p, distance}) => (
+        {/* {recommended.map(({target: p, distance}) => (
           // <PlaceCard key={i.target.id} place={i.target} />
           <Link key={p.id} to={`/places/id/${p.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
             <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
@@ -560,7 +571,22 @@ useEffect(() => {
             <p className="text-xs text-muted-foreground">{distance.toFixed(1)} km away</p>
             <p className="text-xs text-muted-foreground">rating {p.avg_rating}⭐</p>
           </Link>
-        ))}
+        ))} */}
+      {recommended.map(({ target: p, distance }) => {
+        const cover = getCover(p, true)
+        return (
+          <Link key={p.id} to={`/places/id/${p.id}?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
+            <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
+              {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
+            </div>
+            <p className="mt-1 truncate text-sm font-medium">{p.name}</p>
+            {distance != null && (
+              <p className="text-xs text-muted-foreground">{distance.toFixed(1)} km away</p>
+            )}
+            <p className="text-xs text-muted-foreground">rating {p.avg_rating}⭐</p>
+          </Link>
+        )
+      })}
       </div>
       {/* <div className="flex gap-3 overflow-x-auto px-6 pb-3">
         {recommended.map(({ target: p, distance }) => (

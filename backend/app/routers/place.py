@@ -145,9 +145,9 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
 
 
 @router.get("/A-Z/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_A_Z(session=session, index=index)
+        places, total = crud.get_page_place_A_Z(session=session, index=index, limit=limit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -156,9 +156,9 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/rating/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_rating(session=session, index=index)
+        places, total = crud.get_page_place_rating(session=session, index=index, limit=limit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -167,9 +167,9 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/trending/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_trending(session=session, index=index)
+        places, total = crud.get_page_place_trending(session=session, index=index, limit=limit)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
