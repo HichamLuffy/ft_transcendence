@@ -24,6 +24,7 @@ import LegalsLayout from "./components/LegalsLayout";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsPage from "./pages/TermsPage";
 import OTPPage from "./pages/OTPPage";
+import Bucketlist from "./pages/bucketlist"
 import Noitifcation from "./pages/Notification";
 // import SearchPage from "./pages/SearchPage"
 
@@ -62,6 +63,7 @@ function App() {
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/trips/:id" element={<TripPage />} />
                 {/* <Route path="/notifiacations" element={<Noitifcation />} /> */}
+                <Route path="/bucket_list" element={< Bucketlist />}/>
                 <Route path="/notifiacations" element={< WebSocketDemo/>} />
                 <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/search" element={<SearchPage />} />

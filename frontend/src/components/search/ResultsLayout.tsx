@@ -5,7 +5,7 @@ import Loading from "@/components/Loading";
 const pill = "rounded-full border px-3 py-1.5 text-sm transition-colors";
 
 type Props = {
-  label: string; // "places", "cities"... used in the loading / empty messages
+  label: string;
   filters: string[];
   filter: string;
   onFilter: (f: string) => void;
@@ -14,7 +14,7 @@ type Props = {
   page: number;
   maxPages: number;
   onPage: (p: number) => void;
-  children: ReactNode; // the cards
+  children: ReactNode;
 };
 
 export default function ResultsLayout(p: Props) {
@@ -37,7 +37,6 @@ export default function ResultsLayout(p: Props) {
           </button>
         ))}
       </div>
-
       {/* Cards */}
       {p.loading ? (
         <Loading className="h-40" message={`Loading ${p.label}`} />

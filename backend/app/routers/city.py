@@ -124,3 +124,36 @@ def del_city(city_id: str, user: CurrentUser, session: sessionDeps):
 #         data=results,
 #         message="city updated"
 #     )
+
+@router.get("/A-Z/", response_model=APIResponse[paginated_cities])
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+    try:
+        places, total = crud.get_page_place_A_Z(session=session, index=index)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_cities(places=places, total=total),
+        message="data got"
+    )
+
+@router.get("/rating/", response_model=APIResponse[paginated_cities])
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+    try:
+        places, total = crud.get_page_place_rating(session=session, index=index)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_cities(places=places, total=total),
+        message="data got"
+    )
+
+@router.get("/trending/", response_model=APIResponse[paginated_cities])
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+    try:
+        places, total = crud.get_page_place_trending(session=session, index=index)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_cities(places=places, total=total),
+        message="data got"
+    )
