@@ -10,6 +10,11 @@ from app.services.top_category import top_category
 import math
 from sqlalchemy import and_, cast
 from sqlalchemy.dialects.postgresql import JSONB
+# from app.services.trips import get_all_place_visited
+from app.models.trip import Trip
+from app.models.trip_member import TripMember
+from app.models.trip_activities import TripActivity
+from datetime import date
 
 # from app.models.trip import TripCityRead, Trip
 # class imageItem(SQLModel):
@@ -73,7 +78,8 @@ def add_point(session, place_id, category, amount):
     session.commit()
 
 def get_data_query(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None):
-    result = select(Places)
+    result = select(Places).order_by(Places.name)
+    # print("***************************************************************************")
     if name:
         result = result.where(col(Places.name).ilike(f"%{name}%"))
     total = session.exec(select(func.count()).select_from(result.subquery())).one()
@@ -116,6 +122,47 @@ def get_page_place(session: Session, index: str):
     query = select(Places).offset((index - 1) * 10).limit(10)
     places = session.exec(query)
     return list(places), int(total)
+
+def get_page_place_A_Z(session: Session, index: str):
+    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+    query = select(Places).order_by(Places.name).offset((index - 1) * 10).limit(10)
+    places = session.exec(query)
+    return list(places), int(total)
+
+def get_page_place_rating(session: Session, index: str):
+    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+    query = select(Places).order_by(Places.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+    places = session.exec(query)
+    return list(places), int(total)
+
+def get_page_place_trending(session: Session, index: str):
+    visited = (
+        select(
+            TripActivity.place_id.label("place_id"),
+            func.count(func.distinct(TripMember.user_id)).label("visited_count"),
+        )
+        .select_from(TripActivity)
+        .join(Trip, Trip.id == TripActivity.trip_id)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            TripActivity.is_done == True,
+            Trip.start_date <= date.today(),
+        )
+        .group_by(TripActivity.place_id)
+        .subquery()
+    )
+    visited_count = func.coalesce(visited.c.visited_count, 0)
+    query = (
+        select(Places, visited_count.label("visited_count"))
+        .outerjoin(visited, visited.c.place_id == Places.id)
+        .order_by(visited_count.desc(), Places.name, Places.id)
+    )
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
+    places = [place for place, _count in rows]
+    return places, int(total)
+    # query = select(Places) #.offset((index - 1) * 10).limit(10)
+    # places = session.exec(query)
 
 # def get_trips_place(session: Session, id: str):
 #     # place = session.exec(select(Places).where(Places.id == id))
