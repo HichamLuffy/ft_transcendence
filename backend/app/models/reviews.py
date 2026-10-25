@@ -2,7 +2,7 @@ from app.utils.id_generator import generate_id
 from sqlmodel import SQLModel, Field
 from datetime import datetime, timezone
 from typing import Optional
-from app.routers.users import ProfileOut
+from app.models.user import ProfileOut
 
 class reviews(SQLModel, table=True):
     __tablename__ = "reviews"
