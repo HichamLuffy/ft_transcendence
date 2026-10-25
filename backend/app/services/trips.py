@@ -454,6 +454,7 @@ def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]
             id=inv.id,
             trip_id=inv.trip_id,
             trip_name=inv.trip.name,
+            inviter_id=inv.inviter_id,
             inviter_full_name=inv.inviter.profile.full_name,
             inviter_image_url=inv.inviter.profile.image_url,
             message=inv.message,
@@ -875,3 +876,20 @@ def get_all_place_visited(session: Session, place_id: str) -> int:
     ).one()
 
     return count
+
+def get_user_current_trip(session: Session, user_id: str) -> TripRead:
+    today = date.today()
+    trip = session.exec(select(Trip)
+                        .join(TripMember, TripMember.trip_id == Trip.id)
+                        .where(
+                            TripMember.user_id == user_id,
+                            Trip.start_date <= today,
+                            Trip.end_date > today
+                        )
+                        .order_by(Trip.start_date.desc())
+                        .limit(1)
+                        ).first()
+    if trip is None:
+        raise ValueError("no current trips")
+    
+    return TripRead.model_validate(trip)
