@@ -63,6 +63,7 @@ class MyInvitationRead(SQLModel):
     id: str
     trip_id: str
     trip_name: str
+    inviter_id: str
     inviter_full_name: str
     inviter_image_url: str | None
     message: str | None
