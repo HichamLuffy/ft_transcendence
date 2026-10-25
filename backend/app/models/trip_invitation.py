@@ -68,3 +68,14 @@ class MyInvitationRead(SQLModel):
     inviter_image_url: str | None
     message: str | None
     status: InvitationStatus
+
+class SentInvitationRead(SQLModel):
+    id: str
+    trip_id: str
+    trip_name: str
+    invitee_id: str
+    invitee_full_name: str
+    invitee_image_url: str | None
+    status: InvitationStatus
+    created_at: datetime
+    responded_at: datetime | None
