@@ -108,12 +108,8 @@ def check_trip_overlap(session: sessionDeps, user: CurrentUser, start_date: date
     )
 
 @router.get("/current", response_model=APIResponse[TripRead | None])
-def get_user_current_trip(session: sessionDeps, user: CurrentUser):    
-    current_trip = crud.get_user_current_trip(session, user.id)
-    return APIResponse(
-        data=current_trip,
-        message="current trip"
-    )
+def get_current_trip(session: sessionDeps, user: CurrentUser):
+    return APIResponse(data=crud.get_current_trip(session, user.id), message="current trip")
 
 @router.get("/friends-on-the-move", response_model=APIResponse[list[FriendTravelerRead]])
 def get_friends_on_the_move(session: sessionDeps, user: CurrentUser):
