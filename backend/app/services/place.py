@@ -117,25 +117,34 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
     return res[:4]
 
 
-def get_page_place(session: Session, index: str):
+def get_page_place(session: Session, index: str, limit: int | None = None):
     total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
-    query = select(Places).offset((index - 1) * 10).limit(10)
+    if not limit:
+        query = select(Places).offset((index - 1) * 10).limit(10)
+    else:
+        query = select(Places).offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_A_Z(session: Session, index: str):
+def get_page_place_A_Z(session: Session, index: str, limit: int | None = None):
     total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
-    query = select(Places).order_by(Places.name).offset((index - 1) * 10).limit(10)
+    if not limit:
+        query = select(Places).order_by(Places.name).offset((index - 1) * 10).limit(10)
+    else:
+        query = select(Places).order_by(Places.name).offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_rating(session: Session, index: str):
+def get_page_place_rating(session: Session, index: str, limit: int | None = None):
     total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
-    query = select(Places).order_by(Places.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+    if not limit:
+        query = select(Places).order_by(Places.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+    else:
+        query = select(Places).order_by(Places.avg_rating.desc()).offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_trending(session: Session, index: str):
+def get_page_place_trending(session: Session, index: str, limit: int | None = None):
     visited = (
         select(
             TripActivity.place_id.label("place_id"),
@@ -155,10 +164,18 @@ def get_page_place_trending(session: Session, index: str):
     query = (
         select(Places, visited_count.label("visited_count"))
         .outerjoin(visited, visited.c.place_id == Places.id)
-        .order_by(visited_count.desc(), Places.name, Places.id)
+        .order_by(
+            visited_count.desc(),
+            Places.avg_rating.desc().nulls_last(),
+            Places.name,
+            Places.id,
+)
     )
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-    rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
+    if not limit:
+        rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
+    else:
+        rows = session.exec(query.offset((index - 1) * limit).limit(limit)).all()
     places = [place for place, _count in rows]
     return places, int(total)
     # query = select(Places) #.offset((index - 1) * 10).limit(10)

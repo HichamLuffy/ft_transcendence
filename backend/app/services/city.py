@@ -106,19 +106,25 @@ def city_del(session: Session, id: str):
     return city
 
 
-def get_page_place_A_Z(session: Session, index: str):
+def get_page_place_A_Z(session: Session, index: str, limit: int | None = None):
     total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
-    query = select(City).order_by(City.name).offset((index - 1) * 10).limit(10)
+    if not limit:
+        query = select(City).order_by(City.name).offset((index - 1) * 10).limit(10)
+    else:
+        query = select(City).order_by(City.name).offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_rating(session: Session, index: str):
+def get_page_place_rating(session: Session, index: str, limit: int | None = None):
     total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
-    query = select(City).order_by(City.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+    if not limit:
+        query = select(City).order_by(City.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+    else:
+        query = select(City).order_by(City.avg_rating.desc()).offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_trending(session: Session, index: str):
+def get_page_place_trending(session: Session, index: str, limit: int | None = None):
     visited = (
         select(
             TripActivity.place_id.label("place_id"),
@@ -138,10 +144,19 @@ def get_page_place_trending(session: Session, index: str):
     query = (
         select(City, visited_count.label("visited_count"))
         .outerjoin(visited, visited.c.place_id == City.id)
-        .order_by(visited_count.desc(), City.name, City.id)
+        .order_by(
+            visited_count.desc(),
+            City.avg_rating.desc().nulls_last(),
+            City.name,
+            City.id,
+
+        )
     )
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-    rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
+    if not limit:
+        rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
+    else:
+        rows = session.exec(query.offset((index - 1) * limit).limit(limit)).all()
     places = [place for place, _count in rows]
     return places, int(total)
 
