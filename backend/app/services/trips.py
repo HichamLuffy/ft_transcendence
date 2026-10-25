@@ -880,21 +880,24 @@ def get_all_place_visited(session: Session, place_id: str) -> int:
 
     return count
 
-def get_user_current_trip(session: Session, user_id: str) -> TripRead:
+def get_current_trip(session: Session, user_id: str) -> TripRead | None:
     today = date.today()
-    trip = session.exec(select(Trip)
-                        .join(TripMember, TripMember.trip_id == Trip.id)
-                        .where(
-                            TripMember.user_id == user_id,
-                            Trip.start_date <= today,
-                            Trip.end_date > today
-                        )
-                        .order_by(Trip.start_date.desc())
-                        .limit(1)
-                        ).first()
+
+    trip = session.exec(
+        select(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(
+            TripMember.user_id == user_id,
+            Trip.start_date <= today,
+            Trip.end_date >= today,      # >= so the last day still counts
+        )
+        .order_by(Trip.start_date.desc())
+        .limit(1)
+    ).first()
+
     if trip is None:
-        raise ValueError("no current trips")
-    
+        return None
+
     return TripRead.model_validate(trip)
 
 

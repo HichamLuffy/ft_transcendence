@@ -23,8 +23,22 @@ const STATUSES: { value: Status; label: string }[] = [
   { value: "past", label: "Past" },
 ];
 
-export default function TripsResults({ search }: { search: string }) {
-  const [filters, setFilters] = useState<Filters>(EMPTY);
+export default function TripsResults({
+  search,
+  initialStatus = "",
+  initialCityIds = [],
+}: {
+  search: string;
+  initialStatus?: string;
+  initialCityIds?: string[];
+}) {
+  // starting filters come from the URL (see SearchPage)
+  const [filters, setFilters] = useState<Filters>(() => ({
+    ...EMPTY,
+    status: (STATUSES.some((s) => s.value === initialStatus) ? initialStatus : "") as Status,
+    // placeholder chips: the id is enough to search, the name is filled in below
+    cities: initialCityIds.map((id) => ({ id, name: "Loading…" })),
+  }));
   const [trips, setTrips] = useState<Trip[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -37,10 +51,43 @@ export default function TripsResults({ search }: { search: string }) {
   };
   const hasFilters = !!(filters.dateFrom || filters.dateTo || filters.status || filters.cities.length);
 
+  // the URL only has city ids, so fetch the names once to show real chips
+  useEffect(() => {
+    if (initialCityIds.length === 0) return;
+    let cancelled = false;
+
+    Promise.all(
+      initialCityIds.map((id) =>
+        customFetch(`/city/id/${id}`)
+          .then((res) => res.data as City)
+          .catch(() => null),
+      ),
+    ).then((found) => {
+      if (cancelled) return;
+      setFilters((f) => ({
+        ...f,
+        cities: f.cities.map((c) => {
+          const city = found.find((x) => x?.id === c.id);
+          return city
+            ? { id: city.id, name: city.name, country: city.country }
+            : { ...c, name: "Unknown city" };
+        }),
+      }));
+    });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // changing the search text also goes back to page 1
   useEffect(() => {
     setPage(1);
   }, [search]);
+
+  // only the city ids matter for the request, so resolving the names does not refetch
+  const cityKey = filters.cities.map((c) => c.id).join(",");
 
   useEffect(() => {
     let cancelled = false;
@@ -72,7 +119,8 @@ export default function TripsResults({ search }: { search: string }) {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [search, filters, page]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, filters.dateFrom, filters.dateTo, filters.status, filters.sort, cityKey, page]);
 
   return (
     <div>
@@ -203,9 +251,7 @@ function CityFilter({ cities, onChange }: { cities: City[]; onChange: (c: City[]
 
     const t = setTimeout(async () => {
       try {
-        const res = await customFetch(
-          `/city/search/?name=${encodeURIComponent(q)}`
-        );
+        const res = await customFetch(`/city/search/?name=${encodeURIComponent(q)}`);
 
         if (!cancelled) {
           setOptions(res.data?.places ?? []);
@@ -243,7 +289,11 @@ function CityFilter({ cities, onChange }: { cities: City[]; onChange: (c: City[]
             className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary"
           >
             {c.name}
-            <button onClick={() => remove(c.id)} aria-label={`Remove ${c.name}`} className="rounded-full p-0.5 hover:bg-primary/20">
+            <button
+              onClick={() => remove(c.id)}
+              aria-label={`Remove ${c.name}`}
+              className="rounded-full p-0.5 hover:bg-primary/20"
+            >
               <X size={12} />
             </button>
           </span>
