@@ -4,7 +4,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
 from fastapi.encoders import jsonable_encoder
 from app.database.db import engine
-from app.routers import users, auth, friends, trips, place, city, conversation, reviews, visits, bucketlist
+from app.routers import users, auth, friends, place, city, conversation, reviews, visits, bucketlist
+from app.routers.trips import router as trips_router
 import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
@@ -100,7 +101,7 @@ def read_root(bg_tasks: BackgroundTasks):
 app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(friends.router)
-app.include_router(trips.router)
+app.include_router(trips_router)
 # app.include_router(notificatio.router)
 
 app.include_router(place.router)
