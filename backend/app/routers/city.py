@@ -1,7 +1,7 @@
 from sqlmodel import SQLModel
 from fastapi import HTTPException, APIRouter, Query, Body
 from app.utils.api_response import APIResponse
-from typing import Optional, Annotated
+from typing import Literal, Annotated
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 from app.services import city as crud
 from app.models.city import City, CityGet
@@ -37,9 +37,9 @@ class paginated_cities(SQLModel):
     total: int
 
 @router.get("/search/", response_model=APIResponse[paginated_cities])
-def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None):
+def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, exclusive: Annotated[bool | None, Query()] = None):
     try:
-        results, total = crud.get_query_city(session, name, offset, limit)
+        results, total = crud.get_query_city(session, name, offset, limit, exclusive)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     # if not results:
@@ -92,16 +92,28 @@ def get_city(user: CurrentUser, city_id: str, session: sessionDeps):
         message="city got"
     )
 
+# @router.get("/page/", response_model=APIResponse[paginated_cities])
+# def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+#     try:
+#         cities, total = crud.get_page_city(session=session, index=index)
+#     except ValueError as e:
+#         raise HTTPException(status_code=400, detail=str(e))
+#     return APIResponse(
+#         data=paginated_cities(places=list(cities), total=int(total)),
+#         message="data got"
+#     )
+
 @router.get("/page/", response_model=APIResponse[paginated_cities])
-def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
     try:
-        cities, total = crud.get_page_city(session=session, index=index)
+        places, total = crud.get_page_city(session=session, index=index, limit=limit, exclude=exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
-        data=paginated_cities(places=list(cities), total=int(total)),
+        data=paginated_cities(places=places, total=total),
         message="data got"
     )
+
 
 @router.delete("/id/{city_id}/delete", response_model=APIResponse[City])
 def del_city(city_id: str, user: CurrentUser, session: sessionDeps):
@@ -126,9 +138,9 @@ def del_city(city_id: str, user: CurrentUser, session: sessionDeps):
 #     )
 
 @router.get("/A-Z/", response_model=APIResponse[paginated_cities])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_A_Z(session=session, index=index, limit=limit)
+        places, total = crud.get_page_city_A_Z(session=session, index=index, limit=limit, exclude=exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -137,9 +149,9 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/rating/", response_model=APIResponse[paginated_cities])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_rating(session=session, index=index, limit=limit)
+        places, total = crud.get_page_city_rating(session=session, index=index, limit=limit, exclude=exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -148,9 +160,9 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/trending/", response_model=APIResponse[paginated_cities])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_trending(session=session, index=index, limit=limit)
+        places, total = crud.get_page_city_trending(session=session, index=index, limit=limit, exclude=exclude, period=period)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(

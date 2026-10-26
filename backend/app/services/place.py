@@ -1,20 +1,17 @@
 from sqlmodel import select, func, col, Session, SQLModel
-# from typing import Optional
+from typing import Literal
 from app.models.places import Places, PlacePost, PlacesRead
-from fastapi import HTTPException
+# from fastapi import HTTPException
 from app.models.city import City
-# from app.dependencies import sessionDeps
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
-# from app.models.reviews import reviews
 import math
 from sqlalchemy import and_, cast
 from sqlalchemy.dialects.postgresql import JSONB
-# from app.services.trips import get_all_place_visited
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
 from app.models.trip_activities import TripActivity
-from datetime import date
+from datetime import date, timedelta
 
 # from app.models.trip import TripCityRead, Trip
 # class imageItem(SQLModel):
@@ -79,7 +76,6 @@ def add_point(session, place_id, category, amount):
 
 def get_data_query(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None):
     result = select(Places).order_by(Places.name)
-    # print("***************************************************************************")
     if name:
         result = result.where(col(Places.name).ilike(f"%{name}%"))
     total = session.exec(select(func.count()).select_from(result.subquery())).one()
@@ -89,8 +85,6 @@ def get_data_query(session: Session, name: str | None = None, offset: int | None
         result = result.limit(limit)
     result = session.exec(result)
     result = list(result)
-    # result.append(int(total))
-    # result.append(math.ceil(total / limit))
     return result, int(total)
 
 # /nearby/?lat=&long
@@ -117,34 +111,56 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
     return res[:4]
 
 
-def get_page_place(session: Session, index: str, limit: int | None = None):
-    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+def get_page_place(session: Session, index: str, limit: int | None = None, exclude: str | None = None):
+    query = select(Places)
+    if exclude:
+        query = query.where(Places.id != exclude)
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if not limit:
-        query = select(Places).offset((index - 1) * 10).limit(10)
+        query = query.offset((index - 1) * 10).limit(10)
     else:
-        query = select(Places).offset((index - 1) * limit).limit(limit)
+        query = query.offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_A_Z(session: Session, index: str, limit: int | None = None):
-    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+
+def get_page_place_A_Z(session: Session, index: str, limit: int | None = None, exclude: str | None = None):
+    query = select(Places)
+    if exclude:
+        query = query.where(Places.id != exclude)
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if not limit:
-        query = select(Places).order_by(Places.name).offset((index - 1) * 10).limit(10)
+        query = query.order_by(Places.name).offset((index - 1) * 10).limit(10)
     else:
-        query = select(Places).order_by(Places.name).offset((index - 1) * limit).limit(limit)
+        query = query.order_by(Places.name).offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_rating(session: Session, index: str, limit: int | None = None):
-    total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
+def get_page_place_rating(session: Session, index: str, limit: int | None = None, exclude: str | None = None):
+    query = select(Places)
+    if exclude:
+        query = query.where(Places.id != exclude)
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if not limit:
-        query = select(Places).order_by(Places.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+        query = query.order_by(Places.avg_rating.desc()).offset((index - 1) * 10).limit(10)
     else:
-        query = select(Places).order_by(Places.avg_rating.desc()).offset((index - 1) * limit).limit(limit)
+        query = query.order_by(Places.avg_rating.desc()).offset((index - 1) * limit).limit(limit)
     places = session.exec(query)
     return list(places), int(total)
 
-def get_page_place_trending(session: Session, index: str, limit: int | None = None):
+TrendingPeriod = Literal["week", "month", "year"]
+
+PERIOD_DAYS: dict[str, int] = {"week": 7, "month": 30, "year": 365}
+
+def get_page_place_trending(session: Session, index: str, limit: int | None = None, exclude: str | None = None, period: TrendingPeriod | None = None):
+    today = date.today()
+    visit_date = Trip.start_date + (TripActivity.day_number - 1)
+    condition = [
+        TripActivity.is_done == True,
+        visit_date <= today
+    ]
+    if period:
+        condition.append(visit_date >= today - timedelta(days=PERIOD_DAYS[period]))
     visited = (
         select(
             TripActivity.place_id.label("place_id"),
@@ -153,10 +169,7 @@ def get_page_place_trending(session: Session, index: str, limit: int | None = No
         .select_from(TripActivity)
         .join(Trip, Trip.id == TripActivity.trip_id)
         .join(TripMember, TripMember.trip_id == Trip.id)
-        .where(
-            TripActivity.is_done == True,
-            Trip.start_date <= date.today(),
-        )
+        .where(*condition)
         .group_by(TripActivity.place_id)
         .subquery()
     )
@@ -164,20 +177,22 @@ def get_page_place_trending(session: Session, index: str, limit: int | None = No
     query = (
         select(Places, visited_count.label("visited_count"))
         .outerjoin(visited, visited.c.place_id == Places.id)
+        .where(Places.id != exclude)
         .order_by(
             visited_count.desc(),
             Places.avg_rating.desc().nulls_last(),
             Places.name,
             Places.id,
-)
+
+        )
     )
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if not limit:
         rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
     else:
         rows = session.exec(query.offset((index - 1) * limit).limit(limit)).all()
-    places = [place for place, _count in rows]
-    return places, int(total)
+    place = [place for place, _count in rows]
+    return place, int(total)
     # query = select(Places) #.offset((index - 1) * 10).limit(10)
     # places = session.exec(query)
 
