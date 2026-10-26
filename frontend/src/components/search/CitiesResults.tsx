@@ -19,9 +19,6 @@ const buildPath = (page: number, search: string, _filter: string) => {
     return search ? `/city/trending/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}` : `/city/trending/?index=${page}`
   }
 }
-  // search
-  //   ? `/city/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}`
-  //   : `/city/page/?index=${page}`;
 
 // Your city endpoints return the list under "places" too (same as before).
 const parse = (data: any) => ({
