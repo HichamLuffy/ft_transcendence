@@ -33,6 +33,9 @@ class CityGet(SQLModel):
     id: str
     tags: list[str]
     images: list[imageUrls]
+    avg_rating: float = 0
+    review_count: int = 0
+
 
     
 class CitiesBase(SQLModel):
