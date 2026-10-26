@@ -80,7 +80,6 @@ def create_group_conversation(session: sessionDeps, user_id: str, trip: Trip) ->
 def get_conversation(conversation_id: str, session: Session, user: User) -> t_conversation :
     conv = session.get(Conversation, conversation_id)
 
-
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not found")
 
@@ -130,8 +129,9 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
                             members = [])
 
     for member in conv.members:
+
         other_user : User = get_user_by_id(session, member.user_id)
-        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url  , isBlocked=member.is_blocked)        
+        member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url , isBlocked=member.is_blocked)        
         return_conversation.members.append(member_info)
     
     return return_conversation
@@ -162,7 +162,6 @@ def delete_conversation(conversation_id: str, session: Session):
 def fetch_conversations(user: User, session: Session) -> list[t_conversation] :
     convs: list[t_conversation] = []
     conv_ids : list[str] = []
-
     try:
         conv_ids : list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id)).all()
     except:
