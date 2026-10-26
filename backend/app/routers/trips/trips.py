@@ -1,0 +1,148 @@
+from fastapi import APIRouter, HTTPException, Query
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead
+from app.dependencies import sessionDeps, CurrentUser
+import app.services.trips.trip_service as crud
+import app.services.trips.trip_memebership_service as membership_crud
+import app.services.trips.trip_activity_service as activity_crud
+import app.services.trips.trip_discovery_service as discovery_crud
+from app.utils.api_response import APIResponse
+from datetime import date
+
+router = APIRouter(prefix="/trips", tags=["Trips"])
+
+@router.post("/", response_model=APIResponse[TripRead])
+def create_trip(session: sessionDeps, user: CurrentUser, trip_in: TripCreate):
+    try:
+        trip = crud.create_trip(session, user.id, trip_in)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return APIResponse(
+        data=TripRead.model_validate(trip),
+        message="trip created!"
+    )
+
+
+@router.get("/upcoming", response_model=APIResponse[TripRead | None])
+def get_upcoming_trip(session: sessionDeps, user: CurrentUser):
+    try:
+        upcoming_trip = crud.get_upcoming_trip(session, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(
+        data=upcoming_trip,
+        message="upcoming trip"
+    )
+
+@router.get("/current", response_model=APIResponse[TripRead | None])
+def get_current_trip(session: sessionDeps, user: CurrentUser):
+    return APIResponse(data=crud.get_current_trip(session, user.id), message="current trip")
+
+@router.get("/check-overlap", response_model=APIResponse[TripConflictRead | None])
+def check_trip_overlap(session: sessionDeps, user: CurrentUser, start_date: date, end_date: date):
+    if end_date < start_date:
+        raise HTTPException(status_code=400, detail="end date cannot be before start date")
+    conflict = crud.find_overlapping_trip(session, user.id, start_date, end_date)
+    return APIResponse(
+        data=TripConflictRead(
+            trip_id=conflict.id, name=conflict.name,
+            start_date=conflict.start_date, end_date=conflict.end_date,
+        ) if conflict else None,
+        message="overlap check",
+    )
+
+
+@router.get("/search", response_model=APIResponse[list[TripPublicListRead]])
+def search_trips(
+    session: sessionDeps,
+    user: CurrentUser,
+    q: str | None = None,
+    page: int = 1,
+    page_size: int = 10,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    destination_city_ids: list[str] | None = Query(default=None),
+    status: str | None = None,
+    sort: str = "newest",
+):
+    try:
+        trips = discovery_crud.search_public_trips(
+            session, q, page, page_size,
+            date_from=date_from,
+            date_to=date_to,
+            destination_city_ids=destination_city_ids,
+            status=status,
+            sort=sort,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=trips, message="public trips")
+
+
+@router.get("/same-destination", response_model=APIResponse[SameDestinationTripsRead])
+def get_trips_same_destination(session: sessionDeps, user: CurrentUser):
+    return APIResponse(
+        data=discovery_crud.get_trips_same_destination(session, user.id),
+        message="public trips to your destinations",
+    )
+
+@router.get("/completed-count", response_model=APIResponse[int])
+def get_completed_trips_count(session: sessionDeps, user: CurrentUser):
+    return APIResponse(data=discovery_crud.get_completed_trips_count(session, user.id), message="completed trips")
+
+
+@router.get("/tripslist", response_model=APIResponse[list[TripPublicListRead]])
+def get_trips(session: sessionDeps, user: CurrentUser):
+    try:
+        trips = crud.get_trips(session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=trips,
+        message="trip list"
+    )
+
+@router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])
+def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
+    trips: list[Trip] = crud.get_user_trips(session, user, user_id)
+    return APIResponse(
+        data=[TripRead.model_validate(trip) for trip in trips],
+        message="list of trips"
+    )
+
+
+@router.get("/{trip_id}", response_model=APIResponse[TripDetail])
+def get_trip_by_id(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        trip: TripDetail = crud.get_trip_detail(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(
+        data=trip,
+        message="trip by id"
+    )
+
+@router.get("/{trip_id}/public", response_model=APIResponse[TripPublicRead])
+def get_public_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        trip = discovery_crud.get_public_trip_detail(session, trip_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(data=trip, message="trip details")
+
+
+@router.patch("/{trip_id}", response_model=APIResponse[TripRead])
+def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: TripUpdate):
+    try:
+        updated_trip = crud.update_trip(session, trip_id, user.id, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=TripRead.model_validate(updated_trip), message="Trip updated")
+
+@router.delete("/{trip_id}", response_model=APIResponse[None])
+def delete_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        crud.delete_trip(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=None, message="trip deleted")

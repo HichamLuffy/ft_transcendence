@@ -10,6 +10,8 @@ import jwt
 from jwt.exceptions import InvalidTokenError
 from app.core.config import JWT_SECRET_KEY, JWT_GENERATION_ALG
 from app.models import User
+from app.models.public_api import PublicApi
+from app.services.public_api import validate_api_key
 
 
 
@@ -32,6 +34,15 @@ def get_token(request: Request, header_token: Annotated[str | None, Depends(OAut
     return token
 
 tokenDeps = Annotated[str, Depends(get_token)]
+
+
+def get_token_no_raise(request: Request, header_token: Annotated[str | None, Depends(OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False))]):
+    cookie = request.cookies.get("access_token")
+    token = cookie or header_token
+    return token
+
+optionalTokenDeps = Annotated[str | None, Depends(get_token_no_raise)]
+    
 
 
 def get_current_user(session: sessionDeps, token: tokenDeps):
@@ -107,7 +118,7 @@ CurrentUserSelf = Annotated[SelfUser, Depends(self_user_with_metadata)]
 
 
 
-def get_current_user_api(session: sessionDeps, token: tokenDeps, x_api_key: Annotated[str | None, Header()]):
+def get_current_user_api(session: sessionDeps, token: optionalTokenDeps, x_api_key: Annotated[str | None, Header()]):
     if token:
 
         try:
@@ -135,8 +146,7 @@ def get_current_user_api(session: sessionDeps, token: tokenDeps, x_api_key: Anno
                         detail="Unauthorized Request [user]"
                     )
     elif x_api_key:
-        # 1. validate 
-        pass
+        user = validate_api_key(session, x_api_key)
         
     else:
         raise HTTPException(
@@ -146,7 +156,7 @@ def get_current_user_api(session: sessionDeps, token: tokenDeps, x_api_key: Anno
 
     return user
 
-CurrentUserAllowAPI = Annotated[User, Depends(get_current_user)]
+CurrentUserAllowAPI = Annotated[User, Depends(get_current_user_api)]
 
 
     
