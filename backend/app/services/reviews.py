@@ -59,11 +59,15 @@ def review_create(session: Session, rating: int, comment: str, user_id: str, pla
         target = session.get(City, city_id)
         condition = city_id == reviews.city_id
 
-    avg = session.exec(select(func.avg(reviews.rating)).select_from(select(reviews).where(condition).subquery())).one()
-    count = session.exec(select(func.count()).select_from(select(reviews).where(condition).subquery())).one()
+    # avg = session.exec(select(func.avg(reviews.rating)).select_from(select(reviews).where(condition).subquery())).one()
+    # count = session.exec(select(func.count()).select_from(select(reviews).where(condition).subquery())).one()
 
-    target.avg_rating = round(avg, 1)
+    avg, count = session.exec(select(func.avg(reviews.rating), func.count()).where(condition)).one()
+    target.avg_rating = round(float(avg), 1)
     target.review_count = count
+
+    # target.avg_rating = round(avg, 1)
+    # target.review_count = count
 
     session.add(target)
 

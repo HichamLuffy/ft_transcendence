@@ -4,7 +4,7 @@ from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
 from app.dependencies import sessionDeps, CurrentUser
-from typing import Annotated
+from typing import Annotated, Literal
 from sqlalchemy import and_
 
 router = APIRouter(prefix="/places", tags=["places"])
@@ -133,9 +133,9 @@ def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | No
     )
 
 @router.get("/page/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
     try:
-        places, total = crud.get_page_place(session=session, index=index)
+        places, total = crud.get_page_place(session=session, index=index, limit=limit, exclude=exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -144,10 +144,11 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 
+
 @router.get("/A-Z/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_A_Z(session=session, index=index, limit=limit)
+        places, total = crud.get_page_place_A_Z(session=session, index=index, limit=limit, exclude=exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -156,9 +157,9 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/rating/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_rating(session=session, index=index, limit=limit)
+        places, total = crud.get_page_place_rating(session=session, index=index, limit=limit, exclude=exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -167,16 +168,15 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/trending/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_trending(session=session, index=index, limit=limit)
+        places, total = crud.get_page_place_trending(session=session, index=index, limit=limit, exclude=exclude, period=period)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=paginated_places(places=places, total=total),
         message="data got"
     )
-
 
 @router.get("/id/{place_id}/trips", response_model=APIResponse[list])
 def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, Query()]):
