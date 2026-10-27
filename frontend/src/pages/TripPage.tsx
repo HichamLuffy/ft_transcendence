@@ -371,9 +371,12 @@ function TripPage() {
                 />
             </div>
             <div className="rounded-md space-y-4 px-4">
-                <TripMemories isMember={isMember}>
-
-                </TripMemories>
+                <TripMemories
+                    tripId={trip.id}
+                    isMember={isMember}
+                    currentUserId={currentUser?.user_id}
+                    currentUserRole={currentUserRole}
+                />
             </div>
             </div>
 
