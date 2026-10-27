@@ -1,3 +1,4 @@
+import datetime
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Header
@@ -66,12 +67,16 @@ def get_current_user(session: sessionDeps, token: tokenDeps):
         )
     user = session.get(User, user_id)
 
+
     if not user:
         raise HTTPException(
                     status_code=401,
                     detail="Unauthorized Request [user]"
                 )
-    
+    user.profile.last_seen = datetime.datetime.now()
+    session.add(user.profile)
+    session.commit()
+
     return user
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
