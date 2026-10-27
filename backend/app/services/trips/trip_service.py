@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 from sqlmodel import update
 from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicListRead
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
+from app.models.trip_image import TripImageRead, TripImage
 from app.models.user import User
 from datetime import date
 from app.models.trip_activities import TripActivity
@@ -31,6 +32,8 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "invitation:approve": {TripRole.creator, TripRole.organizer},
     "trip:visibility": {TripRole.creator},
     "activity:managment": {TripRole.creator, TripRole.organizer},
+    "image:upload": {TripRole.creator, TripRole.organizer, TripRole.member},
+    "image:delete": {TripRole.creator, TripRole.organizer},
 }
 
 RECENT_DECLINE_DAYS = 7
@@ -346,8 +349,13 @@ def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
     require_permission(session, trip_id, user_id, "trip:delete")
     delete_conversation(get_trip_by_id(session, trip_id, user_id).conversation_id, session)
     trip = get_trip_by_id(session, trip_id, user_id)
+    image_keys = list(session.exec(
+        select(TripImage.storage_key).where(TripImage.trip_id == trip_id)
+    ).all())
     session.delete(trip)
     session.commit()
+    for key in image_keys:
+        image_storage.delete(key)
 
 
 def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target_user_id: str):
