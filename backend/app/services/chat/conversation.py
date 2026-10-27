@@ -1,9 +1,9 @@
 from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead
-from app.dependencies import sessionDeps
+from app.dependencies import Session
 from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate, ConversationMemberRead
 from fastapi import HTTPException
 
-from app.dependencies import CurrentUser
+from app.dependencies import User
 from app.models.chat.message import Message, MessageCreate, MessageRead
 from sqlmodel import select, update, delete, Session
 from app.models.user import User
@@ -42,7 +42,7 @@ def create_pair_conversation(target_id: str, session: Session, user_id: str):
     return  ConversationRead.model_validate(conv)
 
 
-def create_group_conversation(session: sessionDeps, user_id: str, trip: Trip) -> ConversationRead:
+def create_group_conversation(session: Session, user_id: str, trip: Trip) -> ConversationRead:
 
     #---------------
     
@@ -174,7 +174,7 @@ def fetch_conversations(user: User, session: Session) -> list[t_conversation] :
 
 
 
-def get_unread_conv_count(user: CurrentUser, session: sessionDeps) -> int :
+def get_unread_conv_count(user: User, session: Session) -> int :
     return len(session.exec(select(Conversation)
                          .join(ConversationMember, ConversationMember.conversation_id == Conversation.id)
                          .join(Message, Message.conversation_id == Conversation.id)
@@ -187,7 +187,7 @@ def get_unread_conv_count(user: CurrentUser, session: sessionDeps) -> int :
 # ------------ ConversationMember ----------------------------
 
 
-def add_new_member_to_group(user_id: str, conversation_id : str, session: sessionDeps):
+def add_new_member_to_group(user_id: str, conversation_id : str, session: Session):
     user = session.get(User, user_id)
     if not user:
         raise ValueError("User Not Found")
@@ -201,7 +201,7 @@ def add_new_member_to_group(user_id: str, conversation_id : str, session: sessio
         raise ValueError("Failed to regiser Conversation Member")
 
 
-def remove_user_from_conversation(conversation_id: str, user_id: str, session:sessionDeps):
+def remove_user_from_conversation(conversation_id: str, user_id: str, session:Session):
     conv: Conversation = session.get(Conversation, conversation_id)
     if not conv:
         raise ValueError("Conversation Not Found")
@@ -214,7 +214,7 @@ def remove_user_from_conversation(conversation_id: str, user_id: str, session:se
     session.commit()
     
 
-def create_conversation_member(payload: ConversationMemberCreate, session: sessionDeps) -> ConversationMember :
+def create_conversation_member(payload: ConversationMemberCreate, session: Session) -> ConversationMember :
 
     user = session.get(User, payload.user_id)
 
@@ -236,7 +236,7 @@ def create_conversation_member(payload: ConversationMemberCreate, session: sessi
     
     return member
 
-def get_conversation_members(conversation_id: str, session: sessionDeps, user:CurrentUser):
+def get_conversation_members(conversation_id: str, session: Session, user:User):
     conv: Conversation = session.get(Conversation, conversation_id)
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not Found")
@@ -284,7 +284,7 @@ def block_unblock_user(session: Session, user: User, conversation_id:str, target
 
 # -------------- Message ----------------------
 
-def create_message(payload: MessageCreate, session: sessionDeps, user: CurrentUser) -> MessageRead :
+def create_message(payload: MessageCreate, session: Session, user: User) -> MessageRead :
 
 
     conv = session.get(Conversation, payload.conversation_id)
@@ -347,18 +347,18 @@ def get_messages(conversation_id: str, index: int, session: Session, user: User)
 
 #-------- Utils ----------------------------------------------
 
-def is_conversation_member(conversation_id: str, session:sessionDeps, user:CurrentUser):
+def is_conversation_member(conversation_id: str, session:Session, user:User):
     member = session.exec(select(ConversationMember)
                         .where(
                             ConversationMember.conversation_id == conversation_id, 
                             ConversationMember.user_id == user.id
-                            )).one()
+                            )).first()
     if not member or member.is_blocked:
         return False
     return True
 
 
-def does_conversation_exist_between_pair(otherUserId: str, user: CurrentUser, session: sessionDeps) ->  str:
+def does_conversation_exist_between_pair(otherUserId: str, user: User, session: Session) ->  str:
     return session.exec(select(ConversationMember.conversation_id)
                        .join(Conversation)
                        .where(Conversation.type == ConversationType.pair, 
@@ -369,7 +369,7 @@ def does_conversation_exist_between_pair(otherUserId: str, user: CurrentUser, se
                         )).first()
 
 
-def get_other_pair_conv_member(conversation_id: str, user: CurrentUser, session: sessionDeps):
+def get_other_pair_conv_member(conversation_id: str, user: User, session: Session):
     conv : Conversation = session.get(Conversation, conversation_id)
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not Found")
@@ -379,7 +379,7 @@ def get_other_pair_conv_member(conversation_id: str, user: CurrentUser, session:
     return other_member.pop()
 
 
-def get_my_conversation_membership(conversation_id: str, user: CurrentUser, session: sessionDeps) -> ConversationMember:
+def get_my_conversation_membership(conversation_id: str, user: User, session: Session) -> ConversationMember:
     conv = session.get(Conversation, conversation_id)
     if not conv:
         return None
@@ -390,7 +390,7 @@ def get_my_conversation_membership(conversation_id: str, user: CurrentUser, sess
                         ).first()
 
 
-# def does_trip_have_conversation(trip_id: str, session: sessionDeps, user: CurrentUser):
+# def does_trip_have_conversation(trip_id: str, session: Session, user: User):
 #     try:
 #         trip: Trip = get_trip_by_id(session, trip_id, user)
         
