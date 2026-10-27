@@ -1,0 +1,40 @@
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from app.models.trip_image import TripImageList, TripImageRead
+from app.dependencies import sessionDeps, CurrentUser
+import app.services.trips.trip_image as crud
+from app.utils.api_response import APIResponse
+
+router = APIRouter(prefix="/trips", tags=["Trip Images"])
+
+
+@router.get("/{trip_id}/images", response_model=APIResponse[TripImageList])
+def list_trip_images(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        images = crud.list_trip_images(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return APIResponse(data=images, message="trip images")
+
+
+@router.post("/{trip_id}/images", response_model=APIResponse[TripImageRead])
+def upload_trip_image(
+    session: sessionDeps,
+    user: CurrentUser,
+    trip_id: str,
+    file: UploadFile = File(...),
+    description: str | None = Form(default=None),
+):
+    try:
+        image = crud.upload_image(session, trip_id, user.id, file.file, description)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=image, message="image uploaded")
+
+
+@router.delete("/{trip_id}/images/{image_id}", response_model=APIResponse[None])
+def delete_trip_image(session: sessionDeps, user: CurrentUser, trip_id: str, image_id: str):
+    try:
+        crud.delete_image(session, trip_id, image_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    return APIResponse(data=None, message="image deleted")
