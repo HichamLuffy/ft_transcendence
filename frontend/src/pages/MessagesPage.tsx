@@ -90,7 +90,9 @@ function ConversationPage(){
                     >
                     trips</button>
                 </label>
+                    <div className="overflow-y-auto">
                 {
+
                     conversations.length > 0 
                     ?
                     conversations
@@ -101,6 +103,7 @@ function ConversationPage(){
                     : 
                     <p className="m-auto">Found No Conversation</p>
                 }
+                    </div>
             </section>
             <section className={`flex flex-1  ${id ? "" : "hidden md:flex"} `}>
                 {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="m-auto">select a conversation</p>}
