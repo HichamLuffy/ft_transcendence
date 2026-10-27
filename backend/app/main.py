@@ -16,6 +16,7 @@ from app.core.config import FRONTEND_URL
 
 from pydantic import ValidationError
 from app.routers.notification import notification_router
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -25,6 +26,8 @@ async def lifespan(app: FastAPI):
         print("\n[ERROR] Could not connect to the database. Please check if your database server is running and your connection string is correct.")
         sys.exit(1)
     yield
+
+    engine.dispose()
 
 
 
