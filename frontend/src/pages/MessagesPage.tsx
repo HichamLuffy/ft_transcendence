@@ -64,7 +64,7 @@ function ConversationPage(){
 
 
     return (
-        <main className={`flex h-screen w-full`}>
+        <main className="flex h-screen min-w-0 w-full overflow-hidden">
 
             <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
 
@@ -90,7 +90,9 @@ function ConversationPage(){
                     >
                     trips</button>
                 </label>
+                    <div className="overflow-y-auto">
                 {
+
                     conversations.length > 0 
                     ?
                     conversations
@@ -101,8 +103,9 @@ function ConversationPage(){
                     : 
                     <p className="m-auto">Found No Conversation</p>
                 }
+                    </div>
             </section>
-            <section className={`flex flex-1  ${id ? "" : "hidden md:flex"} `}>
+            <section className={`flex min-h-0 min-w-0 flex-1 overflow-hidden ${id ? "" : "hidden md:flex"}`}>
                 {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="m-auto">select a conversation</p>}
             </section>
         </main>
