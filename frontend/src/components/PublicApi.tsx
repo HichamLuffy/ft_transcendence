@@ -2,7 +2,7 @@ import { customFetch } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import { useEffect, useState } from "react";
 import { useToast } from "@/providers/ToastProvider";
-import { Clipboard, ClipboardCopy, RefreshCcw, Trash2 } from "lucide-react";
+import { ClipboardCopy, Trash2 } from "lucide-react";
 import Loading from "./Loading";
 import Button from "./common/Button";
 
@@ -10,8 +10,6 @@ import Button from "./common/Button";
 function PublicApi(){
     const { showToast } = useToast()
 
-
-    const user = useAuth()
     const [apiKey, setApiKey] = useState("")
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState(false)
