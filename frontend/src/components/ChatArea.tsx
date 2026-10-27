@@ -153,7 +153,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
 
 
     return (
-        <section className="flex h-screen flex-col min-h-0 w-full bg-]">
+        <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background">
             {convFound ? (
 
                 <>
@@ -185,9 +185,9 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                     { <Settings onClick={() => setShowSettings(true)}></Settings>}
                     </header>
 
-                    <div ref={messageRef} className="flex flex-1 flex-col-reverse px-4 py-6 overflow-y-auto"
+                    <div ref={messageRef} className="flex min-h-0 min-w-0 flex-1 flex-col-reverse overflow-x-hidden overflow-y-auto px-4 py-6"
                         onScroll={handleScroll}>
-                        <div className="flex flex-col">
+                        <div className="flex min-w-0 flex-col gap-1">
                         {messages.length === 0 ? (
                             <p className="m-auto text-sm text-muted-foreground">
                                 Start the conversation
@@ -215,7 +215,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
 
                     {!isBlockedUser && <form
                         onSubmit={handleSubmit}
-                        className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
+                        className="flex min-w-0 shrink-0 max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
                     >
                         <textarea
                             onKeyDown={(e)=> {if (e.key === "Enter" && !e.shiftKey) {e.preventDefault(); e.currentTarget.form?.requestSubmit(); e.currentTarget.rows=1}}}
@@ -231,7 +231,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                             aria-label="Message"
                             maxLength={1024}
                             rows={1}
-                            className="max-h-32 min-h-10 flex-1 resize-none overflow-y-auto rounded-2xl border border-border px-4 py-2 text-sm outline-none"
+                            className="max-h-32 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-border px-4 py-2 text-sm outline-none"
                         />
                         <button
                             type="submit"
