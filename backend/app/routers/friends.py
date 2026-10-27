@@ -60,3 +60,13 @@ def remove_friend(session: sessionDeps, user: CurrentUser, friendship_id: int):
         message="friendship deleted",
         data=friendship
     )
+
+@router.get("/online", response_model=APIResponse[list[FriendshipItem]])
+def get_online_friends(session: sessionDeps, user: CurrentUser):
+    friendships = crud.get_my_friends(session, user.id, online_only=True)
+
+    return APIResponse(
+        message="friends fetched",
+        data=friendships
+    )
+

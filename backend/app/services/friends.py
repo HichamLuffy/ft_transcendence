@@ -1,4 +1,6 @@
 
+from datetime import datetime, timezone, timedelta
+
 from sqlmodel import Session, select, col
 from sqlalchemy import or_, and_
 from app.models.user import User
@@ -72,16 +74,28 @@ def send_request(session: Session, user: User, addresse: str):
     return relation
 
 
-def get_my_friends(session: Session, id: str):
+def get_my_friends(session: Session, id: str, online_only: bool = False):
 
     friendships = get_user_frienships(session, id, FriendshipStatus.ACCEPTED)
 
     res = []
 
-    print(friendships)
+    now = datetime.now(timezone.utc)
 
     for f in friendships:
+    
         friend = f.addresse if f.requester_id == id else f.requester
+
+        if online_only:
+            last_seen = friend.profile.last_seen
+            if not last_seen:
+                continue
+            if last_seen.tzinfo is None:
+                last_seen = last_seen.replace(tzinfo=timezone.utc)
+            if now - last_seen > timedelta(minutes=5):
+                continue   
+
+
         res.append(
             FriendshipItem(
                 full_name=friend.profile.full_name,
@@ -119,7 +133,6 @@ def get_requests(session: Session, id: str, dir: Literal["incoming", "outgoing"]
                 full_name=friend.profile.full_name,
                 image_url=friend.profile.image_url,
                 friend_id=friend.id
-                    
                 )
         )
     return res
@@ -141,3 +154,5 @@ def delete_friendship(session: Session, user_id: str, friendship_id: int):
     session.delete(friendship)
     session.commit()
     return friendship
+
+
