@@ -94,6 +94,7 @@ class UserProfileBase(SQLModel):
     image_url: str | None = Field(default=None)
     country: str | None = Field(default=None)
     travel_style: list[TravelStyle] | None = Field(default=None, sa_column=Column(JSON), max_length=3)
+    last_seen: datetime | None = Field(default=None)
 
 
 
