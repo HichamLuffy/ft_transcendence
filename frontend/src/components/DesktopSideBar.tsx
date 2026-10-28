@@ -9,38 +9,44 @@ import {
   Home,
   LogOut,
 } from "lucide-react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, data } from 'react-router';
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import CreateTripForm from '@/components/trips/CreateTripForm'
 import { useEffect, useState } from "react";
 import { customFetch } from "@/lib/utils";
+import type { FriendshipItem } from "@/lib/dtos";
 
-const shortcuts = [
-  { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
-  { to: "/Trips", label: "Trips", icon: Plane },
-  { to: "/notifiacations", label: "Notifications", icon: Bell, badge: 1 },
-  { to: "/friends", label: "Friends", icon: Users2 },
-  { to: "/bucket_list", label: "Bucket list", icon: Bookmark },
-];
+// const shortcuts = [
+//   { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
+//   { to: "/Trips", label: "Trips", icon: Plane },
+//   { to: "/notifiacations", label: "Notifications", icon: Bell, badge: 1 },
+//   { to: "/friends", label: "Friends", icon: Users2 },
+//   { to: "/bucket_list", label: "Bucket list", icon: Bookmark },
+// ];
 
 export default function DesktopSideBar() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [unreads, setUnreads] = useState(0)
+  const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
 
-  useEffect(()=>{
-    async function getUnreads (){
-      try{
-        const res = await customFetch("/chat/unreads")
-        setUnreads(res.data);
+
+
+  useEffect(() => {
+    async function getUnreads() {
+      try {
+        const [unreads, online] = await Promise.all([customFetch("/chat/unreads"), customFetch("/friends/online")])
+
+        setUnreads(unreads.data);
+        setOnlineFriends(online.data)
       }
-      catch{
+      catch {
         console.log("failed to get unreads")
       }
     }
     getUnreads()
-  })
+  }, [])
 
   const isActiveLink = (start: string) => {
     return location.pathname.startsWith(start);
@@ -59,21 +65,25 @@ export default function DesktopSideBar() {
       </div>
 
       <div className="flex flex-col gap-10 mt-6">
-        <div>
+        <div hidden={onlineFriends.length === 0}>
           <p className="text-muted-foreground text-base">Online friends</p>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {[1, 2, 3, 4].map((idx) => (
-              <div key={idx} className="relative w-10 h-10">
+          <div className="flex overflow-x-auto gap-2 mt-2 scrollbar-thumb-gray-300 scrollbar-thin">
+            {onlineFriends.map((f) => (
+              <Link
+                to={`/profile/${f.friend_id}`}
+                key={f.friend_id}
+                className="relative w-10 h-10 shrink-0"
+              >
                 <div className="bg-accent overflow-hidden w-full h-full flex items-center justify-center rounded-full text-sm font-medium">
                   <img
-                    src="/default.png"
+                    src={f.image_url || "/default.png"}
                     referrerPolicy="no-referrer"
-                    alt=""
+                    alt={f.full_name}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-muted" />
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -84,15 +94,15 @@ export default function DesktopSideBar() {
             <Link
               to="/home"
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/home")
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-3">
                 <Home
                   className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/home")
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
                     }`}
                 />
                 <h5 className="text-base">Home</h5>
@@ -101,15 +111,15 @@ export default function DesktopSideBar() {
             <Link
               to="/search"
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/search")
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-3">
                 <Search
                   className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/search")
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
                     }`}
                 />
                 <h5 className="text-base">Search</h5>
@@ -118,15 +128,15 @@ export default function DesktopSideBar() {
             <Link
               to={"/notifiacations"}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/notifiacations")
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-2">
                 <Bell
                   className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/notifiacations")
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] transition-colors duration-200"
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] transition-colors duration-200"
                     }`}
                 />
                 <h5 className="text-base">Notifications</h5>
@@ -138,15 +148,15 @@ export default function DesktopSideBar() {
             <Link
               to={"/messages"}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/messages")
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-3">
                 <MessageCircle
                   className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/messages")
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] transition-colors duration-200"
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] transition-colors duration-200"
                     }`}
                 />
                 <h5 className="text-base">Messages</h5>
@@ -160,15 +170,15 @@ export default function DesktopSideBar() {
             <Link
               to={"/friends"}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/friends")
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-2">
                 <Users2
                   className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/friends")
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] transition-colors duration-200"
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] transition-colors duration-200"
                     }`}
                 />
                 <h5 className="text-base">Friends</h5>
@@ -181,15 +191,15 @@ export default function DesktopSideBar() {
             <Link
               to={"/bucket_list"}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/bucket_list")
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-2">
                 <Bookmark
                   className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/bucket_list")
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] transition-colors duration-200"
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] transition-colors duration-200"
                     }`}
                 />
                 <h5 className="text-base">Bucket list</h5>
@@ -201,15 +211,15 @@ export default function DesktopSideBar() {
             <Link
               to={`/profile/${user?.user_id}`}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink(`/profile/${user?.user_id}`)
-                  ? "bg-[var(--tint)] text-foreground font-medium"
-                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-2">
                 <User
                   className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink(`/profile/${user?.user_id}`)
-                      ? "text-[var(--accent-deep)]"
-                      : "text-[var(--accent-light)] transition-colors duration-200"
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] transition-colors duration-200"
                     }`}
                 />
 

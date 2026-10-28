@@ -223,7 +223,11 @@ function ProfilePage() {
       }
     };
 
+
+
     fetchUser();
+
+
   }, [id, showToast]);
 
   if (loading) {
@@ -233,6 +237,7 @@ function ProfilePage() {
   if (!data) {
     return <Navigate to="/home" />;
   }
+
 
   return (
     <div className="flex h-full">
@@ -259,7 +264,7 @@ function ProfilePage() {
           <div className="pt-16  md:pt-20 pb-6 px-4 md:px-6 flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="max-w-sm flex flex-col gap-2">
               <h1 className="text-xl md:text-2xl font-bold tracking-tight flex items-center gap-4">
-                {data.profile.full_name}
+                {data.profile.full_name} 
               </h1>
               {data.profile.country && (
                 <div className="flex items-center text-muted-foreground gap-1 text-sm">
