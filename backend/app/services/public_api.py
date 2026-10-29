@@ -55,8 +55,8 @@ def validate_api_key(session:Session, x_api_key: str) -> User :
         raise HTTPException(status_code=401, detail="Api key not valid")
 
     #
-    if api.last_used_at and (datetime.now(timezone.utc) - api.last_used_at).total_seconds() < 1:
-        raise HTTPException(status_code=429, detail="Too Many Requests")
+    # if api.last_used_at and (datetime.now(timezone.utc) - api.last_used_at).total_seconds() < 1:
+    #     raise HTTPException(status_code=429, detail="Too Many Requests")
 
 
     api.last_used_at = datetime.now(timezone.utc)
@@ -76,8 +76,7 @@ def delete_api_key(session: Session, user:User):
         raise HTTPException(status_code=404, detail="user have no api Key")
 
     try:
-        api.hash_key = ""
-        session.add(api)
+        session.delete(api)
         session.commit()
     except Exception :
         session.rollback()
