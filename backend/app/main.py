@@ -17,6 +17,11 @@ from app.core.config import FRONTEND_URL
 from pydantic import ValidationError
 from app.routers.notification import notification_router
 
+
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from app.utils.limiter import limiter
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -33,6 +38,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Backend API", lifespan=lifespan)
 
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 #No need for them right now
 
