@@ -325,12 +325,14 @@ def get_messages(conversation_id: str, index: int, session: Session, user: User)
     if not is_conversation_member(conversation_id, session, user):
         raise HTTPException(status_code=403, detail="You are not a member of this conversation")
 
+    count = 30
+
     messages: list[Message] = session.exec(
                                     select(Message)
                                     .where(Message.conversation_id == conversation_id)
                                     .order_by(Message.created_at.desc())
-                                    .offset((index - 1) * 10)
-                                    .limit(10)).all()
+                                    .offset((index - 1) * count)
+                                    .limit(count)).all()
 
 
     if not messages:
