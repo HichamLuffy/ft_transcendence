@@ -23,23 +23,17 @@ from typing import TYPE_CHECKING
 # ------------ Conversation ---------------------------
 
 def create_pair_conversation(target_id: str, session: Session, user_id: str):
-
     conv : Conversation = Conversation()
-    session.add(conv)
-    session.commit()
-    session.refresh(conv)
-
-    if not conv:
-        raise HTTPException(status_code=500, detail="Failed to register conversation")
-
     try:
+
+        session.add(conv)
+        session.flush()
         create_conversation_member(ConversationMemberCreate(user_id=target_id, conversation_id=conv.id), session)
         create_conversation_member(ConversationMemberCreate(user_id=user_id, conversation_id=conv.id), session)
-    except HTTPException as err:
-        delete_conversation(conv.id, session) #here
-        raise err
-
-    # create_message(MessageCreate(conversation_id=conv.id, sender_id=user.id, content=payload.init_msg), session, user)
+        session.commit()
+    except:
+        session.rollback()
+        raise HTTPException(status_code=500, detail="Failed to register conversation")
 
     return  ConversationRead.model_validate(conv)
 
@@ -62,7 +56,7 @@ def create_group_conversation(session: Session, user_id: str, trip: Trip) -> Con
     
         for id in user_ids:
             session.add(ConversationMember(conversation_id=conv.id, user_id=id))
-
+        
         session.commit()
     except:
         session.rollback()
@@ -188,9 +182,14 @@ def add_new_member_to_group(user_id: str, conversation_id : str, session: Sessio
     if not conv:
         raise ValueError("Conversation Not Found")
 
+    if is_conversation_member(conversation_id, session, user):
+        return
+    
     try:
         create_conversation_member(ConversationMemberCreate(user_id=user_id, conversation_id=conversation_id), session)
+        session.commit()
     except:
+        session.rollback()
         raise ValueError("Failed to regiser Conversation Member")
 
 
@@ -221,8 +220,7 @@ def create_conversation_member(payload: ConversationMemberCreate, session: Sessi
 
 
     session.add(member)
-    session.commit()
-    session.refresh(member)
+    session.flush()
 
     if not member:
         raise HTTPException(status_code=500, detail="Failed to register ConversationMember")
