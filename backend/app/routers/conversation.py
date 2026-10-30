@@ -23,12 +23,10 @@ def get_conversations(user: CurrentUser, session: sessionDeps):
     return APIResponse(data=data, message="ok")
 
 
-
 @router.get('/messages', response_model=APIResponse[list[MessageRead]])
 def get_messages(conversation_id:Annotated[str, Query()], index: Annotated[int, Query()] ,session:sessionDeps, user:CurrentUser):
     messages = crud.get_messages(conversation_id, index , session, user)
     return APIResponse(message="ok", data=messages)
-
 
 
 @router.post('/message', response_model=APIResponse[MessageRead])
@@ -51,13 +49,6 @@ def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUse
     return APIResponse(message="OK", data=conv)
 
 
-
-
-@router.delete('/conversation', response_model=APIResponse) #here
-def delete_conversation(conversation_id: str, session: sessionDeps, user: CurrentUser):
-    crud.delete_conversation(conversation_id, session)
-    return APIResponse(message="deleted")
-
 @router.get('/unreads', response_model=APIResponse[int])
 def get_unreads(user: CurrentUser, session: sessionDeps):
     try:
@@ -67,12 +58,4 @@ def get_unreads(user: CurrentUser, session: sessionDeps):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.patch('/block_unblock_user', response_model=APIResponse[str])
-def block_unblock_user(session: sessionDeps, user: CurrentUser, conversation_id: Annotated[str, Query()], target_user: Annotated [str, Query()]):
-    res = crud.block_unblock_user(session, user, conversation_id, target_user)
-
-    msg:str = "blocked"
-    if not res:
-        msg = "unblocked"
-    return APIResponse(message=msg)
     

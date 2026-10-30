@@ -6,6 +6,11 @@ import { ClipboardCopy, Trash2 } from "lucide-react";
 import Loading from "./Loading";
 import Button from "./common/Button";
 
+type publicApiRead = {
+    exist:boolean,
+    last_used_at: string,
+    key: string,
+}
 
 function PublicApi(){
     const { showToast } = useToast()
@@ -19,21 +24,19 @@ function PublicApi(){
 
     async function get_key()
     {
-        try{
-            const res = await customFetch('/users/me/api_key');
-            setApiKey(await res.data)
-            if (await res.data === 'exist')
-                setExist(true)
-            setError(false)
-        }
-        catch{
-            setError(true)
-            setExist(false)
-            setApiKey('')
-        }
-        finally{
-            setIsLoading(false)
-        }
+        setIsLoading(true)
+        await customFetch('/users/me/api_key')
+        .then((res) => 
+            {
+                const data : publicApiRead = res.data;
+                if (data.exist) setExist(true) ;
+                setError(false)
+            }
+        ).catch(() => {
+            setError(true);
+            setExist(false);
+            setApiKey('');})
+        .finally(() => setIsLoading(false))
     } 
 
     useEffect( () =>  {
@@ -45,40 +48,41 @@ function PublicApi(){
 
 
     async function generateKey(){
-        try{
-            setIsLoading(true)
-            const res = await customFetch('/users/me/api_key', {method:'POST'});
-            setApiKey(await res.data)
-            setExist(true)
-            setError(false)
-            setReady(true)
-            showToast("new API key generated", "success")
-        }
-        catch{
+        setIsLoading(true);
+        await customFetch('/users/me/api_key', {method:'POST'})
+        .then((res) => {
+            const data : publicApiRead  = res.data;
+            setApiKey(data.key);
+            setExist(true);
+            setError(false);
+            setReady(true);
+            showToast("new API key generated", "success");
+        })
+        .catch(() => {
             setError(true)
             setExist(false)
-            setApiKey("")
-        }
-        finally{
-            setIsLoading(false)
-        }
+            setApiKey('')
+        })
+        .finally(()=> setIsLoading(false))
     }
 
     async function deleteKey(){
-        try{
-            setIsLoading(true);
-            await customFetch('/users/me/api_key', {method: 'DELETE'});
+        
+        setIsLoading(true);
+        await customFetch('/users/me/api_key', {method: 'DELETE'}).then(()=>{
             setError(false)
             setApiKey('')
             setExist(false)
             setReady(false)
-        }
-        catch{
+        })
+        .catch(()=>{
             setError(true)
-        }finally{
+        })
+        .finally(()=> {
             setIsLoading(false)
-        }
+        })
     }
+    
 
 
     async function copyToClipboard(){
