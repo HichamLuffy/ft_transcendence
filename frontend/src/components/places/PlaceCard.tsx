@@ -1,6 +1,9 @@
 
 import { Link } from "react-router";
-import { MapPin } from "lucide-react";
+import { MapPin, Bookmark } from "lucide-react";
+import { useState } from "react"
+import { useToast } from "@/providers/ToastProvider";
+import { customFetch } from "@/lib/utils";
 
 export interface PlaceImage {
   url?: string | null;
@@ -17,11 +20,12 @@ export interface Place {
   city?: string | null;
   tags?: string[];
   top_category?: string | null;
-  avg_rating?: float | null;
+  avg_rating?: number | null;
   review_count?: string | null;
   latitude?: number | null;
   longitude?: number | null;
-
+  visited_count?: number | null
+  bucket_list_existance?: boolean | null
 }
 
 // images[0] is always the cover (create_place prepends cover_photo_url).
@@ -31,14 +35,34 @@ export function getCover(place: Place, small = false): string | null {
   return (small ? img?.small_url : null) ?? img?.url ?? null;
 }
 
+// async function send_bucketlist_item(place: Place, showToast: any) {
+//   await customFetch("/bucketlist/", {
+//     method: "POST",
+//     headers: { "Content-Type": "application/json" },
+//     body: JSON.stringify({ ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
+//   })
+//   showToast("Review added", "success")
+  
+// }
+
 function PlaceCard({ place }: { place: Place }) {
+  const showToast = useToast()
   const cover = getCover(place, true);
+  // const [bg_bm, setBgBookMark] = useState(false)
+
 
   return (
     <Link
-      to={`/places/id/${place.id}/?${place?.city ? "kind=place" : "kind=city"}`} alt={`/city/id/${place.id}?${place?.city ? "kind=place" : "kind=city"}`}
+      to={`/places/id/${place.id}/?${place?.city ? "kind=place" : "kind=city"}`}
       className="group relative block aspect-4/3 w-full overflow-hidden rounded-2xl bg-muted cursor-pointer"
     >
+      <div>
+        {place.avg_rating >= 0 ? (
+          <div className="absolute top-0 right-0 z-10 text-white mr-3 mt-3 p-2 border-2 rounded-sm border-black bg-blue-400">
+            <p>{place.avg_rating?.toFixed(1)}⭐</p>
+          </div>
+          ) : (null)}
+      </div>
       {cover ? (
         <img
           src={cover}
@@ -60,6 +84,26 @@ function PlaceCard({ place }: { place: Place }) {
             <span>{place.country}</span>
           </div>
         )}
+        <button 
+        className={place?.bucket_list_existance ? "text-blue-500 fill-blue-500" : ""}
+        onClick={async (e) => {
+          e.preventDefault()
+          // setBgBookMark(true)
+          try {
+            await customFetch("/bucketlist/", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
+            })
+            showToast("Review added", "success")
+          }
+          catch {
+            // setBgBookMark(false);
+            // showToast("Couldn't add to bucket list", "error");
+          }
+          
+        }}
+        ><Bookmark /></button>
       </div>
     </Link>
   );

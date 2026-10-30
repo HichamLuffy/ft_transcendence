@@ -16,13 +16,14 @@ async function fetchList(path: string): Promise<any> {
 }
 
 type Options<T> = {
-  buildPath: (page: number, search: string, filter: string) => string;
+  buildPath: (page: number, search: string, filter: string, tags?: string[]) => string;
   parse: (data: any, page: number) => { items: T[]; total: number };
   search: string;
   filter: string;
+  tags?: string[]
 };
 
-export function usePaginated<T>({ buildPath, parse, search, filter }: Options<T>) {
+export function usePaginated<T>({ buildPath, parse, search, filter, tags }: Options<T>) {
   const { showToast } = useToast();
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<T[]>([]);
@@ -33,7 +34,7 @@ export function usePaginated<T>({ buildPath, parse, search, filter }: Options<T>
     let cancelled = false;
     setLoading(true);
 
-    fetchList(buildPath(page, search, filter))
+    fetchList(buildPath(page, search, filter, tags))
       .then((data) => {
         if (cancelled)
           return;
