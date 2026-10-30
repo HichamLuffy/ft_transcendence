@@ -1,42 +1,99 @@
-from fastapi import APIRouter, HTTPException, Query, Body, Path
+from fastapi import APIRouter, HTTPException, Query, Path
 from sqlmodel import SQLModel
 from typing import Annotated
-from app.models.bucketlist import paginated_bl, bl_write
+from app.models.bucketlist import BucketlistIds
+from app.models.places import PlacesRead
+from app.models.city import CityGet
 from app.utils.api_response import APIResponse
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.bucketlist as crud
 
-router = APIRouter(prefix="/bucketlist", tags=["buckertlist"])
+router = APIRouter(prefix="/bucketlist", tags=["bucketlist"])
 
-@router.get("/paginated/", response_model=APIResponse[paginated_bl])
-def get_paginated_bl(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1):
+
+class PaginatedblPlaces(SQLModel):
+    places: list[PlacesRead]
+    total: int
+
+class PaginatedblCities(SQLModel):
+    places: list[CityGet]
+    total: int
+
+
+@router.get("/ids", response_model=APIResponse[BucketlistIds])
+def get_bl_ids_entries(user: CurrentUser, session: sessionDeps):
     try:
-        results = crud.get_bl_paginated(session=session, index=index)
+        results = crud.get_bl_entries_ids(session, user.id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=results,
-        message="bucketlist got"
+        message="ids got"
     )
 
-@router.post("/", response_model=APIResponse[bl_write])
-def create_element(user: CurrentUser, session: sessionDeps, place_id: Annotated[str | None, Body()] = None, city_id: Annotated[str | None, Body()] = None):
+@router.get("/places", response_model=APIResponse[PaginatedblPlaces])
+def get_page_places(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1)] = 1):
     try:
-        results = crud.element_create(user_id=user.id, session=session, place_id=place_id, city_id=city_id)
+        rows, total = crud.get_places_page(session, user.id, index)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
-        data=results,
-        message="table entry created"
+        data=PaginatedblPlaces(places=rows, total=total),
+        message="paginated places bl got"
     )
 
-@router.delete("/${bl_entry_id}", response_model=APIResponse[bl_write])
-def delete_element(user: CurrentUser, session: sessionDeps, bl_entry_id: Annotated[str, Path()]):
+@router.get("/cities", response_model=APIResponse[PaginatedblCities])
+def get_page_cities(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1)] = 1):
     try:
-        results = crud.element_delete(session=session, id=bl_entry_id, user_id=user.id)
+        rows, total = crud.get_cities_page(session, user.id, index)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
-        data=results,
-        message="element deleted"
+        data=PaginatedblCities(places=rows, total=total),
+        message="paginated cities bl got"
+    )
+
+
+@router.put("/places/{place_id}", response_model=APIResponse[None])
+def add_place_bl(place_id: Annotated[str, Path()], user: CurrentUser, session: sessionDeps):
+    try:
+        result = crud.add_bl_place(session, user.id, place_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=result,
+        message="bucketlist added"
+    )
+
+@router.delete("/places/{place_id}", response_model=APIResponse[None])
+def remove_place_bl(place_id: Annotated[str, Path()], user: CurrentUser, session: sessionDeps):
+    try:
+        result = crud.remove_bl_place(session, user.id, place_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=result,
+        message="bucketlist deleted"
+    )
+
+@router.put("/cities/{city_id}", response_model=APIResponse[None])
+def add_city_bl(city_id: Annotated[str, Path()], user: CurrentUser, session: sessionDeps):
+    try:
+        result = crud.add_bl_city(session, user.id, city_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=result,
+        message="bucketlist added"
+    )
+
+@router.delete("/cities/{city_id}", response_model=APIResponse[None])
+def remove_city_bl(city_id: str, user: CurrentUser, session: sessionDeps):
+    try:
+        result = crud.remove_bl_city(session, user.id, city_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=result,
+        message="bucketlist deleted"
     )

@@ -1,28 +1,57 @@
-from app.models.bucketlist import paginated_bl, bucketlist, bl_read, bl_write
-# from fastapi import Session
-from app.dependencies import CurrentUser
-from sqlmodel import select, func, Session
-from sqlalchemy import and_
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Session, select, func
+from app.models.bucketlist import BucketlistPlace, BucketlistCity, BucketlistIds
+from app.models.places import Places
+from app.models.city import City
 
-def get_bl_paginated(session: Session, user: CurrentUser, index: int = 1):
-    query = select(bucketlist).where(bucketlist.id == user.id)
-    total = int(session.exec(select(func.count()).select_from(query.subquery())).one())
-    results = list(session.exec(query.offset((index - 1) * 10)).all())
-    bl_res = []
-    for n in results:
-        bl_res.append(bl_read(place_id=n.place_id, city_id=n.city_id, created_at=n.created_at))
-    return paginated_bl(elements=bl_res, total=total)
-
-def element_create(user_id: str, session: Session, place_id: str | None = None, city_id: str | None = None):
-    new_bl_element = bucketlist(user_id=user_id, place_id=place_id, city_id=city_id)
-    session.add(new_bl_element)
+def add_bl_place(session, user_id, place_id):
+    test = session.get(BucketlistPlace, (user_id, place_id))
+    if test:
+        return test
+    session.add(BucketlistPlace(user_id=user_id, place_id=place_id))
     session.commit()
-    session.refresh(new_bl_element)
-    return bl_write(place_id=place_id, city_id=city_id)
 
-def element_delete(session: Session, id: str, user_id: str):
-    element = session.exec(select(bucketlist).where(and_((bucketlist.id == id), (bucketlist.user_id == user_id))))
-    if not element:
+
+def add_bl_city(session, user_id, city_id):
+    test = session.get(BucketlistCity, (user_id, city_id))
+    if test:
+        return test
+    session.add(BucketlistCity(user_id=user_id, city_id=city_id))
+    session.commit()
+
+
+
+def remove_bl_place(session, user_id, place_id):
+    place = session.get(BucketlistPlace, (user_id, place_id))
+    if not place:
         raise ValueError("not found")
-    session.delete(element)
-    return bl_write(place_id=element.place_id, city_id=element.city_id)
+    session.delete(place)
+    session.commit()
+
+
+
+def remove_bl_city(session, user_id, city_id):
+    city = session.get(BucketlistCity, (user_id, city_id))
+    if not city:
+        raise ValueError("not found")
+    session.delete(city)
+    session.commit()
+
+def get_bl_entries_ids(session: Session, user_id: str) -> BucketlistIds:
+    places = session.exec(select(BucketlistPlace.place_id).where(BucketlistPlace.user_id == user_id)).all()
+    cities = session.exec(select(BucketlistCity.city_id).where(BucketlistCity.user_id == user_id)).all()
+    return BucketlistIds(place_ids=list(places), city_ids=list(cities))
+
+
+def get_places_page(session: Session, user_id: str, index: int = 1):
+    base = select(Places).join(BucketlistPlace, BucketlistPlace.place_id == Places.id).where(BucketlistPlace.user_id == user_id)
+    total = int(session.exec(select(func.count()).select_from(base.subquery())).one())
+    rows = session.exec(base.order_by(BucketlistPlace.created_at.desc(), Places.id).offset((index - 1) * 10).limit(10)).all()
+    return list(rows), total
+
+
+def get_cities_page(session: Session, user_id: str, index: int = 1):
+    base = select(City).join(BucketlistCity, BucketlistCity.city_id == City.id).where(BucketlistCity.user_id == user_id)
+    total = int(session.exec(select(func.count()).select_from(base.subquery())).one())
+    rows = session.exec(base.order_by(BucketlistCity.created_at.desc(), City.id).offset((index - 1) * 10).limit(10)).all()
+    return list(rows), total
