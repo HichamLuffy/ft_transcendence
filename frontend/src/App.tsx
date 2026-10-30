@@ -55,7 +55,7 @@ function App() {
               <Route path="new-password" element={<PasswordPage />} />
               <Route path="otp" element={<OTPPage />} />
             </Route>
-
+              
             <Route element={<ProtectedRoute />}>
               <Route path="/onboarding" element={<OnboardingPage />} />
               <Route element={<AppLayout />}>
