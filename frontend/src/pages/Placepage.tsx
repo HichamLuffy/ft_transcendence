@@ -21,11 +21,12 @@ interface PlaceDetail {
   city?: string | null;
   tags?: string[];
   top_category?: string | null;
-  avg_rating?: float | null;
+  avg_rating?: number | null;
   review_count?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   visited_count?: number | null
+  bucket_list_existance?: boolean | null
 }
 
 export interface TripCity {
@@ -54,8 +55,8 @@ export interface TripDetail {
 export interface reviews {
   user_id: { id: string; profile: { full_name: string; image_url: string | null } | null }
   comment: string | null
-  rating: int
-  created_at: datetime
+  rating: number
+  created_at: string
 }
 
 export interface imageUrl {
@@ -63,17 +64,17 @@ export interface imageUrl {
   small_url: string | null
 }
 
-export interface Cityget {
-  name: string
-  category: string
-  country: string
-  latitude: float
-  longitude: float
-  id: string
-  tags: string[]
-  images: imageUrl[]
+// export interface Cityget {
+//   name: string
+//   category: string
+//   country: string
+//   latitude: float
+//   longitude: float
+//   id: string
+//   tags: string[]
+//   images: imageUrl[]
 
-}
+// }
 
 // const getCity = (name) => {
 //   customFetch()
@@ -101,7 +102,7 @@ function PlacePage() {
   const [total, setTotal] = useState(0)
   const [filter2, setFilter] = useState("All")
   const [recommended, setRecom] = useState<PlaceDetail[]>([])
-  const [city, setCity] = useState<Cityget>({})
+  // const [city, setCity] = useState<Cityget>({})
   const [searchParams] = useSearchParams()
   const kind = searchParams.get("kind")
 
@@ -115,13 +116,12 @@ function PlacePage() {
     }
     let cancelled = false
     const endpoint = place.city ? "/places/nearby/" : "/city/nearby/"
-      Promise.all([customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`),
-        customFetch(`/city/search/?name=${place?.city}&exclusive=true`)
-      ])
-      .then(([res, res2]) => {
+    //   customFetch(`/city/search/?name=${place?.city}&exclusive=true`)
+    // ])
+      customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)//      Promise.all([
+      .then((res) => {
         if (!cancelled) {
           setNearby(res.data ?? [])
-          setCity(res2.data)
         }
         })
       .catch(() => {
@@ -164,21 +164,15 @@ function PlacePage() {
   async function loadPlace(id: string, kind: string | null) {
     let tmp = kind
     if (kind !== "place" && kind !== "city") {
-      try {
-        await customFetch(`/places/id/${id}`)
-        tmp = "place"
-      }
-      catch {
-        tmp = "city"
-      }
+      throw new Error("error");
     }
-
     const [info_p, visited_c] = await Promise.all([customFetch(tmp === "city" ? `/city/id/${id}` : `/places/id/${id}`), customFetch(tmp === "city" ? `/trips/${id}/visited_count` : `/trips/${id}/place_visited_count`).catch(() => ({data: null}))])
     return ({...info_p.data, visited_count: visited_c.data})
   }
 
   useEffect(() => {
-    if (!id) return
+    if (!id)
+      return
     let cancelled = false
     setLoading(true)
     setNotFound(false)
@@ -338,7 +332,7 @@ function PlacePage() {
               {subtitle && (
                 <div className="flex items-center gap-1 text-xs text-white/80">
                   <MapPin size={12} />
-                  <Link to={`/places/id/${city?.id}/?kind=city`}>
+                  <Link to={place.city ? `/places/id/${place?.city_id}/?kind=city` : `/places/id/${place?.id}/?kind=${place?.city ? "place" : "city"}`}>
                     <span>{subtitle}</span>
                   </Link>
                 </div>
@@ -378,9 +372,11 @@ function PlacePage() {
               <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
               <div className="flex flex-wrap gap-2">
                 {place.tags.map((t) => (
-                  <span key={t} className="rounded-full border px-3 py-1 text-sm">
-                    {t}
-                  </span>
+                    <Link to={`/search/?tag=${[t]}`}>
+                      <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
+                    </Link>
+                    // </span>
+                  // </link>
                 ))}
               </div>
             </div>
@@ -487,10 +483,15 @@ function PlacePage() {
               alt="profile"
               className="h-10 w-10 rounded-full object-cover"
             />
-            <div>
-              <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
-              <p className="text-sm">{"⭐".repeat(c.rating)}</p>
-              <p className="text-sm">{c.comment}</p>
+            <div className="flex-1">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
+                  <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+                </div>
+                <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
+              </div>
+              <p className="text-sm mt-2">{c.comment}</p>
             </div>
           </div>
         ))}
