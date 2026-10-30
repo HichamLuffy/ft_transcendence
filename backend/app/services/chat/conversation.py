@@ -14,6 +14,8 @@ from app.models.trip import Trip
 from app.models.trip_member import TripMember
 from app.services.users import get_user_by_id
 
+from datetime import datetime,timezone
+
 from typing import TYPE_CHECKING
 
 
@@ -275,11 +277,10 @@ def create_message(payload: MessageCreate, session: Session, user: User) -> Mess
 
 
     try:
+        conv.updated_at = datetime.now(timezone.utc)
         session.add(msg)
+        session.add(conv)
         session.commit()
-        session.refresh(msg)
-
-        session.exec(update(Conversation).where(Conversation.id == conv.id).values(updated_at = datetime.now()))
     except:
         session.rollback()
         raise HTTPException(status_code=500, detail="Failed to register Message")
