@@ -85,7 +85,7 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not found")
 
-    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).one()
+    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).first()
     if not conv_membership:
         raise HTTPException(status_code=403, detail="User is not member")
 
