@@ -104,15 +104,16 @@ def get_city(user: CurrentUser, city_id: str, session: sessionDeps):
 #     )
 
 @router.get("/page/", response_model=APIResponse[paginated_cities])
-def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
-        places, total = crud.get_page_city(session=session, index=index, limit=limit, exclude=exclude)
+        places, total = crud.get_page_city(session, index, limit, exclude, tags)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=paginated_cities(places=places, total=total),
         message="data got"
     )
+
 
 
 @router.delete("/id/{city_id}/delete", response_model=APIResponse[City])
@@ -138,20 +139,31 @@ def del_city(city_id: str, user: CurrentUser, session: sessionDeps):
 #     )
 
 @router.get("/A-Z/", response_model=APIResponse[paginated_cities])
-def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
-        places, total = crud.get_page_city_A_Z(session=session, index=index, limit=limit, exclude=exclude)
+        places, total = crud.get_page_city_A_Z(session, index, limit, exclude, tags)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=paginated_cities(places=places, total=total),
+        message="data got"
+    )
+
+@router.get("/A-Z/search/", response_model=APIResponse[paginated_cities])
+def city_page_A_Z_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+    try:
+        results, total = crud.get_page_city_A_Z_search(session, name, offset, limit, tags)
+    except ValueError as e:
+        HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_cities(places=results, total=total),
         message="data got"
     )
 
 @router.get("/rating/", response_model=APIResponse[paginated_cities])
-def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None):
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
-        places, total = crud.get_page_city_rating(session=session, index=index, limit=limit, exclude=exclude)
+        places, total = crud.get_page_city_rating(session, index, limit, exclude, tags)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -159,13 +171,35 @@ def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int,
         message="data got"
     )
 
-@router.get("/trending/", response_model=APIResponse[paginated_cities])
-def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None):
+@router.get("/rating/search/", response_model=APIResponse[paginated_cities])
+def city_page_rating_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
-        places, total = crud.get_page_city_trending(session=session, index=index, limit=limit, exclude=exclude, period=period)
+        results, total = crud.get_page_city_rating_search(session, name, offset, limit, tags)
+    except ValueError as e:
+        HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_cities(places=results, total=total),
+        message="data got"
+    )
+
+@router.get("/trending/", response_model=APIResponse[paginated_cities])
+def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+    try:
+        places, total = crud.get_page_city_trending(session, index, limit, exclude, period, tags)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=paginated_cities(places=places, total=total),
+        message="data got"
+    )
+
+@router.get("/trending/search/", response_model=APIResponse[paginated_cities])
+def city_page_trending_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query()] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+    try:
+        results, total = crud.get_page_city_trending_search(session, name, offset, limit, tags)
+    except ValueError as e:
+        HTTPException(status_code=400, detail=str(e))
+    return APIResponse(
+        data=paginated_cities(places=results, total=total),
         message="data got"
     )

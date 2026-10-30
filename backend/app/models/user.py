@@ -15,7 +15,7 @@ from app.utils.id_generator import generate_id
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
     from app.models.friendship import Friendship
-
+    from app.models.bucketlist import BucketlistPlace, BucketlistCity
 
 class TravelStyle(str, Enum):
   PHOTOGRAPHY = "Photography"
@@ -86,6 +86,15 @@ class User(UserBase, table=True):
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
 
+    bucket_places: list["BucketlistPlace"] = Relationship(
+        back_populates="user",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
+    
+    bucket_cities: list["BucketlistCity"] = Relationship(
+        back_populates="user",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
 
 
 class UserProfileBase(SQLModel):
