@@ -12,7 +12,8 @@ from app.core.config import JWT_EXPIRES_IN_MINUTES
 from app.core.security import generate_jwt_token
 from app.utils.otp_generator import generate_otp
 from app.services.email import send_email, compose_html
-import app.services.public_api as public_api 
+import app.services.public_api as public_api
+from app.models.public_api import PublicApiRead 
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -231,18 +232,18 @@ def logout(response: Response, user: CurrentUser):
 
 
 
-@router.get("/me/api_key", response_model=APIResponse[str])
+@router.get("/me/api_key", response_model=APIResponse[PublicApiRead])
 def get_api_key(session: sessionDeps, user: CurrentUser):
-    res = public_api.get_api_key(session, user)
+    res: PublicApiRead = public_api.get_api_key(session, user)
     return APIResponse(message="ok", data=res)
 
-@router.post("/me/api_key", response_model=APIResponse[str])
-def get_api_key(session: sessionDeps, user: CurrentUser):
-    key = public_api.create_api_key(session, user)
-    return APIResponse(message="created", data=key)
+@router.post("/me/api_key", response_model=APIResponse[PublicApiRead])
+def post_api_key(session: sessionDeps, user: CurrentUser):
+    res: PublicApiRead = public_api.create_api_key(session, user)
+    return APIResponse(message="created", data=res)
 
 @router.delete("/me/api_key", response_model=APIResponse[str])
-def get_api_key(session: sessionDeps, user: CurrentUser):
+def delete_api_key(session: sessionDeps, user: CurrentUser):
     public_api.delete_api_key(session, user)
     return APIResponse(message="deleted")
 
