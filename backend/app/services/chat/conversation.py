@@ -46,11 +46,7 @@ def create_pair_conversation(target_id: str, session: Session, user_id: str):
 
 def create_group_conversation(session: Session, user_id: str, trip: Trip) -> ConversationRead:
 
-    #---------------
-    
     user_ids: list[str] = [tm.user_id for tm in trip.members]
-
-    #-----------------
 
     conv: Conversation = Conversation(type=ConversationType.group, name=trip.name)
 
@@ -62,19 +58,16 @@ def create_group_conversation(session: Session, user_id: str, trip: Trip) -> Con
        
     try:
         session.add(conv)
-        session.commit()
-        session.refresh(conv)
-    except:
-        session.rollback()
-        raise ValueError("Failed to register group conversation")
-    try:
+        session.flush()
+    
         for id in user_ids:
             session.add(ConversationMember(conversation_id=conv.id, user_id=id))
+
         session.commit()
     except:
-        session.delete(conv)
-        ValueError("Failed to register group conversation")    
-    
+        session.rollback()
+        raise ValueError("Failed to register group conversation")    
+
     return ConversationRead.model_validate(conv)
 
 
