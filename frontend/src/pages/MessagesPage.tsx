@@ -90,7 +90,7 @@ function ConversationPage(){
                     >
                     trips</button>
                 </label>
-                    <div className="overflow-y-auto">
+                    <div className="flex flex-col flex-1 overflow-y-auto">
                 {
 
                     conversations.length > 0 
@@ -101,7 +101,7 @@ function ConversationPage(){
                         .filter(conv => tripsFilter ? conv.type === 'group' : conv)
                         .map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation={conv} />)
                     : 
-                    <p className="m-auto">Found No Conversation</p>
+                    <p className="m-auto ">Found No Conversation</p>
                 }
                     </div>
             </section>

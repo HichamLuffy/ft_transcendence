@@ -1,21 +1,21 @@
 
 from sqlmodel import Session
 from app.models.user import User
-from app.models.public_api import PublicApi
+from app.models.public_api import PublicApi, PublicApiRead
 from fastapi import HTTPException
 from datetime import datetime, timezone
 from sqlmodel import select
 import hashlib, secrets
 
-def get_api_key(session: Session, user: User)-> str:
+def get_api_key(session: Session, user: User)-> PublicApiRead:
     api = session.get(PublicApi, user.id)
-    if not api or api.hash_key == '':
-        return ''
-    return "exist"
+    if not api:
+        return PublicApiRead()
+    return PublicApiRead(exist=True, last_used_at=api.last_used_at)
 
 
 
-def create_api_key(session: Session, user: User) -> str:
+def create_api_key(session: Session, user: User) -> PublicApiRead:
 
     key:str = gen_key()
     hashed_key:str = hash_key(key)
@@ -35,7 +35,7 @@ def create_api_key(session: Session, user: User) -> str:
     except Exception :
         session.rollback()
         raise HTTPException(status_code=500, detail="failed to regenerate new api key")
-    return key
+    return PublicApiRead(exist=True, key=key)
 
 
 

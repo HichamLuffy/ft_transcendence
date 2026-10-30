@@ -15,3 +15,10 @@ class PublicApi(SQLModel, table=True):
     last_used_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
 
     user: "User" = Relationship()
+
+class PublicApiRead(SQLModel):
+    exist: bool | None = Field(default=False)
+    last_used_at: datetime | None = Field(default=None)
+    key:str | None = Field(default=None) 
+
+
