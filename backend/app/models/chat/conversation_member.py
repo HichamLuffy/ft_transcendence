@@ -29,8 +29,6 @@ class ConversationMember(SQLModel, table=True):
 
     last_read_at : datetime | None = Field(default=datetime.min)
 
-    is_blocked : bool | None = Field(default=False)
-
     conversation: "Conversation" = Relationship(back_populates="members")
 
 
