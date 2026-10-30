@@ -397,8 +397,10 @@ def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_use
 
 def leave_trip(session: Session, trip_id: str, user_id: str):
     tripMember = require_permission(session, trip_id, user_id,"trip:leave")
+    remove_user_from_conversation(tripMember.trip.conversation_id, user_id, session)
     session.delete(tripMember)
     session.commit()
+
 
 
 def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
