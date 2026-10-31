@@ -62,7 +62,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --root-path /api"
+    command: sh -c "alembic upgrade head && python -m app.scripts.seed_places && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --root-path /api"
     environment:
       - DB_URL=postgresql+psycopg://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
