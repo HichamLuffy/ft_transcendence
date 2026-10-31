@@ -18,17 +18,15 @@ function ProfileAavatar()
   );
 }
 
-
-
-function NotificationHeader({length: number})
-{
-  return(
-   <>
-    <h1> <b>Notifications</b> <span> {length}</span> </h1>
-    <ProfileAavatar />
-   </>
+function NotificationHeader({ length }: { length: number }) {
+  return (
+    <>
+      <h1>
+        <b>Notifications</b> <span>{length}</span>
+      </h1>
+      <ProfileAavatar />
+    </>
   );
 }
-
 export default NotificationHeader
 
