@@ -17,17 +17,12 @@ function ConversationSettings({conv, open, closeCallBack, updateUserCallBack}:{c
 
 
     async function block_unblock_user( target_id: string,  newState:boolean){
-        try{
-            const res = await customFetch(`/chat/block_unblock_user?conversation_id=${conv.id}&target_user=${target_id}`, {method: 'PATCH'})
+        await customFetch(`/chat/block_unblock_user?conversation_id=${conv.id}&target_user=${target_id}`, {method: 'PATCH'})
+        .then(res => {
             updateUserCallBack({id:target_id, isBlocked:newState})
             showToast(`user ${res.message}`, "success")
-
-
-        }
-        catch{
-            showToast(`failed to ${newState ? 'block': 'unblock'} ${target_id}`, "error")
-        }
-        
+        })
+        .catch(() => showToast(`failed to ${newState ? 'block': 'unblock'} ${target_id}`, "error"))   
     }
 
     return (

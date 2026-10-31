@@ -44,19 +44,20 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         if (loading) return
 
         setLoading(true)
-        try {
-            const msgData = await customFetch(`/chat/messages?conversation_id=${conversation_id}&index=${page}`)
-            const loadedMessages = [...msgData.data]
-
+    
+        await customFetch(`/chat/messages?conversation_id=${conversation_id}&index=${page}`)
+        .then((res) => {
+            const loadedMessages = [...res.data]
             setMessages((currentMessages) => page === 1
                 ? loadedMessages
                 : [...loadedMessages, ...currentMessages]
             )
-
             setIndex(page)
-        } finally {
-            setLoading(false)
-        }
+        })
+        .catch(() => showToast("failed to load messages", "error"))
+        .finally(()=>setLoading(false))
+
+        
     }
 
     async function fetchConversation() {

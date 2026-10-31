@@ -15,7 +15,7 @@ function ConversationPage(){
     const { id } = useParams()
     const { showToast }  = useToast()
     const [conversations, setConversations] = useState<ConversationInfo[]>([]);
-    const [selected_conversation, setSelectedConversation] = useState<ConversationInfo | null>(null)
+
 
     const sort_conversations = () => {
         setConversations(convs => [...convs].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime() ))
@@ -26,17 +26,13 @@ function ConversationPage(){
         setConversations((conversations) => conversations.map( conv => (conv.id === conversation_id) ? {...conv, unreadCount: 0} : conv))
     }
 
-    const fetch_conversations = async () => {
-        try{
-            
-            const res = await customFetch("/chat/conversations");
+    const fetch_conversations = async () => {            
+        await customFetch("/chat/conversations")
+        .then((res) => {
             setConversations(res.data);
             sort_conversations();
-            showToast("Conversation Loaded", "success")
-        }
-        catch{
-            showToast("failed to fetch conversations", "error")
-        }
+        })
+        .catch(() => {showToast("failed to fetch conversations", "error")})
     }
 
     useEffect(() => {
@@ -44,8 +40,6 @@ function ConversationPage(){
     }, [])
 
     const handle_select = (id: string) => {
-
-        setSelectedConversation(conversations.find((conv) => conv.id === id) || null)
         reset_unread_count(id);
         navigate(`/messages/${id}`);
     }
@@ -110,8 +104,6 @@ function ConversationPage(){
             </section>
         </main>
     )
-
-
 }
 
 export default ConversationPage;
