@@ -1,41 +1,100 @@
 
+
+import { useWebSocket } from "../../providers/WebSocketProvider";
 import { useState } from "react";
-import { useWebSocket } from "../../hooks/useWebSocket";
+import Button from "../common/Button";
+import { useAuth } from "../../providers/AuthProvider"
 
-export default function WebSocketDemo() {
-  const [text, setText] = useState("");
+// export default MessagesPage;
 
-  const { status, lastMessage, sendMessage } = useWebSocket(
-    "ws://127.0.0.1:8000/ws?user_id=usr0001"
-  );
 
-  function handleSend() {
-    if (!text.trim()) return;
+//  NotificationSocket {
+//   user_id: string
+//   conv_id: string
+//   content: string
+// }
+
+
+
+
+
+function MessagesPage() {
+  const { sendMessage, status, lastMessage, sendJoin } = useWebSocket();
+
+  const [convId, setConvId] = useState("conk1");
+  const [message, setMessage] = useState("");
+  const { user} = useAuth() 
+
+  const handleSendMessage = () => {
+    if (!message.trim()) return;
 
     sendMessage({
-      type: "chat_message",
-      conversation_id: "Room123",
-      content: text,
+        Type: "Chat_message",
+        data: {
+            User_id: user?.user_id,
+            Conversation_id: convId,
+            Recipient_id: [],
+            content: message,
+        }
     });
 
-    setText("");
-  }
+    // Clear input after sending
+    setMessage("");
+  };
 
   return (
-    <div>
-      <p>Connection: {status}</p>
+    <div className="p-4 space-y-4">
+      <h2>WebSocket Status: {status}</h2>
 
+      {/* Conversation ID */}
       <input
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Write a message..."
+        type="text"
+        value={convId}
+        onChange={(e) => setConvId(e.target.value)}
+        placeholder="Enter conversation ID"
+        className="border p-2 rounded w-full"
       />
 
-      <button onClick={handleSend} disabled={status !== "connected"}>
-        Send
-      </button>
+      <Button onClick={() => sendJoin(convId)}>
+        Send Join
+      </Button>
 
-      <pre>{JSON.stringify(lastMessage, null, 2)}</pre>
+      {/* Message Input */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleSendMessage();
+            }
+          }}
+          placeholder="Type your message..."
+          className="border p-2 rounded flex-1"
+        />
+
+        <Button onClick={handleSendMessage}>
+          Send Message
+        </Button>
+      </div>
+
+      {/* Received Message */}
+      <div className="border rounded-lg p-4">
+        <h3 className="font-bold mb-2">Received Message</h3>
+
+        {lastMessage ? (
+          <pre className="whitespace-pre-wrap break-words">
+            {JSON.stringify(lastMessage, null, 2)}
+          </pre>
+        ) : (
+          <p className="text-gray-500">
+            Waiting for messages...
+          </p>
+        )}
+      </div>
     </div>
   );
 }
+
+export default MessagesPage;

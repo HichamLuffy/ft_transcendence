@@ -67,9 +67,9 @@ def create_new_notification(
 
 
 def get_notification_by_id(
-    notification_id: int,
+    notification_id: str,
     session: Session,
-    user_id: int,
+    user_id: str,
 ) -> Notification:
     notification = session.get(Notification, notification_id)
 
@@ -81,6 +81,7 @@ def get_notification_by_id(
 
 
 def get_range_notifications(
+    user: User,
     session: Session,
     offset: int = 0,
     limit: int = 20,
@@ -93,6 +94,7 @@ def get_range_notifications(
 
     statement = (
         select(Notification)
+        .where(Notification.user_id == user.id)
         .offset(offset)
         .limit(limit)
     )
@@ -102,10 +104,10 @@ def get_range_notifications(
 
 
 def update_notification(
-    notification_id: int,
+    notification_id: str,
     notification_data: UpdateNotification,
     session: Session,
-    user_id: int,
+    user_id: str,
 ) -> Notification:
     notification_db = session.get(Notification, notification_id)
 
@@ -134,9 +136,9 @@ def update_notification(
 
 
 def delete_notification(
-    notification_id: int,
+    notification_id: str,
     session: Session,
-    user_id: int,
+    user_id: str,
 ) -> Notification:
     notification = session.get(Notification, notification_id)
 

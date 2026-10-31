@@ -13,136 +13,66 @@ from app.services import (
     messages,
     notifications,
 )
-
+from app.security import verify_token
 app = FastAPI(title="Trip Real-Time API")
 
 
-# def get_demo_participants(conversation_id: str, sender_id: str):
-#     # Replace with database-backed conversation membership.
-#     return [sender_id]
-def get_demo_participants(conversation_id: str, sender_id: str):
-    participants = {
-        "conv_1": ["alice", "bob"],
-        "conv_2": ["user1", "user2", "user3"],
-
-    }
-    return participants.get(conversation_id, [])
-
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    # Demo only. Replace with authenticated user identity.
-    user_id = websocket.query_params.get("user_id")
+  
+    token = websocket.query_params.get("token")
 
-    if not user_id:
+    user_id = verify_token(token)
+    if user_id is None:
         await websocket.close(code=1008)
-        return
-    # user_id = verify_token(token)
-    # if user_id is None:
-    #     await websocket.close(code=1008)
-    #     return 
+        return 
 
     await manager.connect(websocket, user_id)
+    print(f"Received event is {"open new"} teh user is {user_id}")
 
     try:
         while True:
             raw_event = await websocket.receive_json()
-            print(raw_event)
-            event_type = raw_event["type"]
+            print("RECEIVED EVENT:", raw_event)
+            print("EVENT KEYS:", raw_event.keys())
+            event_type = raw_event["Type"]
             if (event_type == "Notification"):
                 manager.send_to_notification(user_id, raw_event)
-            elif event_type == "login":
-                pass
-                """
-                TODO: 
-                First time login open web-socket to user
-                and if open new tabs open one new web-socket that enough
-
-                """
-
-            elif event_type == "join":
+    
+            elif event_type == "Join":
                 manager.join_users_to_room(
-                    raw_event["conversation_id"],
-                    raw_event["username"]
+                    raw_event["data"]["Conversation_id"],
+                    user_id
                 )
                 print(f"Received event is {event_type}")
             
-            elif event_type == "typing_status":
+            elif event_type == "Typing_status":
                 await manager.send_event_typing(
                     user_id,
-                    raw_event["conversation_id"], 
+                    raw_event["data"]["Conversation_id"], 
                     raw_event
                 )
                 print(f"Received event is {event_type} teh user is {user_id}")
             
-            elif event_type == "chat_message":
-                await manager.send_to_all_users(
-                    user_id ,
-                    raw_event["conversation_id"], 
-                    raw_event
-                )
+            elif event_type == "Chat_message":
+                if (raw_event["data"]["Conversation_id"] is not None):
+                    await manager.send_to_all_users(
+                        user_id ,
+                        raw_event["data"]["Conversation_id"], 
+                        raw_event
+                    )
+                else:
+                    await manager.send_personal_event(
+                        raw_event["data"]["Recipient_id"], 
+                        raw_event
+                    )
                 print(f"Received event is {event_type}")
     
     except WebSocketDisconnect:
+        print(f"Received event is {"delete"} teh user is {user_id}")
         manager.disconnect(websocket, user_id)
-        manager.delete_user_from_room(user_id)
+        manager.disconnect_user(user_id)
 
 
-@app.post("/notifications", status_code=201)
-async def post_notification(payload: NotificationRequest):
-    notification = await create_notification(
-        receiver_id=payload.receiver_id,
-        title=payload.title,
-        body=payload.body,
-        manager=manager,
-    )
-
-    return notification.model_dump(mode="json")
 
 
-@app.get("/messages/{conversation_id}")
-async def get_messages(conversation_id: str):
-    return [
-        message.model_dump(mode="json")
-        for message in messages
-        if message.conversation_id == conversation_id
-    ]
-
-
-@app.get("/notifications/{user_id}")
-async def get_notifications(user_id: str):
-    return [
-        notification.model_dump(mode="json")
-        for notification in notifications
-        if notification.receiver_id == user_id
-    ]
-
-
-#  try:
-#                 event = ChatMessageEvent.model_validate(raw_event)
-#                 print("before: print eveent")
-#                 print(event)
-
-#             except Exception:
-#                 await websocket.send_json({
-#                     "type": "error",
-#                     "detail": "Invalid event payload",
-#                 })
-#                 continue
-
-#             participants = get_demo_participants(
-#                 event.conversation_id,
-#                 user_id,
-#             )
-
-#             message = await create_chat_message(
-#                 sender_id=user_id,
-#                 conversation_id=event.conversation_id,
-#                 content=event.content,
-#                 participant_ids=participants,
-#                 manager=manager,
-#             )
-
-#             await websocket.send_json({
-#                 "type": "chat.message.accepted",
-#                 "data": message.model_dump(mode="json"),
-#             })
