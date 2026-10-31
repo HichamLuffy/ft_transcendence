@@ -23,6 +23,8 @@ from sqlalchemy.exc import IntegrityError
 from app.services.chat.conversation import add_new_member_to_group
 from sqlalchemy import or_, and_
 from app.services.trips.trip_service import *
+from .trip_notifications import display_name, member_ids, notify_users
+from app.models.notifications.notifications_model import NotificationType
 
 def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitationRead:
     trip = get_trip_by_id(session, trip_id, inviter_id)
@@ -51,6 +53,13 @@ def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: 
     session.add(trip_invitation)
     session.commit()
     session.refresh(trip_invitation)
+    notify_users(
+            session,
+            [invitee.id],
+            title="Trip invite",
+            body=f'{display_name(session, inviter_id)} sent you invitation to join the trip "{trip.name}"',
+            reference_id=trip_id,
+        )
 
     return _invitation_to_read(trip_invitation)
 
@@ -95,17 +104,27 @@ def cancel_invitation(session: Session, trip_id: str, user_id: str, invitation_i
     )).first()
     if invitation is None:
         raise ValueError("pending invitation not found")
-
+   
     session.delete(invitation)
     session.commit()
 
-def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMember:
+def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMemberRead:
     trip = session.get(Trip, trip_id)
     if trip is None:
         raise ValueError("trip not found")
+    trip_name = trip.name
     assert_no_trip_overlap(
         session, invitee_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id
     )
+
+    inviter_id = session.exec(
+        select(TripInvitation.inviter_id).where(
+            TripInvitation.trip_id == trip_id,
+            TripInvitation.invitee_id == invitee_id,
+            TripInvitation.status == InvitationStatus.pending,
+        )
+    ).first()
+
     result = session.exec(
         update(TripInvitation).where(
             TripInvitation.trip_id == trip_id,
@@ -116,7 +135,6 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
     if result.rowcount == 0:
         raise ValueError("invitation not found or already responded to")
 
-    # the user is joining, so a pending join request of theirs is no longer needed
     session.exec(
         update(TripJoinRequest).where(
             TripJoinRequest.trip_id == trip_id,
@@ -125,7 +143,7 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
         ).values(status=JoinRequestStatus.accepted, responded_at=datetime.now(timezone.utc))
     )
 
-    # already joined through a join request: just close the stale invitation
+    newly_joined = False
     new_member = session.exec(select(TripMember).where(
         TripMember.trip_id == trip_id,
         TripMember.user_id == invitee_id,
@@ -133,10 +151,7 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
     if new_member is not None:
         session.commit()
     else:
-        new_member = TripMember(
-            trip_id=trip_id,
-            user_id=invitee_id,
-        )
+        new_member = TripMember(trip_id=trip_id, user_id=invitee_id)
         session.add(new_member)
         try:
             session.commit()
@@ -144,13 +159,14 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
             session.rollback()
             raise ValueError("user is already a member of this trip")
         session.refresh(new_member)
-        conversation_id: str = session.get(Trip, trip_id).conversation_id
+        newly_joined = True
         try:
-            add_new_member_to_group(new_member.user_id, conversation_id, session)
-        except:
-            # HICHAM fix this
-            print("--------------------failed--------------------")
-    return TripMemberRead(
+            add_new_member_to_group(new_member.user_id, trip.conversation_id, session)
+        except Exception:
+            session.rollback()
+            log.exception("could not add user to the trip conversation")
+
+    response = TripMemberRead(
         user_id=new_member.user_id,
         role=new_member.role,
         joined_at=new_member.joined_at,
@@ -158,7 +174,33 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
         image_url=new_member.user.profile.image_url,
     )
 
+    if newly_joined:
+        name = display_name(session, invitee_id)
+        notify_users(
+            session, [inviter_id],
+            title="Invitation accepted",
+            body=f'{name} accepted your invitation to "{trip_name}"',
+            type_enum=NotificationType.TRIP_INVITATIONS,
+            reference_id=trip_id,
+        )
+        notify_users(
+            session, member_ids(session, trip_id),
+            exclude=[invitee_id, inviter_id],
+            title="New member",
+            body=f'{name} joined "{trip_name}"',
+            reference_id=trip_id,
+        )
+    return response
+
 def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
+    inviter_id = session.exec(
+        select(TripInvitation.inviter_id).where(
+            TripInvitation.trip_id == trip_id,
+            TripInvitation.invitee_id == invitee_id,
+            TripInvitation.status == InvitationStatus.pending,
+        )
+    ).first()
+
     result = session.exec(
         update(TripInvitation).where(
             TripInvitation.trip_id == trip_id,
@@ -168,8 +210,16 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
     )
     if result.rowcount == 0:
         raise ValueError("invitation not found or already responded to")
-    
     session.commit()
+
+    trip = session.get(Trip, trip_id)
+    notify_users(
+        session, [inviter_id],
+        title="Invitation declined",
+        body=f'{display_name(session, invitee_id)} declined your invitation to "{trip.name}"',
+        type_enum=NotificationType.TRIP_INVITATIONS,
+        reference_id=trip_id,
+    )
 
 def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]:
     query = select(TripInvitation).where(
