@@ -27,6 +27,7 @@ import OTPPage from "./pages/OTPPage";
 import Bucketlist from "./pages/bucketlist"
 import Noitifcation from "./pages/Notification";
 import WebSocketProvider from "./providers/WebSocketProvider";
+import { BucketlistProvider } from "./providers/BucketlistProvider";
 
 // import SearchPage from "./pages/SearchPage"
 
@@ -43,47 +44,49 @@ function App() {
             <span class="hidden xl:inline 2xl:hidden">xl</span>
             <span class="hidden 2xl:inline">2xl</span>
         </h1> */}
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Root />} />
+        <BucketlistProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Root />} />
 
-            <Route path="/legals" element={<LegalsLayout />}>
-              <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
-              <Route path="terms-of-usage" element={<TermsPage />} />
-            </Route>
-            <Route path="/auth" element={<AuthLayout />}>
-              <Route path="login" element={<LoginPage />} />
-              <Route path="register" element={<RegisterPage />} />
-              <Route path="new-password" element={<PasswordPage />} />
-              <Route path="otp" element={<OTPPage />} />
-            </Route>
-              
-            <Route element={<ProtectedRoute />}>
-              <Route path="/onboarding" element={<OnboardingPage />} />
-              <Route element={
-                <WebSocketProvider>
-                <AppLayout />
-                </WebSocketProvider>
-                }>
-                <Route path="/home" element={<Home />} />
-                <Route path="/profile/:id" element={<ProfilePage />} />
-                <Route path="/trips/:id" element={<TripPage />} />
-                {/* <Route path="/notifiacations" element={<Noitifcation />} /> */}
-                <Route path="/bucket_list" element={< Bucketlist />}/>
-                <Route path="/notifiacations" element={< WebSocketDemo/>} />
-                <Route path="/messages" element={<MessagesPage />} />
-                <Route path="/search" element={<SearchPage />} />
-                <Route path="/places/id/:id" element={<PlacePage />} /> 
-                {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
-                <Route path="/messages/:id" element={<MessagesPage />} />
-                <Route path="/friends" element={<Friends />} />
-                <Route path="/search" element={<SearchPage />} />
+              <Route path="/legals" element={<LegalsLayout />}>
+                <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+                <Route path="terms-of-usage" element={<TermsPage />} />
               </Route>
-  
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+              <Route path="/auth" element={<AuthLayout />}>
+                <Route path="login" element={<LoginPage />} />
+                <Route path="register" element={<RegisterPage />} />
+                <Route path="new-password" element={<PasswordPage />} />
+                <Route path="otp" element={<OTPPage />} />
+              </Route>
+                
+              <Route element={<ProtectedRoute />}>
+                <Route path="/onboarding" element={<OnboardingPage />} />
+                <Route element={
+                  <WebSocketProvider>
+                  <AppLayout />
+                  </WebSocketProvider>
+                  }>
+                  <Route path="/home" element={<Home />} />
+                  <Route path="/profile/:id" element={<ProfilePage />} />
+                  <Route path="/trips/:id" element={<TripPage />} />
+                  {/* <Route path="/notifiacations" element={<Noitifcation />} /> */}
+                  <Route path="/bucket_list" element={< Bucketlist />}/>
+                  <Route path="/notifiacations" element={< WebSocketDemo/>} />
+                  <Route path="/messages" element={<MessagesPage />} />
+                  <Route path="/search" element={<SearchPage />} />
+                  <Route path="/places/id/:id" element={<PlacePage />} /> 
+                  {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
+                  <Route path="/messages/:id" element={<MessagesPage />} />
+                  <Route path="/friends" element={<Friends />} />
+                  <Route path="/search" element={<SearchPage />} />
+                </Route>
+    
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </BucketlistProvider>
       </ToastProvider>
     </AuthProvider>
   );

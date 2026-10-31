@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import { MapPin, Bookmark } from "lucide-react";
 import { useState } from "react"
 import { useToast } from "@/providers/ToastProvider";
-import { customFetch } from "@/lib/utils";
+// import { customFetch } from "@/lib/utils";
+import { useBucketlist } from "@/providers/BucketlistProvider";
 
 export interface PlaceImage {
   url?: string | null;
@@ -25,7 +26,7 @@ export interface Place {
   latitude?: number | null;
   longitude?: number | null;
   visited_count?: number | null
-  bucket_list_existance?: boolean | null
+  // bucket_list_existance?: boolean | null
 }
 
 // images[0] is always the cover (create_place prepends cover_photo_url).
@@ -48,6 +49,9 @@ export function getCover(place: Place, small = false): string | null {
 function PlaceCard({ place }: { place: Place }) {
   const showToast = useToast()
   const cover = getCover(place, true);
+  const { has, toggle } = useBucketlist()
+  const kind = place?.city ? "place" : "city"
+  const saved = has(kind, place.id)
   // const [bg_bm, setBgBookMark] = useState(false)
 
 
@@ -84,26 +88,26 @@ function PlaceCard({ place }: { place: Place }) {
             <span>{place.country}</span>
           </div>
         )}
-        <button 
-        className={place?.bucket_list_existance ? "text-blue-500 fill-blue-500" : ""}
+        <button
         onClick={async (e) => {
           e.preventDefault()
           // setBgBookMark(true)
+          // setBgBookMark(true)
           try {
-            await customFetch("/bucketlist/", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
-            })
+            await toggle(kind, place.id)
+            // await customFetch((place?.city ? "/bucketlist/places/": "/bucketlist/cities/"), {
+            //   method: "POST",
+            //   headers: { "Content-Type": "application/json" },
+            //   body: JSON.stringify({ ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
+            // })
             showToast("Review added", "success")
           }
           catch {
-            // setBgBookMark(false);
-            // showToast("Couldn't add to bucket list", "error");
+            showToast("Couldn't add to bucket list", "error");
           }
           
         }}
-        ><Bookmark /></button>
+        ><Bookmark className={saved ? "text-blue-500 fill-blue-500" : ""}/></button>
       </div>
     </Link>
   );
