@@ -3,12 +3,7 @@ import { useAuth } from "@/providers/AuthProvider"
 import { useNavigate } from "react-router";
 
 export type ChatMessage = {
-    id: string,
-    content: string,
-    sender_id: string,
-    created_at: string,
-    img: string,
-    full_name: string,
+    4 / 7
 }
 
 
