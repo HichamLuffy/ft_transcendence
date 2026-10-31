@@ -17,10 +17,11 @@ router: APIRouter = APIRouter(prefix="/notifications", tags=["Notification"])
 def create_notification(
     notification: NotificationBase, 
     session: sessionDeps,
-    user: CurrentUser
+    user: CurrentUser,
+    user_id: str
     ) -> Notification:
     try:
-        notif:Notification  =  crud.create_new_notification(notification, session, user)
+        notif:Notification  =  crud.create_new_notification(notification, session, user_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=notif, message="ok")
@@ -37,15 +38,15 @@ def read_notifications(
     return APIResponse(data=notif, message="ok")
 
 
-@router.get("/user", response_model=APIResponse[list[Notification]])
-def read_all_user_notifications(
-    session: sessionDeps,
-    user: CurrentUser,
-    offset: int = 0,
-    limit: Annotated[int, Query(le=100)] = 100,
-    ):
-    notif = crud.get_range_notifications(session, offset, limit)
-    return APIResponse(data=notif, message="ok")
+# @router.get("/user", response_model=APIResponse[list[Notification]])
+# def read_all_user_notifications(
+#     session: sessionDeps,
+#     user: CurrentUser,
+#     offset: int = 0,
+#     limit: Annotated[int, Query(le=100)] = 100,
+#     ):
+#     notif = crud.get_range_notifications(session, offset, limit)
+#     return APIResponse(data=notif, message="ok")
 
 
 @router.get("/{notification_id}",  response_model=APIResponse[Notification])

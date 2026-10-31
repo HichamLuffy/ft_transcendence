@@ -39,13 +39,6 @@ async def websocket_endpoint(websocket: WebSocket):
             if (event_type == "Notification"):
                 manager.send_to_notification(user_id, raw_event)
     
-            elif event_type == "Join":
-                manager.join_users_to_room(
-                    raw_event["data"]["Conversation_id"],
-                    user_id
-                )
-                print(f"Received event is {event_type}")
-            
             elif event_type == "Typing_status":
                 await manager.send_event_typing(
                     user_id,
@@ -55,23 +48,18 @@ async def websocket_endpoint(websocket: WebSocket):
                 print(f"Received event is {event_type} teh user is {user_id}")
             
             elif event_type == "Chat_message":
-                if (raw_event["data"]["Conversation_id"] is not None):
-                    await manager.send_to_all_users(
-                        user_id ,
-                        raw_event["data"]["Conversation_id"], 
-                        raw_event
-                    )
-                else:
-                    await manager.send_personal_event(
-                        raw_event["data"]["Recipient_id"], 
-                        raw_event
-                    )
+                await manager.send_to_all_users(
+                    user_id ,
+                    raw_event["data"]["Recipient_id"], 
+                    raw_event
+                )
+
                 print(f"Received event is {event_type}")
     
     except WebSocketDisconnect:
         print(f"Received event is {"delete"} teh user is {user_id}")
         manager.disconnect(websocket, user_id)
-        manager.disconnect_user(user_id)
+        # manager.disconnect_user(user_id)
 
 
 
