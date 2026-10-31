@@ -4,6 +4,7 @@ export interface UserProfile {
   image_url: string | null;
   country: string | null;
   travel_style: string[] | null;
+  last_seen: string | null
 }
 
 export interface Friendship {
