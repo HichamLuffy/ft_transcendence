@@ -68,9 +68,9 @@ function App() {
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/trips/:id" element={<TripPage />} />
-                {/* <Route path="/notifiacations" element={<Noitifcation />} /> */}
+                <Route path="/notifiacations" element={<Noitifcation />} />
                 <Route path="/bucket_list" element={< Bucketlist />}/>
-                <Route path="/notifiacations" element={< WebSocketDemo/>} />
+                {/* <Route path="/notifiacations" element={< WebSocketDemo/>} /> */}
                 <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/places/id/:id" element={<PlacePage />} /> 

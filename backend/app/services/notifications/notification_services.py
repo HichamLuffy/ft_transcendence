@@ -108,8 +108,8 @@ def update_notification(
     notification_data: UpdateNotification,
     session: Session,
     user_id: str,
-) -> Notification:
-    notification_db = session.get(Notification, notification_id)
+) -> UpdateNotification:
+    notification_db:Notification = session.get(Notification, notification_id)
 
     if (
         notification_db is None
@@ -117,8 +117,9 @@ def update_notification(
 ):
         raise ValueError("Notification not found")
 
-    if (notification_data.is_read is True):
+    if (notification_data.is_read is True and notification_db.is_read == False):
         notification_db.is_read = True
+        notification_db.updated_at =dt.datetime.now(dt.timezone.utc);
 
     if notification_data.is_seen is True:
         notification_db.is_seen = True
