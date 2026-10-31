@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react"
-import { MapPin, Star, Check } from "lucide-react"
+import { useEffect, useId, useRef, useState } from "react"
+import { MapPin, Star, Check, X, Search } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Button from "@/components/common/Button"
@@ -24,6 +24,8 @@ interface Place {
     longitude?: number | null
     review_count?: number
     avg_rating?: number
+    cover_photo_url?: string | null
+    images?: { url?: string | null }[]
 }
 
 interface PlaceSearchResponse {
@@ -39,18 +41,23 @@ const inputClass =
 
 function Field({
     label,
+    htmlFor,
     optional,
     error,
     children,
 }: {
     label: string
+    htmlFor?: string
     optional?: boolean
     error?: string
     children: React.ReactNode
 }) {
     return (
         <div className="space-y-1.5">
-            <label className="flex items-baseline gap-1.5 text-sm font-medium">
+            <label
+                htmlFor={htmlFor}
+                className="flex items-baseline gap-1.5 text-sm font-medium"
+            >
                 {label}
                 {optional && (
                     <span className="text-xs font-normal text-muted-foreground">
@@ -68,6 +75,80 @@ function Field({
     )
 }
 
+function getPlaceImage(place: Place): string | null {
+    return place.cover_photo_url || place.images?.find((i) => i.url)?.url || null
+}
+
+function PlaceCard({
+    place,
+    selected,
+    onSelect,
+}: {
+    place: Place
+    selected: boolean
+    onSelect: (place: Place) => void
+}) {
+    const [imageFailed, setImageFailed] = useState(false)
+    const image = getPlaceImage(place)
+    const hasRating = !!place.avg_rating && place.avg_rating > 0
+
+    return (
+        <button
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onSelect(place)}
+            className={`group overflow-hidden rounded-xl border bg-white text-left transition-colors ${
+                selected
+                    ? "border-[var(--accent-deep)] ring-2 ring-[var(--accent-light)]/60"
+                    : "border-border hover:border-[var(--accent-deep)]"
+            }`}
+        >
+            <div className="relative aspect-[4/3] w-full bg-gray-100">
+                {image && !imageFailed ? (
+                    <img
+                        src={image}
+                        alt=""
+                        loading="lazy"
+                        onError={() => setImageFailed(true)}
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                        <MapPin size={22} />
+                    </div>
+                )}
+
+                {selected && (
+                    <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-deep)] text-white">
+                        <Check size={14} />
+                    </span>
+                )}
+            </div>
+
+            <div className="space-y-0.5 px-2.5 py-2">
+                <span className="line-clamp-1 text-sm font-medium">
+                    {place.name || "Unnamed place"}
+                </span>
+
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    {hasRating ? (
+                        <>
+                            <Star
+                                size={12}
+                                className="fill-amber-400 text-amber-400"
+                            />
+                            {place.avg_rating!.toFixed(1)}
+                            <span>({place.review_count ?? 0})</span>
+                        </>
+                    ) : (
+                        "No reviews yet"
+                    )}
+                </span>
+            </div>
+        </button>
+    )
+}
+
 function AddActivityModal({
     open,
     onClose,
@@ -79,6 +160,15 @@ function AddActivityModal({
 }: AddActivityModalProps) {
     const { showToast } = useToast()
     const titleRef = useRef<HTMLInputElement>(null)
+    const uid = useId()
+
+    const ids = {
+        title: `${uid}-title`,
+        day: `${uid}-day`,
+        time: `${uid}-time`,
+        place: `${uid}-place`,
+        notes: `${uid}-notes`,
+    }
 
     const [submitting, setSubmitting] = useState(false)
     const [touched, setTouched] = useState(false)
@@ -91,12 +181,14 @@ function AddActivityModal({
     const [placeName, setPlaceName] = useState("")
     const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
 
-    const [places, setPlaces] = useState<Place[]>([])
-    const [loadingPlaces, setLoadingPlaces] = useState(false)
-    const [showPlaceResults, setShowPlaceResults] = useState(false)
+    const [searchResults, setSearchResults] = useState<Place[]>([])
+    const [loadingSearch, setLoadingSearch] = useState(false)
 
     const [recommendedPlaces, setRecommendedPlaces] = useState<Place[]>([])
     const [loadingRecommendations, setLoadingRecommendations] = useState(false)
+
+    const query = placeName.trim()
+    const isSearching = !selectedPlaceId && query.length > 0
 
     // Reset the form whenever the modal opens.
     useEffect(() => {
@@ -109,42 +201,45 @@ function AddActivityModal({
         setCategory("other")
         setPlaceName("")
         setSelectedPlaceId(null)
-        setPlaces([])
+        setSearchResults([])
         setRecommendedPlaces([])
-        setLoadingPlaces(false)
+        setLoadingSearch(false)
         setLoadingRecommendations(false)
-        setShowPlaceResults(false)
         setTouched(false)
 
         requestAnimationFrame(() => titleRef.current?.focus())
     }, [open, defaultDay])
 
-    // Search places by name.
+    // Search places by name while the user types.
     useEffect(() => {
-        if (!open || !showPlaceResults || !cityId) return
+        if (!open || !cityId || !isSearching) {
+            setSearchResults([])
+            setLoadingSearch(false)
+            return
+        }
 
         let cancelled = false
 
         const timeout = setTimeout(async () => {
-            setLoadingPlaces(true)
+            setLoadingSearch(true)
 
             try {
                 const params = new URLSearchParams({
-                    name: placeName.trim(),
+                    name: query,
                     offset: "1",
                 })
 
-                const response = await customFetch(
+                const response = (await customFetch(
                     `/places/search/${encodeURIComponent(cityId)}?${params.toString()}`
-                ) as PlaceSearchResponse
+                )) as PlaceSearchResponse
 
                 if (!cancelled) {
-                    setPlaces(response.data?.places ?? [])
+                    setSearchResults(response.data?.places ?? [])
                 }
             } catch {
-                if (!cancelled) setPlaces([])
+                if (!cancelled) setSearchResults([])
             } finally {
-                if (!cancelled) setLoadingPlaces(false)
+                if (!cancelled) setLoadingSearch(false)
             }
         }, 300)
 
@@ -152,7 +247,7 @@ function AddActivityModal({
             cancelled = true
             clearTimeout(timeout)
         }
-    }, [open, showPlaceResults, placeName, cityId])
+    }, [open, cityId, query, isSearching])
 
     // Recommend places whose tags match the selected category.
     useEffect(() => {
@@ -174,9 +269,9 @@ function AddActivityModal({
 
                 params.append("tags", category)
 
-                const response = await customFetch(
+                const response = (await customFetch(
                     `/places/search/${encodeURIComponent(cityId)}?${params.toString()}`
-                ) as PlaceSearchResponse
+                )) as PlaceSearchResponse
 
                 if (!cancelled) {
                     setRecommendedPlaces(response.data?.places ?? [])
@@ -198,23 +293,23 @@ function AddActivityModal({
     if (!open) return null
 
     const titleError =
-        touched && !title.trim()
-            ? "Give your activity a name"
-            : undefined
+        touched && !title.trim() ? "Give your activity a name" : undefined
 
     const handlePlaceChange = (value: string) => {
         setPlaceName(value)
         setSelectedPlaceId(null)
-        setShowPlaceResults(true)
     }
 
-    // Both search results and recommendations use this handler.
     const handlePlaceSelect = (place: Place) => {
         if (!place.name) return
 
         setPlaceName(place.name)
         setSelectedPlaceId(place.id ?? null)
-        setShowPlaceResults(false)
+    }
+
+    const clearPlace = () => {
+        setPlaceName("")
+        setSelectedPlaceId(null)
     }
 
     const handleSubmit = async () => {
@@ -225,23 +320,20 @@ function AddActivityModal({
         setSubmitting(true)
 
         try {
-            const res = await customFetch(
-                `/trips/${tripId}/activity/create`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        day_number: dayNumber,
-                        time: `${time}:00`,
-                        title: title.trim(),
-                        description: description.trim() || null,
-                        category,
-                        tags: [],
-                        place_id: selectedPlaceId,
-                        place_name: placeName.trim() || null,
-                    }),
-                }
-            )
+            const res = await customFetch(`/trips/${tripId}/activity/create`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    day_number: dayNumber,
+                    time: `${time}:00`,
+                    title: title.trim(),
+                    description: description.trim() || null,
+                    category,
+                    tags: [],
+                    place_id: selectedPlaceId,
+                    place_name: placeName.trim() || null,
+                }),
+            })
 
             onCreated(res.data)
             onClose()
@@ -257,250 +349,214 @@ function AddActivityModal({
         }
     }
 
+    const listPlaces = isSearching ? searchResults : recommendedPlaces
+    const listLoading = isSearching ? loadingSearch : loadingRecommendations
+    const hasSelectedCustomName = !selectedPlaceId && query.length > 0
+
+    const renderList = () => {
+        if (!cityId) {
+            return (
+                <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+                    City information is unavailable, so places can&rsquo;t be
+                    searched.
+                </p>
+            )
+        }
+
+        if (listLoading) {
+            return (
+                <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+                    {isSearching
+                        ? "Searching places..."
+                        : "Finding recommendations..."}
+                </p>
+            )
+        }
+
+        if (listPlaces.length === 0) {
+            return (
+                <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+                    {isSearching
+                        ? `No places match \u201c${query}\u201d. It will be saved as a custom place.`
+                        : "No recommendations for this category yet."}
+                </p>
+            )
+        }
+
+        return (
+            <div className="grid grid-cols-2 gap-2.5">
+                {listPlaces.map((place, index) => (
+                    <PlaceCard
+                        key={place.id ?? `${place.name}-${index}`}
+                        place={place}
+                        selected={
+                            !!place.id && selectedPlaceId === place.id
+                        }
+                        onSelect={handlePlaceSelect}
+                    />
+                ))}
+            </div>
+        )
+    }
+
     return (
         <Modal
             open={open}
             onClose={onClose}
             title="Add Activity"
-            className="max-w-md"
+            className="max-w-md md:max-w-4xl"
         >
             <div className="space-y-5">
-                <Field label="What are you planning?" error={titleError}>
-                    <input
-                        ref={titleRef}
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        onBlur={() => setTouched(true)}
-                        onKeyDown={(e) =>
-                            e.key === "Enter" && handleSubmit()
-                        }
-                        placeholder="e.g. Dinner at Jemaa el-Fnaa"
-                        maxLength={100}
-                        aria-invalid={!!titleError}
-                        className={`${inputClass} ${
-                            titleError ? "border-red-500" : ""
-                        }`}
-                    />
-                </Field>
-
-                <Field label="What kind of activity?">
-                    <CategoryPicker
-                        value={category}
-                        onChange={setCategory}
-                    />
-                </Field>
-
-                <div className="grid grid-cols-2 gap-3">
-                    <Field label="Day">
-                        <select
-                            value={dayNumber}
-                            onChange={(e) =>
-                                setDayNumber(Number(e.target.value))
-                            }
-                            className={inputClass}
+                <div className="grid gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-6">
+                    {/* Left: what and when */}
+                    <div className="space-y-5">
+                        <Field
+                            label="What are you planning?"
+                            htmlFor={ids.title}
+                            error={titleError}
                         >
-                            {Array.from(
-                                { length: dayCount },
-                                (_, i) => i + 1
-                            ).map((day) => (
-                                <option key={day} value={day}>
-                                    Day {day}
-                                </option>
-                            ))}
-                        </select>
-                    </Field>
-
-                    <Field label="Time">
-                        <input
-                            type="time"
-                            value={time}
-                            onChange={(e) => setTime(e.target.value)}
-                            className={inputClass}
-                        />
-                    </Field>
-                </div>
-
-                <Field label="Place" optional>
-                    <div className="relative">
-                        <MapPin
-                            size={16}
-                            className="pointer-events-none absolute left-3 top-3 text-muted-foreground"
-                        />
-
-                        <input
-                            value={placeName}
-                            onChange={(e) =>
-                                handlePlaceChange(e.target.value)
-                            }
-                            onFocus={() => setShowPlaceResults(true)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Escape") {
-                                    setShowPlaceResults(false)
+                            <input
+                                id={ids.title}
+                                ref={titleRef}
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                onBlur={() => setTouched(true)}
+                                onKeyDown={(e) =>
+                                    e.key === "Enter" && handleSubmit()
                                 }
-                            }}
-                            placeholder="Search restaurants, museums..."
-                            autoComplete="off"
-                            role="combobox"
-                            aria-expanded={showPlaceResults}
-                            aria-autocomplete="list"
-                            className={`${inputClass} pl-9`}
-                        />
+                                placeholder="e.g. Dinner at Jemaa el-Fnaa"
+                                maxLength={100}
+                                aria-invalid={!!titleError}
+                                className={`${inputClass} ${
+                                    titleError ? "border-red-500" : ""
+                                }`}
+                            />
+                        </Field>
 
-                        {showPlaceResults && (
-                            <div
-                                role="listbox"
-                                className="absolute z-50 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-border bg-white shadow-lg"
-                            >
-                                {!cityId ? (
-                                    <p className="px-3 py-2 text-sm text-muted-foreground">
-                                        City information is unavailable.
-                                    </p>
-                                ) : loadingPlaces ? (
-                                    <p className="px-3 py-2 text-sm text-muted-foreground">
-                                        Searching places...
-                                    </p>
-                                ) : places.length > 0 ? (
-                                    places.map((place, index) => (
-                                        <button
-                                            key={place.id ?? `${place.name}-${index}`}
-                                            type="button"
-                                            role="option"
-                                            aria-selected={
-                                                !!place.id &&
-                                                selectedPlaceId === place.id
-                                            }
-                                            onMouseDown={(e) =>
-                                                e.preventDefault()
-                                            }
-                                            onClick={() =>
-                                                handlePlaceSelect(place)
-                                            }
-                                            className="w-full px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100"
-                                        >
-                                            <span className="block font-medium">
-                                                {place.name || "Unnamed place"}
-                                            </span>
+                        <Field label="What kind of activity?">
+                            <CategoryPicker
+                                value={category}
+                                onChange={setCategory}
+                            />
+                        </Field>
 
-                                            {!!place.avg_rating && place.avg_rating > 0 && (
-                                                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                                    <Star
-                                                        size={12}
-                                                        className="fill-amber-400 text-amber-400"
-                                                    />
-                                                    {place.avg_rating.toFixed(1)}
-                                                    {" · "}
-                                                    {place.review_count ?? 0} reviews
-                                                </span>
-                                            )}
-                                        </button>
-                                    ))
-                                ) : (
-                                    <p className="px-3 py-2 text-sm text-muted-foreground">
-                                        No places found. You can still use
-                                        your custom place name.
-                                    </p>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field label="Day" htmlFor={ids.day}>
+                                <select
+                                    id={ids.day}
+                                    value={dayNumber}
+                                    onChange={(e) =>
+                                        setDayNumber(Number(e.target.value))
+                                    }
+                                    className={inputClass}
+                                >
+                                    {Array.from(
+                                        { length: dayCount },
+                                        (_, i) => i + 1
+                                    ).map((day) => (
+                                        <option key={day} value={day}>
+                                            Day {day}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Field>
 
-                    {selectedPlaceId && (
-                        <p className="text-xs text-muted-foreground">
-                            Existing place selected
-                        </p>
-                    )}
-
-                    {/* Recommended places for the selected category */}
-                    <div className="mt-3 space-y-2">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium">
-                                Recommended places
-                            </p>
-                            <span className="text-xs capitalize text-muted-foreground">
-                                {category}
-                            </span>
+                            <Field label="Time" htmlFor={ids.time}>
+                                <input
+                                    id={ids.time}
+                                    type="time"
+                                    value={time}
+                                    onChange={(e) => setTime(e.target.value)}
+                                    className={inputClass}
+                                />
+                            </Field>
                         </div>
 
-                        {!cityId ? (
+                        <Field label="Notes" htmlFor={ids.notes} optional>
+                            <textarea
+                                id={ids.notes}
+                                value={description}
+                                onChange={(e) =>
+                                    setDescription(e.target.value)
+                                }
+                                placeholder="Anything the group should know?"
+                                rows={3}
+                                className={`${inputClass} resize-none`}
+                            />
+                        </Field>
+                    </div>
+
+                    {/* Right: where */}
+                    <div className="flex min-w-0 flex-col gap-3 md:rounded-xl md:border md:border-border md:bg-gray-50/60 md:p-4">
+                        <Field label="Place" htmlFor={ids.place} optional>
+                            {selectedPlaceId ? (
+                                <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--accent-deep)] bg-[var(--accent-light)]/20 px-3 py-2.5">
+                                    <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                                        <MapPin
+                                            size={16}
+                                            className="shrink-0 text-[var(--accent-deep)]"
+                                        />
+                                        <span className="truncate">
+                                            {placeName}
+                                        </span>
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        onClick={clearPlace}
+                                        aria-label="Remove selected place"
+                                        className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-white hover:text-foreground"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="relative">
+                                    <Search
+                                        size={16}
+                                        className="pointer-events-none absolute left-3 top-3 text-muted-foreground"
+                                    />
+
+                                    <input
+                                        id={ids.place}
+                                        value={placeName}
+                                        onChange={(e) =>
+                                            handlePlaceChange(e.target.value)
+                                        }
+                                        placeholder="Search restaurants, museums..."
+                                        autoComplete="off"
+                                        className={`${inputClass} pl-9`}
+                                    />
+                                </div>
+                            )}
+                        </Field>
+
+                        <div className="flex items-baseline justify-between gap-2">
+                            <p className="text-sm font-medium">
+                                {isSearching ? "Results" : "Recommended"}
+                            </p>
+
+                            {!isSearching && (
+                                <span className="text-xs capitalize text-muted-foreground">
+                                    {category}
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="max-h-72 min-h-[8rem] overflow-y-auto p-0.5 md:max-h-[26rem] md:flex-1">
+                            {renderList()}
+                        </div>
+
+                        {hasSelectedCustomName && listPlaces.length > 0 && (
                             <p className="text-xs text-muted-foreground">
-                                City information is unavailable.
-                            </p>
-                        ) : loadingRecommendations ? (
-                            <p className="py-2 text-sm text-muted-foreground">
-                                Finding recommendations...
-                            </p>
-                        ) : recommendedPlaces.length > 0 ? (
-                            <div className="flex gap-2 overflow-x-auto pb-2">
-                                {recommendedPlaces.map((place, index) => {
-                                    const isSelected =
-                                        !!place.id &&
-                                        selectedPlaceId === place.id
-
-                                    return (
-                                        <button
-                                            key={place.id ?? `${place.name}-${index}`}
-                                            type="button"
-                                            onClick={() =>
-                                                handlePlaceSelect(place)
-                                            }
-                                            className={`min-w-[145px] max-w-[180px] flex-1 rounded-xl border p-3 text-left transition-colors ${
-                                                isSelected
-                                                    ? "border-[var(--accent-deep)] bg-[var(--accent-light)]/20"
-                                                    : "border-border bg-white hover:border-[var(--accent-deep)] hover:bg-gray-50"
-                                            }`}
-                                        >
-                                            <div className="flex items-start justify-between gap-2">
-                                                <span className="line-clamp-2 text-sm font-medium">
-                                                    {place.name || "Unnamed place"}
-                                                </span>
-
-                                                {isSelected && (
-                                                    <Check
-                                                        size={15}
-                                                        className="shrink-0 text-[var(--accent-deep)]"
-                                                    />
-                                                )}
-                                            </div>
-
-                                            <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                                                <Star
-                                                    size={13}
-                                                    className="fill-amber-400 text-amber-400"
-                                                />
-                                                <span>
-                                                    {place.avg_rating != null
-                                                        ? place.avg_rating.toFixed(1)
-                                                        : "No rating"}
-                                                </span>
-                                                {place.review_count != null && (
-                                                    <span>
-                                                        ({place.review_count})
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </button>
-                                    )
-                                })}
-                            </div>
-                        ) : (
-                            <p className="py-2 text-xs text-muted-foreground">
-                                No recommendations for this category yet.
+                                Not listed? &ldquo;{query}&rdquo; will be saved
+                                as a custom place.
                             </p>
                         )}
                     </div>
-                </Field>
+                </div>
 
-                <Field label="Notes" optional>
-                    <textarea
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Anything the group should know?"
-                        rows={2}
-                        className={`${inputClass} resize-none`}
-                    />
-                </Field>
-
-                <div className="sticky bottom-0 -mx-1 flex justify-end gap-2 bg-background px-1 pt-2">
+                <div className="sticky bottom-0 -mx-1 flex justify-end gap-2 border-t border-border bg-background px-1 pt-3">
                     <Button variant="secondary" onClick={onClose}>
                         Cancel
                     </Button>

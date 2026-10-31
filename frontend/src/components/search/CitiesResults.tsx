@@ -1,29 +1,33 @@
-import { useState } from "react";
 import PlaceCard, { type Place } from "@/components/places/PlaceCard";
-import ResultsLayout from "./ResultsLayout";
+import ResultsLayout, { FILTERS } from "./ResultsLayout";
 import { usePaginated, LIMIT } from "./usePaginated";
 
-const FILTERS = ["All", "Rating", "Trending"];
 
-const buildPath = (page: number, search: string, _filter: string) =>
-  search
-    ? `/city/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}`
-    : `/city/page/?index=${page}`;
+const buildPath = (page: number, search: string, _filter: string, tags: [string]) => {
+  let path;
+  const tagQuery = tags.map((t) => `&tags=${encodeURIComponent(t)}`).join("");
+    if (_filter == "All") {
+      path = search ? `/city/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/city/page/?index=${page}${tagQuery}`;
+    }
+    else if (_filter == "A-Z") {
+      path = search ? `/city/A-Z/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/city/A-Z/?index=${page}${tagQuery}`;
+    }
+    else if (_filter == "Rating") {
+      path = search ? `/city/rating/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/city/rating/?index=${page}${tagQuery}`; 
+    }
+    else if (_filter == "Trending") {
+      path = search ? `/city/trending/search/?name=${encodeURIComponent(search)}&offset=${page}&limit=${LIMIT}${tagQuery}` : `/city/trending/?index=${page}${tagQuery}`;
+    }
+    return path
+}
 
-// Your city endpoints return the list under "places" too (same as before).
 const parse = (data: any) => ({
   items: (data.places ?? []) as Place[],
   total: (data.total ?? 0) as number,
 });
 
-export default function CitiesResults({ search }: { search: string }) {
-  const [filter, setFilter] = useState(FILTERS[0]);
-  const { items, page, setPage, maxPages, loading } = usePaginated<Place>({
-    buildPath,
-    parse,
-    search,
-    filter,
-  });
+export default function CitiesResults({ search, tags = [], filter, onFilter }: { search: string, tags?: [string], filter: string, onFilter: (f: string) => void}) {
+  const { items, page, setPage, maxPages, loading } = usePaginated<Place>({buildPath, parse, search, filter, tags});
 
   return (
     <ResultsLayout
@@ -31,7 +35,7 @@ export default function CitiesResults({ search }: { search: string }) {
       filters={FILTERS}
       filter={filter}
       onFilter={(f) => {
-        setFilter(f);
+        onFilter(f);
         setPage(1);
       }}
       loading={loading}

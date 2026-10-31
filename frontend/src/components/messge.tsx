@@ -24,21 +24,21 @@ function Message({ message, isHead, isLast }: { message: ChatMessage, isHead: bo
 
 
     return (
-    <div className={`flex w-full gap-1 ${isMine ? "justify-start flex-row-reverse" : "justify-start" }`} >
+    <div className={`flex w-full min-w-0 gap-1 ${isMine ? "justify-end" : "justify-start"}`}>
 
         {!isMine && <div className="size-10">
             {isHead && <img onClick={() => navigate(`/profile/${message.sender_id}`)} referrerPolicy="no-referrer" src={message.img || "/default.png"} className="rounded-full size-12 object-cover"></img>}
         </div>}
-        <div className="flex flex-col  max-w-[80%] items-start gap-x">
+        <div className="flex min-w-0 max-w-[80%] flex-col items-start">
             <div
-                className={`rounded-2xl border px-4 py-2 text-lg   ${
+            className={`w-fit max-w-full rounded-2xl border px-4 py-2 text-lg wrap-anywhere ${
                     isMine
                     ? `rounded-tr-xs ${isHead ? '' : 'rounded-tr-xs mt-0'} bg-[var(--accent-deep)] text-primary-foreground`
                     : `rounded-tl-xs ${isHead ? 'rounded-tl-xs' : ''} bg-[var(--tint)] text-foreground`
                 }`}
             >
                 {isHead && !isMine && <h1> {message.full_name} </h1>}
-                <p className="whitespace-pre-wrap wrap-break-word">{message.content}</p>
+                <p className="whitespace-pre-wrap break-all">{message.content}</p>
 
                 <p className={`mt-1 text-[10px] opacity-70 ${ isMine ? "text-right" : "text-left"}`} >
                     {message.created_at !== "now" ? `${date} | ${hours}` : "now"}
