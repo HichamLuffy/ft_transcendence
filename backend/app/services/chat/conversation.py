@@ -14,6 +14,8 @@ from app.models.trip import Trip
 from app.models.trip_member import TripMember
 from app.services.users import get_user_by_id
 
+from datetime import datetime,timezone
+
 from typing import TYPE_CHECKING
 
 
@@ -44,11 +46,7 @@ def create_pair_conversation(target_id: str, session: Session, user_id: str):
 
 def create_group_conversation(session: Session, user_id: str, trip: Trip) -> ConversationRead:
 
-    #---------------
-    
     user_ids: list[str] = [tm.user_id for tm in trip.members]
-
-    #-----------------
 
     conv: Conversation = Conversation(type=ConversationType.group, name=trip.name)
 
@@ -60,19 +58,16 @@ def create_group_conversation(session: Session, user_id: str, trip: Trip) -> Con
        
     try:
         session.add(conv)
-        session.commit()
-        session.refresh(conv)
-    except:
-        session.rollback()
-        raise ValueError("Failed to register group conversation")
-    try:
+        session.flush()
+    
         for id in user_ids:
             session.add(ConversationMember(conversation_id=conv.id, user_id=id))
+
         session.commit()
     except:
-        session.delete(conv)
-        ValueError("Failed to register group conversation")    
-    
+        session.rollback()
+        raise ValueError("Failed to register group conversation")    
+
     return ConversationRead.model_validate(conv)
 
 
@@ -83,7 +78,7 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not found")
 
-    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).one()
+    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).first()
     if not conv_membership:
         raise HTTPException(status_code=403, detail="User is not member")
 
@@ -174,14 +169,13 @@ def fetch_conversations(user: User, session: Session) -> list[t_conversation] :
 
 
 def get_unread_conv_count(user: User, session: Session) -> int :
-    return len(session.exec(select(Conversation)
-                         .join(ConversationMember, ConversationMember.conversation_id == Conversation.id)
-                         .join(Message, Message.conversation_id == Conversation.id)
-                         .where(ConversationMember.user_id == user.id, 
-                                ConversationMember.last_read_at < Conversation.created_at, 
-                                Message.sender_id != user.id)
-                         .distinct()
-                         ).all())
+    return session.exec(
+        select(func.count(func.distinct(ConversationMember.conversation_id)))
+        .join(Message, Message.conversation_id == ConversationMember.conversation_id)
+        .where(ConversationMember.user_id == user.id
+               , Message.sender_id != user.id
+               , Message.created_at > func.coalesce(ConversationMember.last_read_at, datetime.min))
+        ).one()
 
 # ------------ ConversationMember ----------------------------
 
@@ -251,7 +245,7 @@ def patch_last_read_at(conversation_id: str, user: User, session: Session):
     if not is_conversation_member(conversation_id, session, user):
         raise HTTPException(status_code=403, detail="User is not a Member")
     try:
-        session.exec(update(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id).values(last_read_at=datetime.now()))
+        session.exec(update(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id).values(last_read_at=datetime.now(timezone.utc)))
         session.commit()
     except:
         raise HTTPException(status_code=500, detail="failed to set last_read_at")
@@ -275,11 +269,10 @@ def create_message(payload: MessageCreate, session: Session, user: User) -> Mess
 
 
     try:
+        conv.updated_at = datetime.now(timezone.utc)
         session.add(msg)
+        session.add(conv)
         session.commit()
-        session.refresh(msg)
-
-        session.exec(update(Conversation).where(Conversation.id == conv.id).values(updated_at = datetime.now()))
     except:
         session.rollback()
         raise HTTPException(status_code=500, detail="Failed to register Message")
