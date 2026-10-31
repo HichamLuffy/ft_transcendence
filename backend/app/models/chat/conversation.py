@@ -22,7 +22,7 @@ class Conversation(SQLModel, table=True):
 
     id: str = Field(default_factory=generate_id, primary_key=True, max_length=7)
 
-    name: str | None = Field(default=None, max_length=32)
+    name: str | None = Field(default=None, max_length=64)
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
