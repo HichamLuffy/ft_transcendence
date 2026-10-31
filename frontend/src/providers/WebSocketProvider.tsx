@@ -8,13 +8,20 @@ import {
 } from "react";
 import { useAuth } from "./AuthProvider";
 
-
+//  socket.send(JSON.stringify({
+//         Type: "Join",
+//         data: {
+//             User_id: user?.user_id,
+//             Conversation_id: conversation_id,
+//             Recipient_id: Recipient_id,
+//             content: "",
+//         }
+//     }))
 type socketStatus = "connected" |"disconnected" | "error" | "loading"
 
 interface ContextType {
   status:socketStatus
   lastMessage: unknown | null
-  sendJoin: (conversation_id: string) => boolean
   sendMessage: (message:unknown) => boolean
   getSocketInstance: () => WebSocket | null
 }
@@ -135,33 +142,12 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
     return true;
   }
 
-
-  function sendJoin(conversation_id: string, Recipient_id:string="") {
-    const socket = socketRef.current;
-
-    if (!socket || socket.readyState !== WebSocket.OPEN) {
-      console.error("WebSocket is not connected.");
-      return false;
-    }
-
-    socket.send(JSON.stringify({
-        Type: "Join",
-        data: {
-            User_id: user?.user_id,
-            Conversation_id: conversation_id,
-            Recipient_id: Recipient_id,
-            content: "",
-        }
-    }));
-    return true;
-  }
-
   function getSocketInstance(){
     return socketRef.current
   }
 
   return (
-    <WebSocketContext.Provider value={{status, getSocketInstance, sendMessage, lastMessage, sendJoin}}>
+    <WebSocketContext.Provider value={{status, getSocketInstance, sendMessage, lastMessage}}>
       {children}
     </WebSocketContext.Provider>
   );

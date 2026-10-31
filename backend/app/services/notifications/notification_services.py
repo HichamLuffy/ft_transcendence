@@ -40,7 +40,7 @@ def send_notification(
 def create_new_notification(
     notification: NotificationBase,
     session: Session,
-    user: User,
+    user_id: str,
 ) -> Notification:
     # if notification.is_read:
     #     raise ValueError("A new notification cannot be marked as read.")
@@ -52,7 +52,7 @@ def create_new_notification(
    
 
     try:
-        to_add = generate_notification(notification, user.id)
+        to_add = generate_notification(notification, user_id)
         session.add(to_add)
         session.commit()
         session.refresh(to_add)

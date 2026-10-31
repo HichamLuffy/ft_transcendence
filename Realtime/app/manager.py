@@ -34,7 +34,7 @@ class ConnectionManager:
         await self.send_personal_event(user_id, event)
 
    
-    async def send_to_all_users(self,  user_id:str ,Recipient_ids, event: dict):
+    async def send_to_all_users(self,  user_id:str ,Recipient_ids: set[str], event: dict):
 
         for user in Recipient_ids:
             if user != user_id:
