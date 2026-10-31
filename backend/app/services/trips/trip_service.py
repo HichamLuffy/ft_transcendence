@@ -19,6 +19,8 @@ from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation, delete_conversation, remove_user_from_conversation
 from app.models.city import City
 from sqlalchemy.orm import selectinload, aliased
+from .trip_notifications import display_name, member_ids, notify_users
+from app.models.notifications.notifications_model import NotificationType
 
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
@@ -334,12 +336,27 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) 
     if dates_changed:
         assert_no_member_overlap(session, trip_id, new_start, new_end)
 
+    changes = []
+    if "name" in update_data and update_data["name"] != current_trip.name:
+        changes.append("name")
+    if dates_changed:
+        changes.append("dates")
+
     for field, value in update_data.items():
         setattr(current_trip, field, value)
 
     session.add(current_trip)
     session.commit()
     session.refresh(current_trip)
+    if changes:
+        notify_users(
+            session,
+            member_ids(session, trip_id),
+            exclude=[user_id],
+            title="Trip updated",
+            body=f'{display_name(session, user_id)} changed the {" and ".join(changes)} of "{current_trip.name}"',
+            reference_id=trip_id,
+        )
     return current_trip
 
 
