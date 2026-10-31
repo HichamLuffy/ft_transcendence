@@ -184,7 +184,12 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const handleNext = async () => {
     setError('')
 
-    if (step === 1) { /* unchanged */ }
+    if (step === 1) { 
+      if (name.length >= 64) {
+        setError('Name must be less than 64 character.')
+        return
+     }
+    }
 
     if (step === 2) {
       if (!startDate || !endDate) {
@@ -297,6 +302,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     }
   }
 
+
   return (
     <Modal
       open={open}
@@ -340,27 +346,44 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
           {/* Trip name */}
           <div className="space-y-2">
-            <label
-              htmlFor="trip-name"
-              className="text-sm font-medium"
-            >
-              Trip name
-            </label>
+            <div className="flex items-center justify-between">
+
+              <label
+                htmlFor="trip-name"
+                className="text-sm font-medium"
+              >
+                Trip name 
+              </label>
+              <span
+                className={`text-xs tabular-nums transition-colors ${
+                  name.length >= 60
+                    ? 'text-red-600'
+                    : 'text-muted-foreground'
+                }`}
+                aria-live="polite"
+              >
+                {name.length}/64
+              </span>
+            </div>
 
             <input
               id="trip-name"
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {setName(e.target.value)}}
               placeholder="Summer in Morocco"
-              maxLength={100}
-              className="
-                h-11 w-full rounded-lg border
+              maxLength={64}
+              className={`
+                h-11 w-full rounded-lg border 
                 bg-background px-3
                 outline-none
                 transition-colors
-                focus:border-primary
-              "
+                ${
+                  name.length >=64
+                  ? 'focus:border-red-600 border-red-500'
+                  : 'focus:border-primary'
+                }
+              `}
             />
           </div>
 
