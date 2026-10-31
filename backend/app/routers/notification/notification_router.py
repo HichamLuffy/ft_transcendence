@@ -26,33 +26,46 @@ def create_notification(
     return APIResponse(data=notif, message="ok")
 
 
-@router.get("/", response_model=APIResponse[Notification])
+@router.get("/", response_model=APIResponse[list[Notification]])
 def read_notifications(
     session: sessionDeps,
     user: CurrentUser,
     offset: int = 0,
     limit: Annotated[int, Query(le=100)] = 100,
-    ) -> list[Notification]:
+    ):
+    notif = crud.get_range_notifications(user, session, offset, limit)
+    return APIResponse(data=notif, message="ok")
+
+
+@router.get("/user", response_model=APIResponse[list[Notification]])
+def read_all_user_notifications(
+    session: sessionDeps,
+    user: CurrentUser,
+    offset: int = 0,
+    limit: Annotated[int, Query(le=100)] = 100,
+    ):
     notif = crud.get_range_notifications(session, offset, limit)
     return APIResponse(data=notif, message="ok")
 
 
-@router.get("/{notification_id}", response_model=APIResponse[Notification])
+@router.get("/{notification_id}",  response_model=APIResponse[Notification])
 def read_notification(
-    notification_id: int, 
+    notification_id: str, 
     session: sessionDeps,
     user: CurrentUser
-    ) -> Notification:
+    ):
     try:
-        notif:Notification = crud.get_notification_by_id(notification_id, session)
+        notif:Notification = crud.get_notification_by_id(notification_id, session, user.id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=notif, message="ok")
 
 
+
+
 @router.patch("/{notification_id}", response_model=APIResponse[Notification])
 def update_notification(
-    notification_id: int, 
+    notification_id: str, 
     notificatio: UpdateNotification, 
     session: sessionDeps,
     user: CurrentUser
@@ -65,7 +78,7 @@ def update_notification(
     
 @router.delete("/{notification_id}", response_model=APIResponse[None])
 def delete_notification(
-    notification_id: int, 
+    notification_id: str, 
     session: sessionDeps,
     user:CurrentUser
     ):

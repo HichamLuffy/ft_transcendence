@@ -65,3 +65,53 @@ ws.onmessage = (event) => {
       break;
   }
 };
+
+
+
+Event
+
+Direction
+
+Purpose
+
+join_room
+
+Frontend → Backend
+
+Join a room
+
+leave_room
+
+Frontend → Backend
+
+Leave a room
+
+send_message
+
+Frontend → Backend
+
+Send a message
+
+new_message
+
+Backend → Frontend
+
+Receive a message
+
+notification
+
+Backend → Frontend
+
+Receive notification
+
+user_online
+
+Backend → Frontend
+
+User connected
+
+user_offline
+
+Backend → Frontend
+
+User disconnected

@@ -22,5 +22,8 @@
         "**/target/**": true,
         "**/.next/**": true,
         "**/.venv/**": true
-    }
+    },
+    "cSpell.words": [
+        "hhhhhddddh"
+    ]
 }

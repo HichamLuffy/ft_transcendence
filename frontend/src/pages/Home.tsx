@@ -9,6 +9,7 @@ import { useNavigate } from "react-router";
 import Tabs from "@/components/common/Tabs";
 import { useToast } from "@/providers/ToastProvider";
 import TripFeedCard, { type TripFeedItem } from "@/components/trips/TripPostCard";
+import { useWebSocket } from "@/providers/WebSocketProvider";
 
 function Home() {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const { showToast } = useToast()
 
+  const {getSocketInstance, status} = useWebSocket()
   useEffect(() => {
     const fetchUpcomingTrip = async () => {
       try {
@@ -50,6 +52,8 @@ function Home() {
           <h1 className="text-3xl font-black">Home</h1>
           <p>Good to see you, {user?.full_name} — your next adventure is getting closer.</p>
         </div>
+
+        <div>{status}</div>
         {/* RIGHT SIDE */}
         
           <div>
