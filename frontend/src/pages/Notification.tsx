@@ -49,47 +49,47 @@ export const Notification = () => {
   console.log(data)
   console.log("data.name")
 
-  // return (
-  //   <div style={{ padding: "20px" }}>
-  //     < NotificationHeader length={notifications.length} />
-  //     {loading ? (
-  //       <p>Loading...</p>
-  //     ) : notifications.length === 0 ? (
-  //       <p>No notifications found.</p>
-  //     ) : (
-  //       <ul style={{ listStyleType: "none", padding: 0 }}>
-  //         {notifications.map((notif) => (
-  //           <li 
-  //             key={notif.id} 
-  //             style={{
-  //               padding: "12px",
-  //               margin: "8px 0",
-  //               border: "1px solid #ddd",
-  //               borderRadius: "6px",
-  //               backgroundColor: notif.is_read ? "#f9f9f9" : "#fff",
-  //               borderLeft: notif.is_read ? "1px solid #ddd" : "4px solid #007bff"
-  //             }}
-  //           >   
-  //             <p className="body">
+  return (
+    <div style={{ padding: "20px" }}>
+      < NotificationHeader length={notifications.length} />
+      {loading ? (
+        <p>Loading...</p>
+      ) : notifications.length === 0 ? (
+        <p>No notifications found.</p>
+      ) : (
+        <ul style={{ listStyleType: "none", padding: 0 }}>
+          {notifications.map((notif) => (
+            <li 
+              key={notif.id} 
+              style={{
+                padding: "12px",
+                margin: "8px 0",
+                border: "1px solid #ddd",
+                borderRadius: "6px",
+                backgroundColor: notif.is_read ? "#f9f9f9" : "#fff",
+                borderLeft: notif.is_read ? "1px solid #ddd" : "4px solid #007bff"
+              }}
+            >   
+              <p className="body">
 
-  //               <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10" alt="test image" />
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10" alt="test image" />
 
-  //               <span>{notif.name ? notif.name : " username test"} <br /></span>
+                <span>{notif.name ? notif.name : " username test"} <br /></span>
 
-  //               {notif.type_enum}
+                {notif.type_enum}
 
-  //               {notif.body}
+                {notif.body}
 
-  //             </p>
-  //             <small style={{ color: "#aaa" }}>
-  //               {new Date(notif.create_at).toLocaleDateString()}
-  //             </small>
-  //           </li>
-  //         ))}
-  //       </ul>
-  //     )}
-  //   </div>
-  // );
+              </p>
+              <small style={{ color: "#aaa" }}>
+                {new Date(notif.create_at).toLocaleDateString()}
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 };
 
 

@@ -67,24 +67,24 @@ def read_notification(
 @router.patch("/{notification_id}", response_model=APIResponse[Notification])
 def update_notification(
     notification_id: str, 
-    notificatio: UpdateNotification, 
+    notification: UpdateNotification, 
     session: sessionDeps,
     user: CurrentUser
     ):
     try:
-        notification_db :UpdateNotification = crud.update_notification(notification_id, notificatio, session)
+        notification_db :UpdateNotification = crud.update_notification(notification_id, notification, session, user.id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=notification_db, message="ok")
     
-@router.delete("/{notification_id}", response_model=APIResponse[None])
+@router.delete("/{notification_id}", response_model=APIResponse[Notification])
 def delete_notification(
     notification_id: str, 
     session: sessionDeps,
     user:CurrentUser
     ):
     try:
-        notification = crud.delete_notification(notification_id, session)
+        notification = crud.delete_notification(notification_id, session, user.id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=notification, message="ok")
