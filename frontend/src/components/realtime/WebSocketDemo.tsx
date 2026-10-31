@@ -19,7 +19,7 @@ import { useAuth } from "../../providers/AuthProvider"
 
 
 function MessagesPage() {
-  const { sendMessage, status, lastMessage, sendJoin } = useWebSocket();
+  const { sendMessage, status, lastMessage} = useWebSocket();
 
   const [convId, setConvId] = useState("conk1");
   const [message, setMessage] = useState("");
@@ -54,10 +54,6 @@ function MessagesPage() {
         placeholder="Enter conversation ID"
         className="border p-2 rounded w-full"
       />
-
-      <Button onClick={() => sendJoin(convId)}>
-        Send Join
-      </Button>
 
       {/* Message Input */}
       <div className="flex gap-2">
