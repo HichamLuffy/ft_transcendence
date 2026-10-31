@@ -12,7 +12,7 @@ export type ChatMessage = {
 }
 
 
-function Message({ message, isHead, isLast }: { message: ChatMessage, isHead: boolean, isLast: boolean }) {
+function Message({ message, isHead }: { message: ChatMessage, isHead: boolean}) {
     const user_id = useAuth().user?.user_id
     const date  = message.created_at.match(/\d{4}-\d\d-\d\d/);
     const hours = message.created_at.match(/T([^.]*)/)?.[1].match(/\d\d:\d\d/);
