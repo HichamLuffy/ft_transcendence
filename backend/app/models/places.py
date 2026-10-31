@@ -25,7 +25,7 @@ class Places(PlacesBase, table=True):
     created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
     review_count: int = 0
     avg_rating: float = 0
-    bucket_list_existance: bool = False
+    # bucket_list_existance: bool = False
 
 class PlaceImage(SQLModel):
     url: Optional[str] = None
@@ -41,7 +41,7 @@ class PlacesRead(PlacesBase):
     review_count: int = 0
     avg_rating: float = 0
     city_id: Optional[str] = None
-    bucket_list_existance: bool = False
+    # bucket_list_existance: bool = False
 
     @field_validator("images", mode="before")
     @classmethod
