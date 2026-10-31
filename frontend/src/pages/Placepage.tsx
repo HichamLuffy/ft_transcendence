@@ -21,11 +21,12 @@ interface PlaceDetail {
   city?: string | null;
   tags?: string[];
   top_category?: string | null;
-  avg_rating?: float | null;
+  avg_rating?: number | null;
   review_count?: string | null;
   latitude?: number | null;
   longitude?: number | null;
-  visited?: number | null;
+  visited_count?: number | null
+  bucket_list_existance?: boolean | null
 }
 
 export interface TripCity {
@@ -53,11 +54,32 @@ export interface TripDetail {
 
 export interface reviews {
   user_id: { id: string; profile: { full_name: string; image_url: string | null } | null }
-  comment: str | null
-  rating: int
-  created_at: datetime
+  comment: string | null
+  rating: number
+  created_at: string
 }
 
+export interface imageUrl {
+  url: string | null
+  small_url: string | null
+}
+
+// export interface Cityget {
+//   name: string
+//   category: string
+//   country: string
+//   latitude: float
+//   longitude: float
+//   id: string
+//   tags: string[]
+//   images: imageUrl[]
+
+// }
+
+// const getCity = (name) => {
+//   customFetch()
+
+// }
 
 function PlacePage() {
   const { id } = useParams<{ id: string }>();
@@ -78,12 +100,13 @@ function PlacePage() {
   const [page, setPage] = useState(1)
   const [comments, setComments] = useState<reviews[]>([])
   const [total, setTotal] = useState(0)
-  const [filter2, setFilter] = useState("recommended")
-  const [recommended, setRecom] = useState<{ distance: number; target: PlaceDetail }[]>([])
+  const [filter2, setFilter] = useState("All")
+  const [recommended, setRecom] = useState<PlaceDetail[]>([])
+  // const [city, setCity] = useState<Cityget>({})
+  const [searchParams] = useSearchParams()
+  const kind = searchParams.get("kind")
 
-  // <User></User>
-
-  const TABS = ["recommended", "nearest"]
+  // const TABS = ["recommended", "nearest"]
 
 
   useEffect(() => {
@@ -93,14 +116,18 @@ function PlacePage() {
     }
     let cancelled = false
     const endpoint = place.city ? "/places/nearby/" : "/city/nearby/"
-    customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)
+    //   customFetch(`/city/search/?name=${place?.city}&exclusive=true`)
+    // ])
+      customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)//      Promise.all([
       .then((res) => {
-        if (!cancelled)
+        if (!cancelled) {
           setNearby(res.data ?? [])
+        }
         })
       .catch(() => {
-        if (!cancelled)
+        if (!cancelled) {
           setNearby([])
+        }
         })
     return () => { cancelled = true }
   }, [place?.id])
@@ -111,17 +138,19 @@ function PlacePage() {
       return;
     }
     let cancelled = false
-    const endpoint = place?.city ? "/places/nearby/" : "/city/nearby/"
+    const endpoint = place?.city ? "/places/" : "/city/"
     let path = ""
-    if (filter2 === "recommended" || filter2 === "nearest")
-      path = `${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=${filter2 === "recommended"}`
-    // else
-    //   path = 
+    if (filter2 === "All")
+      path = `${endpoint}page/?index=1&limit=4&exclude=${place.id}`
+    else if (filter2 == "A-Z")
+      path = `${endpoint}A-Z/?index=1&limit=4&exclude=${place.id}`
+    else if (filter2 == "Trending")
+      path = `${endpoint}trending/?index=1&limit=4&exclude=${place.id}`
     console.log(path)
     customFetch(path)
     .then((res) => {
       if (!cancelled){
-        setRecom(res.data)
+        setRecom(res.data?.places)
       }
     })
     .catch(() => {
@@ -135,124 +164,45 @@ function PlacePage() {
   async function loadPlace(id: string, kind: string | null) {
     let tmp = kind
     if (kind !== "place" && kind !== "city") {
-      try {
-        await customFetch(`/places/id/${id}`)
-        tmp = "place"
-      }
-      catch {
-        tmp = "city"
-      }
+      throw new Error("error");
     }
-
     const [info_p, visited_c] = await Promise.all([customFetch(tmp === "city" ? `/city/id/${id}` : `/places/id/${id}`), customFetch(tmp === "city" ? `/trips/${id}/visited_count` : `/trips/${id}/place_visited_count`).catch(() => ({data: null}))])
     return ({...info_p.data, visited_count: visited_c.data})
+  }
 
-  //   if (kind === "city")
-  //   return (await customFetch(`/city/id/${id}`)).data, (await customFetch(`/trips/${id}/visited_count`)).data
-  // if (kind === "place")
-  //   return (await customFetch(`/places/id/${id}`)).data, (await customFetch(`/trips/${id}/place_visited_count`)).data
-  // try {
-  //   return (await customFetch(`/places/id/${id}`)).data
-  // } catch {
-  //   return (await customFetch(`/city/id/${id}`)).data
-  // }
-}
+  useEffect(() => {
+    if (!id)
+      return
+    let cancelled = false
+    setLoading(true)
+    setNotFound(false)
+    setSelected(0)
+    setComment([])
+    setTotal(0)
+    setPage(1)
+    setRecom([])
 
-// inside PlacePage:
-const [searchParams] = useSearchParams()
-const kind = searchParams.get("kind")
-
-useEffect(() => {
-  if (!id) return
-  let cancelled = false
-  setLoading(true)
-  setNotFound(false)
-  setSelected(0)
-  setComment([])
-  setTotal(0)
-  setPage(1)
-  setRecom([])
-
-  loadPlace(id, kind)
-    .then((data) => {
-      if (!cancelled)
-        setPlace(data)
+    loadPlace(id, kind)
+      .then((data) => {
+        if (!cancelled)
+          setPlace(data)
+        })
+      .catch((error) => {
+        if (cancelled)
+          return
+        setPlace(null)
+        setNotFound(true)
+        showToast(error instanceof Error ? error.message : "Could not load place", "error")
       })
-    .catch((error) => {
-      if (cancelled)
-        return
-      setPlace(null)
-      setNotFound(true)
-      showToast(error instanceof Error ? error.message : "Could not load place", "error")
-    })
-    .finally(() => {
-      if (!cancelled)
-        setLoading(false)
-    })
+      .finally(() => {
+        if (!cancelled)
+          setLoading(false)
+      })
 
-  return () => { cancelled = true }
-}, [id, kind])
-  
-  // useEffect(() => {
-  //   if (!id)
-  //     return;
-  //   let cancelled = false;
-  //   setLoading(true);
-  //   setNotFound(false);
-  //   setSelected(0);
-
-  //   customFetch(`/places/id/${id}`)
-  //     .then((res) => {
-  //       if (!cancelled)
-  //         setPlace(res.data);
-  //     })
-  //     .catch((err) => {
-  //       if (cancelled)
-  //         return;
-  //       customFetch(`/city/id/${id}`).then((res2) => {
-  //         if (!cancelled)
-  //           setPlace(res2.data)
-  //       })
-  //       .catch((error) => {
-  //         setPlace(null);
-  //         setNotFound(true);
-  //         showToast(error instanceof Error ? error.message : "Could not load place", "error");
-  //       }).finally(() => {
-  //         if (!cancelled)
-  //           setLoading(false)
-  //       })
-  //     })
-  //     .finally(() => {
-  //       if (!cancelled)
-  //         setLoading(false);
-  //     });
-  //   return () => { cancelled = true; };
-
-  // }, [id]);
-
-  // useEffect(() => {
-  //   if (!place || !place.latitude ||!place.longitude){
-  //     setNearby({ places: [], distances: [] })
-  //     return;
-  //   }
-  //   let cancelled = false
-  //   let end_point = place.city ? "/places/nearby/" : "/city/nearby/"
-  //   let path = `${end_point}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`
-
-  //   customFetch(path).then((res) => {
-  //     if (!cancelled)
-  //       setNearby({places: res.data?.places ?? [], distances: res.data?.distances ?? []})
-  //   })
-  //   .catch(() => {
-  //     if (!cancelled)
-  //       setNearby({ places: [], distances: [] })
-  //   })
-  //   return () => { cancelled = true; };
-  // }, [place])
-
+    return () => { cancelled = true }
+  }, [id, kind])
 
   const cityId = place ? (place.city ? place.city_id : place.id) : null
-
 
   useEffect(() => {
     if (!cityId){
@@ -296,36 +246,6 @@ useEffect(() => {
     return () => { cancelled = true }
   }, [place?.id, page])
 
-  // useEffect(() => {
-  //   if (!place || !place.latitude ||!place.longitude){
-  //     setNearby({ places: [], distances: [] })
-  //     return;
-  //   }
-  //   let cancelled = false
-  //   let end_point = place.city ? "/places/nearby/" : "/city/nearby/"
-  //   let path = `${end_point}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=True`
-
-  //   customFetch(path).then((res) => {
-  //     if (!cancelled)
-  //       setNearby({places: res.data?.places ?? [], distances: res.data?.distances ?? []})
-  //   })
-  //   .catch(() => {
-  //     if (!cancelled)
-  //       setNearby({ places: [], distances: [] })
-  //   })
-  //   return () => { cancelled = true; };
-  // }, [place?.id, page])
-
-  // async function patchloc(e: FormEvent<HTMLFormElement>) {
-  //   e.preventDefault()
-  //     let endpoint = place?.city ? "/places/update/" : "/city/update/"
-  //     await customFetch(`${endpoint}${place?.id}`, {
-  //       method: "PATCH",
-  //       headers: {"Content-Type": "application/json"},
-  //       body: JSON.stringify({review_count: 1, avg_rating: 1})
-  //     })
-  // }
-
   async function handlesubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!place)
@@ -341,7 +261,6 @@ useEffect(() => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rating: rating, comment: (comment == "" ? " " : comment.trim()), ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
       })
-      // patchloc
       showToast("Review added", "success")
       setRating(0)
       setComment("")
@@ -352,7 +271,7 @@ useEffect(() => {
     }
   }
 
-  // De-duplicate images (the cover is also stored as images[0])
+    // De-duplicate images (the cover is also stored as images[0])
   const gallery: PlaceImage[] = useMemo(() => {
     const seen = new Set<string>();
     return (place?.images ?? []).filter((img) => {
@@ -374,9 +293,9 @@ useEffect(() => {
   }
 
   let filters = []
-  let titles = ["recommended", "nearest", "trending"]
+  let titles = ["All", "A-Z", "Trending"]
 
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < titles.length; index++) {
     filters.push(<button type="button" key={titles[index]} value={titles[index]} className="px-3 py-1 border-2 text-sm rounded-2xl hover:bg-gray-300" onClick={() => {
       setFilter(titles[index])
     }}>{titles[index]}</button>)    
@@ -409,19 +328,13 @@ useEffect(() => {
           <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
             {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-{/* 
-            <Link
-              to="/search"
-              className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur hover:bg-black/60"
-            >
-              <ArrowLeft size={14} /> Back
-            </Link> */}
-
             <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
               {subtitle && (
                 <div className="flex items-center gap-1 text-xs text-white/80">
                   <MapPin size={12} />
-                  <span>{subtitle}</span>
+                  <Link to={place.city ? `/places/id/${place?.city_id}/?kind=city` : `/places/id/${place?.id}/?kind=${place?.city ? "place" : "city"}`}>
+                    <span>{subtitle}</span>
+                  </Link>
                 </div>
               )}
               <h1 className="mt-1 text-3xl font-bold leading-tight">{place.name}</h1>
@@ -447,7 +360,7 @@ useEffect(() => {
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3">
-            <Stat icon={<Users size={18} />} label="visited" value={"—"} />
+            <Stat icon={<Users size={18} />} label="visited" value={String(place.visited_count ?? 0)} />
             <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
             <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
             <Stat icon={<Star size={18} />} label="best time" value={"—"} />
@@ -459,26 +372,28 @@ useEffect(() => {
               <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
               <div className="flex flex-wrap gap-2">
                 {place.tags.map((t) => (
-                  <span key={t} className="rounded-full border px-3 py-1 text-sm">
-                    {t}
-                  </span>
+                    <Link to={`/search/?tag=${[t]}`}>
+                      <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
+                    </Link>
+                    // </span>
+                  // </link>
                 ))}
               </div>
             </div>
           )}
-          {(trips.length === 0) ? (
+          {(!place?.city) ? ((trips.length === 0) ? (
           <div>
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users in {place.name}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">no available trips here for now</p>
+            <p className="text-sm font-semibold text-muted-foreground">no available users here for now</p>
           </div>
           ) : (
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available trips to {place.name}</h2>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users to {place.name}</h2>
             {trips.map((t) => (
                 <img src={t.image_url} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
-          )}
+          )) : (null)}
         </div>
 
         {/* ---------- Side column ---------- */}
@@ -502,21 +417,6 @@ useEffect(() => {
           {nearby.length > 0 && (
             <div className="rounded-2xl border p-4">
               <p className="text-sm font-semibold text-muted-foreground">Near this place</p>
-
-              {/* <div className="mt-3 flex flex-wrap gap-2">
-                {TABS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setFilter(t)}
-                    className={`rounded-full border px-3 py-1 text-sm ${
-                      filter2 === t ? "bg-foreground text-background" : "hover:bg-muted"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div> */}
 
               <div className="mt-3 space-y-3">
                 {nearby.map(({ target: p, distance }) => {
@@ -565,33 +465,16 @@ useEffect(() => {
         {...(filters)}
       </div>
       <div className="flex gap-3 overflow-x-auto px-6 pb-3">
-        {recommended.map(({target: p, distance}) => (
-          // <PlaceCard key={i.target.id} place={i.target} />
-          <Link key={p.id} to={`/places/id/${p.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
+        {recommended.map((i) => (
+          <Link key={i.id} to={`/places/id/${i.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
             <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
-              <img src={getCover(p, true) ?? ""} alt="" className="h-full w-full object-cover"/>
+              <img src={getCover(i, true)} alt="" className="h-full w-full object-cover"/>
             </div>
-            <p className="mt-1 truncate text-sm font-medium">{p.name}</p>
-            <p className="text-xs text-muted-foreground">{distance.toFixed(1)} km away</p>
-            <p className="text-xs text-muted-foreground">rating {p.avg_rating}⭐</p>
+            <p className="mt-1 truncate text-sm font-medium">{i.name}</p>
+            <p className="text-xs text-muted-foreground">rating {i.avg_rating ?? 0}⭐</p>
           </Link>
-        ))}
+          ))}
       </div>
-      {/* <div className="flex gap-3 overflow-x-auto px-6 pb-3">
-        {recommended.map(({ target: p, distance }) => (
-          <Link
-            key={p.id}
-            to={`/places/id/${p.id}?kind=${place.city ? "place" : "city"}`}
-            className="w-40 shrink-0"
-          >
-            <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
-              <img src={getCover(p, true) ?? ""} alt="" loading="lazy" className="h-full w-full object-cover" />
-            </div>
-            <p className="mt-1 truncate text-sm font-medium">{p.name}</p>
-            <p className="text-xs text-muted-foreground">{distance.toFixed(1)} km away</p>
-          </Link>
-        ))}
-      </div> */}
       <div className="space-y-3 px-6 pb-6">
         {comments.map((c, i) => (
           <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
@@ -600,10 +483,15 @@ useEffect(() => {
               alt="profile"
               className="h-10 w-10 rounded-full object-cover"
             />
-            <div>
-              <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
-              <p className="text-sm">{"⭐".repeat(c.rating)}</p>
-              <p className="text-sm">{c.comment}</p>
+            <div className="flex-1">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
+                  <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+                </div>
+                <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
+              </div>
+              <p className="text-sm mt-2">{c.comment}</p>
             </div>
           </div>
         ))}

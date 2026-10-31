@@ -4,7 +4,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
 from fastapi.encoders import jsonable_encoder
 from app.database.db import engine
-from app.routers import users, auth, friends, trips, place, city, conversation, reviews, visits
+from app.routers import users, auth, friends, place, city, conversation, reviews, visits, bucketlist
+from app.routers.trips import router as trips_router
 import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
@@ -15,6 +16,12 @@ from app.core.config import FRONTEND_URL
 
 from pydantic import ValidationError
 from app.routers.notification import notification_router
+
+
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from app.utils.limiter import limiter
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -25,10 +32,15 @@ async def lifespan(app: FastAPI):
         sys.exit(1)
     yield
 
+    engine.dispose()
+
 
 
 app = FastAPI(title="Backend API", lifespan=lifespan)
 
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 #No need for them right now
 
@@ -100,7 +112,7 @@ def read_root(bg_tasks: BackgroundTasks):
 app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(friends.router)
-app.include_router(trips.router)
+app.include_router(trips_router)
 # app.include_router(notificatio.router)
 
 app.include_router(place.router)
@@ -110,3 +122,4 @@ app.include_router(notification_router.router)
 app.include_router(reviews.router)
 
 app.include_router(visits.router)
+app.include_router(bucketlist.router)

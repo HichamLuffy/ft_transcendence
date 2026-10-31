@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from app.models.trip_member import TripMember
     from app.models.trip_invitation import TripInvitation
     from app.models.trip_activities import TripActivity
+    from app.models.trip_image import TripImage
 
 
 class TripBase(SQLModel):
@@ -43,6 +44,10 @@ class Trip(TripBase, table=True):
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
     activities: list["TripActivity"] = Relationship(
+        back_populates="trip",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
+    images: list["TripImage"] = Relationship(
         back_populates="trip",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
@@ -136,3 +141,24 @@ class TripConflictRead(SQLModel):
     name: str
     start_date: date
     end_date: date
+
+
+class FriendTravelerRead(SQLModel):
+    user_id: str
+    full_name: str
+    image_url: str | None
+    trip_id: str
+    trip_name: str
+    trip_end_date: date
+    city_id: str
+    city_name: str | None
+    country: str | None
+    conversation_id: str | None
+
+
+class SameDestinationTripsRead(SQLModel):
+    ongoing_count: int
+    upcoming_count: int
+    city_ids: list[str]
+    city_names: list[str]
+    trips: list[TripPublicListRead]

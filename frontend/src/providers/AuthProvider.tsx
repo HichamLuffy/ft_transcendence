@@ -13,7 +13,7 @@ export interface User {
     is_google_user: boolean
     need_otp: boolean
     otp_enabled: boolean
-
+    last_seen: string | null
 }
 
 interface AuthContextType {
@@ -45,11 +45,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const fetchCurrUser = async () => {
         try {
+            setLoading(true)
             const data = await customFetch("/users/me")
             setUser(data.data)   
-            setUser(data.data)
-            
-            
         }
         catch (err) {
             console.log(err);

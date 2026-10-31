@@ -9,7 +9,7 @@ from app.models.friendship import Friendship
 from app.models.chat.conversation import Conversation
 from app.models.chat.conversation_member import ConversationMember
 from app.models.chat.message import Message
-# from app.models.chat.message_state import MessageState
+from app.models.public_api import PublicApi
 
 # from app.models.country import Country
 # from app.models.place_category import placeCategory
@@ -24,6 +24,11 @@ from app.models.trip_join_request import (
     TripJoinRequestRead,
     MyJoinRequestRead,
 )
+from app.models.reviews import reviews
+from app.models.bucketlist import BucketlistPlace, BucketlistCity
+from app.models.trip_image import TripImage, TripImageRead, TripImageBase, TripImageList
+
+
 __all__ = [
     "User", "UserBase", "UserRead", "UserCreate", "Token", "ResetPassword",
     "Trip", "TripBase", "TripRead", "TripCreate",
@@ -34,13 +39,17 @@ __all__ = [
     "Conversation",
     "ConversationMember",
     "Message",
-    "MessageState",
+    "PublicApi",
     # "Country",
     # "placeCategory",
     # "placeImage",
+    "reviews",
+    "BucketlistPlace",
+    "BucketlistCity",
     "City",
     "Places",
     "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead",
     "VisitedCityRead", "VisitedCitiesRead", "VisitedPlaceRead", "VisitedPlacesRead",
     "JoinRequestStatus", "TripJoinRequest", "TripJoinRequestCreate", "TripJoinRequestRead", "MyJoinRequestRead",
+    "TripImage", "TripImageRead", "TripImageBase", "TripImageList",
 ]

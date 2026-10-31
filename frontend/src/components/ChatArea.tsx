@@ -7,7 +7,7 @@ import { customFetch } from "@/lib/utils"
 import { useAuth } from "@/providers/AuthProvider"
 import { useNavigate, useParams } from "react-router"
 import { useToast } from "@/providers/ToastProvider"
-import ConversationSettings from "@/components/conversationSettings"
+
 
 
 
@@ -19,7 +19,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     // check if this is draft Conversation
     // console.log(conversation_id)
     const  user_id: string = useAuth().user?.user_id || ""
-    
+
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
@@ -29,11 +29,9 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     const [loading, setLoading] = useState(false)
     const [convFound, setConvFound] = useState<boolean>(false);
     const { showToast } = useToast()
-    const [isConvBlocked, setIsConvBlocked] = useState(false)
-    const [isBlockedUser, setIsBlockedUser] = useState(false)
+    const messageRef = useRef<HTMLDivElement>(null)
 
-    const [showSettings, setShowSettings] = useState(false)
-    
+
 
 
 
@@ -49,6 +47,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                 ? loadedMessages
                 : [...loadedMessages, ...currentMessages]
             )
+
             setIndex(page)
         } finally {
             setLoading(false)
@@ -62,7 +61,6 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
             await load_messages(1)
             await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
             setConv(await convData.data)
-            setIsBlockedUser(await convData.data?.isBlockedUser)
             // showToast(`----- ${isBlockedUser}`, 'info')
             setConvFound(true)
         }
@@ -84,8 +82,8 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         const text = draft.trim()
         if (!text) return
         let tmp_id = crypto.randomUUID();
-  
-        const newMsg : ChatMessage = {id:tmp_id, content: text, sender_id: user_id, created_at:"now", status:"sending" }
+
+        const newMsg : ChatMessage = {id:tmp_id, content: text, sender_id: user_id, created_at:"now", img:'', full_name:'' }
         setMessages((currentMessages) => [...currentMessages, newMsg])
         setDraft("")
         if (draftInputRef.current) {
@@ -122,72 +120,51 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
 
     function handleScroll(event: UIEvent<HTMLDivElement>) {
         const container = event.currentTarget
-        if (container.scrollTop === 0 && !loading) {
-            console.log("User reached the top")
+        // flex-col-reverse: scrollTop is 0 at the bottom and negative going up
+        const atTop = container.scrollHeight + container.scrollTop - container.clientHeight < 5
+        if (atTop && !loading) {
+            // console.log("User reached the top")
 
             load_messages(index + 1)
         }
     }
 
-    function updateUserCallBack(user:{id:string, isBlocked:boolean}){
-
-        setConv((conversation) => {
-            return {
-                ...conversation,
-                members: conversation.members.map((m) =>
-                    m.id === user.id 
-                        ? { ...m, isBlocked: user.isBlocked } 
-                        : m
-                )
-            };
-        });
-    }
-    
     let message_sender_id = ""
 
 
     return (
-        <section className="flex h-screen flex-col min-h-0 w-full bg-]">
+        <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background">
             {convFound ? (
-            
+
                 <>
-                    {showSettings && 
-                        <ConversationSettings 
-                            conv={conv} 
-                            open={showSettings} 
-                            closeCallBack={() => {setShowSettings(false)}}
-                            updateUserCallBack={updateUserCallBack}
-                        > 
-                        </ConversationSettings>
-                    } 
                     <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
-                    <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
-                        back
-                    </button>
-                    <img
-                        referrerPolicy="no-referrer"
-                        src={conv && conv?.image || "/default.png"}
-                        alt=""
-                        className="size-10 rounded-full object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                        <h1 className="truncate font-semibold text-foreground">
-                            {conv ? conv.name : "none"}
-                        </h1>
-                        <p className="text-xs text-muted-foreground">Conversation</p>
-                    </div>
-                    { <Settings onClick={() => setShowSettings(true)}></Settings>}
+                        <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
+                            back
+                        </button>
+                        <img
+                            referrerPolicy="no-referrer"
+                            src={conv && conv?.image || "/default.png"}
+                            alt=""
+                            className="size-10 rounded-full object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                            <h1 className="truncate font-semibold text-foreground">
+                                {conv ? conv.name : "none"}
+                            </h1>
+                            <p className="text-xs text-muted-foreground">Conversation</p>
+                        </div>
                     </header>
 
-                    <div className="flex flex-1 flex-col gap- px-4 py-6 overflow-y-scroll"
+                    <div ref={messageRef} className="flex min-h-0 min-w-0 flex-1 flex-col-reverse overflow-x-hidden overflow-y-auto px-4 py-6"
                         onScroll={handleScroll}>
+                        <div className="flex min-w-0 flex-col gap-1">
                         {messages.length === 0 ? (
                             <p className="m-auto text-sm text-muted-foreground">
                                 Start the conversation
                             </p>
                         ) : (
 
-                                messages.map((message) => {
+                                messages.map((message, index) => {
                                     const member =  conv?.members.find((m) => m.id === message.sender_id);
                                     let isHead = false;
                                     if (message_sender_id !== member?.id)
@@ -199,15 +176,16 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                                     message.sender_id = member?.id || ''
                                     message.full_name = member?.full_name || "unknown";
                                     message.img = member?.img || "/default.png";
-                                    
-                                    return <Message key={message.id} message={message} isHead={isHead} />
+
+                                    return <Message key={message.id} message={message} isHead={isHead} isLast={false} />
                                 })
                         )}
+                        </div>
                     </div>
 
-                    {!isBlockedUser && <form
+                    {<form
                         onSubmit={handleSubmit}
-                        className="flex max-md:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
+                        className="flex min-w-0 shrink-0 max-lg:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
                     >
                         <textarea
                             onKeyDown={(e)=> {if (e.key === "Enter" && !e.shiftKey) {e.preventDefault(); e.currentTarget.form?.requestSubmit(); e.currentTarget.rows=1}}}
@@ -223,7 +201,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                             aria-label="Message"
                             maxLength={1024}
                             rows={1}
-                            className="max-h-32 min-h-10 flex-1 resize-none overflow-y-auto rounded-2xl border border-border px-4 py-2 text-sm outline-none"
+                            className="max-h-32 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-border px-4 py-2 text-sm outline-none"
                         />
                         <button
                             type="submit"
@@ -234,12 +212,9 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                             <Send size={16} />
                         </button>
                     </form>}
-                </>) 
+                </>)
                 :
-                <>
                     <h1 className="m-auto" >Conversation Not Found</h1>
-
-                </> 
             }
         </section>
     )

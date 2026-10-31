@@ -4,9 +4,14 @@ from app.models.city import City, PostCity
 from app.dependencies import sessionDeps
 from app.models.reviews import reviews
 from fastapi import HTTPException
-from typing import Optional
+from typing import Literal
 import math
-from sqlalchemy import and_
+from sqlalchemy import and_, cast
+from app.models.trip_activities import TripActivity
+from app.models.trip import Trip
+from app.models.trip_member import TripMember
+from sqlalchemy.dialects.postgresql import JSONB
+from datetime import date, timedelta
 
 
 
@@ -52,10 +57,12 @@ def get_all_cities(session: sessionDeps, offset: int = 0, limit: int = 10):
 #     results.append(int(total))
 #     results.append(math.ceil(int(total) / limit))
 #     return results
-def get_query_city(session: sessionDeps, name: str | None = None, offset: int = 0, limit: int = 10):
+def get_query_city(session: sessionDeps, name: str | None = None, offset: int = 0, limit: int = 10, exclusive: bool | None = None):
     q = select(City)
     if name:
         q = q.where(col(City.name).ilike(f"%{name}%"))
+    if name and exclusive:
+        q = q.where(func.lower(City.name) == name.strip().lower())
     total = session.exec(select(func.count()).select_from(q.subquery())).one()
     if offset:
         q = q.offset(offset)
@@ -67,16 +74,30 @@ def get_query_city(session: sessionDeps, name: str | None = None, offset: int = 
     # results.append(math.ceil(int(total) / limit))
     return results, int(total)
 
-def get_page_city(session: sessionDeps, index: int = 1):
-    total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
-    query = select(City).offset((index - 1) * 10).limit(10)
-    cities = session.exec(query)
-    return cities, total
+# def get_page_city(session: sessionDeps, index: int = 1):
+#     total = session.exec(select(func.count()).select_from(select(City).subquery())).one()
+#     query = select(City).offset((index - 1) * 10).limit(10)
+#     cities = session.exec(query)
+#     return cities, total
+
+def get_page_city(session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None):
+    query = select(City)
+    if exclude:
+        query = query.where(City.id != exclude)
+    if tags:
+        query = query.where(cast(City.tags, JSONB).contains(tags))
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    if not limit:
+        query = query.offset((index - 1) * 10).limit(10)
+    else:
+        query = query.offset((index - 1) * limit).limit(limit)
+    places = session.exec(query)
+    return list(places), int(total)
+
 
 class NearbyPLace(SQLModel):
     distance: float = 0.0
     target: City
-
 
 def km_between(lat1, lon1, lat2, lon2):
     dy = (lat2 - lat1) * 111
@@ -101,6 +122,84 @@ def city_del(session: Session, id: str):
     session.delete(city)
     return city
 
+
+def get_page_city_A_Z(session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None):
+    query = select(City)
+    if exclude:
+        query = query.where(City.id != exclude)
+    if tags:
+        query = query.where(cast(City.tags, JSONB).contains(tags))
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    if not limit:
+        query = query.order_by(City.name).offset((index - 1) * 10).limit(10)
+    else:
+        query = query.order_by(City.name).offset((index - 1) * limit).limit(limit)
+    city = session.exec(query)
+    return list(city), int(total)
+
+def get_page_city_rating(session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None):
+    query = select(City)
+    if exclude:
+        query = query.where(City.id != exclude)
+    if tags:
+        query = query.where(cast(City.tags, JSONB).contains(tags))
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    if not limit:
+        query = query.order_by(City.avg_rating.desc()).offset((index - 1) * 10).limit(10)
+    else:
+        query = query.order_by(City.avg_rating.desc()).offset((index - 1) * limit).limit(limit)
+    city = session.exec(query)
+    return list(city), int(total)
+
+TrendingPeriod = Literal["week", "month", "year"]
+
+PERIOD_DAYS: dict[str, int] = {"week": 7, "month": 30, "year": 365}
+
+def get_page_city_trending(session: Session, index: str, limit: int | None = None, exclude: str | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
+    today = date.today()
+    visit_date = Trip.start_date + (TripActivity.day_number - 1)
+    condition = [
+        TripActivity.is_done == True,
+        visit_date <= today
+    ]
+    if period:
+        condition.append(visit_date >= today - timedelta(days=PERIOD_DAYS[period]))
+    if tags:
+        condition.append(cast(City.tags, JSONB).contains(tags))
+    visited = (
+        select(
+            TripActivity.place_id.label("place_id"),
+            func.count(func.distinct(TripMember.user_id)).label("visited_count"),
+        )
+        .select_from(TripActivity)
+        .join(Trip, Trip.id == TripActivity.trip_id)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(*condition)
+        .group_by(TripActivity.place_id)
+        .subquery()
+    )
+    visited_count = func.coalesce(visited.c.visited_count, 0)
+    query = (
+        select(City, visited_count.label("visited_count"))
+        .outerjoin(visited, visited.c.place_id == City.id)
+        .where(City.id != exclude)
+        .order_by(
+            visited_count.desc(),
+            City.avg_rating.desc().nulls_last(),
+            City.name,
+            City.id,
+
+        )
+    )
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    if not limit:
+        rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
+    else:
+        rows = session.exec(query.offset((index - 1) * limit).limit(limit)).all()
+    city = [city for city, _count in rows]
+    return city, int(total)
+
+
 # def city_update(session: Session, id: str, avg_rating: int, review_count: int):
 #     city = session.get(City, id)
 #     if city is None:
@@ -114,3 +213,78 @@ def city_del(session: Session, id: str):
 #     session.commit()
 #     session.refresh(city)
 #     return city
+
+def get_page_city_A_Z_search(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
+    result = select(City).order_by(City.name)
+    if name:
+        result = result.where(col(City.name).ilike(f"%{name}%"))
+    if tags:
+        result = result.where(cast(City.tags, JSONB).contains(tags))
+    total = session.exec(select(func.count()).select_from(result.subquery())).one()
+    if offset:
+        result = result.offset(offset)
+    if limit:
+        result = result.limit(limit)
+    result = session.exec(result)
+    result = list(result)
+    return result, int(total)
+
+def get_page_city_rating_search(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
+    result = select(City).order_by(City.avg_rating)
+    if name:
+        result = result.where(col(City.name).ilike(f"%{name}%"))
+    if tags:
+        result = result.where(cast(City.tags, JSONB).contains(tags))
+    total = session.exec(select(func.count()).select_from(result.subquery())).one()
+    if offset:
+        result = result.offset(offset)
+    if limit:
+        result = result.limit(limit)
+    result = session.exec(result)
+    result = list(result)
+    return result, int(total)
+
+def get_page_city_trending_search(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
+    today = date.today()
+    visit_date = Trip.start_date + (TripActivity.day_number - 1)
+    condition = [
+        TripActivity.is_done == True,
+        visit_date <= today
+    ]
+    if period:
+        condition.append(visit_date >= today - timedelta(days=PERIOD_DAYS[period]))
+    if tags:
+        condition.append(cast(City.tags, JSONB).contains(tags))
+    visited = (
+        select(
+            TripActivity.place_id.label("place_id"),
+            func.count(func.distinct(TripMember.user_id)).label("visited_count"),
+        )
+        .select_from(TripActivity)
+        .join(Trip, Trip.id == TripActivity.trip_id)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(*condition)
+        .group_by(TripActivity.place_id)
+        .subquery()
+    )
+    visited_count = func.coalesce(visited.c.visited_count, 0)
+    query = (
+        select(City, visited_count.label("visited_count"))
+        .outerjoin(visited, visited.c.place_id == City.id)
+        .where(City.name).ilike(f"%${name}%")
+        .order_by(
+            visited_count.desc(),
+            City.avg_rating.desc().nulls_last(),
+            City.name,
+            City.id,
+
+        )
+    )
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
+    if not limit:
+        rows = session.exec(query.offset((offset - 1) * 10).limit(10)).all()
+    else:
+        rows = session.exec(query.offset((offset - 1) * limit).limit(limit)).all()
+    place = [place for place, _count in rows]
+    return place, int(total)
+

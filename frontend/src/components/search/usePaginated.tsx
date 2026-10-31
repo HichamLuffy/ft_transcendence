@@ -5,7 +5,6 @@ import { useToast } from "@/providers/ToastProvider";
 export const LIMIT = 10;
 const EMPTY_LIST_MESSAGE = "database is empty";
 
-// Same idea as your old fetchList: an empty table is not an error here.
 async function fetchList(path: string): Promise<any> {
   try {
     const res = await customFetch(path);
@@ -17,29 +16,28 @@ async function fetchList(path: string): Promise<any> {
 }
 
 type Options<T> = {
-  // Builds the request URL for the current page / search text / filter.
-  buildPath: (page: number, search: string, filter: string) => string;
-  // Turns the raw response into the list of items and the total item count.
+  buildPath: (page: number, search: string, filter: string, tags?: string[]) => string;
   parse: (data: any, page: number) => { items: T[]; total: number };
   search: string;
   filter: string;
+  tags?: string[]
 };
 
-export function usePaginated<T>({ buildPath, parse, search, filter }: Options<T>) {
+export function usePaginated<T>({ buildPath, parse, search, filter, tags }: Options<T>) {
   const { showToast } = useToast();
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<T[]>([]);
   const [maxPages, setMaxPages] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // Runs on first render, and again whenever page, search or filter change.
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
 
-    fetchList(buildPath(page, search, filter))
+    fetchList(buildPath(page, search, filter, tags))
       .then((data) => {
-        if (cancelled) return;
+        if (cancelled)
+          return;
         const parsed = parse(data, page);
         setItems(parsed.items);
         setMaxPages(Math.ceil(parsed.total / LIMIT));
@@ -49,10 +47,9 @@ export function usePaginated<T>({ buildPath, parse, search, filter }: Options<T>
           showToast(err instanceof Error ? err.message : "Could not load results", "error");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled)
+          setLoading(false);
       });
-
-    // If the inputs change before the response arrives, ignore the old response.
     return () => {
       cancelled = true;
     };
