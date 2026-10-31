@@ -7,6 +7,8 @@ import { customFetch } from "@/lib/utils"
 import { useAuth } from "@/providers/AuthProvider"
 import { useNavigate, useParams } from "react-router"
 import { useToast } from "@/providers/ToastProvider"
+import { useWebSocket } from "@/providers/WebSocketProvider"
+import type { socketMessage } from "@/providers/WebSocketProvider"
 
 
 
@@ -15,11 +17,11 @@ import { useToast } from "@/providers/ToastProvider"
 
 
 function ChatArea({update_conversations, conversation_id }: { update_conversations: (conversation_id:string, content:string ) => void ,  conversation_id: string }) {
-
+    
     // check if this is draft Conversation
     // console.log(conversation_id)
     const  user_id: string = useAuth().user?.user_id || ""
-
+    
     const [conv, setConv] = useState<ConversationInfo>()
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
@@ -30,7 +32,10 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     const [convFound, setConvFound] = useState<boolean>(false);
     const { showToast } = useToast()
     const messageRef = useRef<HTMLDivElement>(null)
+   
 
+
+    const { sendMessage, lastMessage } = useWebSocket()
 
 
 
@@ -55,19 +60,15 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     }
 
     async function fetchConversation() {
-        try
-        {
-            const convData = await customFetch(`chat/conversation?id=${conversation_id}`)
-            await load_messages(1)
-            await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
-            setConv(await convData.data)
-            // showToast(`----- ${isBlockedUser}`, 'info')
-            setConvFound(true)
-        }
-        catch{
-            showToast("failed to get Conversation", "error")
-        }
-
+        await customFetch(`chat/conversation?id=${conversation_id}`)
+        .then((res) => {
+            load_messages(1)
+            setConv(res.data)
+            setConvFound(true)})
+        .catch(()=> showToast("failed to get Conversation", "error"))
+        
+        await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
+        .catch(()=> showToast("failed to get Conversation", "error"))
     }
 
     useEffect(()=> {
@@ -75,6 +76,10 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         setIndex(1)
         fetchConversation()
     }, [conversation_id])
+
+    // useEffect(() => {
+    //     setMessages((current_messages) => [...current_messages, lastMessage?.data.content])
+    // }, lastMessage.data.content)
 
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -89,33 +94,46 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         if (draftInputRef.current) {
             draftInputRef.current.style.height = "auto"
         }
-        try
-        {
-            // need more improvement in UX
-            // try{
 
-                const res = await customFetch("/chat/message", {
-                    method:"POST",
-                    headers:{
-                        'Content-Type':"application/json",
-                    },
-                    body: JSON.stringify({
-                        content:text,
-                        conversation_id:conversation_id,
+
+        await customFetch("/chat/message", {
+            method:"POST",
+            headers:{
+                'Content-Type':"application/json",
+            },
+            body: JSON.stringify({
+                content:text,
+                conversation_id:conversation_id,
+            })
+        })
+        .then((res) => {
+                tmp_id = res.data
+                update_conversations(conversation_id, newMsg.content)
+                setMessages((messages) => messages.map((msg) => msg.id == newMsg.id ? {...msg, id: tmp_id} : msg ))
+                // Type: "Join",
+                // data: {
+                //     User_id: user?.user_id,
+                //     Conversation_id: conversation_id,
+                //     Recipient_id: Recipient_id,
+                //     content: "",
+                // }
+                if (conv?.members.length > 1)
+                    sendMessage({
+                        Type:"Chat_message",
+                        data:{
+                            User_id: user_id,
+                            Conversation_id: conversation_id,
+                            Recipient_id: conv?.members.map((m) => m.id),
+                            content: text,
+                        }
                     })
-                })
-
-                tmp_id = res.data.id
-            // }
-            update_conversations(conversation_id, newMsg.content)
-            setMessages((messages) => messages.map((msg) => msg.id == newMsg.id ? {...msg, id: tmp_id} : msg ))
-        }
-        catch
-        {
-
-        }
-
+            }
+        )
+        .catch(()=> {showToast("failed to send msg", "error")})
+    
     }
+
+
 
 
     function handleScroll(event: UIEvent<HTMLDivElement>) {
@@ -130,8 +148,23 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     }
 
     let message_sender_id = ""
+    
 
-
+    useEffect(() => {
+        if (lastMessage && lastMessage.Conversation_id == conversation_id)
+        {
+            
+            // consol
+            const socket_msg : ChatMessage = {
+                id: "test",
+                content: lastMessage.content,
+                sender_id: lastMessage.User_id,
+                created_at: "now",
+                img: "now",
+                full_name: "now",}
+                setMessages((current_messages) => [...current_messages, socket_msg])
+            }
+    }, [lastMessage])
     return (
         <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background">
             {convFound ? (
@@ -163,8 +196,8 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                                 Start the conversation
                             </p>
                         ) : (
-
-                                messages.map((message, index) => {
+                            
+                                messages.map((message) => {
                                     const member =  conv?.members.find((m) => m.id === message.sender_id);
                                     let isHead = false;
                                     if (message_sender_id !== member?.id)
@@ -177,7 +210,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                                     message.full_name = member?.full_name || "unknown";
                                     message.img = member?.img || "/default.png";
 
-                                    return <Message key={message.id} message={message} isHead={isHead} isLast={false} />
+                                    return <Message key={message.id} message={message} isHead={isHead} />
                                 })
                         )}
                         </div>

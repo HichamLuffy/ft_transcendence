@@ -19,9 +19,18 @@ import { useAuth } from "./AuthProvider";
 //     }))
 type socketStatus = "connected" |"disconnected" | "error" | "loading"
 
+export type socketMessage = {
+
+            User_id: string,
+            Conversation_id: string,
+            Recipient_id: [string],
+            content: string,
+      
+    }
+
 interface ContextType {
   status:socketStatus
-  lastMessage: unknown | null
+  lastMessage: socketMessage | null
   sendMessage: (message:unknown) => boolean
   getSocketInstance: () => WebSocket | null
 }
@@ -55,7 +64,7 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
   const socketRef = useRef<WebSocket>(null);
 
   const [status, setStatus] = useState<socketStatus>("loading");
-  const [lastMessage, setLastMessage] = useState(null);
+  const [lastMessage, setLastMessage] = useState<socketMessage | null>(null);
   const [lastNotification, setLastNotification] = useState(null);
   const [token, setToken] = useState<string| null>(null)
 
