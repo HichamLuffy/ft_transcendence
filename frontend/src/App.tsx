@@ -14,7 +14,7 @@ import PasswordPage from "./pages/PasswordPage";
 import NotFound from "./pages/NotFound";
 import TripPage from "./pages/TripPage";
 import Friends from "./pages/Friends";
-import NotificationCenter from "./components/realtime/NotificationCenter"
+import NotificationCenter from "./pages/NotificationCenter"
 import WebSocketDemo from "./components/realtime/WebSocketDemo";
 
 import MessagesPage from "./pages/MessagesPage";
@@ -25,6 +25,8 @@ import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsPage from "./pages/TermsPage";
 import OTPPage from "./pages/OTPPage";
 import Noitifcation from "./pages/Notification";
+import WebSocketProvider from "./providers/WebSocketProvider";
+
 // import SearchPage from "./pages/SearchPage"
 
 function App() {
@@ -57,13 +59,17 @@ function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/onboarding" element={<OnboardingPage />} />
-              <Route element={<AppLayout />}>
+              <Route element={
+                <WebSocketProvider>
+                <AppLayout />
+                </WebSocketProvider>
+                }>
                 <Route path="/home" element={<Home />} />
                 <Route path="/profile/:id" element={<ProfilePage />} />
                 <Route path="/trips/:id" element={<TripPage />} />
                 {/* <Route path="/notifiacations" element={<Noitifcation />} /> */}
-                <Route path="/notifiacations" element={< WebSocketDemo/>} />
-                <Route path="/messages" element={<MessagesPage />} />
+                <Route path="/notifiacations" element={< NotificationCenter/>} />
+                <Route path="/messages" element={<WebSocketDemo />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/places/id/:id" element={<PlacePage />} /> 
                 {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
@@ -71,6 +77,7 @@ function App() {
                 <Route path="/friends" element={<Friends />} />
                 <Route path="/search" element={<SearchPage />} />
               </Route>
+  
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
