@@ -1,23 +1,29 @@
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select, func
-from app.models.bucketlist import BucketlistPlace, BucketlistCity, BucketlistIds
+from app.models.bucketlist import BucketlistPlace, BucketlistCity, BucketlistIds, BucketlistRead
 from app.models.places import Places
 from app.models.city import City
 
 def add_bl_place(session, user_id, place_id):
     test = session.get(BucketlistPlace, (user_id, place_id))
     if test:
-        return test
-    session.add(BucketlistPlace(user_id=user_id, place_id=place_id))
+        return BucketlistRead(place_id=place_id, created_at=test.created_at)
+    results = BucketlistPlace(user_id=user_id, place_id=place_id)
+    session.add(results)
     session.commit()
+    session.refresh(results)
+    return BucketlistRead(place_id=place_id, created_at=results.created_at)
 
 
 def add_bl_city(session, user_id, city_id):
     test = session.get(BucketlistCity, (user_id, city_id))
     if test:
-        return test
-    session.add(BucketlistCity(user_id=user_id, city_id=city_id))
+        return BucketlistRead(city_id=city_id, created_at=test.created_at)
+    results = BucketlistCity(user_id=user_id, city_id=city_id)
+    session.add(results)
     session.commit()
+    session.refresh(results)
+    return BucketlistRead(city_id=city_id, created_at=results.created_at)
 
 
 
@@ -27,6 +33,7 @@ def remove_bl_place(session, user_id, place_id):
         raise ValueError("not found")
     session.delete(place)
     session.commit()
+    return BucketlistRead(place_id=place_id, created_at=place.created_at)
 
 
 
@@ -36,6 +43,7 @@ def remove_bl_city(session, user_id, city_id):
         raise ValueError("not found")
     session.delete(city)
     session.commit()
+    return BucketlistRead(city_id=city_id, created_at=city.created_at)
 
 def get_bl_entries_ids(session: Session, user_id: str) -> BucketlistIds:
     places = session.exec(select(BucketlistPlace.place_id).where(BucketlistPlace.user_id == user_id)).all()
