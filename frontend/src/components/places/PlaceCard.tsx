@@ -88,26 +88,19 @@ function PlaceCard({ place }: { place: Place }) {
             <span>{place.country}</span>
           </div>
         )}
-        <button
+      <Bookmark
+        className={saved ? "text-blue-500 fill-blue-500" : ""}
         onClick={async (e) => {
-          e.preventDefault()
-          // setBgBookMark(true)
-          // setBgBookMark(true)
-          try {
-            await toggle(kind, place.id)
-            // await customFetch((place?.city ? "/bucketlist/places/": "/bucketlist/cities/"), {
-            //   method: "POST",
-            //   headers: { "Content-Type": "application/json" },
-            //   body: JSON.stringify({ ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
-            // })
-            showToast("Review added", "success")
-          }
-          catch {
-            showToast("Couldn't add to bucket list", "error");
-          }
-          
+            e.preventDefault()
+            try {
+              await toggle(kind, place.id)
+              showToast("Review added", "success")
+            }
+            catch {
+              showToast("Couldn't add to bucket list", "error");
+            }
         }}
-        ><Bookmark className={saved ? "text-blue-500 fill-blue-500" : ""}/></button>
+      />
       </div>
     </Link>
   );
