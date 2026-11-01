@@ -68,7 +68,6 @@ function MobileSideBar() {
       badge: unreads,
     },
     { to: "/friends", label: "Friends", icon: Users2 },
-    { to: "/Trips", label: "Trips", icon: Plane },
     { to: "/bucket_list", label: "Bucket list", icon: Bookmark },
     {
       to: `/profile/${user?.user_id}`,
