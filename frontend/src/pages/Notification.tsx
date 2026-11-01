@@ -1,4 +1,5 @@
-import NotificationHeader from "@/components/notifications/Notification";
+import NotificationHeader, { ProfileAvatar } from "@/components/notifications/Notification";
+import { customFetch } from "@/lib/utils";
 
 
 
@@ -26,14 +27,12 @@ export const Notification = () => {
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    
-    // todo: just: '/api/notification/notifications/?offset=0&limit=100'
-    fetch('https://localhost:8443/api/notification/notifications/?offset=0&limit=100')
+    customFetch('notifications/?offset=0&limit=100')
       .then((response) => {
-        if (!response.ok) {
+        if (!response.success) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        return response.json();
+        return response.data;
       })
       .then((data) => {
         console.log("Fetched notifications successfully:", data);
@@ -41,13 +40,11 @@ export const Notification = () => {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Fetch error:", err);
+        console.log("Fetch error:", err);
         setLoading(false);
       });
   }, []);
-  console.log(notifications.length)
-  console.log(data)
-  console.log("data.name")
+  
 
   return (
     <div style={{ padding: "20px" }}>
@@ -72,12 +69,9 @@ export const Notification = () => {
             >   
               <p className="body">
 
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10" alt="test image" />
-
-                <span>{notif.name ? notif.name : " username test"} <br /></span>
-
-                {notif.type_enum}
-
+                <ProfileAvatar/>
+                {notif.type_enum} <br></br>
+                {notif.title} <br></br>
                 {notif.body}
 
               </p>
