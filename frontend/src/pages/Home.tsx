@@ -25,6 +25,7 @@ import TripsToYourDestination, {
   type SameDestinationTrips,
 } from "@/components/trips/TripsToYourDestination"
 import PendingUserRow from "@/components/common/PendingUserRow"
+import { EmptyState } from "@/components/common/EmptyState"
 
 /* ---------- types ---------- */
 type SentStatus = "pending" | "declined" | "accepted"
@@ -104,17 +105,6 @@ function SectionCard({ title, children }: { title: string; children: ReactNode }
   )
 }
 
-function EmptyState({ icon: Icon, title, text }: { icon: ElementType; title: string; text: string }) {
-  return (
-    <div className="flex flex-col items-center gap-2 py-6 text-center">
-      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--accent-deep)]">
-        <Icon size={20} />
-      </div>
-      <p className="text-sm font-semibold text-gray-900">{title}</p>
-      <p className="max-w-[240px] text-xs text-gray-500">{text}</p>
-    </div>
-  )
-}
 
 const STATUS_STYLE: Record<SentStatus, { label: string; cls: string }> = {
   pending: { label: "Pending", cls: "bg-amber-500/10 text-amber-700" },
@@ -368,7 +358,7 @@ function Home() {
               <EmptyState
                 icon={CheckCircle2}
                 title="You're all caught up"
-                text="Invites and join requests, sent or received, will show up here."
+                message="Invites and join requests, sent or received, will show up here."
               />
             ) : (
               <div className="space-y-4">
@@ -485,7 +475,7 @@ function Home() {
               <EmptyState
                 icon={Users}
                 title="No one is traveling right now"
-                text="Friends who are on a public trip will appear here."
+                message="Friends who are on a public trip will appear here."
               />
             ) : (
               <div className="space-y-1">
