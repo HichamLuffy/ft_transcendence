@@ -9,25 +9,22 @@ import type { TripMember } from "@/components/trips/Tripsettingsmodal";
 import type { User } from "@/providers/AuthProvider";
 import Button from "@/components/common/Button";
 import { useBucketlist } from "@/providers/BucketlistProvider";
-// import Button from "@/components/common/Button";
 
-// Matches PlacesRead on the backend (id, name, lat/lng + PlacesBase fields)
 interface PlaceDetail {
   id: string;
   name: string;
-  country: string | null;
-  city_id: string | null
-  // continent?: string | null;
+  country: string;
+  city_id: string
   images?: PlaceImage[];
-  city?: string | null;
+  city?: string;
   tags?: string[];
-  top_category?: string | null;
-  avg_rating?: number | null;
-  review_count?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  visited_count?: number | null
-  bucket_list_existance?: boolean | null
+  top_category?: string;
+  avg_rating?: number;
+  review_count?: string;
+  latitude?: number;
+  longitude?: number;
+  visited_count?: number
+  best_time: string
 }
 
 export interface TripCity {
@@ -65,53 +62,28 @@ export interface imageUrl {
   small_url: string | null
 }
 
-// export interface Cityget {
-//   name: string
-//   category: string
-//   country: string
-//   latitude: float
-//   longitude: float
-//   id: string
-//   tags: string[]
-//   images: imageUrl[]
-
-// }
-
-// const getCity = (name) => {
-//   customFetch()
-
-// }
 
 function PlacePage() {
   const { id } = useParams<{ id: string }>();
   const { showToast } = useToast();
 
   const [place, setPlace] = useState<PlaceDetail | null>(null);
-  // const [allPlaces, setAllPlaces] = useState<PlaceDetail[]>([]);
-  const allPlaces = useRef<PlaceDetail[]>([])
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [selected, setSelected] = useState(0);
   const [nearby, setNearby] = useState<{ target: PlaceDetail; distance: number }[]>([])
-  // const [nearby, setNearby] = useState<{ places: PlaceDetail[]; distances: number[] }>({places: [], distances: []})
   const [trips, setTrips] = useState<TripDetail[]>([])
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState("")
-  const [submitting, setSubmitting] = useState(false)
   const [page, setPage] = useState(1)
   const [comments, setComments] = useState<reviews[]>([])
   const [total, setTotal] = useState(0)
   const [filter2, setFilter] = useState("All")
   const [recommended, setRecom] = useState<PlaceDetail[]>([])
-  // const [city, setCity] = useState<Cityget>({})
   const [searchParams] = useSearchParams()
   const kind = searchParams.get("kind")
   const { has, toggle } = useBucketlist()
-  // const saved = has(place?.city ? "place" : "city", place.id)
   const [saved, setSaved] = useState()
-
-  // const TABS = ["recommended", "nearest"]
-
 
   useEffect(() => {
     if (!place?.id || place.latitude == null || place.longitude == null) {
@@ -121,7 +93,7 @@ function PlacePage() {
     setSaved(has(place.city ? "place" : "city", place.id))
     let cancelled = false
     const endpoint = place.city ? "/places/nearby/" : "/city/nearby/"
-      customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)//      Promise.all([
+      customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)
       .then((res) => {
         if (!cancelled) {
           setNearby(res.data ?? [])
@@ -169,8 +141,17 @@ function PlacePage() {
     if (kind !== "place" && kind !== "city") {
       throw new Error("error");
     }
-    const [info_p, visited_c] = await Promise.all([customFetch(tmp === "city" ? `/city/id/${id}` : `/places/id/${id}`), customFetch(tmp === "city" ? `/trips/${id}/visited_count` : `/trips/${id}/place_visited_count`).catch(() => ({data: null}))])
-    return ({...info_p.data, visited_count: visited_c.data})
+    const isCity = kind === "city"
+
+    const [info_p, visited_c] = await Promise.all([
+      customFetch(isCity ? `/city/id/${id}` : `/places/id/${id}`),
+      customFetch(isCity ? `/trips/${id}/visited_count` : `/trips/${id}/place_visited_count`)
+        .catch(() => ({ data: null })),
+    ])
+
+    const bestCityId = isCity ? id : info_p.data.city_id
+    const bst_tim = await customFetch(`/visits/cities/${bestCityId}/best-time`).catch(() => ({ data: null }))
+    return ({...info_p.data, visited_count: visited_c.data, best_time: bst_tim.data?.best_months?.[0]?.month_name})
   }
 
   useEffect(() => {
@@ -257,7 +238,6 @@ function PlacePage() {
       showToast("Pick a rating first", "error")
       return
     }
-    setSubmitting(true)
     try {
       await customFetch("/reviews/", {
         method: "POST",
@@ -269,12 +249,9 @@ function PlacePage() {
       setComment("")
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not post review", "error")
-    } finally {
-      setSubmitting(false)
     }
   }
 
-    // De-duplicate images (the cover is also stored as images[0])
   const gallery: PlaceImage[] = useMemo(() => {
     const seen = new Set<string>();
     return (place?.images ?? []).filter((img) => {
@@ -380,7 +357,7 @@ function PlacePage() {
             <Stat icon={<Users size={18} />} label="visited" value={String(place.visited_count ?? 0)} />
             <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
             <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
-            <Stat icon={<Star size={18} />} label="best time" value={"—"} />
+            <Stat icon={<Star size={18} />} label="best time" value={String(place.best_time) ?? "—"} />
           </div>
 
           {/* Tags */}
