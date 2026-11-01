@@ -7,17 +7,19 @@ const user = {
   imageSize: 900,
 };
 
-function ProfileAavatar()
+export function ProfileAvatar()
 {
 
   return (
     <img 
-      style={{
+      // style={{
 
-            background: "black", 
-            marginLeft: "80px"
+          
+      //     borderRadius: "100%",
+      //   width: "20px"
            
-          }}
+      //     }}
+        className='rounded-full size-12'
       src={user.imageUrl}
       alt="Pablo Aimar"
     />

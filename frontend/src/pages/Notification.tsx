@@ -1,4 +1,4 @@
-import NotificationHeader from "@/components/notifications/Notification";
+import NotificationHeader, { ProfileAvatar } from "@/components/notifications/Notification";
 import { customFetch } from "@/lib/utils";
 
 
@@ -69,12 +69,9 @@ export const Notification = () => {
             >   
               <p className="body">
 
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10" alt="test image" />
-
-                <span>{notif.name ? notif.name : " username test"} <br /></span>
-
-                {notif.type_enum}
-
+                <ProfileAvatar/>
+                {notif.type_enum} <br></br>
+                {notif.title} <br></br>
                 {notif.body}
 
               </p>
