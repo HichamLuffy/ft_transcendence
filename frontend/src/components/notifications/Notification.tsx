@@ -7,13 +7,21 @@ const user = {
   imageSize: 900,
 };
 
-function ProfileAavatar()
+export function ProfileAvatar()
 {
 
   return (
-    <img
+    <img 
+      // style={{
+
+          
+      //     borderRadius: "100%",
+      //   width: "20px"
+           
+      //     }}
+        className='rounded-full size-12'
       src={user.imageUrl}
-      alt="Katherine Johnson"
+      alt="Pablo Aimar"
     />
   );
 }
@@ -21,12 +29,31 @@ function ProfileAavatar()
 function NotificationHeader({ length }: { length: number }) {
   return (
     <>
-      <h1>
-        <b>Notifications</b> <span>{length}</span>
-      </h1>
-      <ProfileAavatar />
+      <div>
+        <b>Notifications</b>{' '}
+        <span 
+          className="number-circle" 
+          style={{
+            width: "20px", 
+            height: "20px",
+            borderRadius: "100%",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center", 
+            background: "#EAF4FF", 
+            color: "black",
+            fontFamily: "sans-serif",
+            fontWeight: "bold",
+            fontSize: "10px",
+            marginLeft: "8px"
+          }}
+        >
+          {length}
+        </span>
+      </div>
     </>
   );
 }
+
 export default NotificationHeader
 
