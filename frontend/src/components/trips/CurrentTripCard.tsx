@@ -3,6 +3,8 @@ import { Link } from "react-router"
 import { MapPin, Calendar, Check, Plus, ArrowRight } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useAuth } from "@/providers/AuthProvider"
+import AddActivityModal from "./activities/AddActivityModal"
+import { tripDayCount, type TripActivity   } from "./activities/types"
 
 export interface CurrentTripData {
   id: string
@@ -59,6 +61,7 @@ function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
   const [members, setMembers] = useState<Member[]>([])
   const [loaded, setLoaded] = useState(false)
   const [imgFailed, setImgFailed] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -229,12 +232,14 @@ function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
                 )}
               </div>
               {canAdd && (
-                <Link
-                  to={`/trips/${trip.id}`}
-                  className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[var(--accent-deep)] shadow-sm hover:opacity-90"
-                >
-                  <Plus size={15} /> Add an activity
-                </Link>
+                  <button
+                      type="button"
+                      onClick={() => setModalOpen(true)}
+                      className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[var(--accent-deep)] shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                      <Plus size={15} />
+                      Add an activity
+                  </button>
               )}
             </div>
           )}
@@ -284,6 +289,18 @@ function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
           </div>
         </div>
       </div>
+      <AddActivityModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          tripId={trip.id}
+          cityId={trip.city.id}
+          dayCount={tripDayCount(trip.start_date, trip.end_date)}
+          defaultDay={dayNumber}
+          onCreated={(activity: TripActivity) => {
+              setActivities((current) => [...current, activity])
+              setModalOpen(false)
+          }}
+      />
     </article>
   )
 }
