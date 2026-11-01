@@ -235,7 +235,7 @@ function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
                   <button
                       type="button"
                       onClick={() => setModalOpen(true)}
-                      className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[var(--accent-deep)] shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+                      className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[var(--accent-deep)] hover:opacity-90 transition-opacity cursor-pointer"
                   >
                       <Plus size={15} />
                       Add an activity
