@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Users, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, Users, Bookmark, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
@@ -8,6 +8,7 @@ import PlaceCard, { getCover, type Place, type PlaceImage } from "@/components/p
 import type { TripMember } from "@/components/trips/Tripsettingsmodal";
 import type { User } from "@/providers/AuthProvider";
 import Button from "@/components/common/Button";
+import { useBucketlist } from "@/providers/BucketlistProvider";
 // import Button from "@/components/common/Button";
 
 // Matches PlacesRead on the backend (id, name, lat/lng + PlacesBase fields)
@@ -105,6 +106,9 @@ function PlacePage() {
   // const [city, setCity] = useState<Cityget>({})
   const [searchParams] = useSearchParams()
   const kind = searchParams.get("kind")
+  const { has, toggle } = useBucketlist()
+  // const saved = has(place?.city ? "place" : "city", place.id)
+  const [saved, setSaved] = useState()
 
   // const TABS = ["recommended", "nearest"]
 
@@ -114,10 +118,9 @@ function PlacePage() {
       setNearby([])
       return
     }
+    setSaved(has(place.city ? "place" : "city", place.id))
     let cancelled = false
     const endpoint = place.city ? "/places/nearby/" : "/city/nearby/"
-    //   customFetch(`/city/search/?name=${place?.city}&exclusive=true`)
-    // ])
       customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)//      Promise.all([
       .then((res) => {
         if (!cancelled) {
@@ -335,6 +338,20 @@ function PlacePage() {
                   <Link to={place.city ? `/places/id/${place?.city_id}/?kind=city` : `/places/id/${place?.id}/?kind=${place?.city ? "place" : "city"}`}>
                     <span>{subtitle}</span>
                   </Link>
+                  <Bookmark 
+                  onClick={async (e) => {
+                      e.preventDefault()
+                      try {
+                        await toggle(kind, place.id)
+                        showToast(!saved ? "Review added" : "Review deleted", "success")
+                        setSaved(!saved)
+                      }
+                      catch {
+                        showToast("Couldn't add to bucket list", "error");
+                      }
+                  }}
+                  className={saved ? "text-blue-500 fill-blue-500" : ""}
+                  />
                 </div>
               )}
               <h1 className="mt-1 text-3xl font-bold leading-tight">{place.name}</h1>
