@@ -35,23 +35,21 @@ WEBP_QUALITY = 85
 
 
 def process_image(raw: bytes) -> bytes:
-    """Validate raw upload bytes and return a clean, downscaled WebP."""
+    """Check that raw bytes are a real image and return a clean, smaller WebP."""
     try:
         with Image.open(io.BytesIO(raw)) as img:
+            # img.format comes from the file's real bytes, not from its name
             if img.format not in ALLOWED_FORMATS:
                 raise ValueError("only JPEG, PNG or WebP images are allowed")
-            # size is read from the header, nothing is decoded yet
             if img.width * img.height > MAX_PIXELS:
                 raise ValueError("image dimensions are too large")
-
-            img.load()
-            img = ImageOps.exif_transpose(img)  # respect phone orientation
-            has_alpha = "A" in img.getbands() or "transparency" in img.info
-            img = img.convert("RGBA" if has_alpha else "RGB")
+ 
+            img = ImageOps.exif_transpose(img)  # phones store photos sideways + a note
+            img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
             img.thumbnail((MAX_DIMENSION, MAX_DIMENSION))
-
+ 
             out = io.BytesIO()
-            img.save(out, format="WEBP", quality=WEBP_QUALITY, method=4)
+            img.save(out, format="WEBP", quality=WEBP_QUALITY)
             return out.getvalue()
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError):
         raise ValueError("file is not a valid image")
