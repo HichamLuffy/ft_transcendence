@@ -25,31 +25,31 @@ function Bucketlist () {
 
 
     useEffect(() => {
-        let cancelled = false
-        setLoading(true)
-        setNotFound(false)
-        customFetch(`/bucketlist/paginated/?index=${page}`)
-        .then((res) => {
-            if (!cancelled) {
-                setItems(res.data)
-            }
-        })
-        .catch((error) => {
-            if (!cancelled) {
-                setItems({elements: [], total: 0})
-                setNotFound(true)
-                showToast(error instanceof Error ? error.message : "Could not load bucket-list places", "error")
-            }
-        })
-        .finally(() => {
-            if (!cancelled) {
-                setLoading(false)
-            }
-        })
-        if (items?.elements.length === 0) {
-            setNotFound(true)
-        }
-        return () => (cancelled = true)
+        // let cancelled = false
+        // setLoading(true)
+        // setNotFound(false)
+        // customFetch(`/bucketlist/paginated/?index=${page}`)
+        // .then((res) => {
+        //     if (!cancelled) {
+        //         setItems(res.data)
+        //     }
+        // })
+        // .catch((error) => {
+        //     if (!cancelled) {
+        //         setItems({elements: [], total: 0})
+        //         setNotFound(true)
+        //         showToast(error instanceof Error ? error.message : "Could not load bucket-list places", "error")
+        //     }
+        // })
+        // .finally(() => {
+        //     if (!cancelled) {
+        //         setLoading(false)
+        //     }
+        // })
+        // if (items?.elements.length === 0) {
+        //     setNotFound(true)
+        // }
+        // return () => (cancelled = true)
     }, [page])
 
     if (notFound) {

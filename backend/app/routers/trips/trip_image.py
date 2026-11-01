@@ -28,6 +28,7 @@ def upload_trip_image(
         image = crud.upload_image(session, trip_id, user.id, file.file, description)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    
     return APIResponse(data=image, message="image uploaded")
 
 
