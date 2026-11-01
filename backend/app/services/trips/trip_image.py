@@ -20,6 +20,8 @@ from app.models.trip_image import TripImage, TripImageList, TripImageRead
 from app.models.user import UserProfile
 import app.services.trips.trip_service as trip_crud
 import app.utils.image_storage as storage
+from .trip_notifications import display_name, member_ids, notify_users
+from app.models.notifications.notifications_model import NotificationType
 
 MAX_IMAGES_PER_TRIP = 20
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -117,6 +119,14 @@ def upload_image(
     profile = session.exec(
         select(UserProfile).where(UserProfile.user_id == user_id)
     ).one()
+    trip = session.get(Trip, trip_id)
+    notify_users(
+        session, member_ids(session, trip_id),
+        exclude=[user_id],
+        title="New photo",
+        body=f'{display_name(session, user_id)} added a photo to "{trip.name}"',
+        reference_id=trip_id,
+    )
     return _to_read(image, profile.full_name, profile.image_url)
 
 
