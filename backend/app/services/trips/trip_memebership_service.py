@@ -212,14 +212,6 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
         raise ValueError("invitation not found or already responded to")
     session.commit()
 
-    trip = session.get(Trip, trip_id)
-    notify_users(
-        session, [inviter_id],
-        title="Invitation declined",
-        body=f'{display_name(session, invitee_id)} declined your invitation to "{trip.name}"',
-        type_enum=NotificationType.TRIP_INVITATIONS,
-        reference_id=trip_id,
-    )
 
 def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]:
     query = select(TripInvitation).where(
@@ -345,6 +337,14 @@ def create_join_request(
     session.commit()
     session.refresh(request)
 
+    notify_users(
+        session, member_ids(session, trip_id, [TripRole.creator, TripRole.organizer]),
+        title="New join request",
+        body=f'{display_name(session, requester_id)} wants to join "{trip.name}"',
+        type_enum=NotificationType.TRIP_INVITATIONS,
+        reference_id=trip_id,
+    )
+
     return _request_to_read(request)
 
 
@@ -443,7 +443,19 @@ def approve_join_request(
         trip_id=trip_id,
         user_id=request.requester_id,
     ))
-
+    notify_users(
+            session, [request_id],
+            title="Join request approved",
+            body=f'{display_name(session, approver_id)} approved your request to join "{trip.name}"',
+            type_enum=NotificationType.TRIP_INVITATIONS,
+            reference_id=trip_id,
+        )
+    notify_users(
+            session, member_ids(session, trip_id), exclude=[request_id],
+            title="New member",
+            body=f'{display_name(session, approver_id)} joined "{trip.name}"',
+            reference_id=trip_id,
+        )
     try:
         session.commit()
     except IntegrityError:
@@ -460,6 +472,7 @@ def approve_join_request(
         except Exception:
             # Log this and retry/synchronize conversation membership separately.
             pass
+    
 
 
 def decline_join_request(
