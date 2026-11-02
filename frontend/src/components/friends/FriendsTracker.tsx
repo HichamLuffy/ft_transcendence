@@ -104,7 +104,7 @@ function FriendsTracker() {
     return <Loading message="Loading friends" />;
   }
   return (
-    <div className="mt-4 flex-1 space-y-3 p-1 pl-6">
+    <div className="mt-4 flex-1 space-y-3 p-1 md:pl-6">
       <div className="mb-6">
         <h3 className="text-2xl font-semibold">Manage Friends</h3>
         <p className="text-muted-foreground text-sm">
