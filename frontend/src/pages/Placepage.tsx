@@ -10,6 +10,8 @@ import type { User } from "@/providers/AuthProvider";
 import Button from "@/components/common/Button";
 // import Button from "@/components/common/Button";
 
+import SharePlace from "@/components/places/SharePlace";
+
 // Matches PlacesRead on the backend (id, name, lat/lng + PlacesBase fields)
 interface PlaceDetail {
   id: string;
@@ -325,7 +327,7 @@ function PlacePage() {
         {/* ---------- Main column ---------- */}
         <div className="min-w-0 flex-1 space-y-6">
           {/* Hero */}
-          <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
+          <div className=" relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
             {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
@@ -335,6 +337,7 @@ function PlacePage() {
                   <Link to={place.city ? `/places/id/${place?.city_id}/?kind=city` : `/places/id/${place?.id}/?kind=${place?.city ? "place" : "city"}`}>
                     <span>{subtitle}</span>
                   </Link>
+                  <SharePlace></SharePlace>
                 </div>
               )}
               <h1 className="mt-1 text-3xl font-bold leading-tight">{place.name}</h1>
