@@ -78,11 +78,6 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         fetchConversation()
     }, [conversation_id])
 
-    // useEffect(() => {
-    //     setMessages((current_messages) => [...current_messages, lastMessage?.data.content])
-    // }, lastMessage.data.content)
-
-
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const text = draft.trim()

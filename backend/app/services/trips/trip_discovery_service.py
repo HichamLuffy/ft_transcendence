@@ -159,21 +159,23 @@ def get_current_travelers_in_city(session: Session, city_id: str) -> list[CityTr
 def get_all_city_visited(session: Session, city_id: str) -> int:
     if session.get(City, city_id) is None:
         raise ValueError("City not found")
+    today = date.today()
 
-    count = session.exec(
-        select(func.count(func.distinct(TripMember.user_id)))
-        .select_from(TripActivity)
+    from_trips = (
+        select(TripMember.user_id)
+        .join(Trip, Trip.id == TripMember.trip_id)
+        .where(Trip.destination_city_id == city_id, Trip.end_date < today)
+    )
+    from_activities = (
+        select(TripMember.user_id)
+        .join(Trip, Trip.id == TripMember.trip_id)
+        .join(TripActivity, TripActivity.trip_id == Trip.id)
         .join(Places, Places.id == TripActivity.place_id)
-        .join(Trip, Trip.id == TripActivity.trip_id)
-        .join(TripMember, TripMember.trip_id == Trip.id)
-        .where(
-            Places.city_id == city_id,
-            TripActivity.is_done == True,
-            Trip.start_date <= date.today(),
-        )
-    ).one()
+        .where(Places.city_id == city_id, TripActivity.is_done == True)
+    )
 
-    return count
+    visitors = from_trips.union(from_activities).subquery()
+    return session.exec(select(func.count()).select_from(visitors)).one()
 
 
 

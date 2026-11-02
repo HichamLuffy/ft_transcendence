@@ -362,13 +362,27 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) 
 
 def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
     require_permission(session, trip_id, user_id, "trip:delete")
-    delete_conversation(get_trip_by_id(session, trip_id, user_id).conversation_id, session)
     trip = get_trip_by_id(session, trip_id, user_id)
+
+    trip_name = trip.name
+    actor_name = display_name(session, user_id)
+    recipients = member_ids(session, trip_id)
     image_keys = list(session.exec(
         select(TripImage.storage_key).where(TripImage.trip_id == trip_id)
     ).all())
+
+    delete_conversation(trip.conversation_id, session)
     session.delete(trip)
     session.commit()
+
+    notify_users(
+        session,
+        recipients,
+        exclude=[user_id],
+        title="Trip deleted",
+        body=f'{actor_name} deleted the trip "{trip_name}"',
+        reference_id=None,
+    )
     for key in image_keys:
         image_storage.delete(key)
 
@@ -383,25 +397,53 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
     if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
         raise ValueError("Only the creator can remove an organizer")
 
-    remove_user_from_conversation(get_trip_by_id(session, trip_id, target_user_id).conversation_id, target_user_id, session) 
+    trip = get_trip_by_id(session, trip_id, user_id)
+    trip_name = trip.name
+    actor_name = display_name(session, user_id)
+    target_name = display_name(session, target_user_id)
+
+    remove_user_from_conversation(get_trip_by_id(session, trip_id, target_user_id).conversation_id, target_user_id, session)
 
     session.delete(member_to_remove)
     session.commit()
+    notify_users(
+        session,
+        [target_user_id],
+        title="Removed from trip",
+        body=f'{actor_name} removed you from "{trip_name}"',
+        reference_id=None,
+    )
+    notify_users(
+        session,
+        member_ids(session, trip_id),
+        exclude=[user_id],
+        title="Member removed",
+        body=f'{target_name} is no longer part of "{trip_name}"',
+        reference_id=trip_id,
+    )
 
 
 def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_user_id: str, new_role: TripRole) -> TripMemberRead:
     user: TripMember = require_permission(session, trip_id, user_id, "role:set")
-    if (user.user_id == target_user_id):
-        raise ValueError ("You can't change role of yourself")
+    if user.user_id == target_user_id:
+        raise ValueError("You can't change your own role")
+    if new_role == TripRole.creator:
+        raise ValueError("You can't make someone else the creator")
     target = get_TripMember_by_id(session, trip_id, target_user_id)
-    if (target.role == TripRole.creator):
-        raise ValueError("You can't change creator's role")
-    if (target.role == TripRole.organizer and user.role != TripRole.creator):
+    if target.role == TripRole.creator:
+        raise ValueError("You can't change the creator's role")
+    if target.role == TripRole.organizer and user.role != TripRole.creator:
         raise ValueError("Only the creator can change an organizer's role")
+
+    trip_name = get_trip_by_id(session, trip_id, user_id).name
+    actor_name = display_name(session, user_id)
+    old_role = target.role
+
     target.role = new_role
     session.commit()
     session.refresh(target)
-    return TripMemberRead(
+
+    result = TripMemberRead(
         user_id=target.user_id,
         role=target.role,
         joined_at=target.joined_at,
@@ -409,12 +451,34 @@ def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_use
         image_url=target.user.profile.image_url,
     )
 
+    if new_role != old_role:
+        if new_role == TripRole.organizer:
+            body = f'{actor_name} made you an organizer of "{trip_name}"'
+        else:
+            body = f'{actor_name} changed your role in "{trip_name}" to member'
+        notify_users(
+            session, [target_user_id],
+            title="Your role changed",
+            body=body,
+            reference_id=trip_id,
+        )
+    return result
+
 
 def leave_trip(session: Session, trip_id: str, user_id: str):
     tripMember = require_permission(session, trip_id, user_id,"trip:leave")
     remove_user_from_conversation(tripMember.trip.conversation_id, user_id, session)
+    trip = get_trip_by_id(session, trip_id, user_id)
+    trip_name = trip.name
     session.delete(tripMember)
     session.commit()
+    notify_users(
+        session,
+        member_ids(session, trip_id),
+        title="Member left",
+        body=f'{display_name(session, user_id)} left "{trip_name}"',
+        reference_id=trip_id,
+    )
 
 
 
