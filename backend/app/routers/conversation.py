@@ -1,5 +1,5 @@
 from fastapi import HTTPException, APIRouter, Query
-from app.models.chat.conversation import t_conversation, ConversationRead, ConversationPairCreate
+from app.models.chat.conversation import t_conversation, ConversationShare
 from app.dependencies import sessionDeps, CurrentUser
 from app.utils.api_response import APIResponse
 import app.services.chat.conversation as crud
@@ -20,6 +20,11 @@ def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
 @router.get("/conversations", response_model=APIResponse[list[t_conversation]])
 def get_conversations(user: CurrentUser, session: sessionDeps):
     data : list[t_conversation] = crud.fetch_conversations(user, session)
+    return APIResponse(data=data, message="ok")
+
+@router.get("/conversations/share", response_model=APIResponse[list[ConversationShare]])
+def get_conversations_share(session: sessionDeps, user: CurrentUser):
+    data: list[ConversationShare] = crud.fetch_conversations_share(session, user)
     return APIResponse(data=data, message="ok")
 
 
@@ -47,6 +52,7 @@ def check_conversation_pair(user_id: str, session: sessionDeps, user: CurrentUse
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not Found")
     return APIResponse(message="OK", data=conv)
+
 
 
 @router.get('/unreads', response_model=APIResponse[int])

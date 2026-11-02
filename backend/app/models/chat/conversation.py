@@ -62,4 +62,9 @@ class t_conversation(SQLModel):
     unreadCount:int
     members: list[t_messageMember]
 
+class ConversationShare(SQLModel):
+    id:str | None = ''
+    title:str | None = ''
+    img:str | None = ''
+
     

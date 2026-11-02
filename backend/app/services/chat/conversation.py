@@ -1,6 +1,6 @@
-from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead
+from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead, ConversationShare
 from app.dependencies import Session
-from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate, ConversationMemberRead
+from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate
 from fastapi import HTTPException
 
 from app.dependencies import User
@@ -64,21 +64,42 @@ def create_group_conversation(session: Session, user_id: str, trip: Trip) -> Con
 
     return ConversationRead.model_validate(conv)
 
+def get_conversation_share(session: Session, user:User, conv_id:str) -> ConversationShare:
+    conv_share: ConversationShare = ConversationShare
+    conv = session.get(Conversation, conv_id)
+    
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation Not found")
+
+    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conv_id, ConversationMember.user_id == user.id)).first()
+    if not conv_membership:
+        raise HTTPException(status_code=403, detail="User is not member")
+
+    conv_share.id = conv.id
+    conv_share.title = conv.name
+    if conv.type == ConversationType.pair:
+        other: User = session.get(User, get_other_pair_conv_member(conv_id, user, session).user_id)
+        conv_share.img = other.profile.image_url
+        conv_share.title = other.profile.full_name
+
+    return conv_share
 
 
 def get_conversation(conversation_id: str, session: Session, user: User) -> t_conversation :
     conv = session.get(Conversation, conversation_id)
 
+    print("-----------------1------------------")
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not found")
 
+    print("-----------------2------------------")
     conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).first()
+    print("-----------------3------------------")
     if not conv_membership:
         raise HTTPException(status_code=403, detail="User is not member")
 
 
     try:
-
         message = session.exec(select(Message)
                                     .where(Message.conversation_id == conv.id)
                                     .order_by(Message.created_at.desc())
@@ -161,6 +182,20 @@ def fetch_conversations(user: User, session: Session) -> list[t_conversation] :
     return convs
 
 
+def fetch_conversations_share(session: Session, user: User) -> list[ConversationShare]:
+    try:
+        conv_ids : list[str] = session.exec(select(ConversationMember.conversation_id).where(ConversationMember.user_id == user.id)).all()
+    except:
+        raise HTTPException(status_code=500, detail="failed to fetch conversations IDs")
+
+    res: list[ConversationShare] = []
+
+    i = 0
+    while (i < 20):
+        res.append(ConversationShare(id=f"id_{i}", title=f"conv_{i}", img=''))
+        i += 1
+    return res
+    return [ get_conversation_share(session, user, id) for id in conv_ids ]
 
 def get_unread_conv_count(user: User, session: Session) -> int :
     return session.exec(
