@@ -16,6 +16,7 @@ import CreateTripForm from '@/components/trips/CreateTripForm'
 import { useEffect, useState } from "react";
 import { customFetch } from "@/lib/utils";
 import type { FriendshipItem } from "@/lib/dtos";
+import { useWebSocket } from "@/providers/WebSocketProvider";
 
 // const shortcuts = [
 //   { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
@@ -30,7 +31,18 @@ export default function DesktopSideBar() {
   const location = useLocation();
   const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
+  const {lastMessage} = useWebSocket()
+  const [unreadConvs, setUnreadConvs] = useState<string[]>([])
 
+  useEffect(()=>{
+    const isNew: boolean = unreadConvs.find(c => c == lastMessage?.Conversation_id) != undefined
+    if (isNew)
+    {
+      setUnreads( unreads + 1)
+      setUnreadConvs(prev => [...prev, lastMessage?.Conversation_id])
+    }
+  
+  }, [lastMessage])
 
 
   useEffect(() => {
