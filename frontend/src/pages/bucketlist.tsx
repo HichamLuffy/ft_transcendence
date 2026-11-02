@@ -1,74 +1,85 @@
-
-import { Plus } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useToast } from "@/providers/ToastProvider"
+import { useBucketlist } from "@/providers/BucketlistProvider"
 import { customFetch } from "@/lib/utils"
+import PlaceCard, { type Place } from "@/components/places/PlaceCard"
 
+type Kind = "place" | "city"
 
-export interface bl_read {
-    place_id: string | null
-    city_read: string | null
-    created_at: string
-}
-
-export interface paginated_bl {
-    elements: bl_read[]
-    total: number
-}
-
-function Bucketlist () {
-    const [items, setItems] = useState<paginated_bl>({elements: [], total: 0})
-    const showToast = useToast()
-    const [loading, setLoading] = useState(false)
-    const [notFound, setNotFound] = useState(false)
+function Section({ kind, title }: { kind: Kind; title: string }) {
+    const { showToast } = useToast()
+    const { has } = useBucketlist()
+    const [items, setItems] = useState<Place[]>([])
+    const [total, setTotal] = useState(0)
     const [page, setPage] = useState(1)
-
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        // let cancelled = false
-        // setLoading(true)
-        // setNotFound(false)
-        // customFetch(`/bucketlist/paginated/?index=${page}`)
-        // .then((res) => {
-        //     if (!cancelled) {
-        //         setItems(res.data)
-        //     }
-        // })
-        // .catch((error) => {
-        //     if (!cancelled) {
-        //         setItems({elements: [], total: 0})
-        //         setNotFound(true)
-        //         showToast(error instanceof Error ? error.message : "Could not load bucket-list places", "error")
-        //     }
-        // })
-        // .finally(() => {
-        //     if (!cancelled) {
-        //         setLoading(false)
-        //     }
-        // })
-        // if (items?.elements.length === 0) {
-        //     setNotFound(true)
-        // }
-        // return () => (cancelled = true)
-    }, [page])
+        let cancelled = false
+        setLoading(true)
+        customFetch(`/bucketlist/${kind === "place" ? "places" : "cities"}?index=${page}`)
+            .then((res) => {
+                if (cancelled) {
+                    return
+                }
+                setItems((page === 1 ? res.data.places : [...items, ...res.data.places]))
+                setTotal(res.data.total)
+            })
+            .catch((err) => {
+                if (cancelled) {
+                    return
+                }
+                showToast(err instanceof Error ? err.message : "Could not load bucket list", "error")
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setLoading(false)
+                }
+            })
+        return () => { cancelled = true }
+    }, [kind, page])
 
-    if (notFound) {
-        return (
-            <div className="p-6">
-                <h1 classname="text-2xl, font-bold">Bucket-list</h1>
-                <p className='mt-1 text-sm text-muted-foreground'>nothing can be found in your bucketlist</p>
-            </div>
-        )
-    }
+    const visible = items.filter((p) => has(kind, p.id))
 
     return (
-        <div className="p-6">
-            <h1 className="text-2xl font-bold">Bucket-list</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Here you may find all places and cities you saved for later</p>
-            {/* <button type="button" className="flex items-center mt-2 gap-2 rounded-md bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"><Plus />Add </button> */}
-        </div>
+        <section className="mt-6">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            {!loading && total === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">Nothing saved yet.</p>
+            ) : (
+                <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                    {visible.map((p) => (
+                        <PlaceCard key={p.id} place={p} />
+                    ))}
+                </div>
+            )}
+            {loading && <p className="mt-2 text-sm text-muted-foreground">Loading...</p>}
+            {items.length < total && !loading && (
+                <div className="mt-4 flex justify-center">
+                    <button
+                        type="button"
+                        className="rounded-2xl border-2 p-2 text-sm font-semibold hover:bg-gray-300"
+                        onClick={() => setPage((p) => p + 1)}
+                    >
+                        show more
+                    </button>
+                </div>
+            )}
+        </section>
     )
 }
 
+function Bucketlist() {
+    return (
+        <div className="p-6">
+            <h1 className="text-2xl font-bold">Bucket-list</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+                Here you may find all places and cities you saved for later
+            </p>
+            <Section kind="city" title="Cities" />
+            <Section kind="place" title="Places" />
+        </div>
+    )
+}
 
 export default Bucketlist
