@@ -314,7 +314,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                         </div>
                     </div>
 
-                    <div className="border-b-4 pb-2" >
+                    <div className="border-b-4 pb-2"  hidden={user?.is_google_user}>
                         <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'>2 Steps verification</h2>
                         <div className="flex items-center justify-between">
                             <div className="space-y-1">

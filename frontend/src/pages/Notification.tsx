@@ -1,14 +1,15 @@
-import NotificationHeader, { ProfileAvatar } from "@/components/notifications/Notification";
+import React, { useEffect, useState } from "react";
+import NotificationHeader, {
+  ProfileAvatar,
+} from "@/components/notifications/Notification";
 import { customFetch } from "@/lib/utils";
+import { Circle } from "lucide-react";
 
-
-
-
-
-import React, { useState, useEffect } from "react";
-import { data } from "react-router";
-
-// Updated interface to match your exact backend schema payload
+//  FRIEND = 'FRIEND' 
+//     LIKE = 'LIKE'
+//     TRIP = 'TRIP'
+//     TRIP_INVITATIONS = 'TRIP_INVITATIONS'
+//     SYSTEM = 'SYSTEM'
 interface NotificationItem {
   title: string;
   user_id: string;
@@ -18,66 +19,129 @@ interface NotificationItem {
   is_read: boolean;
   id: string;
   body: string;
-  type_enum: "FRIEND" | string;
+  type_enum: string;
   created_at: string;
 }
 
+
 export const Notification = () => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+
+
+  const markNotificationAsRead = async (notify: NotificationItem) => {
+    try {
+      const response = await customFetch(`notifications/${notify.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          is_read: true,
+          is_seen: true,
+        }),
+      });
+
+      if (!response.success) {
+        throw new Error("Failed to update notification");
+      }
+
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notify.id
+            ? { ...n, is_read: true, is_seen: true }
+            : n
+        )
+      );
+
+      console.log("Notification marked as read");
+
+    } catch (error) {
+      console.error("Failed to update notification:", error);
+    }
+  };
 
   useEffect(() => {
-    customFetch('notifications/?offset=0&limit=100')
+    customFetch("notifications/?offset=0&limit=100")
       .then((response) => {
         if (!response.success) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
+
         return response.data;
       })
       .then((data) => {
-        console.log("Fetched notifications successfully:", data);
         setNotifications(data);
         setLoading(false);
       })
       .catch((err) => {
-        console.log("Fetch error:", err);
+        console.error("Fetch error:", err);
         setLoading(false);
       });
   }, []);
-  
 
   return (
-    <div style={{ padding: "20px" }}>
-      < NotificationHeader length={notifications.length} />
+    <div className="p-5">
+      <NotificationHeader length={notifications.length} />
+
       {loading ? (
         <p>Loading...</p>
       ) : notifications.length === 0 ? (
         <p>No notifications found.</p>
       ) : (
-        <ul style={{ listStyleType: "none", padding: 0 }}>
-          {notifications.map((notif) => (
-            <li 
-              key={notif.id} 
-              style={{
-                padding: "12px",
-                margin: "8px 0",
-                border: "1px solid #ddd",
-                borderRadius: "6px",
-                backgroundColor: notif.is_read ? "#f9f9f9" : "#fff",
-                borderLeft: notif.is_read ? "1px solid #ddd" : "4px solid #007bff"
-              }}
-            >   
-              <p className="body">
+        <ul className="list-none p-0">
+          {notifications.map((notify) => (
+            <li
+              key={notify.id}
+              className={`my-2 flex items-start gap-3 rounded-md border border-gray-200 p-3 ${
+                notify.is_read
+                  ? "bg-gray-50"
+                  : "border-l-4 border-l-blue-500 bg-white"
+              }`}
+            >
+              <div className="shrink-0">
+                <ProfileAvatar />
+              </div>
 
-                <ProfileAvatar/>
-                {notif.type_enum} <br></br>
-                {notif.title} <br></br>
-                {notif.body}
+              <div className="min-w-0 flex-1">
+                <p className="mb-3 text-sm text-gray-700">
+                  {notify.body}
+                </p>
 
-              </p>
-              <small style={{ color: "#aaa" }}>
-                {new Date(notif.create_at).toLocaleDateString()}
-              </small>
+                {!notify.is_read && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm text-white"
+                      onClick={() => markNotificationAsRead(notify)}
+                    >
+                      Accept
+                    </button>
+
+                    <button
+                      type="button"
+                      className="rounded-full bg-red-500 px-4 py-1.5 text-sm text-white"
+                      onClick={() => markNotificationAsRead(notify)}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="text-xs text-gray-500">
+                  {Math.floor(
+                    (Date.now() - new Date(notify.created_at).getTime()) /
+                      (1000 * 60 * 60)
+                  )}
+                  h
+                </span>
+
+                {!notify.is_read && (
+                  <Circle className="size-3 fill-[var(--accent-deep)] text-[var(--accent-deep)]" />
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -85,7 +149,6 @@ export const Notification = () => {
     </div>
   );
 };
+export default Notification;
 
 
-
-export default Notification
