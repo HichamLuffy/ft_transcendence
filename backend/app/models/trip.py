@@ -1,4 +1,5 @@
 from datetime import datetime, date, timezone
+from datetime import date, time as dt_time
 from typing import TYPE_CHECKING, Optional
 from sqlmodel import SQLModel, Field, Relationship
 from app.models.trip_member import TripMemberRead
@@ -162,3 +163,27 @@ class SameDestinationTripsRead(SQLModel):
     city_ids: list[str]
     city_names: list[str]
     trips: list[TripPublicListRead]
+
+
+# ---------- Calendar -----------------
+
+class CalendarTrip(SQLModel):
+    id: str
+    name: str
+    start_date: date
+    end_date: date
+
+
+class CalendarActivity(SQLModel):
+    id: str
+    trip_id: str
+    day_number: int
+    time: dt_time | None = None
+    title: str
+    place_name: str | None = None
+    is_done: bool
+
+
+class CalendarRead(SQLModel):
+    trips: list[CalendarTrip]
+    activities: list[CalendarActivity]

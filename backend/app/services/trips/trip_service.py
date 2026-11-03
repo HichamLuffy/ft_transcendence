@@ -9,7 +9,7 @@ and advanced trip queries for the Waypoint platform.
 
 from sqlmodel import Session, select
 from sqlmodel import update
-from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicListRead
+from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicListRead, CalendarActivity, CalendarRead, CalendarTrip
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.trip_image import TripImageRead, TripImage
 from app.models.user import User
@@ -523,3 +523,23 @@ def get_current_trip(session: Session, user_id: str) -> TripRead | None:
         return None
 
     return TripRead.model_validate(trip)
+
+
+def get_calendar(session: Session, user_id: str) -> CalendarRead:
+    trips = session.exec(
+        select(Trip)
+        .join(TripMember, TripMember.trip_id == Trip.id)
+        .where(TripMember.user_id == user_id)
+        .order_by(Trip.start_date)
+    ).all()
+
+    activities: list[TripActivity] = []
+    if trips:
+        activities = session.exec(
+            select(TripActivity).where(TripActivity.trip_id.in_([t.id for t in trips]))
+        ).all()
+
+    return CalendarRead(
+        trips=[CalendarTrip.model_validate(t) for t in trips],
+        activities=[CalendarActivity.model_validate(a) for a in activities],
+    )
