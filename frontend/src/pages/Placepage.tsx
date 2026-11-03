@@ -367,7 +367,7 @@ function PlacePage() {
               <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
               <div className="flex flex-wrap gap-2">
                 {place.tags.map((t) => (
-                    <Link to={`/search/?tag=${[t]}`}>
+                    <Link key={t} to={`/search/?tag=${[t]}`}>
                       <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
                     </Link>
                     // </span>
@@ -378,17 +378,17 @@ function PlacePage() {
           )}
           {(!place?.city) ? ((trips.length === 0) ? (
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users in {place.name}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">no available users here for now</p>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
+            <p className="text-sm font-semibold text-muted-foreground">not found</p>
           </div>
           ) : (
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users to {place.name}</h2>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
             {trips.map((t) => (
                 <img src={t.image_url} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
-          )) : (null)}
+          )) : (<p className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS APEAR ONLY IN CITIES</p>)}
         </div>
 
         {/* ---------- Side column ---------- */}
@@ -456,8 +456,11 @@ function PlacePage() {
             </div>
         </aside>
       </div>
-      <div className="flex flex-wrap gap-2 px-6 pb-3">
-        {...(filters)}
+      <div className="flex flex-col gap-2 px-6 pb-3">
+        <p className="mb-2 text-sm font-semibold text-muted-foreground ">RECOMMENDED FOR YOU</p>
+        <div className="flex flex-wrap gap-2">
+          {...(filters)}
+        </div>
       </div>
       <div className="flex gap-3 overflow-x-auto px-6 pb-3">
         {recommended.map((i) => (
