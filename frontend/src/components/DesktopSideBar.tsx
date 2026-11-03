@@ -1,7 +1,7 @@
 import {
   Bell,
   Bookmark,
-  Plane,
+  CalendarDays,
   MessageCircle,
   Users2,
   User,
@@ -106,6 +106,23 @@ export default function DesktopSideBar() {
                     }`}
                 />
                 <h5 className="text-base">Home</h5>
+              </div>
+            </Link>
+            <Link
+              to="/calendar"
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/calendar")
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                }`}
+            >
+              <div className="flex items-center gap-3">
+                <CalendarDays
+                  className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/calendar")
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                    }`}
+                />
+                <h5 className="text-base">Calendar</h5>
               </div>
             </Link>
             <Link
