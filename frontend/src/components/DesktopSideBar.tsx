@@ -49,7 +49,7 @@ export default function DesktopSideBar() {
     async function getUnreads() {
       try {
         const [unreads, online] = await Promise.all([customFetch("/chat/unreads"), customFetch("/friends/online")])
-
+        setUnreadConvs([])
         setUnreads(unreads.data);
         setOnlineFriends(online.data)
       }
