@@ -28,6 +28,7 @@ import Bucketlist from "./pages/bucketlist"
 import Noitifcation from "./pages/Notification";
 import WebSocketProvider from "./providers/WebSocketProvider";
 import { BucketlistProvider } from "./providers/BucketlistProvider";
+import CalendarPage from "./pages/CalendarPage";
 
 // import SearchPage from "./pages/SearchPage"
 
@@ -70,6 +71,7 @@ function App() {
                   <Route path="/home" element={<Home />} />
                   <Route path="/profile/:id" element={<ProfilePage />} />
                   <Route path="/trips/:id" element={<TripPage />} />
+                  <Route path="/calendar" element={<CalendarPage />} />
                   <Route path="/notifiacations" element={<Noitifcation />} />
                   <Route path="/bucket_list" element={< Bucketlist />}/>
                   {/* <Route path="/notifiacations" element={< WebSocketDemo/>} /> */}
