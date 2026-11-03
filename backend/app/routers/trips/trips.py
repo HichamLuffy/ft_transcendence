@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips.trip_service as crud
 import app.services.trips.trip_memebership_service as membership_crud
@@ -101,6 +101,10 @@ def get_trips(session: sessionDeps, user: CurrentUser):
         data=trips,
         message="trip list"
     )
+
+@router.get("/calendar", response_model=APIResponse[CalendarRead])
+def get_my_calendar(session: sessionDeps, user: CurrentUser):
+    return APIResponse(data=crud.get_calendar(session, user.id), message="calendar")
 
 @router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])
 def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
