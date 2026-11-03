@@ -1,13 +1,11 @@
-import { act, useState } from "react";
-import { Trash2, UserMinus, X, LogOut } from "lucide-react";
+import { useState } from "react";
+import { Trash2, UserMinus, LogOut } from "lucide-react";
 import Modal from "@/components/common/Modal"
 import Button from "@/components/common/Button"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
 import { Lock, Globe } from "lucide-react"
-import ActivityCard from "./activities/activvityCard";
-import { tripDayCount, dayDateLabel, type TripActivity } from "./activities/types"
 import ActivitiesSettings from "./activities/activitysettings";
 import { Switch } from "../common/Switch";
 
@@ -466,6 +464,7 @@ function TripSettingsModal ({
                                         className="gap-1.5 w-full justify-center"
                                         disabled={leaving}
                                         onClick={handleLeaveTrip}
+                                        description="You can't undo this action"
                                     >
                                         <LogOut size={18} />
                                         {leaving ? "Leaving..." : "Leave trip"}
