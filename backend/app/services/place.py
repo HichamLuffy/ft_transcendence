@@ -6,7 +6,7 @@ from app.models.city import City
 from app.models.trip_activities import ActivityCategory
 from app.services.top_category import top_category
 import math
-from sqlalchemy import and_, cast
+from sqlalchemy import and_, cast, or_
 from sqlalchemy.dialects.postgresql import JSONB
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
@@ -78,7 +78,7 @@ def add_point(session, place_id, category, amount):
 def get_data_query(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
     result = select(Places)
     if name:
-        result = result.where(col(Places.name).ilike(f"%{name}%"))
+        result = result.where(or_(col(Places.name).ilike(f"%{name}%"), cast(Places.tags, JSONB).contains([name])))
     if tags:
         result = result.where(cast(
             Places.tags, JSONB).contains(tags))
@@ -88,9 +88,6 @@ def get_data_query(user_id: str, session: Session, name: str | None = None, offs
     if limit:
         result = result.limit(limit)
     result = session.exec(result).all()
-    # result = list(result)
-    # for element in result:
-    #     element.bucket_list_existance = bool_bucketlist_existance()
     return result, int(total)
 
 # /nearby/?lat=&long
@@ -266,7 +263,7 @@ def place_del(session: Session, id: str):
 def get_page_place_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
     result = select(Places).order_by(Places.name)
     if name:
-        result = result.where(col(Places.name).ilike(f"%{name}%"))
+        result = result.where(or_(col(Places.name).ilike(f"%{name}%"), cast(Places.tags, JSONB).contains([name])))
     if tags:
         result = result.where(cast(Places.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(result.subquery())).one()
@@ -281,7 +278,7 @@ def get_page_place_A_Z_search(user_id: str, session: Session, name: str | None =
 def get_page_place_rating_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
     result = select(Places).order_by(Places.avg_rating)
     if name:
-        result = result.where(col(Places.name).ilike(f"%{name}%"))
+        result = result.where(or_(col(Places.name).ilike(f"%{name}%"), cast(Places.tags, JSONB).contains([name])))
     if tags:
         result = result.where(cast(Places.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(result.subquery())).one()
@@ -370,7 +367,7 @@ def get_page_place_trending_search(user_id: str, session: Session, name: str | N
         )
     )
     if name:                                 # added
-        query = query.where(col(Places.name).ilike(f"%{name}%"))
+        query = query.where(or_(col(Places.name).ilike(f"%{name}%"), cast(Places.tags, JSONB).contains([name])))
     if tags:                                 # added
         query = query.where(cast(Places.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
