@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react"
 import { useParams, Navigate, useNavigate } from "react-router"
-import { MoreVertical, UserPlus, MessageCircle, Calendar, MapPin, Settings } from "lucide-react"
+import { UserPlus, MessageCircle, Calendar, MapPin, Settings } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Loading from "@/components/Loading"
 import Button from "@/components/common/Button"
 import { formatDateRange } from "@/lib/utils"
 import { Link } from "react-router"
-import SegmentedControl from "@/components/common/Segmentedcontrol"
 import InviteMemberModal from '@/components/trips/InviteMemberModal'
 import TripSettingsModal from "@/components/trips/Tripsettingsmodal"
 import { useAuth } from "@/providers/AuthProvider"
@@ -70,21 +69,28 @@ interface TripInvitationRead {
     invitee_image_url: string | null
 }
 
-
-
-const ROLE_BADGE: Record<TripMember["role"], string> = {
-    creator: "bg-indigo-500/10 text-indigo-700",
-    organizer: "bg-teal-500/10 text-teal-700",
-    member: "bg-blue-500/10 text-blue-700",      
+const ROLE_TEXT: Record<TripMember["role"], string> = {
+    creator: "text-indigo-700",
+    organizer: "text-teal-700",
+    member: "text-blue-700",
 }
 
-const ROLE_LABEL: Record<TripMember["role"], string> = {
-    creator: "Creator",
-    organizer: "Organizer",
-    member: "Crew member",
-}
-
-const PENDING_BADGE = "bg-amber-500/10 text-amber-700" 
+const MemberList = ({ members }: { members: TripMember[] }) => (
+    <div className="space-y-2">
+        {members.map((m) => (
+            <Link
+                key={m.user_id}
+                to={`/profile/${m.user_id}`}
+                className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-[var(--tint)] hover:zoom-101 transition:transform transition-colors`}
+            >
+                <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
+                    <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
+                </div>
+                <p className="text-sm font-medium truncate flex-1">{m.full_name}</p>
+            </Link>
+        ))}
+    </div>
+)
 
 function TripPage() {
     const { id } = useParams()
@@ -118,12 +124,12 @@ function TripPage() {
                 
                 const invitationsRes = await customFetch(`/trips/${id}/invitations`)
                 setInvitations(invitationsRes.data || [])
-            } catch (err) {
+            } catch {
                 try {
                     const publicRes = await customFetch(`/trips/${id}/public`)
                     setTrip(publicRes.data)
                     setIsMember(false)
-                } catch (publicErr) {
+                } catch {
                     showToast("This trip is private or doesn't exist", "error")
                 }
             } finally {
@@ -132,7 +138,7 @@ function TripPage() {
             
         }
         fetchAll()
-    }, [id])
+    }, [id, showToast])
 
     if (loading) {
         return <Loading className="h-full" message="Loading trip" />
@@ -152,9 +158,8 @@ function TripPage() {
 
     const tripHasNotEnded = trip.end_date.slice(0, 10) >= todayString;
     
-        const members = trip.members 
-    // const visibleAvatars = members.slice(0, 4)
-    // const extraCount = members.length - visibleAvatars.length
+    const members = trip.members 
+
     const memberCount = isMember ? members.length : (trip as TripPublicView).member_count
 
     const roleOrder: Record<TripMember["role"], number> = { creator: 0, organizer: 1, member: 2 }
@@ -176,29 +181,6 @@ function TripPage() {
     const addInvitation = (invitation: TripInvitationRead) => {
         setInvitations((current) => [...current, invitation])
     }
-
-    const ROLE_TEXT: Record<TripMember["role"], string> = {
-        creator: "text-indigo-700",
-        organizer: "text-teal-700",
-        member: "text-blue-700",
-    }
-
-    const MemberList = ({ members }: { members: TripMember[] }) => (
-        <div className="space-y-2">
-            {members.map((m) => (
-                <Link
-                    key={m.user_id}
-                    to={`/profile/${m.user_id}`}
-                    className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-[var(--tint)] hover:zoom-101 transition:transform transition-colors`}
-                >
-                    <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
-                        <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
-                    </div>
-                    <p className="text-sm font-medium truncate flex-1">{m.full_name}</p>
-                </Link>
-            ))}
-        </div>
-    )
 
     const handleRequestJoin = async () => {
         try {
@@ -233,34 +215,6 @@ function TripPage() {
             <div className="relative w-full h-56 bg-muted">
                 <img src={coverImage} alt={trip.city.name ?? ""} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
-
-
-                {/* {isMember && (
-                <div className="absolute bottom-11 right-5 flex">
-                    {visibleAvatars.map((m, index) => (
-                    <div
-                        key={m.user_id}
-                        title={m.full_name}
-                        className={`w-9 h-9 rounded-full border-2 border-white overflow-hidden bg-accent ${
-                        index > 0 ? "-ml-3" : ""
-                        }`}
-                    >
-                        <img
-                        src={m.image_url || "/default.png"}
-                        className="w-full h-full object-cover"
-                        alt={m.full_name}
-                        />
-                    </div>
-                    ))}
-
-                    {extraCount > 0 && (
-                    <div className="-ml-3 w-9 h-9 rounded-full border-2 border-white bg-black/60 text-white flex items-center justify-center text-xs font-medium">
-                        +{extraCount}
-                    </div>
-                    )}
-                </div>
-                )} */}
-
                 <div className="absolute bottom-11 left-4 text-white">
                 <h1 className="text-xl md:text-2xl font-bold">
                     {trip.name}

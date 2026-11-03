@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
 from pydantic import EmailStr
+from sqlalchemy import MetaData
 from sqlmodel import SQLModel, Field, Relationship, Column, JSON
 from enum import Enum
 
@@ -140,10 +141,17 @@ The actual data that will be sent when requestiong user profile
 add actual user's id
 """
 
+
+class UserProfileMetaData(SQLModel):
+    total_friends: int
+    total_trips: int
+    total_places: int
+
 class ProfileOut(SQLModel):
     id: str
     profile: UserProfileBase | None
     friendship: Optional["Friendship"] = None
+    meta: Optional[UserProfileMetaData] = None
 
 
 
