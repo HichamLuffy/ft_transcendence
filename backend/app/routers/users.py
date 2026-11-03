@@ -97,7 +97,6 @@ def get_my_profile(session: sessionDeps, user: CurrentUserSelf):
         data=SelfPofileRead(**self_profile)
     )
 
-
 class ChangePassword(SQLModel):
     old_password: str
     new_password: str = Field(min_length=6)
@@ -292,7 +291,7 @@ async def update_profile(session: sessionDeps, user: CurrentUser,
 @router.get("/{user_id}", response_model=APIResponse[ProfileOut])
 def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
     found_user = crud.get_user_by_id(session, user_id)
-
+    meta = crud.get_user_metadata(session, user, user_id)
     if not found_user:
         raise HTTPException(
             status_code=404,
@@ -303,7 +302,8 @@ def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
         data=ProfileOut(
             id=found_user.id,
             profile=found_user.profile,
-            friendship=get_relation_between(session, user.id, found_user.id)
+            friendship=get_relation_between(session, user.id, found_user.id),
+            meta=meta
         )
     )
 
