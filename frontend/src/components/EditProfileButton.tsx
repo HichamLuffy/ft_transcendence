@@ -88,7 +88,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
 
             showToast(res.message, "success")
 
-            onChange(res.data)
+            reload()
 
             console.log(Object.fromEntries(form_data.entries()));
         } catch (err) {
