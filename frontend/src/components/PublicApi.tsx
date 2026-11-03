@@ -128,7 +128,7 @@ function PublicApi() {
                         {ready && (
                             <div className="flex flex-col gap-y-2 pt-2">
                                 <input
-                                    className="w-full rounded-md border border-input bg-muted/30 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                                    className="w-full font-mono rounded-md border border-input bg-muted/30 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                                     readOnly
                                     value={apiKey}
                                 />
