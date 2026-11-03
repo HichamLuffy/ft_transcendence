@@ -56,7 +56,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
     setLoading(true);
     const form_data = new FormData(e.currentTarget);
     if (form_data.get("country") === "none") form_data.delete("country");
-    console.log(Object.fromEntries(form_data));
+    // console.log(Object.fromEntries(form_data));
 
     try {
       const res = await fetch("/api/users/me", {
@@ -71,7 +71,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
         throw new Error(json.message || "Could not update profile");
       }
 
-      showToast(json.message, "success");
+      // showToast(json.message, "success");
 
       onNext();
     } catch (err) {
@@ -120,7 +120,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
         </label>
       </div>
 
-      <div className="flex items-center gap-6 w-full">
+      <div className="flex items-center gap-6 w-full flex-wrap">
         <div className="flex flex-col flex-1">
           <label
             htmlFor="full_name"
@@ -326,11 +326,11 @@ function OnboardingPage() {
   }
 
   return (
-    <main className="h-screen flex items-center justify-center p-1 relative overflow-hidden">
+    <main className="h-screen flex items-center justify-center md:p-1 relative overflow-hidden">
       <section
         className="md:w-1/2 flex flex-col w-full 
             gap-4 p-10  z-10   
-            max-w-xl border border-primary/30 shadow-sm shadow-secondary/5  rounded bg-secondary/5 "
+            max-w-xl md:border border-primary/30 shadow-sm shadow-secondary/5  rounded-xl bg-secondary/5 "
       >
         <div className="text-center">
           <h1 className="text-2xl text-primary  font-bold">
