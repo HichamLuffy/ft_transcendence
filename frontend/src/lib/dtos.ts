@@ -17,9 +17,17 @@ export interface Friendship {
   conversation_id: string | null
 }
 
+
+ interface UserMetaDada {
+  total_friends:number
+  total_trips: number
+  total_places: number
+}
+
 export interface APIData {
   profile: UserProfile;
   friendship: Friendship | null;
+  meta: UserMetaDada
 }
 
 export interface FriendshipItem {
