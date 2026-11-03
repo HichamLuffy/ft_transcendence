@@ -6,7 +6,7 @@ import {
   LogOut,
   Menu,
   MessageCircle,
-  Plane,
+  CalendarDays,
   Search,
   User,
   Users2,
@@ -54,6 +54,7 @@ function MobileSideBar() {
 
   const navItems = [
     { to: "/home", label: "Home", icon: Home },
+    { to: "/calendar", label: "Calendar", icon: CalendarDays},
     { to: "/search", label: "Search", icon: Search },
     {
       to: "/notifiacations",
