@@ -85,22 +85,59 @@ export default function CalendarPage() {
   }, [trips, activities])
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-6">
-      <FullCalendar
-        plugins={[dayGridPlugin, listPlugin, interactionPlugin]}
-        initialView={window.innerWidth < 640 ? "listMonth" : "dayGridMonth"}
-        headerToolbar={{
-        left: "prev,next today",
-        center: "title",
-        right: "dayGridMonth,listMonth",
-        }}
-        events={events}
-        eventClick={(info) => navigate(`/trips/${info.event.extendedProps.tripId}`)}
-        dayMaxEvents={3}
-        fixedWeekCount={false}
-        height="auto"
-        firstDay={1}
-      />
+    <div className="min-h-[calc(100vh-80px)] ">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-2">
+          <h1 className="text-3xl font-bold tracking-tight">
+            Travel <span className="bg-gradient-to-b from-primary via-primary to-[#064CAA] bg-clip-text text-transparent">Calendar</span>
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            Keep track of your trips and planned activities in one place.
+          </p>
+        </div>
+
+        {/* Calendar */}
+        <div className=" sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+
+            {/* Legend */}
+            <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-5 rounded bg-primary" />
+                Trips
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-sky-500" />
+                Activities
+              </div>
+            </div>
+          </div>
+
+          <FullCalendar
+            plugins={[dayGridPlugin, listPlugin, interactionPlugin]}
+            initialView={window.innerWidth < 640 ? "listMonth" : "dayGridMonth"}
+            headerToolbar={{
+              left: "prev,next today",
+              center: "title",
+              right: "dayGridMonth,listMonth",
+            }}
+            events={events}
+            eventClick={(info) =>
+              navigate(`/trips/${info.event.extendedProps.tripId}`)
+            }
+            dayMaxEvents={3}
+            fixedWeekCount={false}
+            height="auto"
+            firstDay={1}
+          />
+        </div>
+
+        {/* Footer hint */}
+        <p className="text-xs text-muted-foreground text-center mt-6">
+          Your calendar updates automatically with your trip schedules.
+        </p>
+
+      </div>
     </div>
   )
 }

@@ -9,7 +9,7 @@ import {
   Home,
   LogOut,
 } from "lucide-react";
-import { Link, useLocation, data } from 'react-router';
+import { Link, useLocation} from 'react-router';
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import CreateTripForm from '@/components/trips/CreateTripForm'
