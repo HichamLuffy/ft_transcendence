@@ -32,6 +32,7 @@ function Conversation({onSelect, conversation}: {onSelect:(id: string) => void, 
             <span 
                 className={`ml-auto flex items-center justify-center rounded-full size-8 ${conversation.unreadCount && 'bg-[var(--accent)] border-2 border-white  text-[var(--tint)]'}`}
             >
+                
                 {conversation && (conversation.unreadCount === 0 ? "" : (conversation.unreadCount > 9 ? "+9" : conversation.unreadCount)) }
             </span>
         </button>
