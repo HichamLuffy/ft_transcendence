@@ -22,7 +22,7 @@ class UsersPaginated(SQLModel):
     total: int
     
 
-@router.get("/", response_model=APIResponse[UsersPaginated], openapi_extra={"public": True})
+@router.get("/", response_model=APIResponse[UsersPaginated], openapi_extra={"public": True}, description="get all users, using paginated approach")
 def get_users(
     session: sessionDeps,
     user: CurrentUserAllowAPI,
@@ -30,7 +30,7 @@ def get_users(
     page_size: Annotated[int, Query(le=100, gt=0)] = 10,
     page: Annotated[int, Query(gt=0)] = 1,
     exclude_friends: Annotated[bool | None, Query()] = None,
-    country: Annotated[str | None, Query(max_length=25)] = None
+    country: Annotated[str | None, Query(max_length=25, description="The user's country")] = None
                                     ):
         if exclude_friends is None:
             exclude_friends = False if q else True
