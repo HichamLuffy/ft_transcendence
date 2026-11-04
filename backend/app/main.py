@@ -36,7 +36,32 @@ async def lifespan(app: FastAPI):
 
 
 
-app = FastAPI(title="Backend API", lifespan=lifespan)
+description = """
+## Authentication
+All endpoints require an API key sent in the `X-API-Key` header.
+
+Get your key from the [developer dashboard](/home).
+
+## Rate limiting
+- **60 requests per minute** per API key
+- Exceeding the limit returns `429 Too Many Requests`
+
+## Support
+Questions? Email ayoubcluster@gmail.com
+"""
+
+app = FastAPI(
+    title="Waypoint API",
+    summary="Public API for Waypoint",
+    description=description,
+    version="1.0.0",
+    terms_of_service="/legals/terms-of-usage",
+    license_info={"name": "Proprietary"},
+    openapi_tags=[
+        {"name": "Waypoint API", "description": "Public endpoints. See rate limits above."},
+    ],
+    lifespan=lifespan,
+)
 
 
 app.state.limiter = limiter
@@ -137,7 +162,14 @@ def custom_openapi():
     schema = get_openapi(
         title=app.title,
         version=app.version,
+        summary=app.summary,
+        description=app.description,
         routes=app.routes,
+        tags=app.openapi_tags,
+        servers=app.servers,
+        terms_of_service=app.terms_of_service,
+        contact=app.contact,
+        license_info=app.license_info,
     )
 
     filtered = {}
