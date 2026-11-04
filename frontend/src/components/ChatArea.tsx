@@ -160,7 +160,6 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     }, [lastMessage])
     return (
         <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background">
-            <h1>{status}</h1>
             {convFound ? (
 
                 <>
