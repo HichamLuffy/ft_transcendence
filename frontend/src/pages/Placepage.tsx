@@ -7,6 +7,7 @@ import Loading from "@/components/Loading";
 import { getCover, type PlaceImage } from "@/components/places/PlaceCard";
 import type { TripMember } from "@/components/trips/Tripsettingsmodal";
 import { useBucketlist } from "@/providers/BucketlistProvider";
+import SharePlace from "@/components/places/SharePlace";
 
 interface PlaceDetail {
   id: string;
@@ -302,7 +303,7 @@ function PlacePage() {
         {/* ---------- Main column ---------- */}
         <div className="min-w-0 flex-1 space-y-6">
           {/* Hero */}
-          <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
+          <div className=" relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
             {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
