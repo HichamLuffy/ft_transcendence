@@ -10,7 +10,7 @@ import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-
+from fastapi.openapi.utils import get_openapi
 from app.services.email import send_email
 from app.core.config import FRONTEND_URL
 
@@ -109,6 +109,8 @@ def read_root(bg_tasks: BackgroundTasks):
    return HTMLResponse(content=html_content, status_code=200)
 
 
+
+
 app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(friends.router)
@@ -123,3 +125,30 @@ app.include_router(reviews.router)
 
 app.include_router(visits.router)
 app.include_router(bucketlist.router)
+
+
+
+ALLOWED_TAGS = {"Waypoint API"}
+
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        routes=app.routes,
+    )
+
+    filtered = {}
+    for path, methods in schema["paths"].items():
+        kept = {m: op for m, op in methods.items()
+                if isinstance(op, dict) and op.get("public")}
+        if kept:
+            filtered[path] = kept
+    schema["paths"] = filtered
+
+    app.openapi_schema = schema
+    return schema
+
+app.openapi = custom_openapi
