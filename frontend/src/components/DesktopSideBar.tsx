@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { customFetch } from "@/lib/utils";
 import type { FriendshipItem } from "@/lib/dtos";
 import { useWebSocket } from "@/providers/WebSocketProvider";
+import { useChatNotif } from "../providers/ChatNotifiProvider";
 
 // const shortcuts = [
 //   { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
@@ -31,33 +32,17 @@ export default function DesktopSideBar() {
   const location = useLocation();
   const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
-  const {lastMessage} = useWebSocket()
-  const [unreadConvs, setUnreadConvs] = useState<string[]>([])
+
+  const ChatNotif = useChatNotif()
 
   useEffect(()=>{
-    const isNew: boolean = unreadConvs.find(c => c == lastMessage?.Conversation_id) != undefined
-    if (isNew)
-    {
-      setUnreads( unreads + 1)
-      setUnreadConvs(prev => [...prev, lastMessage?.Conversation_id])
-    }
-  
-  }, [lastMessage])
-
+    setUnreads(ChatNotif.data.filter(c => c.unreadMessages > 0).length)
+  }, [ChatNotif])  
 
   useEffect(() => {
-    async function getUnreads() {
-      try {
-        const [unreads, online] = await Promise.all([customFetch("/chat/unreads"), customFetch("/friends/online")])
-        setUnreadConvs([])
-        setUnreads(unreads.data);
-        setOnlineFriends(online.data)
-      }
-      catch {
-        console.log("failed to get unreads")
-      }
+    async () => {  
+      customFetch("/friends/online").then((res)=> setOnlineFriends(res.data))
     }
-    getUnreads()
   }, [])
 
   const isActiveLink = (start: string) => {

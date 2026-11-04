@@ -67,4 +67,6 @@ class ConversationShare(SQLModel):
     title:str | None = ''
     img:str | None = ''
 
-    
+class UnreadConversations(SQLModel):
+    id: str
+    unreadMessages: int
