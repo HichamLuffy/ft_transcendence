@@ -2,9 +2,11 @@
 import Conversation, { type ConversationInfo } from "@/components/Conversation"
 import ChatArea from "@/components/ChatArea"
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { data, useNavigate, useParams } from "react-router";
 import { customFetch } from "@/lib/utils";
 import {useToast } from "@/providers/ToastProvider";
+import { useChatNotif } from "@/providers/ChatNotifiProvider";
+import { useWebSocket } from "@/providers/WebSocketProvider";
 
 
 
@@ -15,7 +17,13 @@ function ConversationPage(){
     const { id } = useParams()
     const { showToast }  = useToast()
     const [conversations, setConversations] = useState<ConversationInfo[]>([]);
-    const [selected_conversation, setSelectedConversation] = useState<ConversationInfo | null>(null)
+
+    const chatNotif = useChatNotif()
+    const {lastMessage} = useWebSocket()
+
+    
+
+
 
     const sort_conversations = () => {
         setConversations(convs => [...convs].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime() ))
@@ -26,17 +34,13 @@ function ConversationPage(){
         setConversations((conversations) => conversations.map( conv => (conv.id === conversation_id) ? {...conv, unreadCount: 0} : conv))
     }
 
-    const fetch_conversations = async () => {
-        try{
-            
-            const res = await customFetch("/chat/conversations");
+    const fetch_conversations = async () => {            
+        await customFetch("/chat/conversations")
+        .then((res) => {
             setConversations(res.data);
             sort_conversations();
-            showToast("Conversation Loaded", "success")
-        }
-        catch{
-            showToast("failed to fetch conversations", "error")
-        }
+        })
+        .catch(() => {showToast("failed to fetch conversations", "error")})
     }
 
     useEffect(() => {
@@ -44,18 +48,49 @@ function ConversationPage(){
     }, [])
 
     const handle_select = (id: string) => {
-
-        setSelectedConversation(conversations.find((conv) => conv.id === id) || null)
         reset_unread_count(id);
+        ChatNotif.update(id)
         navigate(`/messages/${id}`);
     }
+
+    const  ChatNotif  = useChatNotif()
 
     const update_conversations = (conversation_id: string, content: string) => {
 
         setConversations((conn) => conn.map((c) => c.id === conversation_id ? {...c, lastMessage:content, updated_at: new Date().toISOString()} : c))
         sort_conversations();
-        
     }
+    
+    useEffect(()=> {
+        setConversations(convs => {
+            return convs.map((conv)=>{
+                const unreadCount = chatNotif.data.find((data) => data.id == conv.id)?.unreadMessages || 0;
+
+                    conv.unreadCount = unreadCount
+                
+                return conv
+            })
+        })
+        
+        
+        
+        sort_conversations();
+
+    }, [chatNotif.data])
+
+    useEffect(() => {
+        setConversations(convs => {
+            return convs.map((conv) => {
+                if (conv.id == lastMessage?.Conversation_id)
+                    conv.updated_at = new Date().toISOString(); 
+
+                return conv;
+            })
+        })
+
+    }, [lastMessage])
+
+    
 
     const [searchDraft, setSearchDraft] = useState("")
     const [unreadFilter, setUnreadFilter] = useState(false)
@@ -67,8 +102,6 @@ function ConversationPage(){
         <main className="flex h-screen min-w-0 w-full overflow-hidden">
 
             <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
-
-                <h1 className="px-3 text-3xl font-bold" >Messages</h1>
                 
                 <label htmlFor="search for conversation" className="flex" >
                     <input
@@ -110,8 +143,6 @@ function ConversationPage(){
             </section>
         </main>
     )
-
-
 }
 
 export default ConversationPage;
