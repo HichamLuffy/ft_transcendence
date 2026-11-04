@@ -4,6 +4,7 @@ import NotificationHeader, {
 } from "@/components/notifications/Notification";
 import { customFetch } from "@/lib/utils";
 import { Circle } from "lucide-react";
+import { useWebSocket } from "@/providers/WebSocketProvider";
 
 //  FRIEND = 'FRIEND' 
 //     LIKE = 'LIKE'
@@ -27,6 +28,7 @@ interface NotificationItem {
 export const Notification = () => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const {status} = useWebSocket()
 
 
   const markNotificationAsRead = async (notify: NotificationItem) => {
@@ -82,6 +84,7 @@ export const Notification = () => {
 
   return (
     <div className="p-5">
+      {status}
       <NotificationHeader length={notifications.length} />
 
       {loading ? (

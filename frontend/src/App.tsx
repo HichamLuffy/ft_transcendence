@@ -29,6 +29,7 @@ import Noitifcation from "./pages/Notification";
 import WebSocketProvider from "./providers/WebSocketProvider";
 import { BucketlistProvider } from "./providers/BucketlistProvider";
 import CalendarPage from "./pages/CalendarPage";
+import ChatNotifProvider from "./providers/ChatNotifiProvider";
 
 // import SearchPage from "./pages/SearchPage"
 
@@ -65,7 +66,9 @@ function App() {
                 <Route path="/onboarding" element={<OnboardingPage />} />
                 <Route element={
                   <WebSocketProvider>
-                  <AppLayout />
+                    <ChatNotifProvider>
+                      <AppLayout />
+                    </ChatNotifProvider>
                   </WebSocketProvider>
                   }>
                   <Route path="/home" element={<Home />} />
@@ -75,11 +78,12 @@ function App() {
                   <Route path="/notifiacations" element={<Noitifcation />} />
                   <Route path="/bucket_list" element={< Bucketlist />}/>
                   {/* <Route path="/notifiacations" element={< WebSocketDemo/>} /> */}
-                  <Route path="/messages" element={<MessagesPage />} />
                   <Route path="/search" element={<SearchPage />} />
                   <Route path="/places/id/:id" element={<PlacePage />} /> 
-                  {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
-                  <Route path="/messages/:id" element={<MessagesPage />} />
+                  {/* <ChatNotifProvider> */}
+                    <Route path="/messages" element={<MessagesPage />} />
+                    <Route path="/messages/:id" element={<MessagesPage />} />
+                  {/* </ChatNotifProvider> */}
                   <Route path="/friends" element={<Friends />} />
                   <Route path="/search" element={<SearchPage />} />
                 </Route>
