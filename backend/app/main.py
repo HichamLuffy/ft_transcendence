@@ -10,7 +10,7 @@ import sys
 from contextlib import asynccontextmanager
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-
+from fastapi.openapi.utils import get_openapi
 from app.services.email import send_email
 from app.core.config import FRONTEND_URL
 
@@ -36,7 +36,32 @@ async def lifespan(app: FastAPI):
 
 
 
-app = FastAPI(title="Backend API", lifespan=lifespan)
+description = """
+## Authentication
+All endpoints require an API key sent in the `X-API-Key` header.
+
+Get your key from the [developer dashboard](/home).
+
+## Rate limiting
+- **60 requests per minute** per API key
+- Exceeding the limit returns `429 Too Many Requests`
+
+## Support
+Questions? Email ayoubcluster@gmail.com
+"""
+
+app = FastAPI(
+    title="Waypoint API",
+    summary="Public API for Waypoint",
+    description=description,
+    version="1.0.0",
+    terms_of_service="/legals/terms-of-usage",
+    license_info={"name": "Proprietary"},
+    openapi_tags=[
+        {"name": "Waypoint API", "description": "Public endpoints. See rate limits above."},
+    ],
+    lifespan=lifespan,
+)
 
 
 app.state.limiter = limiter
@@ -109,6 +134,8 @@ def read_root(bg_tasks: BackgroundTasks):
    return HTMLResponse(content=html_content, status_code=200)
 
 
+
+
 app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(friends.router)
@@ -123,3 +150,37 @@ app.include_router(reviews.router)
 
 app.include_router(visits.router)
 app.include_router(bucketlist.router)
+
+
+
+ALLOWED_TAGS = {"Waypoint API"}
+
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        summary=app.summary,
+        description=app.description,
+        routes=app.routes,
+        tags=app.openapi_tags,
+        servers=app.servers,
+        terms_of_service=app.terms_of_service,
+        contact=app.contact,
+        license_info=app.license_info,
+    )
+
+    filtered = {}
+    for path, methods in schema["paths"].items():
+        kept = {m: op for m, op in methods.items()
+                if isinstance(op, dict) and op.get("public")}
+        if kept:
+            filtered[path] = kept
+    schema["paths"] = filtered
+
+    app.openapi_schema = schema
+    return schema
+
+app.openapi = custom_openapi
