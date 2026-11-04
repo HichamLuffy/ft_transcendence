@@ -3,8 +3,8 @@ import PlaceCard, { type Place } from "@/components/places/PlaceCard";
 import ResultsLayout, { FILTERS } from "./ResultsLayout";
 import { usePaginated, LIMIT } from "./usePaginated";
 
-const buildPath = (page: number, search: string, _filter: string, tags: [string]) => {
-  let path;
+const buildPath = (page: number, search: string, _filter: string, tags: string[] = []) => {
+  let path = "";
   const tagQuery = tags.map((t) => `&tags=${encodeURIComponent(t)}`).join("");
     if (_filter == "All") {
       path = search ? `/places/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/places/page/?index=${page}${tagQuery}`;
@@ -27,7 +27,7 @@ const parse = (data: any) => ({
   total: (data.total ?? 0) as number,
 });
 
-export default function PlacesResults({ search, tags = [], filter, onFilter }: { search: string , tags?: string [], filter: string, onFilter: (f: string) => void }) {
+export default function PlacesResults({ search, tags = [], filter, onFilter }: { search: string , tags?: string[], filter: string, onFilter: (f: string) => void }) {
   const { items, page, setPage, maxPages, loading } = usePaginated<Place>({buildPath, parse, search, filter, tags});
 
   return (

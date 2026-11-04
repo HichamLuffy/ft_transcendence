@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useState, useRef, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, Users, Bookmark, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
-import PlaceCard, { getCover, type Place, type PlaceImage } from "@/components/places/PlaceCard";
+import { getCover, type PlaceImage } from "@/components/places/PlaceCard";
 import type { TripMember } from "@/components/trips/Tripsettingsmodal";
-import type { User } from "@/providers/AuthProvider";
-import Button from "@/components/common/Button";
 import { useBucketlist } from "@/providers/BucketlistProvider";
 import SharePlace from "@/components/places/SharePlace";
 
@@ -84,7 +82,7 @@ function PlacePage() {
   const [searchParams] = useSearchParams()
   const kind = searchParams.get("kind")
   const { has, toggle } = useBucketlist()
-  const [saved, setSaved] = useState()
+  const [saved, setSaved] = useState<boolean>(false)
 
   useEffect(() => {
     if (!place?.id || place.latitude == null || place.longitude == null) {
@@ -138,7 +136,6 @@ function PlacePage() {
   }, [place?.id, filter2])
   
   async function loadPlace(id: string, kind: string | null) {
-    let tmp = kind
     if (kind !== "place" && kind !== "city") {
       throw new Error("error");
     }
@@ -162,7 +159,7 @@ function PlacePage() {
     setLoading(true)
     setNotFound(false)
     setSelected(0)
-    setComment([])
+    setComment("")
     setTotal(0)
     setPage(1)
     setRecom([])
@@ -268,7 +265,7 @@ function PlacePage() {
 
   for (let index = 0; index < comments.length; index++) {
     comm.push(<div className="border-2 rounded-2xl">
-      <img src={comments[index].user_id.image_url} alt="profile image" />
+      <img src={comments[index].user_id.profile?.image_url ?? undefined} alt="profile image" />
     </div>)
     
   }
@@ -320,7 +317,7 @@ function PlacePage() {
                   onClick={async (e) => {
                       e.preventDefault()
                       try {
-                        await toggle(kind, place.id)
+                        await toggle(kind ?? place.city? "place" : "city", place.id)
                         showToast(!saved ? "Review added" : "Review deleted", "success")
                         setSaved(!saved)
                       }
@@ -385,7 +382,7 @@ function PlacePage() {
           <div>
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
             {trips.map((t) => (
-                <img src={t.image_url} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
+                <img src={t.city.images[0]} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
           )) : (<p className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS APEAR ONLY IN CITIES</p>)}
@@ -431,7 +428,51 @@ function PlacePage() {
               </div>
             </div>
           )}
-            <div className="flex flex-col justify-center items-center gap-6 p-3 border-2 rounded-2xl">
+          <div className="space-y-3 px-6 pb-6 font-semibold text-muted-foreground">
+            {comments.map((c, i) => (
+              <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
+                <img
+                  src={c.user_id.profile?.image_url ?? undefined}
+                  alt="profile"
+                  className="h-10 w-10 rounded-full object-cover"
+                />
+                <div className="flex-1">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
+                      <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
+                  </div>
+                  <p className="text-sm mt-2">{c.comment}</p>
+                </div>
+              </div>
+            ))}
+            {total > page && (<div className="flex justify-center"><button type="button" className="flex justify-center text-sm font-semibold hover:bg-gray-500 border-2 rounded-2xl p-2" onClick={() => {
+              setPage(page + 1)
+            }}>show more</button></div>)}
+          </div>
+        </aside>
+      </div>
+      <div className="flex flex-col gap-2 px-6 pb-3">
+        <p className="mb-2 text-sm font-semibold text-muted-foreground ">RECOMMENDED FOR YOU</p>
+        <div className="flex flex-wrap gap-2">
+          {...(filters)}
+        </div>
+      </div>
+      <div className="flex gap-3 overflow-x-auto px-6 pb-3">
+        {recommended.map((i) => (
+          <Link key={i.id} to={`/places/id/${i.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
+            <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
+              <img src={getCover(i, true) ?? undefined} alt="" className="h-full w-full object-cover"/>
+            </div>
+            <p className="mt-1 truncate text-sm font-medium">{i.name}</p>
+            <p className="text-xs text-muted-foreground">rating {i.avg_rating ?? 0}⭐</p>
+          </Link>
+          ))}
+      </div>
+            <div className="p-7">
+              <p className="text-sm ">MAKE A REVIEW</p>
               <div className="inline">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <button
@@ -448,55 +489,12 @@ function PlacePage() {
               </div>
                 <form onSubmit={handlesubmit}>
                   <p className="text-sm font-semibold text-muted-foreground">comment</p>
-                  <textarea className="border-2 rounded-2xl p-2 mb-2" type="text" value={comment} onChange={(e) => {
+                  <textarea className="border-2 rounded-2xl p-2 mb-2" value={comment} onChange={(e) => {
                     setComment(e.target.value)
                   }}/>
                   <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
                 </form>
             </div>
-        </aside>
-      </div>
-      <div className="flex flex-col gap-2 px-6 pb-3">
-        <p className="mb-2 text-sm font-semibold text-muted-foreground ">RECOMMENDED FOR YOU</p>
-        <div className="flex flex-wrap gap-2">
-          {...(filters)}
-        </div>
-      </div>
-      <div className="flex gap-3 overflow-x-auto px-6 pb-3">
-        {recommended.map((i) => (
-          <Link key={i.id} to={`/places/id/${i.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
-            <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
-              <img src={getCover(i, true)} alt="" className="h-full w-full object-cover"/>
-            </div>
-            <p className="mt-1 truncate text-sm font-medium">{i.name}</p>
-            <p className="text-xs text-muted-foreground">rating {i.avg_rating ?? 0}⭐</p>
-          </Link>
-          ))}
-      </div>
-      <div className="space-y-3 px-6 pb-6">
-        {comments.map((c, i) => (
-          <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
-            <img
-              src={c.user_id.profile?.image_url}
-              alt="profile"
-              className="h-10 w-10 rounded-full object-cover"
-            />
-            <div className="flex-1">
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
-                  <p className="text-sm">{"⭐".repeat(c.rating)}</p>
-                </div>
-                <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
-              </div>
-              <p className="text-sm mt-2">{c.comment}</p>
-            </div>
-          </div>
-        ))}
-        {total > page && (<div className="flex justify-center"><button type="button" className="flex justify-center text-sm font-semibold hover:bg-gray-500 border-2 rounded-2xl p-2" onClick={() => {
-          setPage(page + 1)
-        }}>show more</button></div>)}
-      </div>
     </>
   );
 }

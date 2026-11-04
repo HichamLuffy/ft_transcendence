@@ -330,8 +330,7 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                         </div>
                     </div>
 
-                    <PublicApi></PublicApi>
-
+                    <PublicApi />
 
                 </div>
             </Modal>
