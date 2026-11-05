@@ -75,7 +75,7 @@ function App() {
                   <Route path="/profile/:id" element={<ProfilePage />} />
                   <Route path="/trips/:id" element={<TripPage />} />
                   <Route path="/calendar" element={<CalendarPage />} />
-                  <Route path="/notifiacations" element={<Notification />} />
+                  <Route path="/notifications" element={<Notification />} />
                   <Route path="/bucket_list" element={< Bucketlist />}/>
                   {/* <Route path="/notifiacations" element={< WebSocketDemo/>} /> */}
                   <Route path="/search" element={<SearchPage />} />

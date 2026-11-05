@@ -145,9 +145,7 @@ export const Notification = () => {
     <div className="p-5">
       <h2>{lastNotification ? "is not empty notification" : "hhhh"} </h2>
       <NotificationHeader length={unreadCount} />
-      {status}
-      <NotificationHeader length={notifications.length} />
-
+    
       {loading ? (
         <p>Loading...</p>
       ) : notifications.length === 0 ? (
