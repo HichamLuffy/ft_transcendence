@@ -6,7 +6,6 @@ import { sendFriendRequest, deleteFriendship } from "@/lib/friend-crud";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "../Loading";
-import { Info } from "lucide-react";
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
 import type { FriendshipItem } from "@/lib/dtos";
 import { EmptyState } from "../common/EmptyState";
