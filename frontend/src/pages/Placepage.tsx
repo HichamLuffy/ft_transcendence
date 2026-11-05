@@ -1,32 +1,29 @@
-import { useEffect, useMemo, useState, useRef, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Users, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, Users, Bookmark, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
-import PlaceCard, { getCover, type Place, type PlaceImage } from "@/components/places/PlaceCard";
+import { getCover, type PlaceImage } from "@/components/places/PlaceCard";
 import type { TripMember } from "@/components/trips/Tripsettingsmodal";
-import type { User } from "@/providers/AuthProvider";
-import Button from "@/components/common/Button";
-// import Button from "@/components/common/Button";
+import { useBucketlist } from "@/providers/BucketlistProvider";
+import SharePlace from "@/components/places/SharePlace";
 
-// Matches PlacesRead on the backend (id, name, lat/lng + PlacesBase fields)
 interface PlaceDetail {
   id: string;
   name: string;
-  country: string | null;
-  city_id: string | null
-  // continent?: string | null;
+  country: string;
+  city_id: string
   images?: PlaceImage[];
-  city?: string | null;
+  city?: string;
   tags?: string[];
-  top_category?: string | null;
-  avg_rating?: number | null;
-  review_count?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  visited_count?: number | null
-  bucket_list_existance?: boolean | null
+  top_category?: string;
+  avg_rating?: number;
+  review_count?: string;
+  latitude?: number;
+  longitude?: number;
+  visited_count?: number
+  best_time: string
 }
 
 export interface TripCity {
@@ -64,61 +61,38 @@ export interface imageUrl {
   small_url: string | null
 }
 
-// export interface Cityget {
-//   name: string
-//   category: string
-//   country: string
-//   latitude: float
-//   longitude: float
-//   id: string
-//   tags: string[]
-//   images: imageUrl[]
-
-// }
-
-// const getCity = (name) => {
-//   customFetch()
-
-// }
 
 function PlacePage() {
   const { id } = useParams<{ id: string }>();
   const { showToast } = useToast();
 
   const [place, setPlace] = useState<PlaceDetail | null>(null);
-  // const [allPlaces, setAllPlaces] = useState<PlaceDetail[]>([]);
-  const allPlaces = useRef<PlaceDetail[]>([])
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [selected, setSelected] = useState(0);
   const [nearby, setNearby] = useState<{ target: PlaceDetail; distance: number }[]>([])
-  // const [nearby, setNearby] = useState<{ places: PlaceDetail[]; distances: number[] }>({places: [], distances: []})
   const [trips, setTrips] = useState<TripDetail[]>([])
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState("")
-  const [submitting, setSubmitting] = useState(false)
   const [page, setPage] = useState(1)
   const [comments, setComments] = useState<reviews[]>([])
   const [total, setTotal] = useState(0)
   const [filter2, setFilter] = useState("All")
   const [recommended, setRecom] = useState<PlaceDetail[]>([])
-  // const [city, setCity] = useState<Cityget>({})
   const [searchParams] = useSearchParams()
   const kind = searchParams.get("kind")
-
-  // const TABS = ["recommended", "nearest"]
-
+  const { has, toggle } = useBucketlist()
+  const [saved, setSaved] = useState<boolean>(false)
 
   useEffect(() => {
     if (!place?.id || place.latitude == null || place.longitude == null) {
       setNearby([])
       return
     }
+    setSaved(has(place.city ? "place" : "city", place.id))
     let cancelled = false
     const endpoint = place.city ? "/places/nearby/" : "/city/nearby/"
-    //   customFetch(`/city/search/?name=${place?.city}&exclusive=true`)
-    // ])
-      customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)//      Promise.all([
+      customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)
       .then((res) => {
         if (!cancelled) {
           setNearby(res.data ?? [])
@@ -162,12 +136,20 @@ function PlacePage() {
   }, [place?.id, filter2])
   
   async function loadPlace(id: string, kind: string | null) {
-    let tmp = kind
     if (kind !== "place" && kind !== "city") {
       throw new Error("error");
     }
-    const [info_p, visited_c] = await Promise.all([customFetch(tmp === "city" ? `/city/id/${id}` : `/places/id/${id}`), customFetch(tmp === "city" ? `/trips/${id}/visited_count` : `/trips/${id}/place_visited_count`).catch(() => ({data: null}))])
-    return ({...info_p.data, visited_count: visited_c.data})
+    const isCity = kind === "city"
+
+    const [info_p, visited_c] = await Promise.all([
+      customFetch(isCity ? `/city/id/${id}` : `/places/id/${id}`),
+      customFetch(isCity ? `/trips/${id}/visited_count` : `/trips/${id}/place_visited_count`)
+        .catch(() => ({ data: null })),
+    ])
+
+    const bestCityId = isCity ? id : info_p.data.city_id
+    const bst_tim = await customFetch(`/visits/cities/${bestCityId}/best-time`).catch(() => ({ data: null }))
+    return ({...info_p.data, visited_count: visited_c.data, best_time: bst_tim.data?.best_months?.[0]?.month_name})
   }
 
   useEffect(() => {
@@ -177,7 +159,7 @@ function PlacePage() {
     setLoading(true)
     setNotFound(false)
     setSelected(0)
-    setComment([])
+    setComment("")
     setTotal(0)
     setPage(1)
     setRecom([])
@@ -254,7 +236,6 @@ function PlacePage() {
       showToast("Pick a rating first", "error")
       return
     }
-    setSubmitting(true)
     try {
       await customFetch("/reviews/", {
         method: "POST",
@@ -266,12 +247,9 @@ function PlacePage() {
       setComment("")
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not post review", "error")
-    } finally {
-      setSubmitting(false)
     }
   }
 
-    // De-duplicate images (the cover is also stored as images[0])
   const gallery: PlaceImage[] = useMemo(() => {
     const seen = new Set<string>();
     return (place?.images ?? []).filter((img) => {
@@ -287,7 +265,7 @@ function PlacePage() {
 
   for (let index = 0; index < comments.length; index++) {
     comm.push(<div className="border-2 rounded-2xl">
-      <img src={comments[index].user_id.image_url} alt="profile image" />
+      <img src={comments[index].user_id.profile?.image_url ?? undefined} alt="profile image" />
     </div>)
     
   }
@@ -325,7 +303,7 @@ function PlacePage() {
         {/* ---------- Main column ---------- */}
         <div className="min-w-0 flex-1 space-y-6">
           {/* Hero */}
-          <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
+          <div className=" relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
             {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
@@ -335,6 +313,20 @@ function PlacePage() {
                   <Link to={place.city ? `/places/id/${place?.city_id}/?kind=city` : `/places/id/${place?.id}/?kind=${place?.city ? "place" : "city"}`}>
                     <span>{subtitle}</span>
                   </Link>
+                  <Bookmark 
+                  onClick={async (e) => {
+                      e.preventDefault()
+                      try {
+                        await toggle(kind ?? place.city? "place" : "city", place.id)
+                        showToast(!saved ? "Review added" : "Review deleted", "success")
+                        setSaved(!saved)
+                      }
+                      catch {
+                        showToast("Couldn't add to bucket list", "error");
+                      }
+                  }}
+                  className={saved ? "text-blue-500 fill-blue-500" : ""}
+                  />
                 </div>
               )}
               <h1 className="mt-1 text-3xl font-bold leading-tight">{place.name}</h1>
@@ -363,7 +355,7 @@ function PlacePage() {
             <Stat icon={<Users size={18} />} label="visited" value={String(place.visited_count ?? 0)} />
             <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
             <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
-            <Stat icon={<Star size={18} />} label="best time" value={"—"} />
+            <Stat icon={<Star size={18} />} label="best time" value={String(place.best_time) ?? "—"} />
           </div>
 
           {/* Tags */}
@@ -372,7 +364,7 @@ function PlacePage() {
               <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
               <div className="flex flex-wrap gap-2">
                 {place.tags.map((t) => (
-                    <Link to={`/search/?tag=${[t]}`}>
+                    <Link key={t} to={`/search/?tag=${[t]}`}>
                       <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
                     </Link>
                     // </span>
@@ -383,17 +375,17 @@ function PlacePage() {
           )}
           {(!place?.city) ? ((trips.length === 0) ? (
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users in {place.name}</h2>
-            <p className="text-sm font-semibold text-muted-foreground">no available users here for now</p>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
+            <p className="text-sm font-semibold text-muted-foreground">not found</p>
           </div>
           ) : (
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">available users to {place.name}</h2>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
             {trips.map((t) => (
-                <img src={t.image_url} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
+                <img src={t.city.images[0]} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
-          )) : (null)}
+          )) : (<p className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS APEAR ONLY IN CITIES</p>)}
         </div>
 
         {/* ---------- Side column ---------- */}
@@ -436,7 +428,51 @@ function PlacePage() {
               </div>
             </div>
           )}
-            <div className="flex flex-col justify-center items-center gap-6 p-3 border-2 rounded-2xl">
+          <div className="space-y-3 px-6 pb-6 font-semibold text-muted-foreground">
+            {comments.map((c, i) => (
+              <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
+                <img
+                  src={c.user_id.profile?.image_url ?? undefined}
+                  alt="profile"
+                  className="h-10 w-10 rounded-full object-cover"
+                />
+                <div className="flex-1">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
+                      <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
+                  </div>
+                  <p className="text-sm mt-2">{c.comment}</p>
+                </div>
+              </div>
+            ))}
+            {total > page && (<div className="flex justify-center"><button type="button" className="flex justify-center text-sm font-semibold hover:bg-gray-500 border-2 rounded-2xl p-2" onClick={() => {
+              setPage(page + 1)
+            }}>show more</button></div>)}
+          </div>
+        </aside>
+      </div>
+      <div className="flex flex-col gap-2 px-6 pb-3">
+        <p className="mb-2 text-sm font-semibold text-muted-foreground ">RECOMMENDED FOR YOU</p>
+        <div className="flex flex-wrap gap-2">
+          {...(filters)}
+        </div>
+      </div>
+      <div className="flex gap-3 overflow-x-auto px-6 pb-3">
+        {recommended.map((i) => (
+          <Link key={i.id} to={`/places/id/${i.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
+            <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
+              <img src={getCover(i, true) ?? undefined} alt="" className="h-full w-full object-cover"/>
+            </div>
+            <p className="mt-1 truncate text-sm font-medium">{i.name}</p>
+            <p className="text-xs text-muted-foreground">rating {i.avg_rating ?? 0}⭐</p>
+          </Link>
+          ))}
+      </div>
+            <div className="p-7">
+              <p className="text-sm ">MAKE A REVIEW</p>
               <div className="inline">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <button
@@ -453,52 +489,12 @@ function PlacePage() {
               </div>
                 <form onSubmit={handlesubmit}>
                   <p className="text-sm font-semibold text-muted-foreground">comment</p>
-                  <textarea className="border-2 rounded-2xl p-2 mb-2" type="text" value={comment} onChange={(e) => {
+                  <textarea className="border-2 rounded-2xl p-2 mb-2" value={comment} onChange={(e) => {
                     setComment(e.target.value)
                   }}/>
                   <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
                 </form>
             </div>
-        </aside>
-      </div>
-      <div className="flex flex-wrap gap-2 px-6 pb-3">
-        {...(filters)}
-      </div>
-      <div className="flex gap-3 overflow-x-auto px-6 pb-3">
-        {recommended.map((i) => (
-          <Link key={i.id} to={`/places/id/${i.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
-            <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
-              <img src={getCover(i, true)} alt="" className="h-full w-full object-cover"/>
-            </div>
-            <p className="mt-1 truncate text-sm font-medium">{i.name}</p>
-            <p className="text-xs text-muted-foreground">rating {i.avg_rating ?? 0}⭐</p>
-          </Link>
-          ))}
-      </div>
-      <div className="space-y-3 px-6 pb-6">
-        {comments.map((c, i) => (
-          <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
-            <img
-              src={c.user_id.profile?.image_url}
-              alt="profile"
-              className="h-10 w-10 rounded-full object-cover"
-            />
-            <div className="flex-1">
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
-                  <p className="text-sm">{"⭐".repeat(c.rating)}</p>
-                </div>
-                <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
-              </div>
-              <p className="text-sm mt-2">{c.comment}</p>
-            </div>
-          </div>
-        ))}
-        {total > page && (<div className="flex justify-center"><button type="button" className="flex justify-center text-sm font-semibold hover:bg-gray-500 border-2 rounded-2xl p-2" onClick={() => {
-          setPage(page + 1)
-        }}>show more</button></div>)}
-      </div>
     </>
   );
 }

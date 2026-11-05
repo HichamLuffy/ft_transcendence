@@ -9,6 +9,7 @@ import { useNavigate, useParams } from "react-router"
 import { useToast } from "@/providers/ToastProvider"
 import { useWebSocket } from "@/providers/WebSocketProvider"
 import type { socketMessage } from "@/providers/WebSocketProvider"
+import { useChatNotif } from "@/providers/ChatNotifiProvider"
 
 
 
@@ -26,16 +27,19 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
     const draftInputRef = useRef<HTMLTextAreaElement>(null)
-    const navigate = useNavigate()
     const [index, setIndex] = useState(1);
     const [loading, setLoading] = useState(false)
     const [convFound, setConvFound] = useState<boolean>(false);
-    const { showToast } = useToast()
     const messageRef = useRef<HTMLDivElement>(null)
-   
+    const navigate = useNavigate()
+    
+    
+    
+    //----------cutsom ctx-----------
+    const { showToast } = useToast()
+    const { sendMessage, lastMessage, status } = useWebSocket()
+    const chatNotif  = useChatNotif()
 
-
-    const { sendMessage, lastMessage } = useWebSocket()
 
 
 
@@ -44,19 +48,20 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         if (loading) return
 
         setLoading(true)
-        try {
-            const msgData = await customFetch(`/chat/messages?conversation_id=${conversation_id}&index=${page}`)
-            const loadedMessages = [...msgData.data]
-
+    
+        await customFetch(`/chat/messages?conversation_id=${conversation_id}&index=${page}`)
+        .then((res) => {
+            const loadedMessages = [...res.data]
             setMessages((currentMessages) => page === 1
                 ? loadedMessages
                 : [...loadedMessages, ...currentMessages]
             )
-
             setIndex(page)
-        } finally {
-            setLoading(false)
-        }
+        })
+        .catch(() => showToast("failed to load messages", "error"))
+        .finally(()=>setLoading(false))
+
+        
     }
 
     async function fetchConversation() {
@@ -67,8 +72,8 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
             setConvFound(true)})
         .catch(()=> showToast("failed to get Conversation", "error"))
         
-        await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
-        .catch(()=> showToast("failed to get Conversation", "error"))
+        // await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
+        // .catch(()=> showToast("failed to get Conversation", "error"))
     }
 
     useEffect(()=> {
@@ -76,11 +81,6 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
         setIndex(1)
         fetchConversation()
     }, [conversation_id])
-
-    // useEffect(() => {
-    //     setMessages((current_messages) => [...current_messages, lastMessage?.data.content])
-    // }, lastMessage.data.content)
-
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -110,13 +110,6 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                 tmp_id = res.data
                 update_conversations(conversation_id, newMsg.content)
                 setMessages((messages) => messages.map((msg) => msg.id == newMsg.id ? {...msg, id: tmp_id} : msg ))
-                // Type: "Join",
-                // data: {
-                //     User_id: user?.user_id,
-                //     Conversation_id: conversation_id,
-                //     Recipient_id: Recipient_id,
-                //     content: "",
-                // }
                 if (conv?.members.length > 1)
                     sendMessage({
                         Type:"Chat_message",
@@ -153,20 +146,21 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     useEffect(() => {
         if (lastMessage && lastMessage.Conversation_id == conversation_id)
         {
-            
-            // consol
             const socket_msg : ChatMessage = {
                 id: "test",
                 content: lastMessage.content,
                 sender_id: lastMessage.User_id,
                 created_at: "now",
-                img: "now",
-                full_name: "now",}
+                img: "none",
+                full_name: "me",}
                 setMessages((current_messages) => [...current_messages, socket_msg])
-            }
+        }
+
+        chatNotif.update(conversation_id)
     }, [lastMessage])
     return (
         <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background">
+            <h1>{status}</h1>
             {convFound ? (
 
                 <>
@@ -197,7 +191,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                             </p>
                         ) : (
                             
-                                messages.map((message) => {
+                                messages.map((message, index) => {
                                     const member =  conv?.members.find((m) => m.id === message.sender_id);
                                     let isHead = false;
                                     if (message_sender_id !== member?.id)
@@ -210,7 +204,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                                     message.full_name = member?.full_name || "unknown";
                                     message.img = member?.img || "/default.png";
 
-                                    return <Message key={message.id} message={message} isHead={isHead} />
+                                    return <Message key={index} message={message} isHead={isHead} />
                                 })
                         )}
                         </div>

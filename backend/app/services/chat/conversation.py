@@ -1,11 +1,11 @@
-from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead
+from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead, ConversationShare
 from app.dependencies import Session
-from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate, ConversationMemberRead
+from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate
 from fastapi import HTTPException
 
 from app.dependencies import User
 from app.models.chat.message import Message, MessageCreate, MessageRead
-from sqlmodel import select, update, delete, Session
+from sqlmodel import select, update, delete, Session, SQLModel
 from app.models.user import User
 from sqlalchemy import func
 from pydantic import ValidationError
@@ -64,21 +64,42 @@ def create_group_conversation(session: Session, user_id: str, trip: Trip) -> Con
 
     return ConversationRead.model_validate(conv)
 
+def get_conversation_share(session: Session, user:User, conv_id:str) -> ConversationShare:
+    conv_share: ConversationShare = ConversationShare
+    conv = session.get(Conversation, conv_id)
+    
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation Not found")
+
+    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conv_id, ConversationMember.user_id == user.id)).first()
+    if not conv_membership:
+        raise HTTPException(status_code=403, detail="User is not member")
+
+    conv_share.id = conv.id
+    conv_share.title = conv.name
+    if conv.type == ConversationType.pair:
+        other: User = session.get(User, get_other_pair_conv_member(conv_id, user, session).user_id)
+        conv_share.img = other.profile.image_url
+        conv_share.title = other.profile.full_name
+
+    return conv_share
 
 
 def get_conversation(conversation_id: str, session: Session, user: User) -> t_conversation :
     conv = session.get(Conversation, conversation_id)
 
+    
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation Not found")
 
+    
     conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).first()
+    
     if not conv_membership:
         raise HTTPException(status_code=403, detail="User is not member")
 
 
     try:
-
         message = session.exec(select(Message)
                                     .where(Message.conversation_id == conv.id)
                                     .order_by(Message.created_at.desc())
@@ -161,16 +182,50 @@ def fetch_conversations(user: User, session: Session) -> list[t_conversation] :
     return convs
 
 
+class UnreadConversations(SQLModel):
+    id: str
+    unreadMessages: int
 
-def get_unread_conv_count(user: User, session: Session) -> int :
-    return session.exec(
-        select(func.count(func.distinct(ConversationMember.conversation_id)))
-        .join(Message, Message.conversation_id == ConversationMember.conversation_id)
-        .where(ConversationMember.user_id == user.id
-               , Message.sender_id != user.id
-               , Message.created_at > func.coalesce(ConversationMember.last_read_at, datetime.min))
-        ).one()
+def get_unread_convs(user: User, session: Session) -> int :
+    memberships: list[ConversationMember] = session.exec(
+            select(ConversationMember).where(ConversationMember.user_id == user.id)
+        ).all()
+    print("---------------------1----------------------------")
+    print(memberships)
+    print("----------------------2---------------------------")
+    return [ 
+        UnreadConversations(
+            id=membership.conversation_id, 
+            unreadMessages=get_unread_messages_count(
+                session, 
+                membership.conversation_id, 
+                user.id, 
+                membership.last_read_at
+                )
+            )  
+        for membership in memberships 
+        ]
 
+
+    # return session.exec(
+    #     select(func.count(func.distinct(ConversationMember.conversation_id)))
+    #     .join(Message, Message.conversation_id == ConversationMember.conversation_id)
+    #     .where(ConversationMember.user_id == user.id
+    #            , Message.sender_id != user.id
+    #            , Message.created_at > func.coalesce(ConversationMember.last_read_at, datetime.min))
+    #     ).one()
+
+
+def get_unread_messages_count(session: Session, conv_id:str , user_id: str, last_read_at: datetime) -> int:
+    count =  session.exec(
+        select(
+            func.count(Message.id))
+            .where(Message.conversation_id == conv_id,
+                    Message.sender_id != user_id,
+                    Message.created_at > func.coalesce(last_read_at, datetime.min)
+                    )
+            ).one()
+    return count
 # ------------ ConversationMember ----------------------------
 
 
@@ -325,15 +380,15 @@ def is_conversation_member(conversation_id: str, session:Session, user:User):
     return True
 
 
-def does_conversation_exist_between_pair(otherUserId: str, user: User, session: Session) ->  str:
-    return session.exec(select(ConversationMember.conversation_id)
-                       .join(Conversation)
-                       .where(Conversation.type == ConversationType.pair, 
-                              ConversationMember.user_id.in_([otherUserId, user.id]))
-                       .group_by(ConversationMember.conversation_id)
-                        .having(
-                            func.count(func.distinct(ConversationMember.user_id)) == 2
-                        )).first()
+# def does_conversation_exist_between_pair(otherUserId: str, user: User, session: Session) ->  str:
+#     return session.exec(select(ConversationMember.conversation_id)
+#                        .join(Conversation)
+#                        .where(Conversation.type == ConversationType.pair, 
+#                               ConversationMember.user_id.in_([otherUserId, user.id]))
+#                        .group_by(ConversationMember.conversation_id)
+#                         .having(
+#                             func.count(func.distinct(ConversationMember.user_id)) == 2
+#                         )).first()
 
 
 def get_other_pair_conv_member(conversation_id: str, user: User, session: Session):

@@ -72,6 +72,8 @@ export const Notification = () => {
   const {lastNotification} = useWebSocket();
   const unreadCount = countUnreadNotification(notifications);
   
+  const {status} = useWebSocket()
+
 
   const markNotificationAsRead = async (notify: NotificationItem) => {
     try {
@@ -143,6 +145,8 @@ export const Notification = () => {
     <div className="p-5">
       <h2>{lastNotification ? "is not empty notification" : "hhhh"} </h2>
       <NotificationHeader length={unreadCount} />
+      {status}
+      <NotificationHeader length={notifications.length} />
 
       {loading ? (
         <p>Loading...</p>
