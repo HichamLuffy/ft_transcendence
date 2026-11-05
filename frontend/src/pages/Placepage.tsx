@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Users, Bookmark, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, Users, Bookmark, Star, MessageCircle, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
 import PlaceCard, { getCover, type PlaceImage } from "@/components/places/PlaceCard";
-import type { TripMember } from "@/components/trips/Tripsettingsmodal";
 import { useBucketlist } from "@/providers/BucketlistProvider";
-import SharePlace from "@/components/places/SharePlace";
+import Modal from "@/components/common/Modal";
 
 interface PlaceDetail {
   id: string;
@@ -58,7 +57,7 @@ function PlacePage() {
   const [selected, setSelected] = useState(0);
   const [nearby, setNearby] = useState<{ target: PlaceDetail; distance: number }[]>([])
   const [trips, setTrips] = useState<TripDetail[]>([])
-  const [rating, setRating] = useState(0)
+  const [rating, setRating] = useState(1)
   const [comment, setComment] = useState("")
   const [page, setPage] = useState(1)
   const [comments, setComments] = useState<reviews[]>([])
@@ -69,6 +68,7 @@ function PlacePage() {
   const kind = searchParams.get("kind")
   const { has, toggle } = useBucketlist()
   const [saved, setSaved] = useState<boolean>(false)
+  const [open, setOpen] = useState<boolean>(false)
 
   useEffect(() => {
     if (!place?.id || place.latitude == null || place.longitude == null) {
@@ -338,10 +338,10 @@ function PlacePage() {
 
           {/* Stats */}
           <div className="grid grid-cols-4 gap-3 pl-6 pr-6">
-            <Stat icon={<Users size={18} />} label="visited" value={String(place.visited_count ?? 0)} />
-            <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
-            <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
-            <Stat icon={<Star size={18} />} label="best time" value={place.best_time ? String(place.best_time) : "—"} />
+            <Stat icon={<Users className="text-blue-500 fill-blue-500" size={26} />} label="visited" value={String(place.visited_count ?? 0)} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-blue-100"/>
+            <Stat icon={<Star className="text-yellow-500 fill-yellow-500" size={26} />} label="avg rating" value={String(place.avg_rating ?? 0)} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-yellow-100"/>
+            <Stat icon={<MessageCircle className="text-violet-500 fill-violet-500" size={26} />} label="reviews" value={String(place.review_count ?? 0)} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-violet-100"/>
+            <Stat icon={<CalendarDays className="text-green-500" size={26} />} label="best time" value={place.best_time ? String(place.best_time) : "—"} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-green-100"/>
           </div>
 
           {/* Tags */}
@@ -384,30 +384,37 @@ function PlacePage() {
               ></PlaceCard>
               ))}
           </div>
-          <div className="pl-4">
-            <p className="text-sm ">MAKE A REVIEW</p>
-            <div className="inline pl-2">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <button
-                value={i + 1}
-                onClick={() => {
-                  setRating(i)
-                }}
-                className="justify-center items-center gap-6 pl-3 pr-3 pb-3"
-                key={i + 1}
-                >
-                  <Star className={i <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
-                </button>
-              ))}
-            </div>
-            <form onSubmit={handlesubmit}>
-              <p className="text-sm font-semibold text-muted-foreground">COMMENT</p>
-              <textarea className="border-2 rounded-2xl p-2 mb-2 w-[calc(100%-14px)]" value={comment} onChange={(e) => {
-                setComment(e.target.value)
-              }}/>
-              <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
-            </form>
+          <div className="pl-6 pt-4">
+            <button className="border-2 pt-2 pb-2 pl-4 pr-4 rounded-full text-white bg-blue-600 hover:bg-blue-700" onClick={() => {
+              setOpen(true)
+            }}>Write a Review</button>
           </div>
+          <Modal open={open} onClose={() => setOpen(false)} className="w-100">
+            <div className="pl-4">
+              <p className="flex justify-center items-center font-bold ">Write a review</p>
+              <div className="flex justify-center items-center pt-6">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <button
+                  value={i + 1}
+                  onClick={() => {
+                    setRating(i)
+                  }}
+                  className="justify-center items-center gap-6 pl-3 pr-3 pb-3"
+                  key={i + 1}
+                  >
+                    <Star className={i <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handlesubmit}>
+                <p className="text-sm font-semibold text-muted-foreground">COMMENT</p>
+                <textarea className="border-2 rounded-2xl p-2 mb-2 w-[calc(100%-14px)]" value={comment} onChange={(e) => {
+                  setComment(e.target.value)
+                }}/>
+                <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
+              </form>
+            </div>
+          </Modal>
         </div>
         {/* ---------- Side column ---------- */}
         <aside className="w-full shrink-0 space-y-4 lg:w-80 pl-3 pr-3 pt-3">
@@ -481,10 +488,10 @@ function PlacePage() {
   );
 }
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Stat({ icon, label, value, classname }: { icon: React.ReactNode; label: string; value: string; classname: string }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border p-3">
-      <div className="text-muted-foreground">{icon}</div>
+      <div className={`text-muted-foreground ${classname}`}>{icon}</div>
       <div className="min-w-0">
         <p className="truncate text-base font-semibold capitalize">{value}</p>
         <p className="text-xs text-muted-foreground">{label}</p>
