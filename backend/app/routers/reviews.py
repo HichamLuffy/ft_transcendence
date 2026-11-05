@@ -33,6 +33,8 @@ def create_review(session: sessionDeps, user: CurrentUser, rating: Annotated[int
     try:
         results = crud.review_create(session=session, rating=rating, comment=comment, user_id=user.id, place_id=place_id, city_id=city_id)
     except ValueError as e:
+        if str(e) == "duplicate detected":
+            raise HTTPException(status_code=409, detail=str(e))
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=results,
