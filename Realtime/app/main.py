@@ -1,5 +1,10 @@
 
 
+import asyncio
+
+
+from app.redis_listener import redis_notification_listener
+
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
@@ -14,8 +19,17 @@ from app.services import (
     notifications,
 )
 from app.security import verify_token
+
 app = FastAPI(title="Trip Real-Time API")
 
+@app.on_event("startup")
+async def startup_event():
+
+    print("🚀 Starting realtime notification listener")
+
+    app.state.redis_task = asyncio.create_task(
+        redis_notification_listener()
+    )
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -64,13 +78,23 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 
-@app.post("/notifications", status_code=201)
-async def post_notification(body):
-    notification = await create_notification(
-        receiver_id=payload.receiver_id,
-        title=payload.title,
-        body=payload.body,
-        manager=manager,
-    )
+# @app.post("/notifications", status_code=201)
+# async def post_notification(body):
+#     notification = await create_notification(
+#         receiver_id=payload.receiver_id,
+#         title=payload.title,
+#         body=payload.body,
+#         manager=manager,
+#     )
 
-    return {"success": body}
+#     return {"success": body}
+
+# @app.on_event("shutdown")
+# async def shutdown_event():
+
+#     app.state.redis_listener.cancel()
+
+#     try:
+#         await app.state.redis_listener
+#     except asyncio.CancelledError:
+#         pass
