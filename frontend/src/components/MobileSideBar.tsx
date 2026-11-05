@@ -56,7 +56,7 @@ function MobileSideBar() {
     { to: "/home", label: "Home", icon: Home },
     { to: "/search", label: "Search", icon: Search },
     {
-      to: "/notifiacations",
+      to: "/notifications",
       label: "Notifications",
       icon: Bell,
       badge: 1,
