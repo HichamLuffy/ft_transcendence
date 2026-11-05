@@ -86,6 +86,7 @@ def get_visited_places(session: Session, user_id: str, viewer_id: str) -> Visite
                 image_url=_first_image(place.images),
                 tags=place.tags or [],
                 visited_on=on,
+                avg_rating=place.avg_rating,
             )
 
     places = sorted(visited.values(), key=lambda p: p.visited_on, reverse=True)

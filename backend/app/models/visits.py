@@ -21,6 +21,7 @@ class VisitedPlaceRead(SQLModel):
     city_name: str | None
     image_url: str | None
     tags: list[str] = []
+    avg_rating: float | None
     visited_on: date
 
 class VisitedPlacesRead(SQLModel):
