@@ -22,7 +22,6 @@ import { EditProfileButton } from "@/components/EditProfileButton";
 import Tabs from "@/components/common/Tabs";
 import { IncomingRequests } from "@/components/ProfilePageComponents";
 import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
-import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 
 import type { Friendship, APIData } from "@/lib/dtos";
 import PlacesTabs from "@/components/places/placesTab";
@@ -293,6 +292,7 @@ function ProfilePage() {
                       return {
                         profile: p,
                         friendship: prev.friendship,
+                        meta: prev.meta
                       };
                     });
                   }}
@@ -308,6 +308,7 @@ function ProfilePage() {
                       return {
                         profile: prev.profile,
                         friendship: f,
+                        meta: prev.meta
                       };
                     });
                   }}

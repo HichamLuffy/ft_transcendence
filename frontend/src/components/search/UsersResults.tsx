@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import ResultsLayout from "./ResultsLayout";
-import { usePaginated, LIMIT } from "./usePaginated";
 import type { User } from "../friends/MiniSearchFunctionality";
-import { cn, customFetch } from "@/lib/utils";
+import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "../Loading";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { COUNTRIES, TRAVEL_STYLE_MAP } from "@/lib/statics";
+import { COUNTRIES } from "@/lib/statics";
 import { FriendshipButton } from "@/pages/ProfilePage";
 import type { Friendship } from "@/lib/dtos";
 import { useAuth } from "@/providers/AuthProvider";
 import TravelStyleBadge from "../common/TravelStyleBadge";
 import { EmptyState } from "../common/EmptyState";
-import CountrySelector from "../common/CountrySelector";
 
 // Matches the backend's ProfileOut: { id, profile: { full_name, image_url, ... } | null }
 // type UserItem = {
@@ -44,6 +41,8 @@ interface UserSeachFilter {
 
 function UserSearchCard({ user, onChange }: { user: User, onChange: (user: User) => void }) {
   const { user: currUser } = useAuth()
+
+  if (!currUser) return null
 
   return (
     <div className="flex items-center gap-2.5  border-b border-border hover:bg-card p-2.5 sm:gap-4 sm:p-3">
