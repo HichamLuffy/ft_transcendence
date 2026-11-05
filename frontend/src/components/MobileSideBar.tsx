@@ -17,33 +17,16 @@ import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import CreateTripForm from "@/components/trips/CreateTripForm";
 import { customFetch } from "@/lib/utils";
+import { useChatNotif } from "@/providers/ChatNotifiProvider";
 
 function MobileSideBar() {
   const [open, setOpen] = useState(false);
-  const [unreads, setUnreads] = useState(0);
   const [createTripOpen, setCreateTripOpen] = useState(false);
-
+  const {total_unread_messages} = useChatNotif()
   const { user, logout } = useAuth();
   const location = useLocation();
 
-  useEffect(() => {
-    let cancelled = false;
 
-    async function getUnreads() {
-      try {
-        const res = await customFetch("/chat/unreads");
-        if (!cancelled) setUnreads(res.data);
-      } catch {
-        console.log("Failed to get unreads");
-      }
-    }
-
-    getUnreads();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     setOpen(false);
@@ -66,7 +49,7 @@ function MobileSideBar() {
       to: "/messages",
       label: "Messages",
       icon: MessageCircle,
-      badge: unreads,
+      badge: total_unread_messages,
     },
     { to: "/friends", label: "Friends", icon: Users2 },
     { to: "/bucket_list", label: "Bucket list", icon: Bookmark },

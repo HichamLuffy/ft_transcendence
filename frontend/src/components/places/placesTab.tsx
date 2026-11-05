@@ -20,6 +20,7 @@ interface VisitedPlace {
   city_name: string
   country?: string | null
   image_url: string | null
+  avg_rating: number | null
 }
 
 function PlacesTabs({ profileUserId }: PlacesTabsProps) {
@@ -95,7 +96,9 @@ function PlacesTabs({ profileUserId }: PlacesTabsProps) {
             id: place.place_id,
             name: place.name,
             city_id: place.city_id,
+            city: place.city_name,
             country: place.country ?? place.city_name,
+            avg_rating: place.avg_rating,
             images: place.image_url
                 ? [{ url: place.image_url }]
                 : [],

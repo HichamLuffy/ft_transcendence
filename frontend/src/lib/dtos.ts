@@ -21,7 +21,6 @@ export interface Friendship {
  interface UserMetaDada {
   total_friends:number
   total_trips: number
-  total_places: number
 }
 
 export interface APIData {
