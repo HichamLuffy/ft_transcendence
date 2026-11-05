@@ -57,3 +57,12 @@ class UpdateNotification(SQLModel):
     is_read :bool | None = None
     is_seen :bool | None = None
     update_at :str | None = None
+
+
+class NotificationResponse(NotificationBase):
+    id: str
+    user_id: str
+    created_at: datetime
+    updated_at: datetime | None
+    is_read: bool
+    is_seen: bool
