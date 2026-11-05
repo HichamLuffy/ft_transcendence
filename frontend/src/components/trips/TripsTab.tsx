@@ -63,7 +63,7 @@ function TripsTab({ profileUserId }: TripsTabProps) {
                 <TripCard
                   key={trip.id}
                   trip={trip}
-                  className="rounded-sm"
+                  className="rounded-2xl"
                 />
               ))}
             </div>

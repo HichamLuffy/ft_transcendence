@@ -6690,5 +6690,678 @@
         ]
       }
     ]
+  },
+  {
+    "name": "Casablanca",
+    "country": "Morocco",
+    "category": "city",
+    "latitude": 33.5731,
+    "longitude": -7.5898,
+    "tags": [
+      "atlantic",
+      "beach",
+      "art deco",
+      "hassan ii mosque",
+      "corniche",
+      "medina",
+      "seafood",
+      "food",
+      "shopping",
+      "nightlife",
+      "business",
+      "moroccan architecture"
+    ],
+    "images": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunrise%20in%20Casablanca%20with%20Hassan%20II%20Mosque.jpg"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Casablanca%20%281%29.jpg"
+      }
+    ],
+    "places": [
+      {
+        "name": "Hassan II Mosque",
+        "category": "other",
+        "latitude": 33.608,
+        "longitude": -7.6325,
+        "tags": [
+          "other",
+          "outdoor",
+          "mosque",
+          "landmark",
+          "ocean view",
+          "minaret",
+          "architecture",
+          "islamic art",
+          "guided tour",
+          "iconic",
+          "atlantic",
+          "photography",
+          "unesco-worthy",
+          "religious",
+          "must see",
+          "sunset"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mosqu%C3%A9e%20Hassan%20II%20%28Casablanca%29.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mosqu%C3%A9e%20Hassan%20II%20%28335623736%29.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Boulevard de la Corniche (Ain Diab)",
+        "category": "outdoor",
+        "latitude": 33.59,
+        "longitude": -7.67,
+        "tags": [
+          "outdoor",
+          "food",
+          "nightlife",
+          "entertainment",
+          "beach",
+          "seafront",
+          "promenade",
+          "atlantic",
+          "cafes",
+          "restaurants",
+          "beach clubs",
+          "walking",
+          "sunset",
+          "family",
+          "surf",
+          "ain diab",
+          "seaside",
+          "nightclubs"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boulevard%20de%20la%20Corniche%2C%20Dar-el-Beida%2C%20Morocco%20-%20panoramio%20%282%29.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Casablanca%20-%20panoramio.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Old Medina of Casablanca",
+        "category": "shopping",
+        "latitude": 33.5995,
+        "longitude": -7.6165,
+        "tags": [
+          "shopping",
+          "food",
+          "outdoor",
+          "other",
+          "medina",
+          "souk",
+          "old town",
+          "handicrafts",
+          "street food",
+          "traditional",
+          "historic",
+          "walled city",
+          "spices",
+          "local life",
+          "bargaining",
+          "moroccan culture"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Entree%20medina%20Casa.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Habous Quarter (New Medina)",
+        "category": "shopping",
+        "latitude": 33.5774,
+        "longitude": -7.6064,
+        "tags": [
+          "shopping",
+          "food",
+          "outdoor",
+          "other",
+          "new medina",
+          "souk",
+          "crafts",
+          "books",
+          "pastries",
+          "olive shops",
+          "traditional",
+          "moroccan architecture",
+          "leather",
+          "babouches",
+          "historic",
+          "walking",
+          "local life"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mahkama%20du%20Pacha.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mahkama du Pacha",
+        "category": "other",
+        "latitude": 33.5833,
+        "longitude": -7.6055,
+        "tags": [
+          "other",
+          "historic building",
+          "moroccan architecture",
+          "andalusian style",
+          "zellij",
+          "carved plaster",
+          "photography",
+          "1940s",
+          "courthouse",
+          "heritage",
+          "hidden gem"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mahkama%20du%20Pacha.jpg"
+          },
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mahkama%20Pacha.JPG"
+          }
+        ]
+      },
+      {
+        "name": "Sacré-Cœur Cathedral",
+        "category": "entertainment",
+        "latitude": 33.59111,
+        "longitude": -7.62444,
+        "tags": [
+          "entertainment",
+          "other",
+          "outdoor",
+          "art deco",
+          "church",
+          "cultural center",
+          "stained glass",
+          "exhibitions",
+          "gothic revival",
+          "architecture",
+          "heritage",
+          "photography",
+          "free entry",
+          "city center"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/P1010511%20%286105464611%29.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Mohammed V Square",
+        "category": "other",
+        "latitude": 33.595,
+        "longitude": -7.6187,
+        "tags": [
+          "other",
+          "outdoor",
+          "plaza",
+          "city center",
+          "colonial architecture",
+          "art deco",
+          "landmark",
+          "fountain",
+          "pigeons",
+          "photography",
+          "administrative",
+          "walking",
+          "downtown"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9F%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9C%D1%83%D1%85%D0%B0%D0%BC%D0%BC%D0%B5%D0%B4%D0%B0_V.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Arab League Park",
+        "category": "outdoor",
+        "latitude": 33.5895,
+        "longitude": -7.6215,
+        "tags": [
+          "outdoor",
+          "entertainment",
+          "park",
+          "green space",
+          "palm trees",
+          "walking",
+          "jogging",
+          "family",
+          "picnic",
+          "relax",
+          "city center",
+          "kids",
+          "gardens"
+        ],
+        "images": []
+      },
+      {
+        "name": "Central Market (Marché Central)",
+        "category": "food",
+        "latitude": 33.594706,
+        "longitude": -7.612006,
+        "tags": [
+          "food",
+          "shopping",
+          "market",
+          "fresh produce",
+          "seafood",
+          "fish",
+          "fruit",
+          "vegetables",
+          "spices",
+          "local food",
+          "art deco",
+          "cheap eats",
+          "lunch",
+          "grilled fish",
+          "downtown",
+          "souvenirs"
+        ],
+        "images": []
+      },
+      {
+        "name": "La Sqala",
+        "category": "food",
+        "latitude": 33.603,
+        "longitude": -7.619,
+        "tags": [
+          "food",
+          "outdoor",
+          "other",
+          "restaurant",
+          "moroccan cuisine",
+          "garden",
+          "courtyard",
+          "old fort",
+          "tagine",
+          "breakfast",
+          "brunch",
+          "cafe",
+          "medina walls",
+          "traditional",
+          "tea",
+          "ocean view",
+          "fortress"
+        ],
+        "images": []
+      },
+      {
+        "name": "Rick's Café",
+        "category": "food",
+        "latitude": 33.6073,
+        "longitude": -7.6228,
+        "tags": [
+          "food",
+          "nightlife",
+          "entertainment",
+          "restaurant",
+          "bar",
+          "casablanca movie",
+          "piano",
+          "live music",
+          "fine dining",
+          "cocktails",
+          "dinner",
+          "themed",
+          "old medina",
+          "romantic",
+          "iconic",
+          "reservation"
+        ],
+        "images": []
+      },
+      {
+        "name": "Le Cabestan",
+        "category": "food",
+        "latitude": 33.6075,
+        "longitude": -7.67,
+        "tags": [
+          "food",
+          "nightlife",
+          "outdoor",
+          "restaurant",
+          "seafood",
+          "ocean view",
+          "fine dining",
+          "cliffside",
+          "dinner",
+          "sunset",
+          "romantic",
+          "cocktails",
+          "french cuisine",
+          "ain diab",
+          "special occasion"
+        ],
+        "images": []
+      },
+      {
+        "name": "Morocco Mall",
+        "category": "shopping",
+        "latitude": 33.5757,
+        "longitude": -7.707,
+        "tags": [
+          "shopping",
+          "entertainment",
+          "food",
+          "mall",
+          "fashion",
+          "brands",
+          "cinema",
+          "aquarium",
+          "musical fountain",
+          "ocean view",
+          "family",
+          "food court",
+          "kids",
+          "luxury",
+          "ice rink",
+          "indoor",
+          "atlantic"
+        ],
+        "images": []
+      },
+      {
+        "name": "Twin Center",
+        "category": "shopping",
+        "latitude": 33.5824,
+        "longitude": -7.6337,
+        "tags": [
+          "shopping",
+          "other",
+          "skyscraper",
+          "towers",
+          "mall",
+          "offices",
+          "business district",
+          "maarif",
+          "landmark",
+          "modern architecture",
+          "hotel",
+          "city center",
+          "cafes"
+        ],
+        "images": []
+      },
+      {
+        "name": "Derb Ghallef",
+        "category": "shopping",
+        "latitude": 33.586,
+        "longitude": -7.623,
+        "tags": [
+          "shopping",
+          "flea market",
+          "electronics",
+          "second hand",
+          "phones",
+          "bargaining",
+          "cheap",
+          "vintage",
+          "local market",
+          "clothes",
+          "gadgets",
+          "crowded"
+        ],
+        "images": []
+      },
+      {
+        "name": "Casablanca Fishing Port",
+        "category": "transport",
+        "latitude": 33.6045,
+        "longitude": -7.6155,
+        "tags": [
+          "transport",
+          "food",
+          "outdoor",
+          "port",
+          "fishing boats",
+          "fresh fish",
+          "harbor",
+          "seafood",
+          "local life",
+          "grilled fish",
+          "sunrise",
+          "photography",
+          "old port",
+          "boats"
+        ],
+        "images": [
+          {
+            "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Casablancca%20port%20de%20peche%20%281%29.jpg"
+          }
+        ]
+      },
+      {
+        "name": "Casablanca Marina",
+        "category": "outdoor",
+        "latitude": 33.6065,
+        "longitude": -7.6272,
+        "tags": [
+          "outdoor",
+          "food",
+          "shopping",
+          "transport",
+          "marina",
+          "yachts",
+          "promenade",
+          "restaurants",
+          "cafes",
+          "luxury",
+          "waterfront",
+          "walking",
+          "modern",
+          "dinner",
+          "atlantic"
+        ],
+        "images": []
+      },
+      {
+        "name": "El Hank Lighthouse",
+        "category": "outdoor",
+        "latitude": 33.6087,
+        "longitude": -7.6737,
+        "tags": [
+          "outdoor",
+          "other",
+          "lighthouse",
+          "cliff",
+          "ocean view",
+          "sunset",
+          "photography",
+          "viewpoint",
+          "atlantic",
+          "coast",
+          "landmark",
+          "quiet"
+        ],
+        "images": []
+      },
+      {
+        "name": "Casa Voyageurs Station",
+        "category": "transport",
+        "latitude": 33.5897,
+        "longitude": -7.5906,
+        "tags": [
+          "transport",
+          "train",
+          "railway",
+          "al boraq",
+          "high speed rail",
+          "intercity",
+          "rabat",
+          "marrakech",
+          "tangier",
+          "tram",
+          "taxi",
+          "main station",
+          "budget travel"
+        ],
+        "images": []
+      },
+      {
+        "name": "Casa Port Station",
+        "category": "transport",
+        "latitude": 33.6001,
+        "longitude": -7.6122,
+        "tags": [
+          "transport",
+          "train",
+          "railway",
+          "old port",
+          "airport shuttle",
+          "rabat",
+          "tram",
+          "city center",
+          "commuter",
+          "ferry",
+          "taxi"
+        ],
+        "images": []
+      },
+      {
+        "name": "Mohammed V International Airport",
+        "category": "transport",
+        "latitude": 33.3675,
+        "longitude": -7.5898,
+        "tags": [
+          "transport",
+          "airport",
+          "flights",
+          "international",
+          "royal air maroc",
+          "taxi",
+          "train to city",
+          "airport shuttle",
+          "car rental",
+          "arrival",
+          "cmn"
+        ],
+        "images": []
+      },
+      {
+        "name": "Hyatt Regency Casablanca",
+        "category": "lodging",
+        "latitude": 33.5985,
+        "longitude": -7.6195,
+        "tags": [
+          "lodging",
+          "food",
+          "nightlife",
+          "hotel",
+          "5 star",
+          "luxury",
+          "city center",
+          "rooftop",
+          "pool",
+          "spa",
+          "restaurant",
+          "bar",
+          "place des nations unies",
+          "business",
+          "comfort"
+        ],
+        "images": []
+      },
+      {
+        "name": "Royal Mansour Casablanca",
+        "category": "lodging",
+        "latitude": 33.5995,
+        "longitude": -7.6205,
+        "tags": [
+          "lodging",
+          "food",
+          "hotel",
+          "5 star",
+          "luxury",
+          "city center",
+          "spa",
+          "fine dining",
+          "pool",
+          "business",
+          "art deco",
+          "premium",
+          "elegant"
+        ],
+        "images": []
+      },
+      {
+        "name": "Villa des Arts",
+        "category": "entertainment",
+        "latitude": 33.5936,
+        "longitude": -7.6391,
+        "tags": [
+          "entertainment",
+          "other",
+          "art gallery",
+          "museum",
+          "contemporary art",
+          "exhibitions",
+          "culture",
+          "art deco",
+          "garden",
+          "villa",
+          "free entry",
+          "painting",
+          "artists"
+        ],
+        "images": []
+      },
+      {
+        "name": "Cinéma Rialto",
+        "category": "entertainment",
+        "latitude": 33.5895,
+        "longitude": -7.615,
+        "tags": [
+          "entertainment",
+          "other",
+          "cinema",
+          "art deco",
+          "movies",
+          "theatre",
+          "historic",
+          "concerts",
+          "culture",
+          "heritage",
+          "city center",
+          "film"
+        ],
+        "images": []
+      },
+      {
+        "name": "Stade Mohammed V",
+        "category": "entertainment",
+        "latitude": 33.5757,
+        "longitude": -7.6459,
+        "tags": [
+          "entertainment",
+          "outdoor",
+          "stadium",
+          "football",
+          "soccer",
+          "raja",
+          "wydad",
+          "derby",
+          "matches",
+          "sports",
+          "fans",
+          "ultras",
+          "concerts",
+          "live events"
+        ],
+        "images": []
+      }
+    ]
   }
 ]
