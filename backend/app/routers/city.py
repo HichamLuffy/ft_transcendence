@@ -20,7 +20,7 @@ def post_city(user: CurrentUser, city_post: crud.PostCity, session: sessionDeps)
         message="city added"
     )
 
-@router.get("/all/", response_model=APIResponse[list])
+@router.get("/all/", response_model=APIResponse[list], openapi_extra={"public": True})
 @limiter.limit("60/minute", exempt_when=no_api_key)
 def get_all(request: Request, response: Response, user: CurrentUserAllowAPI, session: sessionDeps, offset: Annotated[int, Query()] = 0, limit: Annotated[int, Query()] = 10):
     try:
@@ -81,8 +81,8 @@ def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | No
         message="data got"
     )
 
-@router.get("/id/{city_id}", response_model=APIResponse[CityGet])
-def get_city(user: CurrentUser, city_id: str, session: sessionDeps):
+@router.get("/id/{city_id}", response_model=APIResponse[CityGet], openapi_extra={"public": True})
+def get_city(user: CurrentUserAllowAPI, city_id: str, session: sessionDeps):
     try:
         city_got = crud.get_city_by_id(ident=city_id, session=session)
     except ValueError as e:

@@ -16,6 +16,8 @@ import CreateTripForm from '@/components/trips/CreateTripForm'
 import { useEffect, useState } from "react";
 import { customFetch } from "@/lib/utils";
 import type { FriendshipItem } from "@/lib/dtos";
+import { useWebSocket } from "@/providers/WebSocketProvider";
+import { useChatNotif } from "../providers/ChatNotifiProvider";
 
 // const shortcuts = [
 //   { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
@@ -31,21 +33,16 @@ export default function DesktopSideBar() {
   const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
 
+  const ChatNotif = useChatNotif()
 
+  useEffect(()=>{
+    setUnreads(ChatNotif.data.filter(c => c.unreadMessages > 0).length)
+  }, [ChatNotif])  
 
   useEffect(() => {
-    async function getUnreads() {
-      try {
-        const [unreads, online] = await Promise.all([customFetch("/chat/unreads"), customFetch("/friends/online")])
-
-        setUnreads(unreads.data);
-        setOnlineFriends(online.data)
-      }
-      catch {
-        console.log("failed to get unreads")
-      }
+    async () => {  
+      customFetch("/friends/online").then((res)=> setOnlineFriends(res.data))
     }
-    getUnreads()
   }, [])
 
   const isActiveLink = (start: string) => {
@@ -143,15 +140,15 @@ export default function DesktopSideBar() {
               </div>
             </Link>
             <Link
-              to={"/notifiacations"}
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/notifiacations")
+              to={"/notifications"}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/notifications")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-2">
                 <Bell
-                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/notifiacations")
+                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/notifications")
                     ? "text-[var(--accent-deep)]"
                     : "text-[var(--accent-light)] transition-colors duration-200"
                     }`}

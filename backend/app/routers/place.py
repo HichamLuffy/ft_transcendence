@@ -3,15 +3,15 @@ from fastapi import APIRouter, HTTPException, Query, Body
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
-from app.dependencies import sessionDeps, CurrentUser
+from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 from typing import Annotated, Literal
 from sqlalchemy import and_
 
 router = APIRouter(prefix="/places", tags=["places"])
 
 
-@router.post("/", response_model=APIResponse[Places])
-def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionDeps):
+@router.post("/", response_model=APIResponse[Places], openapi_extra={"public": True})
+def post_place(place_input: crud.PlacePost, user: CurrentUserAllowAPI, session: sessionDeps):
     try:
         new_place = crud.create_place(session=session, input_place=place_input)
     except ValueError as e:
@@ -22,8 +22,8 @@ def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionD
     )
 
 
-@router.get("/id/{place_id}", response_model=APIResponse[PlacesRead])
-def get_place(place_id: str, session: sessionDeps, user: CurrentUser):
+@router.get("/id/{place_id}", response_model=APIResponse[PlacesRead], openapi_extra={"public": True})
+def get_place(place_id: str, session: sessionDeps, user: CurrentUserAllowAPI):
     try:
         place_read = crud.fetch_place_by_id(session=session, ident=place_id)
     except ValueError as e:
