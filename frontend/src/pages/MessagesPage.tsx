@@ -81,8 +81,10 @@ function ConversationPage(){
     useEffect(() => {
         setConversations(convs => {
             return convs.map((conv) => {
-                if (conv.id == lastMessage?.Conversation_id)
+                if (conv.id == lastMessage?.Conversation_id){
                     conv.updated_at = new Date().toISOString(); 
+                    conv.lastMessage = lastMessage.content;
+                }
 
                 return conv;
             })
@@ -95,8 +97,6 @@ function ConversationPage(){
     const [searchDraft, setSearchDraft] = useState("")
     const [unreadFilter, setUnreadFilter] = useState(false)
     const [tripsFilter, settripsFilter] = useState(false)
-
-
 
     return (
         <main className="flex h-screen min-w-0 w-full overflow-hidden">
