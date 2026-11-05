@@ -1,7 +1,7 @@
 import {
   Bell,
   Bookmark,
-  Plane,
+  CalendarDays,
   MessageCircle,
   Users2,
   User,
@@ -9,13 +9,15 @@ import {
   Home,
   LogOut,
 } from "lucide-react";
-import { Link, useLocation, data } from 'react-router';
+import { Link, useLocation} from 'react-router';
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import CreateTripForm from '@/components/trips/CreateTripForm'
 import { useEffect, useState } from "react";
 import { customFetch } from "@/lib/utils";
 import type { FriendshipItem } from "@/lib/dtos";
+import { useWebSocket } from "@/providers/WebSocketProvider";
+import { useChatNotif } from "../providers/ChatNotifiProvider";
 
 // const shortcuts = [
 //   { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
@@ -31,21 +33,16 @@ export default function DesktopSideBar() {
   const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
 
+  const ChatNotif = useChatNotif()
 
+  useEffect(()=>{
+    setUnreads(ChatNotif.data.filter(c => c.unreadMessages > 0).length)
+  }, [ChatNotif])  
 
   useEffect(() => {
-    async function getUnreads() {
-      try {
-        const [unreads, online] = await Promise.all([customFetch("/chat/unreads"), customFetch("/friends/online")])
-
-        setUnreads(unreads.data);
-        setOnlineFriends(online.data)
-      }
-      catch {
-        console.log("failed to get unreads")
-      }
+    async () => {  
+      customFetch("/friends/online").then((res)=> setOnlineFriends(res.data))
     }
-    getUnreads()
   }, [])
 
   const isActiveLink = (start: string) => {
@@ -106,6 +103,23 @@ export default function DesktopSideBar() {
                     }`}
                 />
                 <h5 className="text-base">Home</h5>
+              </div>
+            </Link>
+            <Link
+              to="/calendar"
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/calendar")
+                ? "bg-[var(--tint)] text-foreground font-medium"
+                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+                }`}
+            >
+              <div className="flex items-center gap-3">
+                <CalendarDays
+                  className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/calendar")
+                    ? "text-[var(--accent-deep)]"
+                    : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                    }`}
+                />
+                <h5 className="text-base">Calendar</h5>
               </div>
             </Link>
             <Link

@@ -348,7 +348,7 @@ function ActivitiesSettings({
                     <button
                         type="button"
                         onClick={handleBack}
-                        disabled={saving}
+                        disabled={saving || !hasChanges}
                         aria-label="Back to activities"
                         className="
                             flex h-8 w-8 shrink-0 items-center justify-center
