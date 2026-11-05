@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException, Query, Body
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
-from app.dependencies import sessionDeps, CurrentUser
+from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 from typing import Annotated, Literal
 from sqlalchemy import and_
 
@@ -22,8 +22,8 @@ def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionD
     )
 
 
-@router.get("/id/{place_id}", response_model=APIResponse[PlacesRead])
-def get_place(place_id: str, session: sessionDeps, user: CurrentUser):
+@router.get("/id/{place_id}", response_model=APIResponse[PlacesRead], openapi_extra={"public": True})
+def get_place(place_id: str, session: sessionDeps, user: CurrentUserAllowAPI):
     try:
         place_read = crud.fetch_place_by_id(session=session, ident=place_id)
     except ValueError as e:
@@ -36,8 +36,8 @@ def get_place(place_id: str, session: sessionDeps, user: CurrentUser):
     )
 
 
-@router.get("/all/", response_model=APIResponse[list])
-def get_all(user: CurrentUser, session: sessionDeps, offset: int = 0, limit: int = 10):
+@router.get("/all/", response_model=APIResponse[list], openapi_extra={"public": True})
+def get_all(user: CurrentUserAllowAPI, session: sessionDeps, offset: int = 0, limit: int = 10):
     try:
         places_list = crud.get_places(session=session, offset=offset, limit=limit)
     except ValueError as e:
