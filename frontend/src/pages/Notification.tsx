@@ -6,6 +6,7 @@ import { customFetch } from "@/lib/utils";
 import { Circle } from "lucide-react";
 import { useWebSocket } from "@/providers/WebSocketProvider";
 
+
 //  FRIEND = 'FRIEND' 
 //     LIKE = 'LIKE'
 //     TRIP = 'TRIP'
@@ -24,10 +25,53 @@ interface NotificationItem {
   created_at: string;
 }
 
+function countUnreadNotification(notifications: NotificationItem[]) {
+  return notifications.filter((notify) => !notify.is_read).length;
+}
+
+// function sortNotificationByTime(notifications: NotificationItem[]) {
+//   return [...notifications].sort(
+//     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+//   );
+// }
+
+// function sortNotification(notifications: NotificationItem[]) {
+//    console.log("=====================================================================>");
+//   return [...notifications].sort((a, b) => {
+//     const dateA = new Date(a.created_at).getTime();
+//     const dateB = new Date(b.created_at).getTime();
+//     console.log(dateA);
+//     return dateB - dateA;
+//   });
+// }
+
+// function sortNotification(notifications: NotificationItem[]) {
+//   return [...notifications].sort((a, b) => {
+//     const getPriority = (n: NotificationItem) => {
+//       if (!n.is_seen) return 1;
+//       if (!n.is_read) return 2;
+//       return 3;
+//     };
+
+//     const priorityDifference = getPriority(a) - getPriority(b);
+
+//     if (priorityDifference !== 0) {
+//       return priorityDifference;
+//     }
+
+//     return (
+//       new Date(b.created_at).getTime() -
+//       new Date(a.created_at).getTime()
+//     );
+//   });
+// }
 
 export const Notification = () => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const {lastNotification} = useWebSocket();
+  const unreadCount = countUnreadNotification(notifications);
+  
   const {status} = useWebSocket()
 
 
@@ -49,10 +93,10 @@ export const Notification = () => {
       }
 
       setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notify.id
-            ? { ...n, is_read: true, is_seen: true }
-            : n
+          prev.map((n) =>
+            n.id === notify.id
+              ? { ...n, is_read: true, is_seen: true }
+              : n
         )
       );
 
@@ -81,12 +125,27 @@ export const Notification = () => {
         setLoading(false);
       });
   }, []);
+    useEffect(() => {
+      if (lastNotification) {
+        setNotifications((prev) => {
+         
+          const exists = prev.some(
+            (notify) => notify.id === lastNotification.id
+          );
 
+         
+          if (exists) return prev;
+
+          // return sortNotification([lastNotification, ...prev]);
+          return [lastNotification, ...prev];
+        });
+      }
+    }, [lastNotification]);
   return (
     <div className="p-5">
-      {status}
-      <NotificationHeader length={notifications.length} />
-
+      <h2>{lastNotification ? "is not empty notification" : "hhhh"} </h2>
+      <NotificationHeader length={unreadCount} />
+    
       {loading ? (
         <p>Loading...</p>
       ) : notifications.length === 0 ? (

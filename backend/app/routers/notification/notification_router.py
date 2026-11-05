@@ -1,3 +1,6 @@
+import random
+import uuid
+
 from fastapi.responses import JSONResponse
 import datetime as dt
 import json
@@ -9,7 +12,7 @@ from typing import Annotated
 from app.dependencies import CurrentUser
 from app.models.notifications.notifications_model import Notification , UpdateNotification, NotificationBase
 import app.services.notifications.notification_services as crud
-
+from app.services.notifications.notification_publisher import connect_to_redis, send_publisher_notification
 router: APIRouter = APIRouter(prefix="/notifications", tags=["Notification"])
 
 
@@ -89,3 +92,25 @@ def delete_notification(
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=notification, message="ok")
 
+@router.get("/redis/notification", openapi_extra={"public": True})
+def test_redis_notification():
+    event_id = f"evt_{uuid.uuid4()}"
+
+    event = {
+        "event": "notification.created.v1",
+        "event_id": event_id,
+        "data": {
+            "Type": "Notification",
+            "data": {
+                "id": event_id,
+                "user_id": "BJcVzLM",
+                "type_enum": "FRIEND",
+                "title": "New friend request",
+                "body": "John sent you a friend request",
+                "reference_id": "friend_request_789"
+            }
+        }
+    }
+
+    send_publisher_notification(event)
+    return "success"

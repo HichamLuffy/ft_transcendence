@@ -140,15 +140,15 @@ export default function DesktopSideBar() {
               </div>
             </Link>
             <Link
-              to={"/notifiacations"}
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/notifiacations")
+              to={"/notifications"}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/notifications")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
                 }`}
             >
               <div className="flex items-center gap-2">
                 <Bell
-                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/notifiacations")
+                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/notifications")
                     ? "text-[var(--accent-deep)]"
                     : "text-[var(--accent-light)] transition-colors duration-200"
                     }`}
