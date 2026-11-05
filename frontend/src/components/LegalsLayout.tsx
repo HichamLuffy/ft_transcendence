@@ -1,6 +1,6 @@
-import React from 'react'
+
 import { Link, Outlet } from 'react-router'
-import Button from './common/Button'
+
 import { ArrowLeft } from 'lucide-react'
 
 function LegalsLayout() {

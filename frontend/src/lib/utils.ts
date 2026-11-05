@@ -8,7 +8,6 @@ export function cn(...inputs: ClassValue[]) {
 
 
 
-const BASE_URL = import.meta.env.VITE_BACKEND_URL || "https://api.localhost:8443"
 
 
 export async function customFetch(path: string, options: RequestInit = {}) {
