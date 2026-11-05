@@ -7,6 +7,7 @@ import Loading from "@/components/Loading";
 import PlaceCard, { getCover, type PlaceImage } from "@/components/places/PlaceCard";
 import type { TripMember } from "@/components/trips/Tripsettingsmodal";
 import { useBucketlist } from "@/providers/BucketlistProvider";
+import SharePlace from "@/components/places/SharePlace";
 
 interface PlaceDetail {
   id: string;
@@ -340,7 +341,7 @@ function PlacePage() {
             <Stat icon={<Users size={18} />} label="visited" value={String(place.visited_count ?? 0)} />
             <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
             <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
-            <Stat icon={<Star size={18} />} label="best time" value={String(place.best_time) ?? "—"} />
+            <Stat icon={<Star size={18} />} label="best time" value={place.best_time ? String(place.best_time) : "—"} />
           </div>
 
           {/* Tags */}
@@ -352,8 +353,6 @@ function PlacePage() {
                     <Link key={t} to={`/search/?tag=${[t]}`}>
                       <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
                     </Link>
-                    // </span>
-                  // </link>
                 ))}
               </div>
             </div>
@@ -411,7 +410,7 @@ function PlacePage() {
           </div>
         </div>
         {/* ---------- Side column ---------- */}
-        <aside className="w-full shrink-0 space-y-4 lg:w-80 pl-3 pr-3">
+        <aside className="w-full shrink-0 space-y-4 lg:w-80 pl-3 pr-3 pt-3">
           {hasCoords && (
             <div className="rounded-2xl border p-4">
               <p className="text-sm font-semibold text-muted-foreground">Location</p>
@@ -451,25 +450,27 @@ function PlacePage() {
             </div>
           )}
           <div>
-            {comments.map((c, i) => (
-              <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
-                <img
-                  src={c.user_id.profile?.image_url ?? undefined}
-                  alt="profile"
-                  className="h-10 w-10 rounded-full object-cover"
-                />
-                <div className="flex-1">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
-                      <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+            {comments.map((c, i) => {
+              const d = new Date(c.created_at).toLocaleDateString();
+                return (
+                  <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
+                  <img
+                    src={c.user_id.profile?.image_url ?? undefined}
+                    alt="profile"
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                  <div className="flex-1">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
+                        <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{(d)}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
+                    <p className="text-sm mt-2">{c.comment}</p>
                   </div>
-                  <p className="text-sm mt-2">{c.comment}</p>
                 </div>
-              </div>
-            ))}
+              )})}
             {total > page && (<div className="flex justify-center"><button type="button" className="flex justify-center text-sm font-semibold hover:bg-gray-500 border-2 rounded-2xl p-2" onClick={() => {
               setPage(page + 1)
             }}>show more</button></div>)}

@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Q
 from sqlmodel import SQLModel
 from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut, SelfPofileRead, TravelStyle, OTP
 from pydantic import Field, ValidationError
-from app.dependencies import sessionDeps, CurrentUser , CurrentUserSelf
+from app.dependencies import sessionDeps, CurrentUser , CurrentUserSelf, CurrentUserAllowAPI
 import app.services.users as crud
 from app.services.friends import get_relation_between
 from app.utils.api_response import APIResponse
@@ -17,22 +17,20 @@ from app.models.public_api import PublicApiRead
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
-
-
 class UsersPaginated(SQLModel):
     users: Sequence[ProfileOut]
     total: int
     
 
-@router.get("/", response_model=APIResponse[UsersPaginated])
+@router.get("/", response_model=APIResponse[UsersPaginated], openapi_extra={"public": True}, description="get all users, using paginated approach")
 def get_users(
     session: sessionDeps,
-    user: CurrentUser,
+    user: CurrentUserAllowAPI,
     q: Annotated[str | None, Query(description="optional search query", max_length=25)] = None,
     page_size: Annotated[int, Query(le=100, gt=0)] = 10,
     page: Annotated[int, Query(gt=0)] = 1,
     exclude_friends: Annotated[bool | None, Query()] = None,
-    country: Annotated[str | None, Query(max_length=25)] = None
+    country: Annotated[str | None, Query(max_length=25, description="The user's country")] = None
                                     ):
         if exclude_friends is None:
             exclude_friends = False if q else True
@@ -288,8 +286,8 @@ async def update_profile(session: sessionDeps, user: CurrentUser,
         )
 
 
-@router.get("/{user_id}", response_model=APIResponse[ProfileOut])
-def get_user_profile(session: sessionDeps, user: CurrentUser, user_id: str):
+@router.get("/{user_id}", response_model=APIResponse[ProfileOut], openapi_extra={"public": True}, description="Find a user profile by it's id", name="Find a user")
+def get_user_profile(session: sessionDeps, user: CurrentUserAllowAPI, user_id: str):
     found_user = crud.get_user_by_id(session, user_id)
     meta = crud.get_user_metadata(session, user, user_id)
     if not found_user:

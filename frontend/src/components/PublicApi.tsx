@@ -98,6 +98,7 @@ function PublicApi() {
                 : error
                     ? <p>"failed"</p>
                     : <div className="flex flex-col gap-y-4">
+                        <h4 className="underline font-mono text-muted-foreground">Limit: 60 requests per minute</h4>
                         <div className="flex items-center justify-between">
                             <Button onClick={generateKey} variant={exist ? "secondary" : "primary"}>
                                 {exist ? 'Generate New Key' : 'Generate Key'}

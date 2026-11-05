@@ -123,7 +123,7 @@ CurrentUserSelf = Annotated[SelfUser, Depends(self_user_with_metadata)]
 
 
 
-def get_current_user_api(session: sessionDeps, token: optionalTokenDeps, x_api_key: Annotated[str | None, Header()]):
+def get_current_user_api(session: sessionDeps, token: optionalTokenDeps, x_api_key: Annotated[str | None, Header(description="don't have a key: get one from your profile -> Edit Profile")] = None):
     if token:
 
         try:
