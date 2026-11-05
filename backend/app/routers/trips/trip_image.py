@@ -1,14 +1,18 @@
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from app.models.trip_image import TripImageList, TripImageRead
-from app.dependencies import sessionDeps, CurrentUser
+from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_image as crud
 from app.utils.api_response import APIResponse
 
 router = APIRouter(prefix="/trips", tags=["Trip Images"])
 
 
-@router.get("/{trip_id}/images", response_model=APIResponse[TripImageList])
-def list_trip_images(session: sessionDeps, user: CurrentUser, trip_id: str):
+@router.get("/{trip_id}/images", response_model=APIResponse[TripImageList], openapi_extra={"public": True}, description=(
+        "List the photos uploaded to a trip, with their optional descriptions. "
+        "Images are viewable by anyone, even if they aren't a member of the trip. "
+        "Returns 404 if the trip doesn't exist."
+    ),)
+def list_trip_images(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
     try:
         images = crud.list_trip_images(session, trip_id, user.id)
     except ValueError as e:
