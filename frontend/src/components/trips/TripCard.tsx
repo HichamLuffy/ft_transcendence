@@ -95,7 +95,7 @@ function TripCard({ trip, className }: TripCardProps) {
           src={city?.images?.[0] || FALLBACK_IMAGE}
           alt={location || trip.name}
           loading="lazy"
-          className="aspect-[16/10] w-full bg-muted object-cover"
+          className="aspect-[10/10] w-full object-cover rounded-2xl p-1"
         />
         {isPrivate && (
             <span
@@ -109,7 +109,7 @@ function TripCard({ trip, className }: TripCardProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-3.5">
+      <div className="flex flex-1 flex-col p-3.5 pt-1">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="min-w-0 truncate font-medium">{trip.name}</h3>
           <span
