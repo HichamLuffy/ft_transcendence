@@ -1,5 +1,5 @@
-import { ArrowRight, ChevronRight, Loader2, Plus, Search } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import {ChevronRight, Loader2, Plus, Search } from "lucide-react";
+import{ useEffect, useState } from "react";
 import Button from "../common/Button";
 import { Link } from "react-router";
 import { cn, customFetch } from "@/lib/utils";
