@@ -92,7 +92,7 @@ def delete_notification(
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=notification, message="ok")
 
-@router.get("/redis/notification")
+@router.get("/redis/notification", openapi_extra={"public": True})
 def test_redis_notification():
     event_id = f"evt_{uuid.uuid4()}"
 
@@ -103,7 +103,7 @@ def test_redis_notification():
             "Type": "Notification",
             "data": {
                 "id": event_id,
-                "user_id": "aVtlPXa",
+                "user_id": "BJcVzLM",
                 "type_enum": "FRIEND",
                 "title": "New friend request",
                 "body": "John sent you a friend request",
