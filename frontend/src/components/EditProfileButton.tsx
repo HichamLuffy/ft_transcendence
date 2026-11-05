@@ -1,12 +1,11 @@
 import { customFetch } from "@/lib/utils"
-import { useAuth, type User } from "@/providers/AuthProvider"
+import { useAuth } from "@/providers/AuthProvider"
 import { useToast } from "@/providers/ToastProvider"
 import { Settings, Upload, Trash2, Lock } from "lucide-react"
 import { useState, useEffect } from "react"
 import Button from "./common/Button"
 import Modal from "./common/Modal"
 
-import PasswordPage from '../pages/PasswordPage';
 import { Switch } from "./common/Switch"
 import type { UserProfile } from "@/lib/dtos"
 import PublicApi from "@/components/PublicApi"
