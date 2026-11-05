@@ -1,5 +1,5 @@
-from fastapi import APIRouter, HTTPException
-from app.dependencies import sessionDeps, CurrentUser
+from fastapi import APIRouter, HTTPException, Query
+from app.dependencies import sessionDeps, CurrentUser,  CurrentUserAllowAPI
 import app.services.trips.trip_activity_service as crud
 from app.utils.api_response import APIResponse
 from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate, ActivityDoneUpdate
@@ -7,8 +7,14 @@ from app.models.trip_activities import TripActivityRead, TripActivityCreate, Tri
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
 
-@router.post("/{trip_id}/activity/create", response_model=APIResponse[TripActivityRead])
-def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, playload: TripActivityCreate):
+@router.post("/{trip_id}/activity/create", response_model=APIResponse[TripActivityRead], openapi_extra={"public": True}, description=(
+        "Add an activity to a trip's itinerary. The category must be one of the "
+        "allowed activity categories. A place can be attached with `place_id` "
+        "(an existing place in the trip's destination city) or left empty; "
+        "it is optional. Returns 400 if validation fails or the caller isn't "
+        "allowed to edit this trip's itinerary."
+    ),)
+def create_trip_activity(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str, playload: TripActivityCreate):
     try:
         activity = crud.create_trip_activity(session, user.id, trip_id, playload)
     except ValueError as e:
@@ -18,8 +24,13 @@ def create_trip_activity(session: sessionDeps, user: CurrentUser, trip_id: str, 
         message="activity created!"
     )
 
-@router.get("/{trip_id}/activities", response_model=APIResponse[list[TripActivityRead]])
-def get_trip_activities(session: sessionDeps, user: CurrentUser, trip_id: str, day: int | None = None):
+@router.get("/{trip_id}/activities", response_model=APIResponse[list[TripActivityRead]], openapi_extra={"public": True}, description=(
+        "List the activities of a trip's itinerary, optionally for a single day. "
+        "Each activity includes its category, tags, place and completion status."
+    ),)
+def get_trip_activities(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str,
+                            day: int | None = Query(default=None, description="Only return activities of this trip day (1 = first day). Omit for the whole itinerary."),
+        ):
     try:
         activity = crud.get_trip_activities(session, user.id, trip_id, day)
     except ValueError as e:
