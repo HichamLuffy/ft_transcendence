@@ -351,7 +351,7 @@ function PlacePage() {
               <div className="flex flex-wrap gap-2 pl-2">
                 {place.tags.map((t) => (
                     <Link key={t} to={`/search/?tag=${[t]}`}>
-                      <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
+                      <p className="px-3 py-1 border-2 text-sm rounded-2xl hover:bg-gray-300">{t}</p>
                     </Link>
                 ))}
               </div>
@@ -369,7 +369,7 @@ function PlacePage() {
                 <img src={t.image_url ?? undefined} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
-          )) : (<p className="mb-2 text-sm font-semibold text-muted-foreground pl-4">TRAVELERS APEAR ONLY IN CITIES</p>)}
+          )) : ("")}
           <div className="flex flex-col gap-2 pb-3">
             <p className="mb-2 text-sm font-semibold text-muted-foreground pl-4">RECOMMENDED FOR YOU</p>
             <div className="flex flex-wrap gap-2 pl-6">
