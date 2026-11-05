@@ -336,7 +336,7 @@ function PlacePage() {
           )}
 
           {/* Stats */}
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-4 gap-3 pl-6 pr-6">
             <Stat icon={<Users size={18} />} label="visited" value={String(place.visited_count ?? 0)} />
             <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
             <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
@@ -345,9 +345,9 @@ function PlacePage() {
 
           {/* Tags */}
           {!!place.tags?.length && (
-            <div>
-              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
-              <div className="flex flex-wrap gap-2">
+            <div className="pl-4">
+              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">GOOD FOR</h2>
+              <div className="flex flex-wrap gap-2 pl-2">
                 {place.tags.map((t) => (
                     <Link key={t} to={`/search/?tag=${[t]}`}>
                       <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
@@ -359,25 +359,25 @@ function PlacePage() {
             </div>
           )}
           {(!place?.city) ? ((trips.length === 0) ? (
-          <div>
+          <div className="pl-4">
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
             <p className="text-sm font-semibold text-muted-foreground">not found</p>
           </div>
           ) : (
-          <div>
+          <div className="pl-4">
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
             {trips.map((t) => (
                 <img src={t.image_url ?? undefined} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
-          )) : (<p className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS APEAR ONLY IN CITIES</p>)}
+          )) : (<p className="mb-2 text-sm font-semibold text-muted-foreground pl-4">TRAVELERS APEAR ONLY IN CITIES</p>)}
           <div className="flex flex-col gap-2 pb-3">
-            <p className="mb-2 text-sm font-semibold text-muted-foreground ">RECOMMENDED FOR YOU</p>
-            <div className="flex flex-wrap gap-2">
+            <p className="mb-2 text-sm font-semibold text-muted-foreground pl-4">RECOMMENDED FOR YOU</p>
+            <div className="flex flex-wrap gap-2 pl-6">
               {...(filters)}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 pb-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 pl-6 pr-6 md:grid-cols-4">
             {recommended.map((i) => (
               <PlaceCard
               key={i.id}
@@ -385,16 +385,16 @@ function PlacePage() {
               ></PlaceCard>
               ))}
           </div>
-          <div className="p-7">
+          <div className="pl-4">
             <p className="text-sm ">MAKE A REVIEW</p>
-            <div className="inline">
+            <div className="inline pl-2">
               {[1, 2, 3, 4, 5].map((i) => (
                 <button
                 value={i + 1}
                 onClick={() => {
                   setRating(i)
                 }}
-                className="justify-center items-center gap-6 pl-3 pr-3 pt-3"
+                className="justify-center items-center gap-6 pl-3 pr-3 pb-3"
                 key={i + 1}
                 >
                   <Star className={i <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
@@ -402,8 +402,8 @@ function PlacePage() {
               ))}
             </div>
             <form onSubmit={handlesubmit}>
-              <p className="text-sm font-semibold text-muted-foreground">comment</p>
-              <textarea className="border-2 rounded-2xl p-2 mb-2" value={comment} onChange={(e) => {
+              <p className="text-sm font-semibold text-muted-foreground">COMMENT</p>
+              <textarea className="border-2 rounded-2xl p-2 mb-2 w-[calc(100%-14px)]" value={comment} onChange={(e) => {
                 setComment(e.target.value)
               }}/>
               <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
@@ -411,7 +411,7 @@ function PlacePage() {
           </div>
         </div>
         {/* ---------- Side column ---------- */}
-        <aside className="w-full shrink-0 space-y-4 lg:w-80">
+        <aside className="w-full shrink-0 space-y-4 lg:w-80 pl-3 pr-3">
           {hasCoords && (
             <div className="rounded-2xl border p-4">
               <p className="text-sm font-semibold text-muted-foreground">Location</p>
@@ -450,7 +450,7 @@ function PlacePage() {
               </div>
             </div>
           )}
-          <div className="space-y-3 px-6 pb-6 font-semibold text-muted-foreground">
+          <div>
             {comments.map((c, i) => (
               <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
                 <img
