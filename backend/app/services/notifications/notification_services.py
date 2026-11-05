@@ -1,15 +1,15 @@
-from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase,  UpdateNotification
-
+from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase,  UpdateNotification, NotificationResponse
 import datetime as dt
 
 from sqlmodel import  Session, select
-
+import json
 from app.models.user import User
 
 
 from typing import Annotated
 from app.dependencies import CurrentUser
 from app.services.users import get_user_by_id
+from app.services.notifications.notification_publisher import send_publisher_notification ,generate_event
 
 import datetime as dt
 
@@ -56,6 +56,12 @@ def create_new_notification(
         session.add(to_add)
         session.commit()
         session.refresh(to_add)
+        notification_data = NotificationResponse.model_validate(to_add)
+        print("===================================================|")
+        print(generate_event(notification_data.model_dump(mode="json")))
+        print("===================================================|")
+        
+        send_publisher_notification(generate_event(notification_data.model_dump(mode="json")))
         return to_add
     except Exception:
         session.rollback()
@@ -79,7 +85,12 @@ def get_notification_by_id(
     return (notification)
 
 
-
+def sortNotification(items: list) -> list:
+    return sorted(
+        items,
+        key=lambda n: n.created_at.timestamp() if n.created_at else 0,
+        reverse=True
+    )
 def get_range_notifications(
     user: User,
     session: Session,
@@ -98,8 +109,8 @@ def get_range_notifications(
         .offset(offset)
         .limit(limit)
     )
-
-    return (list(session.exec(statement).all()))
+    items: list = sortNotification(list(session.exec(statement).all()))
+    return (items)
 
 
 
@@ -154,6 +165,8 @@ def delete_notification(
         session.rollback()
         raise
 #TODO the return of create boolean or what
+
+
 
 
 def get_user_by_notification_id(notification_id: int, session: Session):
