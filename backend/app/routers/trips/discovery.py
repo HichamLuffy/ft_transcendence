@@ -22,7 +22,10 @@ def get_city_travelers(city_id: str, session: sessionDeps, user: CurrentUser):
         raise HTTPException(status_code=404, detail=str(e))
     return APIResponse(data=travelers, message="travelers currently in this city")
 
-@router.get("/{city_id}/visited_count", response_model=APIResponse[int])
+@router.get("/{city_id}/visited_count", response_model=APIResponse[int], openapi_extra={"public": True}, description=(
+        "Number of times a city has been visited, counting trips to this city "
+        "whose start date has arrived. Returns 404 if the city doesn't exist."
+    ),)
 def get_all_city_visited(city_id: str, session: sessionDeps, user: CurrentUser):
     try:
         visited_Count = crud.get_all_city_visited(session, city_id)
