@@ -7,7 +7,9 @@ import { customFetch } from "@/lib/utils";
 import {useToast } from "@/providers/ToastProvider";
 import { useChatNotif } from "@/providers/ChatNotifiProvider";
 import { useWebSocket } from "@/providers/WebSocketProvider";
+import { EmptyState } from "@/components/common/EmptyState";
 
+import { MessageCircleDashedIcon } from "lucide-react";
 
 
 
@@ -81,8 +83,10 @@ function ConversationPage(){
     useEffect(() => {
         setConversations(convs => {
             return convs.map((conv) => {
-                if (conv.id == lastMessage?.Conversation_id)
+                if (conv.id == lastMessage?.Conversation_id){
                     conv.updated_at = new Date().toISOString(); 
+                    conv.lastMessage = lastMessage.content;
+                }
 
                 return conv;
             })
@@ -95,8 +99,6 @@ function ConversationPage(){
     const [searchDraft, setSearchDraft] = useState("")
     const [unreadFilter, setUnreadFilter] = useState(false)
     const [tripsFilter, settripsFilter] = useState(false)
-
-
 
     return (
         <main className="flex h-screen min-w-0 w-full overflow-hidden">
@@ -113,12 +115,12 @@ function ConversationPage(){
                 </label>
                 <label htmlFor="filters area" className="px-3 flex gap-1 mb-2">
                     <button 
-                        className={`rounded-full border py-1 px-3 ${unreadFilter ? 'bg-[var(--accent-light)]': ''}`}
+                        className={`rounded-full border py-1 px-3 font-semibold text-sm ${unreadFilter ? 'bg-[var(--accent-light)]': ''}`}
                         onClick={() => {setUnreadFilter(!unreadFilter)}}
                     >
                     unread</button>
                     <button 
-                        className={`rounded-full border py-1 px-3 ${tripsFilter ? 'bg-[var(--accent-light)]': ''}`}
+                        className={`rounded-full border py-1 px-3 font-semibold text-sm  ${tripsFilter ? 'bg-[var(--accent-light)]': ''}`}
                         onClick={() => {settripsFilter(!tripsFilter)}}
                     >
                     trips</button>
@@ -134,12 +136,12 @@ function ConversationPage(){
                         .filter(conv => tripsFilter ? conv.type === 'group' : conv)
                         .map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation={conv} />)
                     : 
-                    <p className="m-auto ">Found No Conversation</p>
+                    <EmptyState title="empty" message="You have no active conversations" icon={MessageCircleDashedIcon} className="m-auto" />
                 }
                     </div>
             </section>
             <section className={`flex min-h-0 min-w-0 flex-1 overflow-hidden ${id ? "" : "hidden md:flex"}`}>
-                {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="m-auto">select a conversation</p>}
+                {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="select-none m-auto text-xs text-gray-500">select a conversation</p>}
             </section>
         </main>
     )
