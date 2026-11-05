@@ -2,14 +2,14 @@
 import Conversation, { type ConversationInfo } from "@/components/Conversation"
 import ChatArea from "@/components/ChatArea"
 import { useEffect, useState } from "react";
-import { data, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { customFetch } from "@/lib/utils";
-import {useToast } from "@/providers/ToastProvider";
 import { useChatNotif } from "@/providers/ChatNotifiProvider";
 import { useWebSocket } from "@/providers/WebSocketProvider";
 import { EmptyState } from "@/components/common/EmptyState";
 
-import { MessageCircleDashedIcon } from "lucide-react";
+import { GlobeOff, MessageCircleDashedIcon } from "lucide-react";
+import Loading from "@/components/Loading";
 
 
 
@@ -17,9 +17,9 @@ function ConversationPage(){
 
     const navigate = useNavigate()
     const { id } = useParams()
-    const { showToast }  = useToast()
     const [conversations, setConversations] = useState<ConversationInfo[]>([]);
-
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState(false)
     const chatNotif = useChatNotif()
     const {lastMessage} = useWebSocket()
 
@@ -36,13 +36,16 @@ function ConversationPage(){
         setConversations((conversations) => conversations.map( conv => (conv.id === conversation_id) ? {...conv, unreadCount: 0} : conv))
     }
 
-    const fetch_conversations = async () => {            
+    const fetch_conversations = async () => {        
+        setIsLoading(true);    
         await customFetch("/chat/conversations")
         .then((res) => {
             setConversations(res.data);
             sort_conversations();
+            setError(false);
         })
-        .catch(() => {showToast("failed to fetch conversations", "error")})
+        .catch(() => setError(true))
+        .finally(() => setIsLoading(false))
     }
 
     useEffect(() => {
@@ -127,7 +130,8 @@ function ConversationPage(){
                 </label>
                     <div className="flex flex-col flex-1 overflow-y-auto">
                 {
-
+                    isLoading ? <Loading className="m-auto"></Loading> :
+                    error ? <EmptyState title="Crash" message="Something went wrong" icon={GlobeOff} className="m-auto"/> :
                     conversations.length > 0 
                     ?
                     conversations
