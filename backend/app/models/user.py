@@ -145,7 +145,6 @@ add actual user's id
 class UserProfileMetaData(SQLModel):
     total_friends: int
     total_trips: int
-    total_places: int
 
 class ProfileOut(SQLModel):
     id: str

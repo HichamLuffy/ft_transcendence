@@ -307,9 +307,7 @@ def get_user_metadata(session: Session, user: User, user_id: str):
     total_friends = session.exec(select(func.count(Friendship.id)).where(or_(Friendship.addresse_id == user_id, Friendship.requester_id == user_id), Friendship.status == "accepted")).one()
     trips = get_user_trips(session, user, user_id)
 
-    places = 0
-
-    return UserProfileMetaData(total_friends=total_friends, total_trips=len(trips), total_places=0)
+    return UserProfileMetaData(total_friends=total_friends, total_trips=len(trips))
 
 
 
