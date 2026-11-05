@@ -25,7 +25,7 @@ import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsPage from "./pages/TermsPage";
 import OTPPage from "./pages/OTPPage";
 import Bucketlist from "./pages/bucketlist"
-import Noitifcation from "./pages/Notification";
+import Notification from "./pages/Notification";
 import WebSocketProvider from "./providers/WebSocketProvider";
 import { BucketlistProvider } from "./providers/BucketlistProvider";
 
@@ -70,13 +70,11 @@ function App() {
                   <Route path="/home" element={<Home />} />
                   <Route path="/profile/:id" element={<ProfilePage />} />
                   <Route path="/trips/:id" element={<TripPage />} />
-                  <Route path="/notifiacations" element={<Noitifcation />} />
+                  <Route path="/notifications" element={<Notification />} />
                   <Route path="/bucket_list" element={< Bucketlist />}/>
-                  {/* <Route path="/notifiacations" element={< WebSocketDemo/>} /> */}
                   <Route path="/messages" element={<MessagesPage />} />
                   <Route path="/search" element={<SearchPage />} />
                   <Route path="/places/id/:id" element={<PlacePage />} /> 
-                  {/* <Route path="/messages/:conversation_id" element={<MessagesPage/>} /> */}
                   <Route path="/messages/:id" element={<MessagesPage />} />
                   <Route path="/friends" element={<Friends />} />
                   <Route path="/search" element={<SearchPage />} />
