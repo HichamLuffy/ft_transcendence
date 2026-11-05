@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query
 from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead
-from app.dependencies import sessionDeps, CurrentUser
+from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_service as crud
 import app.services.trips.trip_memebership_service as membership_crud
 import app.services.trips.trip_activity_service as activity_crud
@@ -10,8 +10,14 @@ from datetime import date
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
-@router.post("/", response_model=APIResponse[TripRead])
-def create_trip(session: sessionDeps, user: CurrentUser, trip_in: TripCreate):
+@router.post("/", response_model=APIResponse[TripRead], openapi_extra={"public": True}, description=(
+        "Create a new trip owned by the authenticated user. The creator is "
+        "automatically added as the trip's creator member. Trips are private "
+        "by default unless made public in the payload. The destination city "
+        "is fixed at creation and cannot be changed afterwards. "
+        "Returns 400 if the payload breaks a business rule (e.g. invalid dates)."
+    ),)
+def create_trip(session: sessionDeps, user: CurrentUserAllowAPI, trip_in: TripCreate):
     try:
         trip = crud.create_trip(session, user.id, trip_in)
     except ValueError as e:
@@ -52,18 +58,26 @@ def check_trip_overlap(session: sessionDeps, user: CurrentUser, start_date: date
     )
 
 
-@router.get("/search", response_model=APIResponse[list[TripPublicListRead]])
+@router.get("/search", response_model=APIResponse[list[TripPublicListRead]], openapi_extra={"public": True}, description=(
+        "Search and browse public trips. Private trips are never returned. "
+        "All filters are optional and can be combined. Results are paginated."
+    ),)
 def search_trips(
     session: sessionDeps,
-    user: CurrentUser,
-    q: str | None = None,
-    page: int = 1,
-    page_size: int = 10,
-    date_from: date | None = None,
-    date_to: date | None = None,
-    destination_city_ids: list[str] | None = Query(default=None),
-    status: str | None = None,
-    sort: str = "newest",
+    user: CurrentUserAllowAPI,
+    q: str | None = Query(default=None, description="Free-text search on the trip name."),
+    page: int = Query(default=1, description="Page number, starting at 1."),
+    page_size: int = Query(default=10, description="Number of trips per page."),
+    date_from: date | None = Query(default=None, description="Only trips that end on or after this date (YYYY-MM-DD)."),
+    date_to: date | None = Query(default=None, description="Only trips that start on or before this date (YYYY-MM-DD)."),
+    destination_city_ids: list[str] | None = Query(
+        default=None,
+        description="Filter by destination city. Repeat the parameter for several cities: `?destination_city_ids=a&destination_city_ids=b`.",
+    ),
+    status: str | None = Query(default=None, description="Trip status: `upcoming`, `ongoing` or `past`."),
+
+    sort: str = Query(default="newest", description="Sort order. Default: `newest`."),  # list the other accepted values
+
 ):
     try:
         trips = discovery_crud.search_public_trips(
@@ -115,8 +129,12 @@ def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
     )
 
 
-@router.get("/{trip_id}", response_model=APIResponse[TripDetail])
-def get_trip_by_id(session: sessionDeps, user: CurrentUser, trip_id: str):
+@router.get("/{trip_id}", response_model=APIResponse[TripDetail], openapi_extra={"public": True}, description=(
+        "Get the full details of a trip: dates, destination city, theme, "
+        "visibility and the member list with roles. Returns 404 if the trip "
+        "doesn't exist or isn't accessible to the caller."
+    ),)
+def get_trip_by_id(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
     try:
         trip: TripDetail = crud.get_trip_detail(session, trip_id, user.id)
     except ValueError as e:
@@ -126,8 +144,12 @@ def get_trip_by_id(session: sessionDeps, user: CurrentUser, trip_id: str):
         message="trip by id"
     )
 
-@router.get("/{trip_id}/public", response_model=APIResponse[TripPublicRead])
-def get_public_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
+@router.get("/{trip_id}/public", response_model=APIResponse[TripPublicRead], openapi_extra={"public:": True}, description=(
+        "Read-only view of a public trip, available to anyone, including "
+        "non-members: general info, destination city, members and itinerary. "
+        "Returns 404 if the trip doesn't exist or is private."
+    ),)
+def get_public_trip(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
     try:
         trip = discovery_crud.get_public_trip_detail(session, trip_id)
     except ValueError as e:
