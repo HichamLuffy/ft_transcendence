@@ -1,6 +1,18 @@
 why use this COPY ./requirements.txt /code/requirements.txt
    
 
+   {
+  "type_event": "notification",
+  "data": {
+    "notificationId": "notif_123",
+    "user_id": "user_456",
+    "type_enum" : "FRIEND"|"TRIP_INVITATIONS",
+    "title":"test",
+    "body": "test",
+    "reference_id" : ""
+  }
+}
+
 
 Now I want to  design the class for chat and notification
 for sperator the 
@@ -67,6 +79,7 @@ ws.onmessage = (event) => {
 };
 
 
+docker exec -it notification-redis redis-cli -a "1024test@QWE" SUBSCRIBE notifications
 
 Event
 
