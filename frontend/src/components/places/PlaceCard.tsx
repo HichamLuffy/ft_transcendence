@@ -43,7 +43,7 @@ function PlaceCard({ place }: { place: Place }) {
     className="group block w-full cursor-pointer p-2 border-2 rounded-4xl"
   >
     {/* Image only */}
-    <div className="relative aspect-4/3 w-full overflow-hidden rounded-3xl bg-muted">
+    <div className="relative aspect-9/5 w-full overflow-hidden rounded-3xl bg-muted">
       {cover ? (
         <img
           src={cover}
