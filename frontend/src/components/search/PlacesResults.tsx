@@ -1,4 +1,3 @@
-// import { useState } from "react";
 import PlaceCard, { type Place } from "@/components/places/PlaceCard";
 import ResultsLayout, { FILTERS } from "./ResultsLayout";
 import { usePaginated, LIMIT } from "./usePaginated";
