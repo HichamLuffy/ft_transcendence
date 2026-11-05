@@ -31,12 +31,8 @@ export default function DesktopSideBar() {
   const location = useLocation();
   const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
+  const {total_unread_messages} = useChatNotif()
 
-  const ChatNotif = useChatNotif()
-
-  useEffect(()=>{
-    setUnreads(ChatNotif.data.filter(c => c.unreadMessages > 0).length)
-  }, [ChatNotif])  
 
   useEffect(() => {
     async () => {  
@@ -174,9 +170,9 @@ export default function DesktopSideBar() {
                 />
                 <h5 className="text-base">Messages</h5>
               </div>
-              {unreads > 0 && (
+              {total_unread_messages > 0 && (
                 <div className="bg-[#A8CFFF] text-destructive-foreground rounded-full h-5 aspect-square flex items-center justify-center text-xs ">
-                  <h6>{unreads}</h6>
+                  <h6>{total_unread_messages}</h6>
                 </div>
               )}
             </Link>
