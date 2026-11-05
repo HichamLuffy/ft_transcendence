@@ -277,8 +277,7 @@ function ProfilePage() {
 
               <div className="flex gap-2 text-sm">
                 <span className="font-bold">{data.meta?.total_friends ?? "-"}</span> Friends •{" "}
-                <span className="font-bold">{data.meta?.total_trips ?? "-"}</span> Trips •{" "}
-                <span className="font-bold">{data.meta?.total_places ?? "-"}</span> Places
+                <span className="font-bold">{data.meta?.total_trips ?? "-"}</span> Trips {" "}
               </div>
             </div>
             
