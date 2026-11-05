@@ -57,7 +57,7 @@ function MobileSideBar() {
     { to: "/calendar", label: "Calendar", icon: CalendarDays},
     { to: "/search", label: "Search", icon: Search },
     {
-      to: "/notifiacations",
+      to: "/notifications",
       label: "Notifications",
       icon: Bell,
       badge: 1,
