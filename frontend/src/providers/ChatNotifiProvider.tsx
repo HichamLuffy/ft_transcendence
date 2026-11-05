@@ -14,6 +14,7 @@ type ChatNotifData = {
 type ChatNotifContext = {
     data: ChatNotifData[]
     isError: boolean
+    total_unread_messages: number
     update: (conversation_id:string) => void
 }
 
@@ -22,7 +23,7 @@ const ChatNotif = createContext<ChatNotifContext | null>(null)
 export default function ChatNotifProvider ({children}: {children:React.ReactNode}){
 
     const {lastMessage} = useWebSocket()
-    
+    const [count, setCount] = useState(0)
     const [conversations, setConversations] = useState<ChatNotifData[]>([])
     const [isError, setIsError] = useState<boolean>(false)
     
@@ -52,9 +53,13 @@ export default function ChatNotifProvider ({children}: {children:React.ReactNode
 
     }, [lastMessage])
 
+    useEffect(()=>{
+        setCount(conversations.filter(c => c.unreadMessages > 0).length)
+    },[conversations])
+
 
     return (
-        <ChatNotif.Provider value={{data: conversations, isError:isError, update: conversationReadCallback}}>
+        <ChatNotif.Provider value={{data: conversations, isError:isError, total_unread_messages:count , update: conversationReadCallback}}>
             {children}
         </ChatNotif.Provider>
     )
