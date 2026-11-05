@@ -78,16 +78,16 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 
-@app.post("/notifications", status_code=201)
-async def post_notification(body):
-    notification = await create_notification(
-        receiver_id=payload.receiver_id,
-        title=payload.title,
-        body=payload.body,
-        manager=manager,
-    )
+# @app.post("/notifications", status_code=201)
+# async def post_notification(body):
+#     notification = await create_notification(
+#         receiver_id=payload.receiver_id,
+#         title=payload.title,
+#         body=payload.body,
+#         manager=manager,
+#     )
 
-    return {"success": body}
+#     return {"success": body}
 
 # @app.on_event("shutdown")
 # async def shutdown_event():
