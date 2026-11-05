@@ -376,7 +376,7 @@ function PlacePage() {
               {...(filters)}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 pl-6 pr-6 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 pl-6 pr-6 md:grid-cols-0">
             {recommended.map((i) => (
               <PlaceCard
               key={i.id}
