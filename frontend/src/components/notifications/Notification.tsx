@@ -166,7 +166,7 @@ function NotificationHeader({ length }: { length: number }) {
   return (
     <>
       <div>
-        <b>Notifications</b>{' '}
+        <b>Notifications</b>{'&sp;'}
         <span 
           className="number-circle" 
           style={{
