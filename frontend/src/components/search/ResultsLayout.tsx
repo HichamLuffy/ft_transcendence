@@ -31,7 +31,7 @@ export default function ResultsLayout(p: Props) {
             className={cn(
               pill,
               p.filter === f
-                ? "border-foreground bg-foreground text-background"
+                ? "bg-accent text-white"
                 : "border-border bg-transparent text-muted-foreground hover:bg-muted/50",
             )}
           >
