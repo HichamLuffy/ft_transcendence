@@ -2,7 +2,7 @@ from sqlmodel import Session, select, col, func, or_, and_
 
 from app.models.user import( UserRead, User, UserCreate, UserProfile,
                              PasswordReset, ResetPassword, ProfileUpdate,
-                             UserSettings)
+                             UserSettings, UserProfileMetaData)
 
 from app.models.friendship import Friendship
 
@@ -18,6 +18,8 @@ from app.core.config import UPLOADS_BASE_UL, GOOGLE_CLIENT_ID
 
 from google.auth.transport import requests as g_requests
 from google.oauth2 import id_token
+
+
 
     
 
@@ -300,5 +302,14 @@ def login_with_google(session: Session, credential: str):
     return user, is_new_user
 
     
+def get_user_metadata(session: Session, user: User, user_id: str):
+    from  app.services.trips.trip_service import get_user_trips
+    total_friends = session.exec(select(func.count(Friendship.id)).where(or_(Friendship.addresse_id == user_id, Friendship.requester_id == user_id), Friendship.status == "accepted")).one()
+    trips = get_user_trips(session, user, user_id)
+
+    places = 0
+
+    return UserProfileMetaData(total_friends=total_friends, total_trips=len(trips), total_places=0)
+
 
 
