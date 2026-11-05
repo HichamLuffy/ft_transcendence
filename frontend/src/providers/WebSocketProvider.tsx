@@ -31,6 +31,7 @@ export type socketMessage = {
 interface ContextType {
   status:socketStatus
   lastMessage: socketMessage | null
+  lastNotification: undefined | null
   sendMessage: (message:unknown) => boolean
   getSocketInstance: () => WebSocket | null
 }
@@ -107,6 +108,12 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
                   break;
 
               case "Notification":
+                  console.log("╔══════════════════════════════════╗");
+                  console.log("║       🔔 NOTIFICATION EVENT      ║");
+                  console.log("╠══════════════════════════════════╣");
+                  console.log("📩 Data:", response.data);
+                  console.log("╚══════════════════════════════════╝");
+
                   setLastNotification(response.data);
                   break;
 
@@ -154,9 +161,8 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
   function getSocketInstance(){
     return socketRef.current
   }
-
   return (
-    <WebSocketContext.Provider value={{status, getSocketInstance, sendMessage, lastMessage}}>
+    <WebSocketContext.Provider value={{status, getSocketInstance, sendMessage, lastMessage, lastNotification}}>
       {children}
     </WebSocketContext.Provider>
   );
