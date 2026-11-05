@@ -16,7 +16,6 @@ import CreateTripForm from '@/components/trips/CreateTripForm'
 import { useEffect, useState } from "react";
 import { customFetch } from "@/lib/utils";
 import type { FriendshipItem } from "@/lib/dtos";
-import { useWebSocket } from "@/providers/WebSocketProvider";
 import { useChatNotif } from "../providers/ChatNotifiProvider";
 
 // const shortcuts = [

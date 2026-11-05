@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
 import { Link } from "react-router";
 import { customFetch } from "@/lib/utils";
 import type {  FriendshipItem } from "@/lib/dtos";
