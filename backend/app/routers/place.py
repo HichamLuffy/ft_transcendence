@@ -10,8 +10,8 @@ from sqlalchemy import and_
 router = APIRouter(prefix="/places", tags=["places"])
 
 
-@router.post("/", response_model=APIResponse[Places], openapi_extra={"public": True})
-def post_place(place_input: crud.PlacePost, user: CurrentUserAllowAPI, session: sessionDeps):
+@router.post("/", response_model=APIResponse[Places])
+def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionDeps):
     try:
         new_place = crud.create_place(session=session, input_place=place_input)
     except ValueError as e:
@@ -36,8 +36,8 @@ def get_place(place_id: str, session: sessionDeps, user: CurrentUserAllowAPI):
     )
 
 
-@router.get("/all/", response_model=APIResponse[list])
-def get_all(user: CurrentUser, session: sessionDeps, offset: int = 0, limit: int = 10):
+@router.get("/all/", response_model=APIResponse[list], openapi_extra={"public": True})
+def get_all(user: CurrentUserAllowAPI, session: sessionDeps, offset: int = 0, limit: int = 10):
     try:
         places_list = crud.get_places(session=session, offset=offset, limit=limit)
     except ValueError as e:
