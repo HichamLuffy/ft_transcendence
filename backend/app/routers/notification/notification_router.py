@@ -103,11 +103,13 @@ def test_redis_notification():
             "Type": "Notification",
             "data": {
                 "id": event_id,
-                "user_id": "BJcVzLM",
+                "user_id": "9Q4p1pc",
                 "type_enum": "FRIEND",
                 "title": "New friend request",
                 "body": "John sent you a friend request",
-                "reference_id": "friend_request_789"
+                "reference_id": "friend_request_789",
+                "is_read": False,
+                "is_seen": False
             }
         }
     }
