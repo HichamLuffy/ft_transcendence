@@ -14,8 +14,6 @@ import PasswordPage from "./pages/PasswordPage";
 import NotFound from "./pages/NotFound";
 import TripPage from "./pages/TripPage";
 import Friends from "./pages/Friends";
-import NotificationCenter from "./pages/NotificationCenter"
-import WebSocketDemo from "./components/realtime/WebSocketDemo";
 
 import MessagesPage from "./pages/MessagesPage";
 import SearchPage from "./pages/search";
