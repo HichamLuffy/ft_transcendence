@@ -3,7 +3,8 @@ import { useToast } from "@/providers/ToastProvider"
 import { useBucketlist } from "@/providers/BucketlistProvider"
 import { customFetch } from "@/lib/utils"
 import PlaceCard, { type Place } from "@/components/places/PlaceCard"
-
+import { EmptyState } from "@/components/common/EmptyState"
+import { PinIcon } from "lucide-react"
 type Kind = "place" | "city"
 
 function Section({ kind, title }: { kind: Kind; title: string }) {
@@ -45,7 +46,7 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
         <section className="mt-6">
             <h2 className="text-lg font-semibold">{title}</h2>
             {!loading && total === 0 ? (
-                <p className="mt-2 text-sm text-muted-foreground">Nothing saved yet.</p>
+                <EmptyState title="nothing saved yet" icon={PinIcon} />
             ) : (
                 <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     {visible.map((p) => (

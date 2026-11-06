@@ -1,4 +1,4 @@
-import { Send, Settings } from "lucide-react"
+import { MessageCircleOff, Send } from "lucide-react"
 import { useState, useEffect, useRef} from "react"
 import type { FormEvent, UIEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
@@ -8,9 +8,9 @@ import { useAuth } from "@/providers/AuthProvider"
 import { useNavigate, useParams } from "react-router"
 import { useToast } from "@/providers/ToastProvider"
 import { useWebSocket } from "@/providers/WebSocketProvider"
-import type { socketMessage } from "@/providers/WebSocketProvider"
 import { useChatNotif } from "@/providers/ChatNotifiProvider"
-
+import { EmptyState } from "./common/EmptyState"
+import Loading from "./Loading"
 
 
 
@@ -32,6 +32,8 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     const [convFound, setConvFound] = useState<boolean>(false);
     const messageRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
+
+
     
     
     
@@ -65,13 +67,14 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
     }
 
     async function fetchConversation() {
+        setLoading(true);
         await customFetch(`chat/conversation?id=${conversation_id}`)
         .then((res) => {
             load_messages(1)
             setConv(res.data)
             setConvFound(true)})
-        .catch(()=> showToast("failed to get Conversation", "error"))
-        
+        .catch(()=> setConvFound(false))
+        .finally(()=> setLoading(false))
         // await customFetch(`chat/conversation/last_read_at?conversation_id=${conversation_id}`, {method:'PATCH'})
         // .catch(()=> showToast("failed to get Conversation", "error"))
     }
@@ -158,11 +161,11 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
 
         chatNotif.update(conversation_id)
     }, [lastMessage])
+
     return (
         <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background">
-            <h1>{status}</h1>
-            {convFound ? (
-
+            {loading ? <Loading className="m-auto" ></Loading> :
+            convFound ? (
                 <>
                     <header className="flex items-center gap-3 border-b border-blue-100 bg-white px-4 py-3 ">
                         <button className={`md:hidden border-2 rounded-4xl p-1.5 hover:text-muted-foreground`} onClick={() => navigate('/messages')}>
@@ -241,7 +244,7 @@ function ChatArea({update_conversations, conversation_id }: { update_conversatio
                     </form>}
                 </>)
                 :
-                    <h1 className="m-auto" >Conversation Not Found</h1>
+                    <EmptyState title="404" message="Conversation Not Found" icon={MessageCircleOff} className="m-auto" />
             }
         </section>
     )

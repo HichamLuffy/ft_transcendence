@@ -3,7 +3,7 @@ import { customFetch } from '@/lib/utils'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
 import { ArrowLeft } from 'lucide-react'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 
 const COOLDOWN_DURATION = 30

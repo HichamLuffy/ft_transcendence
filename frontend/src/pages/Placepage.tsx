@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Users, Bookmark, Star, MessagesSquare, CalendarDays, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, Users, Bookmark, Star, MessageCircle, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
 import Loading from "@/components/Loading";
-import { getCover, type PlaceImage } from "@/components/places/PlaceCard";
-import type { TripMember } from "@/components/trips/Tripsettingsmodal";
+import PlaceCard, { getCover, type PlaceImage } from "@/components/places/PlaceCard";
 import { useBucketlist } from "@/providers/BucketlistProvider";
-import SharePlace from "@/components/places/SharePlace";
+import Modal from "@/components/common/Modal";
 
 interface PlaceDetail {
   id: string;
@@ -26,27 +25,13 @@ interface PlaceDetail {
   best_time: string
 }
 
-export interface TripCity {
-  id: string
-  name: string | null
-  country: string | null
-  category: string | null
-  images: string[]
-}
-
 export interface TripDetail {
-  id: string
-  name: string
-  start_date: string
-  end_date: string
-  theme_description: string | null
-  is_public: boolean
-  destination_city_id: string
-  created_at: string
-  city: TripCity
-  created_by: string
-  conversation_id: string | null
-  members: TripMember[]
+    user_id: string
+    full_name: string
+    image_url: string | null
+    trip_id: string
+    trip_name: string
+    trip_end_date: string
 }
 
 export interface reviews {
@@ -72,7 +57,7 @@ function PlacePage() {
   const [selected, setSelected] = useState(0);
   const [nearby, setNearby] = useState<{ target: PlaceDetail; distance: number }[]>([])
   const [trips, setTrips] = useState<TripDetail[]>([])
-  const [rating, setRating] = useState(0)
+  const [rating, setRating] = useState(1)
   const [comment, setComment] = useState("")
   const [page, setPage] = useState(1)
   const [comments, setComments] = useState<reviews[]>([])
@@ -83,6 +68,7 @@ function PlacePage() {
   const kind = searchParams.get("kind")
   const { has, toggle } = useBucketlist()
   const [saved, setSaved] = useState<boolean>(false)
+  const [open, setOpen] = useState<boolean>(false)
 
   useEffect(() => {
     if (!place?.id || place.latitude == null || place.longitude == null) {
@@ -299,11 +285,11 @@ function PlacePage() {
 
   return (
     <>
-      <div className="flex flex-col gap-6 p-6 lg:flex-row">
+      <div className="flex flex-col lg:flex-row min-h-full">
         {/* ---------- Main column ---------- */}
-        <div className="min-w-0 flex-1 space-y-6">
+        <div className="min-w-0 flex-1 space-y-6 border-r">
           {/* Hero */}
-          <div className=" relative h-72 w-full overflow-hidden rounded-2xl bg-muted md:h-96">
+          <div className="relative h-72 w-full overflow-hidden  bg-muted md:h-96">
             {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
@@ -351,45 +337,87 @@ function PlacePage() {
           )}
 
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-3">
-            <Stat icon={<Users size={18} />} label="visited" value={String(place.visited_count ?? 0)} />
-            <Stat icon={<MessagesSquare size={18} />} label="avg rating" value={String(place.avg_rating ?? 0)} />
-            <Stat icon={<CalendarDays size={18} />} label="reviews" value={String(place.review_count ?? 0)} />
-            <Stat icon={<Star size={18} />} label="best time" value={String(place.best_time) ?? "—"} />
+          <div className="grid grid-cols-4 gap-3 pl-6 pr-6">
+            <Stat icon={<Users className="text-blue-500 fill-blue-500" size={26} />} label="visited" value={String(place.visited_count ?? 0)} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-blue-100"/>
+            <Stat icon={<Star className="text-yellow-500 fill-yellow-500" size={26} />} label="avg rating" value={String(place.avg_rating ?? 0)} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-yellow-100"/>
+            <Stat icon={<MessageCircle className="text-violet-500 fill-violet-500" size={26} />} label="reviews" value={String(place.review_count ?? 0)} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-violet-100"/>
+            <Stat icon={<CalendarDays className="text-green-500" size={26} />} label="best time" value={place.best_time ? String(place.best_time) : "—"} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-green-100"/>
           </div>
 
           {/* Tags */}
           {!!place.tags?.length && (
-            <div>
-              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Good for</h2>
-              <div className="flex flex-wrap gap-2">
+            <div className="pl-4">
+              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">GOOD FOR</h2>
+              <div className="flex flex-wrap gap-2 pl-2">
                 {place.tags.map((t) => (
                     <Link key={t} to={`/search/?tag=${[t]}`}>
-                      <p className="px-3 py-1 border-2 text-sm rounded-2xl">{t}</p>
+                      <p className="px-3 py-1 border-2 text-sm rounded-2xl hover:bg-gray-300">{t}</p>
                     </Link>
-                    // </span>
-                  // </link>
                 ))}
               </div>
             </div>
           )}
           {(!place?.city) ? ((trips.length === 0) ? (
-          <div>
+          <div className="pl-4">
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
             <p className="text-sm font-semibold text-muted-foreground">not found</p>
           </div>
           ) : (
-          <div>
+          <div className="pl-4">
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
             {trips.map((t) => (
-                <img src={t.city.images[0]} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
+                <img src={t.image_url ?? undefined} alt="user image" className="inline w-20 h-20 rounded-full p-2 border-3 border-green-400"></img>
             ))}
           </div>
-          )) : (<p className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS APEAR ONLY IN CITIES</p>)}
+          )) : ("")}
+          <div className="flex flex-col gap-2 pb-3">
+            <p className="mb-2 text-sm font-semibold text-muted-foreground pl-4">RECOMMENDED FOR YOU</p>
+            <div className="flex flex-wrap gap-2 pl-6">
+              {...(filters)}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 pl-6 pr-6 md:grid-cols-0">
+            {recommended.map((i) => (
+              <PlaceCard
+              key={i.id}
+              place={i}
+              ></PlaceCard>
+              ))}
+          </div>
+          <div className="pl-6 pt-4">
+            <button className="border-2 pt-2 pb-2 pl-4 pr-4 rounded-full text-white bg-blue-600 hover:bg-blue-700" onClick={() => {
+              setOpen(true)
+            }}>Write a Review</button>
+          </div>
+          <Modal open={open} onClose={() => setOpen(false)} className="w-100">
+            <div className="pl-4">
+              <p className="flex justify-center items-center font-bold ">Write a review</p>
+              <div className="flex justify-center items-center pt-6">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <button
+                  value={i + 1}
+                  onClick={() => {
+                    setRating(i)
+                  }}
+                  className="justify-center items-center gap-6 pl-3 pr-3 pb-3"
+                  key={i + 1}
+                  >
+                    <Star className={i <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handlesubmit}>
+                <p className="text-sm font-semibold text-muted-foreground">COMMENT</p>
+                <textarea className="border-2 rounded-2xl p-2 mb-2 w-[calc(100%-14px)]" value={comment} onChange={(e) => {
+                  setComment(e.target.value)
+                }}/>
+                <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
+              </form>
+            </div>
+          </Modal>
         </div>
-
         {/* ---------- Side column ---------- */}
-        <aside className="w-full shrink-0 space-y-4 lg:w-80">
+        <aside className="w-full shrink-0 space-y-4 lg:w-80 pl-3 pr-3 pt-3">
           {hasCoords && (
             <div className="rounded-2xl border p-4">
               <p className="text-sm font-semibold text-muted-foreground">Location</p>
@@ -428,81 +456,42 @@ function PlacePage() {
               </div>
             </div>
           )}
-          <div className="space-y-3 px-6 pb-6 font-semibold text-muted-foreground">
-            {comments.map((c, i) => (
-              <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
-                <img
-                  src={c.user_id.profile?.image_url ?? undefined}
-                  alt="profile"
-                  className="h-10 w-10 rounded-full object-cover"
-                />
-                <div className="flex-1">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
-                      <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+          <div>
+            {comments.map((c, i) => {
+              const d = new Date(c.created_at).toLocaleDateString();
+                return (
+                  <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-2xl border-2 p-3">
+                  <img
+                    src={c.user_id.profile?.image_url ?? undefined}
+                    alt="profile"
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                  <div className="flex-1">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
+                        <p className="text-sm">{"⭐".repeat(c.rating)}</p>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{(d)}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">{(c.created_at)}</p>
+                    <p className="text-sm mt-2">{c.comment}</p>
                   </div>
-                  <p className="text-sm mt-2">{c.comment}</p>
                 </div>
-              </div>
-            ))}
+              )})}
             {total > page && (<div className="flex justify-center"><button type="button" className="flex justify-center text-sm font-semibold hover:bg-gray-500 border-2 rounded-2xl p-2" onClick={() => {
               setPage(page + 1)
             }}>show more</button></div>)}
           </div>
         </aside>
       </div>
-      <div className="flex flex-col gap-2 px-6 pb-3">
-        <p className="mb-2 text-sm font-semibold text-muted-foreground ">RECOMMENDED FOR YOU</p>
-        <div className="flex flex-wrap gap-2">
-          {...(filters)}
-        </div>
-      </div>
-      <div className="flex gap-3 overflow-x-auto px-6 pb-3">
-        {recommended.map((i) => (
-          <Link key={i.id} to={`/places/id/${i.id}/?kind=${place?.city ? "place" : "city"}`} className="w-40 shrink-0">
-            <div className="h-28 w-full overflow-hidden rounded-xl bg-muted">
-              <img src={getCover(i, true) ?? undefined} alt="" className="h-full w-full object-cover"/>
-            </div>
-            <p className="mt-1 truncate text-sm font-medium">{i.name}</p>
-            <p className="text-xs text-muted-foreground">rating {i.avg_rating ?? 0}⭐</p>
-          </Link>
-          ))}
-      </div>
-            <div className="p-7">
-              <p className="text-sm ">MAKE A REVIEW</p>
-              <div className="inline">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <button
-                  value={i + 1}
-                  onClick={() => {
-                    setRating(i)
-                  }}
-                  className="justify-center items-center gap-6 pl-3 pr-3 pt-3"
-                  key={i + 1}
-                  >
-                    <Star className={i <= rating ? "text-blue-500 fill-blue-500" : "text-black"}/>
-                  </button>
-                ))}
-              </div>
-                <form onSubmit={handlesubmit}>
-                  <p className="text-sm font-semibold text-muted-foreground">comment</p>
-                  <textarea className="border-2 rounded-2xl p-2 mb-2" value={comment} onChange={(e) => {
-                    setComment(e.target.value)
-                  }}/>
-                  <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
-                </form>
-            </div>
     </>
   );
 }
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Stat({ icon, label, value, classname }: { icon: React.ReactNode; label: string; value: string; classname: string }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border p-3">
-      <div className="text-muted-foreground">{icon}</div>
+      <div className={`text-muted-foreground ${classname}`}>{icon}</div>
       <div className="min-w-0">
         <p className="truncate text-base font-semibold capitalize">{value}</p>
         <p className="text-xs text-muted-foreground">{label}</p>
