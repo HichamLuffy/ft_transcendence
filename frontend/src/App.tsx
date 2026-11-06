@@ -15,7 +15,6 @@ import NotFound from "./pages/NotFound";
 import TripPage from "./pages/TripPage";
 import Friends from "./pages/Friends";
 
-
 import MessagesPage from "./pages/MessagesPage";
 import SearchPage from "./pages/search";
 import PlacePage from "./pages/Placepage";
