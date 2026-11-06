@@ -40,10 +40,10 @@ function PlaceCard({ place }: { place: Place }) {
   return (
   <Link
     to={`/places/id/${place.id}/?${place?.city ? "kind=place" : "kind=city"}`}
-    className="group block w-full cursor-pointer border-2 border-muted-foreground rounded-2xl"
+    className="group block w-full cursor-pointer p-2 border-2 rounded-4xl"
   >
     {/* Image only */}
-    <div className="relative aspect-4/3 w-full overflow-hidden rounded-t-2xl bg-muted">
+    <div className="relative aspect-9/5 w-full overflow-hidden rounded-3xl bg-muted">
       {cover ? (
         <img
           src={cover}
@@ -67,7 +67,7 @@ function PlaceCard({ place }: { place: Place }) {
           </div>
         )}
         {place.avg_rating != undefined && place.avg_rating >= 0 && (
-            <p className="rounded-sm text-muted-foreground pb-2 text-sm">⭐{place.avg_rating.toFixed(1)}</p>
+            <p className="rounded-sm text-muted-foreground text-sm">⭐{place.avg_rating.toFixed(1)}</p>
         )}
       </div>
       <div className="pr-3 pt-1">

@@ -2,7 +2,6 @@ import { useMobile } from '@/hooks/useMobile'
 import { Navigate, Outlet } from 'react-router'
 import DesktopSideBar from './DesktopSideBar'
 import MobileSideBar from './MobileSideBar'
-import { useEffect } from 'react'
 
 function AppLayout() {
   const isMobile = useMobile()

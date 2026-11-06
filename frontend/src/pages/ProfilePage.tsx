@@ -22,7 +22,6 @@ import { EditProfileButton } from "@/components/EditProfileButton";
 import Tabs from "@/components/common/Tabs";
 import { IncomingRequests } from "@/components/ProfilePageComponents";
 import ButtonAreYouSure from "@/components/common/ButtonAreYouSure";
-import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 
 import type { Friendship, APIData } from "@/lib/dtos";
 import PlacesTabs from "@/components/places/placesTab";
@@ -278,8 +277,7 @@ function ProfilePage() {
 
               <div className="flex gap-2 text-sm">
                 <span className="font-bold">{data.meta?.total_friends ?? "-"}</span> Friends •{" "}
-                <span className="font-bold">{data.meta?.total_trips ?? "-"}</span> Trips •{" "}
-                <span className="font-bold">{data.meta?.total_places ?? "-"}</span> Places
+                <span className="font-bold">{data.meta?.total_trips ?? "-"}</span> Trips {" "}
               </div>
             </div>
             
@@ -293,6 +291,7 @@ function ProfilePage() {
                       return {
                         profile: p,
                         friendship: prev.friendship,
+                        meta: prev.meta
                       };
                     });
                   }}
@@ -308,6 +307,7 @@ function ProfilePage() {
                       return {
                         profile: prev.profile,
                         friendship: f,
+                        meta: prev.meta
                       };
                     });
                   }}
