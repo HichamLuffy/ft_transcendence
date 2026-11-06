@@ -2,12 +2,14 @@
 import Conversation, { type ConversationInfo } from "@/components/Conversation"
 import ChatArea from "@/components/ChatArea"
 import { useEffect, useState } from "react";
-import { data, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { customFetch } from "@/lib/utils";
-import {useToast } from "@/providers/ToastProvider";
 import { useChatNotif } from "@/providers/ChatNotifiProvider";
 import { useWebSocket } from "@/providers/WebSocketProvider";
+import { EmptyState } from "@/components/common/EmptyState";
 
+import { GlobeOff, MessageCircleDashedIcon } from "lucide-react";
+import Loading from "@/components/Loading";
 
 
 
@@ -15,9 +17,9 @@ function ConversationPage(){
 
     const navigate = useNavigate()
     const { id } = useParams()
-    const { showToast }  = useToast()
     const [conversations, setConversations] = useState<ConversationInfo[]>([]);
-
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState(false)
     const chatNotif = useChatNotif()
     const {lastMessage} = useWebSocket()
 
@@ -34,13 +36,16 @@ function ConversationPage(){
         setConversations((conversations) => conversations.map( conv => (conv.id === conversation_id) ? {...conv, unreadCount: 0} : conv))
     }
 
-    const fetch_conversations = async () => {            
+    const fetch_conversations = async () => {        
+        setIsLoading(true);    
         await customFetch("/chat/conversations")
         .then((res) => {
             setConversations(res.data);
             sort_conversations();
+            setError(false);
         })
-        .catch(() => {showToast("failed to fetch conversations", "error")})
+        .catch(() => setError(true))
+        .finally(() => setIsLoading(false))
     }
 
     useEffect(() => {
@@ -81,8 +86,10 @@ function ConversationPage(){
     useEffect(() => {
         setConversations(convs => {
             return convs.map((conv) => {
-                if (conv.id == lastMessage?.Conversation_id)
+                if (conv.id == lastMessage?.Conversation_id){
                     conv.updated_at = new Date().toISOString(); 
+                    conv.lastMessage = lastMessage.content;
+                }
 
                 return conv;
             })
@@ -95,8 +102,6 @@ function ConversationPage(){
     const [searchDraft, setSearchDraft] = useState("")
     const [unreadFilter, setUnreadFilter] = useState(false)
     const [tripsFilter, settripsFilter] = useState(false)
-
-
 
     return (
         <main className="flex h-screen min-w-0 w-full overflow-hidden">
@@ -113,19 +118,20 @@ function ConversationPage(){
                 </label>
                 <label htmlFor="filters area" className="px-3 flex gap-1 mb-2">
                     <button 
-                        className={`rounded-full border py-1 px-3 ${unreadFilter ? 'bg-[var(--accent-light)]': ''}`}
+                        className={`rounded-full border py-1 px-3 font-semibold text-sm ${unreadFilter ? 'bg-[var(--accent-light)]': ''}`}
                         onClick={() => {setUnreadFilter(!unreadFilter)}}
                     >
                     unread</button>
                     <button 
-                        className={`rounded-full border py-1 px-3 ${tripsFilter ? 'bg-[var(--accent-light)]': ''}`}
+                        className={`rounded-full border py-1 px-3 font-semibold text-sm  ${tripsFilter ? 'bg-[var(--accent-light)]': ''}`}
                         onClick={() => {settripsFilter(!tripsFilter)}}
                     >
                     trips</button>
                 </label>
                     <div className="flex flex-col flex-1 overflow-y-auto">
                 {
-
+                    isLoading ? <Loading className="m-auto"></Loading> :
+                    error ? <EmptyState title="Crash" message="Something went wrong" icon={GlobeOff} className="m-auto"/> :
                     conversations.length > 0 
                     ?
                     conversations
@@ -134,12 +140,12 @@ function ConversationPage(){
                         .filter(conv => tripsFilter ? conv.type === 'group' : conv)
                         .map(conv => <Conversation key={conv.id} onSelect={handle_select} conversation={conv} />)
                     : 
-                    <p className="m-auto ">Found No Conversation</p>
+                    <EmptyState title="empty" message="You have no active conversations" icon={MessageCircleDashedIcon} className="m-auto" />
                 }
                     </div>
             </section>
             <section className={`flex min-h-0 min-w-0 flex-1 overflow-hidden ${id ? "" : "hidden md:flex"}`}>
-                {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="m-auto">select a conversation</p>}
+                {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="select-none m-auto text-xs text-gray-500">select a conversation</p>}
             </section>
         </main>
     )
