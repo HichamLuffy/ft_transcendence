@@ -17,6 +17,7 @@ interface VisitedCity {
   image_url: string | null
   first_visited_on: string
   trips_count: number
+  avg_rating: number | null
 }
 
 function CitiesTab({ profileUserId }: CitiesTabProps) {
@@ -86,6 +87,7 @@ function CitiesTab({ profileUserId }: CitiesTabProps) {
           name: city.name ?? "Unknown city",
           city_id: city.city_id,
           country: city.country,
+          avg_rating: city.avg_rating,
           images: city.image_url
             ? [{ url: city.image_url }]
             : [],
