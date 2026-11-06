@@ -48,6 +48,7 @@ def get_visited_cities(session: Session, user_id: str, viewer_id: str) -> Visite
             country=cities[city_id].country,
             image_url=_first_image(cities[city_id].images),
             first_visited_on=first,
+            avg_rating=cities[city_id].avg_rating,
             trips_count=n,
         )
         for city_id, first, n in rows
