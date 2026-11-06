@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams, Navigate, useNavigate } from "react-router"
-import { UserPlus, MessageCircle, Calendar, MapPin, Settings } from "lucide-react"
+import { UserPlus, MessageCircle, Calendar, MapPin, Settings, Check } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Loading from "@/components/Loading"
@@ -31,7 +31,12 @@ interface CityRead {
     images: string[]
 }
 
-
+interface MyTripInvitation {
+    id: string
+    trip_id: string
+    message: string | null
+    inviter_full_name?: string 
+}
 
 interface TripDetail {
     id: string
@@ -56,6 +61,7 @@ interface TripPublicView {
     members: TripMember[]
     destination_city_id: string
     city: CityRead
+    is_public: boolean
 }
 
 interface TripInvitationRead {
@@ -112,6 +118,10 @@ function TripPage() {
     const [hasRequestedJoin, setHasRequestedJoin] = useState(false)
     const [createModalOpen, setCreateModalOpen] = useState(false)
 
+    const [myInvitation, setMyInvitation] = useState<MyTripInvitation | null>(null)
+    const [respondingInvite, setRespondingInvite] = useState(false)
+    const [reloadKey, setReloadKey] = useState(0)
+
     useEffect(() => {
         if (!id) return
 
@@ -121,7 +131,8 @@ function TripPage() {
                 const tripRes = await customFetch(`/trips/${id}`)
                 setTrip(tripRes.data)
                 setIsMember(true)
-                
+                setMyInvitation(null)
+
                 const invitationsRes = await customFetch(`/trips/${id}/invitations`)
                 setInvitations(invitationsRes.data || [])
             } catch {
@@ -129,16 +140,22 @@ function TripPage() {
                     const publicRes = await customFetch(`/trips/${id}/public`)
                     setTrip(publicRes.data)
                     setIsMember(false)
+
+                    try {
+                        const invRes = await customFetch(`/trips/${id}/my-invitation`)
+                        setMyInvitation(invRes.data ?? null)
+                    } catch {
+                        setMyInvitation(null)
+                    }
                 } catch {
                     showToast("This trip is private or doesn't exist", "error")
                 }
             } finally {
                 setLoading(false)
             }
-            
         }
         fetchAll()
-    }, [id, showToast])
+    }, [id, showToast, reloadKey])
 
     if (loading) {
         return <Loading className="h-full" message="Loading trip" />
@@ -159,6 +176,7 @@ function TripPage() {
     const tripHasNotEnded = trip.end_date.slice(0, 10) >= todayString;
     
     const members = trip.members 
+    const canSeeDetails = isMember || trip.is_public
 
     const memberCount = isMember ? members.length : (trip as TripPublicView).member_count
 
@@ -206,230 +224,300 @@ function TripPage() {
         }
     }
 
+    const handleAcceptInvitation = async () => {
+        try {
+            setRespondingInvite(true)
+            await customFetch(`/trips/${trip.id}/accept_invitation`, { method: "POST" })
+            showToast("You joined the trip!", "success")
+            setReloadKey((k) => k + 1)   // refetch as a member
+        } catch (err) {
+            showToast(err instanceof Error ? err.message : "Could not accept invitation", "error")
+        } finally {
+            setRespondingInvite(false)
+        }
+    }
+
+    const handleDeclineInvitation = async () => {
+        try {
+            setRespondingInvite(true)
+            await customFetch(`/trips/${trip.id}/decline_invitation`, { method: "POST" })
+            showToast("Invitation declined", "success")
+            setMyInvitation(null)
+            if (!("is_public" in trip) || !trip.is_public) navigate("/home")
+        } catch (err) {
+            showToast(err instanceof Error ? err.message : "Could not decline invitation", "error")
+        } finally {
+            setRespondingInvite(false)
+        }
+    }
+
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 min-h-full">
 
             {/* LEFT SIDE */}
-            <div className="lg:col-span-2 border-r space-y-4">
+            <div className="lg:col-span-2 lg:border-r space-y-4 pb-6">
 
-            <div className="relative w-full h-56 bg-muted">
+            <div className="relative w-full h-48 sm:h-56 bg-muted">
                 <img src={coverImage} alt={trip.city.name ?? ""} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
-                <div className="absolute bottom-11 left-4 text-white">
-                <h1 className="text-xl md:text-2xl font-bold">
-                    {trip.name}
-                </h1>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+                <div className="absolute bottom-11 left-4 right-4 text-white">
+                    <h1 className="text-xl md:text-2xl font-bold line-clamp-2">{trip.name}</h1>
 
-                <div className="flex items-center gap-1.5 mt-1 text-sm text-white/90">
-                    <MapPin size={14} />
-                    <Link
-                        to={`/places/id/${trip.city.id}`}
-                        className=" hover:underline"
-                        >
-                        {trip.city.name}, {trip.city.country}
-                    </Link>
-                
-                        
-                    <span className="mx-1">-</span>
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1 text-sm text-white/90">
+                        <span className="flex items-center gap-1.5">
+                            <MapPin size={14} />
+                            <Link to={`/places/id/${trip.city.id}`} className="hover:underline">
+                                {trip.city.name}, {trip.city.country}
+                            </Link>
+                        </span>
+                        <span className="max-sm:hidden">-</span>
+                        <span className="flex items-center gap-1.5">
+                            <Calendar size={14} />
+                            {formatDateRange(trip.start_date, trip.end_date)}
+                        </span>
+                    </div>
 
-                    <Calendar size={14} />
-                    <span>
-                    {formatDateRange(trip.start_date, trip.end_date)}
-                    </span>
-                </div>
-
-                {!isMember && (
-                    <p className="text-xs text-white/70 mt-1">
-                    {memberCount} members · Public trip
-                    </p>
-                )}
+                    {!isMember && (
+                        <p className="text-xs text-white/70 mt-1">
+                            {memberCount} members{"is_public" in trip && trip.is_public ? " · Public trip" : " · Private trip"}
+                        </p>
+                    )}
                 </div>
             </div>
 
             {/* ACTION BAR */}
-            <div className="relative z-10 -mt-9 mx-12 rounded-2xl border bg-background shadow-2xs px-4 py-3 flex items-center gap-2">
+            <div className="relative z-10 -mt-9 mx-4 md:mx-12 rounded-2xl border bg-background shadow-2xs p-3 flex flex-wrap items-center gap-2">
                 {isMember ? (
-                <>
-                    <Button
-                    variant="primary"
-                    shape="pill"
-                    className="flex items-center gap-2 hover:scale-101 transition-transform"
-                    onClick={() => setInviteModalOpen(true)}
-                    >
-                    <UserPlus size={16} />
-                    <span className="max-md:hidden">Invite Member</span>
-                    </Button>
-
-                    <Button
-                    variant="secondary"
-                    shape="pill"
-                    className="border flex items-center gap-2 hover:scale-101 transition-transform"
-                    disabled={!conversationId}
-                    onClick={() => conversationId && navigate(`/messages/${conversationId}`)}
-                    >
-                    <MessageCircle size={16} />
-                    <span className="max-md:hidden">Open Group Chat</span>
-                    </Button>
-
-                    <Button
-                    variant="ghost"
-                    className="ml-auto hover:scale-110 transition-transform"
-                    onClick={() => setSettingsModalOpen(true)}
-                    >
-                    <Settings size={18} />
-                    </Button>
-                </>
-                ) : (
                     <>
-                    {tripHasNotEnded && (
                         <Button
                             variant="primary"
                             shape="pill"
                             className="flex items-center gap-2 hover:scale-101 transition-transform"
-                            onClick={handleRequestJoin}
-                            disabled={requestingJoin || hasRequestedJoin}
+                            onClick={() => setInviteModalOpen(true)}
                         >
                             <UserPlus size={16} />
-                            <span>
-                                {requestingJoin
-                                    ? "Sending..."
-                                    : hasRequestedJoin
-                                    ? "Request sent"
-                                    : "Request join"}
-                            </span>
+                            <span>Invite Member</span>
                         </Button>
-                    )}
-                    
-                    <Button
-                        variant="secondary"
-                        shape="pill"
-                        className="flex items-center gap-2 hover:scale-101 transition-transform"
-                        onClick={() => setCreateModalOpen(true)}
-                    >
-                        <MapPin size={16} />
-                        <span className="max-md:hidden">Plan a similar trip</span>
-                    </Button>
+
+                        <Button
+                            variant="secondary"
+                            shape="pill"
+                            className="border flex items-center gap-2 hover:scale-101 transition-transform"
+                            disabled={!conversationId}
+                            onClick={() => conversationId && navigate(`/messages/${conversationId}`)}
+                        >
+                            <MessageCircle size={16} />
+                            <span>Group chat</span>
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            aria-label="Trip settings"
+                            className="ml-auto hover:scale-110 transition-transform"
+                            onClick={() => setSettingsModalOpen(true)}
+                        >
+                            <Settings size={18} />
+                        </Button>
+                    </>
+                ) : (
+                    <>
+                        {!myInvitation && tripHasNotEnded && (
+                            <Button
+                                variant="primary"
+                                shape="pill"
+                                className="flex items-center gap-2 hover:scale-101 transition-transform"
+                                onClick={handleRequestJoin}
+                                disabled={requestingJoin || hasRequestedJoin}
+                            >
+                                <UserPlus size={16} />
+                                <span>
+                                    {requestingJoin ? "Sending..." : hasRequestedJoin ? "Request sent" : "Request to join"}
+                                </span>
+                            </Button>
+                        )}
+
+                        <Button
+                            variant="secondary"
+                            shape="pill"
+                            className="border flex items-center gap-2 hover:scale-101 transition-transform"
+                            onClick={() => setCreateModalOpen(true)}
+                        >
+                            <MapPin size={16} />
+                            <span className="sm:hidden">Copy trip</span>
+                            <span className="max-sm:hidden">Plan a similar trip</span>
+                        </Button>
                     </>
                 )}
             </div>
+            {/* INVITATION BANNER */}
+            {!isMember && myInvitation && (
+                <div className="mx-4 md:mx-12 rounded-xl border border-primary/20 bg-primary/10 p-4 text-sm text-primary space-y-3">
+                    <div>
+                        <p className="font-medium">
+                            {myInvitation.inviter_full_name
+                                ? `${myInvitation.inviter_full_name} invited you to join this trip`
+                                : "You're invited to join this trip"}
+                        </p>
+                        {myInvitation.message && (
+                            <p className="text-primary/70 mt-1">“{myInvitation.message}”</p>
+                        )}
+                    </div>
+
+                    <div className="flex gap-2">
+                        <Button
+                            variant="primary"
+                            shape="pill"
+                            className="flex-1 sm:flex-none flex items-center justify-center gap-2"
+                            onClick={handleAcceptInvitation}
+                            disabled={respondingInvite}
+                        >
+                            <Check size={16} />
+                            <span>{respondingInvite ? "Processing..." : "Accept"}</span>
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            shape="pill"
+                            className="flex-1 sm:flex-none border"
+                            onClick={handleDeclineInvitation}
+                            disabled={respondingInvite}
+                        >
+                            Decline
+                        </Button>
+                    </div>
+                </div>
+            )}
 
             {/* ACTIVITIES */}
-            <div className="rounded-md space-y-4 px-4">
-                <TripActivities
-                tripId={trip.id}
-                cityId={trip.destination_city_id}
-                startDate={trip.start_date}
-                endDate={trip.end_date}
-                canAddActivity={canAddActivity}
-                onProgressChange={setProgress}
-                />
-            </div>
-            <div className="rounded-md space-y-4 px-4">
-                <TripMemories
-                    tripId={trip.id}
-                    isMember={isMember}
-                    currentUserId={currentUser?.user_id}
-                    currentUserRole={currentUserRole}
-                />
-            </div>
-            </div>
-
-            {/* RIGHT SIDE */}
-            <div className="p-5 space-y-3 bg-[#f8fafc]">
-                {trip.theme_description && (
-                    <div className="bg-primary/10 border border-primary/20 rounded-md p-4">
-                        <h1 className="text-xl md:text-2xl font-bold text-primary">
-                            Theme
-                        </h1>
-
-                        <p className="text-primary/70 text-sm">
-                            {trip.theme_description}
-                        </p>
+            {canSeeDetails ? (
+                <>
+                    <div className="rounded-md space-y-4 px-4">
+                        <TripActivities
+                            tripId={trip.id}
+                            cityId={trip.destination_city_id}
+                            startDate={trip.start_date}
+                            endDate={trip.end_date}
+                            canAddActivity={canAddActivity}
+                            onProgressChange={setProgress}
+                        />
                     </div>
-                )}
-                <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-primary">
-                                Planning progress
-                            </span>
+                    <div className="rounded-md space-y-4 px-4">
+                        <TripMemories
+                            tripId={trip.id}
+                            isMember={isMember}
+                            currentUserId={currentUser?.user_id}
+                            currentUserRole={currentUserRole}
+                        />
+                    </div>
+                </>
+            ) : (
+                <div className="mx-4 md:mx-12 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                    {myInvitation
+                        ? "Accept the invitation to see the activities, memories and members."
+                        : "This is a private trip. Details are visible to members only."}
+                </div>
+            )}
+            </div>
+            {canSeeDetails && (
+                <>
+                    {/* RIGHT SIDE */}
+                    <div className="p-4 lg:p-5 space-y-3 bg-[#f8fafc] border-t lg:border-t-0">
+                        {trip.theme_description && (
+                            <div className="bg-primary/10 border border-primary/20 rounded-md p-4">
+                                <h1 className="text-xl md:text-2xl font-bold text-primary">
+                                    Theme
+                                </h1>
 
-                            <span className="text-sm font-semibold text-primary">
-                                {progress.percent}%
-                            </span>
+                                <p className="text-primary/70 text-sm">
+                                    {trip.theme_description}
+                                </p>
+                            </div>
+                        )}
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                                    <span className="text-sm font-medium text-primary">
+                                        Planning progress
+                                    </span>
+
+                                    <span className="text-sm font-semibold text-primary">
+                                        {progress.percent}%
+                                    </span>
+                                </div>
+
+                                <div
+                                    className="h-2 w-full overflow-hidden rounded-full bg-primary/15"
+                                    role="progressbar"
+                                    aria-label="Planning progress"
+                                    aria-valuemin={0}
+                                    aria-valuemax={100}
+                                    aria-valuenow={progress.percent}
+                                >
+                                    <div
+                                        className="h-full rounded-full bg-primary transition-all duration-300"
+                                        style={{ width: `${progress.percent}%` }}
+                                    />
+                                </div>
+
+                            <p className="text-xs text-primary/70">
+                                {progress.done} of {progress.total} activities completed
+                            </p>
+                        </div>
+                        <div className="rounded-md border p-4 bg-white">
+                            <div className="space-y-5">
+
+                            {creator.length > 0 && (
+                                <div>
+                                <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                    CREATOR · {creator.length}
+                                </h2>
+
+                                <MemberList members={creator} />
+                                </div>
+                            )}
+
+                            {organizers.length > 0 && (
+                                <div>
+                                <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                    ORGANIZERS · {organizers.length}
+                                </h2>
+
+                                <MemberList members={organizers} />
+                                </div>
+                            )}
+
+                            {crewMembers.length > 0 && (
+                                <div>
+                                <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                                    CREW MEMBERS · {crewMembers.length}
+                                </h2>
+
+                                <MemberList members={crewMembers} />
+                                </div>
+                            )}
+
+                            </div>
                         </div>
 
-                        <div
-                            className="h-2 w-full overflow-hidden rounded-full bg-primary/15"
-                            role="progressbar"
-                            aria-label="Planning progress"
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={progress.percent}
-                        >
-                            <div
-                                className="h-full rounded-full bg-primary transition-all duration-300"
-                                style={{ width: `${progress.percent}%` }}
+                        {canManageRequests && (
+                            <PendingRequests
+                                tripId={trip.id}
+                                invitations={invitations}
+                                onInvitationCancelled={(invitationId) =>
+                                    setInvitations((current) => current.filter((inv) => inv.id !== invitationId))
+                                }
+                                onMemberApproved={(member) => {
+                                    setInvitations((current) => current.filter((inv) => inv.invitee_id !== member.user_id))
+                                    setTrip((c) =>
+                                        c && !c.members.some((m) => m.user_id === member.user_id)
+                                            ? { ...(c as TripDetail), members: [...(c as TripDetail).members, member] }
+                                            : c
+                                    )
+                                }}
                             />
-                        </div>
-
-                    <p className="text-xs text-primary/70">
-                        {progress.done} of {progress.total} activities completed
-                    </p>
-                </div>
-                <div className="rounded-md border p-4 bg-white">
-                    <div className="space-y-5">
-
-                    {creator.length > 0 && (
-                        <div>
-                        <h2 className="font-semibold text-xs text-muted-foreground mb-2">
-                            CREATOR · {creator.length}
-                        </h2>
-
-                        <MemberList members={creator} />
-                        </div>
-                    )}
-
-                    {organizers.length > 0 && (
-                        <div>
-                        <h2 className="font-semibold text-xs text-muted-foreground mb-2">
-                            ORGANIZERS · {organizers.length}
-                        </h2>
-
-                        <MemberList members={organizers} />
-                        </div>
-                    )}
-
-                    {crewMembers.length > 0 && (
-                        <div>
-                        <h2 className="font-semibold text-xs text-muted-foreground mb-2">
-                            CREW MEMBERS · {crewMembers.length}
-                        </h2>
-
-                        <MemberList members={crewMembers} />
-                        </div>
-                    )}
-
+                        )}
                     </div>
-                </div>
-
-                {canManageRequests && (
-                    <PendingRequests
-                        tripId={trip.id}
-                        invitations={invitations}
-                        onInvitationCancelled={(invitationId) =>
-                            setInvitations((current) => current.filter((inv) => inv.id !== invitationId))
-                        }
-                        onMemberApproved={(member) => {
-                            setInvitations((current) => current.filter((inv) => inv.invitee_id !== member.user_id))
-                            setTrip((c) =>
-                                c && !c.members.some((m) => m.user_id === member.user_id)
-                                    ? { ...(c as TripDetail), members: [...(c as TripDetail).members, member] }
-                                    : c
-                            )
-                        }}
-                    />
-                )}
-            </div>
+                </>
+            )}
+            
 
             {/* MODALS */}
             {isMember && (

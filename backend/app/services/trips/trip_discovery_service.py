@@ -23,7 +23,7 @@ from app.models.city import City
 from app.models.places import Places
 from sqlalchemy import or_
 from app.models.friendship import Friendship, FriendshipStatus
-from app.services.trips.trip_service import _public_trips_options, _trip_to_public_list
+from app.services.trips.trip_service import _public_trips_options, _trip_to_public_list, can_view_trip
 
 ## search trips
 TRIP_STATUSES = {"upcoming", "ongoing", "past"}
@@ -91,27 +91,29 @@ def search_public_trips(
 
 
 
-def get_public_trip_detail(session: Session, trip_id: str) -> TripPublicRead:
+def get_public_trip_detail(session: Session, trip_id: str, user_id: str) -> TripPublicRead:
     trip = session.get(Trip, trip_id)
     if trip is None:
         raise ValueError("trip not found")
-    if not trip.is_public:
+    if not can_view_trip(session, trip, user_id):
         raise ValueError("This trip is private")
 
-    members = [
-        TripMemberRead(
-            user_id=m.user_id,
-            role=m.role,
-            joined_at=m.joined_at,
-            full_name=m.user.profile.full_name,
-            image_url=m.user.profile.image_url,
-        )
-        for m in trip.members
-    ]
+    members = []
+    if trip.is_public:
+        members = [
+            TripMemberRead(
+                user_id=m.user_id,
+                role=m.role,
+                joined_at=m.joined_at,
+                full_name=m.user.profile.full_name,
+                image_url=m.user.profile.image_url,
+            )
+            for m in trip.members
+        ]
 
     return TripPublicRead(
         **TripRead.model_validate(trip).model_dump(exclude={"conversation_id"}),
-        member_count=len(members),
+        member_count=len(trip.members),   # count only, not the list
         members=members,
     )
 

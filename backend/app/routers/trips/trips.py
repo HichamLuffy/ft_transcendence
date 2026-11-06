@@ -149,12 +149,16 @@ def get_trip_by_id(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str
         "non-members: general info, destination city, members and itinerary. "
         "Returns 404 if the trip doesn't exist or is private."
     ),)
-def get_public_trip(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
+def get_public_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
     try:
-        trip = discovery_crud.get_public_trip_detail(session, trip_id)
+        trip = discovery_crud.get_public_trip_detail(session, trip_id, user.id)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    return APIResponse(data=trip, message="trip details")
+        msg = str(e)
+        raise HTTPException(
+            status_code=404 if "not found" in msg else 403,
+            detail=msg,
+        )
+    return APIResponse(data=trip, message="trip")
 
 
 @router.patch("/{trip_id}", response_model=APIResponse[TripRead])
