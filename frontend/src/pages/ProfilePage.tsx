@@ -51,8 +51,7 @@ export function FriendshipButton({
     try {
       setLoading(true);
       const res = await sendFriendRequest(otherUser);
-      console.log(res.data);
-
+      
       onChange(res.data as Friendship);
       showToast(
         option === "accept"
