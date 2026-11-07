@@ -10,7 +10,6 @@ export async function sendFriendRequest(to: string) {
         body: JSON.stringify({ addresse_id: to })
     })
 
-
     if (!res.success) {
         throw new Error(res.message || "Error friending")
     }
