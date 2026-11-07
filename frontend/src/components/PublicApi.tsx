@@ -2,7 +2,7 @@ import { customFetch } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 import { useEffect, useState } from "react";
 import { useToast } from "@/providers/ToastProvider";
-import { ClipboardCopy, Trash2 } from "lucide-react";
+import { ClipboardCopy, ExternalLink, Trash2 } from "lucide-react";
 import Loading from "./Loading";
 import Button from "./common/Button";
 
@@ -91,57 +91,90 @@ function PublicApi() {
 
 
     return (
-        <div>
-            <h1 className=" font-bold text-secondary-foreground text-lg  uppercase mb-3">API KEY</h1>
-            {isLoading
-                ? <Loading />
-                : error
-                    ? <p>"failed"</p>
-                    : <div className="flex flex-col gap-y-4">
-                        <h4 className="underline font-mono text-muted-foreground">Limit: 60 requests per minute</h4>
-                        <div className="flex items-center justify-between">
-                            <Button onClick={generateKey} variant={exist ? "secondary" : "primary"}>
-                                {exist ? 'Generate New Key' : 'Generate Key'}
-                            </Button>
 
-                            <div className="flex items-center gap-2">
-                                {ready && (
-                                    <ClipboardCopy
-                                        className="size-9 p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
-                                        onClick={copyToClipboard}
-                                    />
-                                )}
-                                {exist && (
-                                    <Trash2
-                                        className="size-9 p-2 rounded-md text-destructive/80 hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors"
-                                        onClick={deleteKey}
-                                    />
-                                )}
-                            </div>
-                        </div>
+<div>
+  <h1 className="font-bold text-secondary-foreground text-lg uppercase mb-3">API KEY</h1>
 
-                        {exist && (
-                            <p className="text-sm font-medium text-destructive/90">
-                                Warning: Generating a new key will instantly disable your existing one.
-                            </p>
-                        )}
+  {isLoading ? (
+    <Loading />
+  ) : error ? (
+    <p className="text-sm text-destructive">Failed to load your API key. Please try again.</p>
+  ) : (
+    <div className="flex flex-col gap-y-4">
+      <div className="flex items-center justify-between">
+        <Button onClick={generateKey} variant={exist ? "secondary" : "primary"}>
+          {exist ? "Generate New Key" : "Generate Key"}
+        </Button>
 
-                        {ready && (
-                            <div className="flex flex-col gap-y-2 pt-2">
-                                <input
-                                    className="w-full font-mono rounded-md border border-input bg-muted/30 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                                    readOnly
-                                    value={apiKey}
-                                />
-                                <p className="text-xs font-medium text-destructive">
-                                    Please copy your API key now. For your security, you will not be able to see it again once you close this window.
-                                </p>
-                            </div>
-                        )}
-                    </div>
-            }
-
+        <div className="flex items-center gap-1">
+          {ready && (
+            <button
+              type="button"
+              onClick={copyToClipboard}
+              aria-label="Copy API key"
+              title="Copy API key"
+              className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <ClipboardCopy className="size-5" />
+            </button>
+          )}
+          {exist && (
+            <button
+              type="button"
+              onClick={deleteKey}
+              aria-label="Delete API key"
+              title="Delete API key"
+              className="grid size-9 place-items-center rounded-md text-destructive/80 transition-colors hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="size-5" />
+            </button>
+          )}
         </div>
+      </div>
+
+      {ready && (
+        <input
+          className="w-full rounded-md border border-input bg-muted/30 px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          readOnly
+          aria-label="Your new API key"
+          value={apiKey}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      )}
+
+      <div className="rounded-md border bg-muted/30 p-3">
+        <h2 className="text-sm font-bold text-muted-foreground">Notes</h2>
+        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 text-sm text-muted-foreground">
+          <li>
+            Limit: <span className="font-medium">60 requests per minute</span>.
+          </li>
+          {exist && (
+            <li className="font-medium text-destructive/90">
+              Generating a new key instantly disables your existing one.
+            </li>
+          )}
+          {ready && (
+            <li className="font-medium text-destructive">
+              Copy your key now. For your security, you won't be able to see it again once you close this window.
+            </li>
+          )}
+          <li>
+            <a
+              href="/api/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:text-primary"
+            >
+              Read the API documentation
+              <ExternalLink size={14} />
+            </a>{" "}
+            for endpoints and usage.
+          </li>
+        </ul>
+      </div>
+    </div>
+  )}
+</div>
     )
 
 }
