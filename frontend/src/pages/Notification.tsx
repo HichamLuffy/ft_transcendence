@@ -309,36 +309,68 @@ export const Notification = () => {
   );
 
   // Redirect to trip
-  const handleRedirect = (notify: NotificationItem) => {
+  const handleRedirect = (notify: NotificationItem, path:string) => {
     markNotificationAsRead(notify);
-    navigate(`/trips/${notify.reference_id}`);
+    // todo: The person handle invitation of trip has to tell me when the notification is accept
+    navigate(path);
   };
 
-
+/**
+ * I found new idea about the seen flags make dismiss when user click dismiss
+ */
   const renderNotificationActions = (
     notify: NotificationItem
   ) => {
-    if (!notify.is_read && notify.type_enum === "TRIP") {
+    if (notify.type_enum === "TRIP") {
+      //title :Group invitation accepted
+      //body :You are now a member of this group.
+      // status :Joined
+      if(notify.is_read === false)
+      {
+          return (<div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="w-48 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-all hover:opacity-90"
+            onClick={() => handleRedirect(notify,`/trips/${notify.reference_id}`)}
+          >
+          Open group
+          </button>
+        </div>)
+      }
       return (
+        // titile Group invitation
+        // You have been invited to join a group.
+        // status // Pending
+       
+        <div className="flex w-full items-center gap-2">
         <button
           type="button"
-          className="rounded-full bg-accent px-4 py-1.5 text-sm text-white"
-          onClick={() => handleRedirect(notify)}
+          className="w-full rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-all hover:opacity-90"
+          onClick={() => handleRedirect(notify, `/trips/${notify.reference_id}`)}
         >
-          Direct to Trip
+          View invitation
         </button>
+
+        <button
+          type="button"
+          className="w-full rounded-lg border border-border bg-transparent px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
+          onClick={() => markNotificationAsRead(notify)}
+        >
+          Dismiss
+        </button>
+      </div>
+
       );
     }
-
     if (notify.type_enum === "FRIEND") {
       return (
         <div className="flex items-center gap-2">
           <button
             type="button"
             className="rounded-full bg-accent px-4 py-1.5 text-sm text-white"
-            onClick={() => markNotificationAsRead(notify)}
+            onClick={() => handleRedirect(notify,`/trips/${notify.reference_id}`)}
           >
-            Accept
+           View friendship
           </button>
 
           <button
@@ -346,7 +378,7 @@ export const Notification = () => {
             className="rounded-full bg-red-500 px-4 py-1.5 text-sm text-white"
             onClick={() => markNotificationAsRead(notify)}
           >
-            Decline
+          Dismiss
           </button>
         </div>
       );
@@ -457,7 +489,7 @@ export const Notification = () => {
               }`}
             >
               <div className="shrink-0">
-                <ProfileAvatar />
+                {ProfileAvatar(notify.type_enum)}
               </div>
 
               <div className="min-w-0 flex-1">
