@@ -23,6 +23,7 @@ class NotificationStatus(Enum):
     READ = "READ"
     UNREAD = "UNREAD"
 
+
 class NotificationBase(SQLModel):
     title: str = Field()
     body: str = Field()
