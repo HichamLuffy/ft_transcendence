@@ -55,6 +55,7 @@ def send_request(session: Session, user: User, addresse: str):
     relation = get_relation_between(session, user.id, addresse)
 
     if not relation:
+        new = True
         relation = Friendship(
             requester_id=user.id,
             addresse_id=addresse
@@ -64,11 +65,19 @@ def send_request(session: Session, user: User, addresse: str):
     elif relation.requester_id == user.id:
         raise ValueError("Already requested this user")
     else:
+        new = False
         relation.status = "accepted" # type: ignore
         conv = create_pair_conversation(relation.addresse_id, session, relation.requester_id)
         relation.conversation_id = conv.id
 
     session.add(relation)
+
+    from app.services.notifications.notification_services import create_new_notification, NotificationBase, NotificationType
+    if new:
+        create_new_notification(NotificationBase(title="new Friend request", body=f"{user.profile.full_name} want's to be your friend", reference_id=user.id, type_enum=NotificationType.FRIEND), session, addresse)
+    else:
+        create_new_notification(NotificationBase(title="You are now friends", body=f"{user.profile.full_name} is now your friend", reference_id=user.id, type_enum=NotificationType.FRIEND), session, addresse)
+        create_new_notification(NotificationBase(title="You are now friends", body=f"{relation.addresse.profile.full_name} is now your friend", reference_id=addresse, type_enum=NotificationType.FRIEND), session, user.id)
     session.commit()
     session.refresh(relation)
     return relation
