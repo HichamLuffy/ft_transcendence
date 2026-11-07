@@ -6,6 +6,7 @@ from app.models.trip_member import TripMemberRead
 from app.utils.id_generator import generate_id
 from pydantic import field_validator
 from app.models.city import City
+from app.models.places import PlacesRead
 if TYPE_CHECKING:
     from app.models.trip_member import TripMember
     from app.models.trip_invitation import TripInvitation
@@ -187,3 +188,12 @@ class CalendarActivity(SQLModel):
 class CalendarRead(SQLModel):
     trips: list[CalendarTrip]
     activities: list[CalendarActivity]
+
+class BucketlistSaver(SQLModel):
+    user_id: str
+    full_name: str
+    image_url: str | None = None
+
+class TripBucketlistPlace(SQLModel):
+    place: PlacesRead
+    savers: list[BucketlistSaver]
