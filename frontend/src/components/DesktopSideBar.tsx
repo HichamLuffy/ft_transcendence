@@ -10,7 +10,7 @@ import {
   Home,
   LogOut,
 } from "lucide-react";
-import { Link, useLocation} from 'react-router';
+import { Link, useLocation } from 'react-router';
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import CreateTripForm from '@/components/trips/CreateTripForm'
@@ -30,15 +30,17 @@ import { useChatNotif } from "../providers/ChatNotifiProvider";
 export default function DesktopSideBar() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const [unreads, setUnreads] = useState(0)
+  // const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
-  const {total_unread_messages} = useChatNotif()
+  const { total_unread_messages } = useChatNotif()
 
 
   useEffect(() => {
-    async () => {  
-      customFetch("/friends/online").then((res)=> setOnlineFriends(res.data))
+    const fetchOnline = async () => {
+      customFetch("/friends/online").then((res) => setOnlineFriends(res.data))
     }
+
+    fetchOnline()
   }, [])
 
   const isActiveLink = (start: string) => {
@@ -272,31 +274,35 @@ export default function DesktopSideBar() {
       </div>
 
       {/* The bottom section */}
-      <div className="mt-auto group p-2 border rounded-full flex items-center gap-2 bg-muted/50">
-        <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-accent">
-          <img
-            src={user?.image_url || "/default.png"}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
+      <div className="mt-auto">
+        <Link to={"/legals/privacy-policy"} className="underline text-muted-foreground">Privacy Policy</Link> {"|"}
+        <Link to={"/legals/terms-of-usage"} className="underline text-muted-foreground">Terms of usage</Link>
+        <div className="mt-4 group p-2 border rounded-full flex items-center gap-2 bg-muted/50">
+          <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-accent">
+            <img
+              src={user?.image_url || "/default.png"}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <p className="text-sm font-medium truncate flex-1 min-w-0">
+            {user?.full_name}
+          </p>
+
+          <Button
+            variant={"ghost"}
+            aria-label="Logout"
+            onClick={async () => await logout()}
+            className="shrink-0 rounded-full text-destructive hover:text-destructive group-hover:border flex gap-2 hover:bg-destructive/5"
+          >
+            <span className="max-w-0 overflow-hidden opacity-0 whitespace-nowrap transition-all duration-300 ease-in-out group-hover:max-w-xs group-hover:opacity-100">
+              Sign Out
+            </span>
+            <LogOut size={18} />
+          </Button>
         </div>
-
-        <p className="text-sm font-medium truncate flex-1 min-w-0">
-          {user?.full_name}
-        </p>
-
-        <Button
-          variant={"ghost"}
-          aria-label="Logout"
-          onClick={async () => await logout()}
-          className="shrink-0 rounded-full text-destructive hover:text-destructive group-hover:border flex gap-2 hover:bg-destructive/5"
-        >
-          <span className="max-w-0 overflow-hidden opacity-0 whitespace-nowrap transition-all duration-300 ease-in-out group-hover:max-w-xs group-hover:opacity-100">
-            Sign Out
-          </span>
-          <LogOut size={18} />
-        </Button>
       </div>
       {/* Create Trip Modal */}
       <CreateTripForm
