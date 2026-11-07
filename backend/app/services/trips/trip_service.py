@@ -483,7 +483,7 @@ def leave_trip(session: Session, trip_id: str, user_id: str):
 
 
 
-def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
+def get_upcoming_trip(session: Session, user_id: str) -> TripRead | None:
     today = date.today()
 
     query = (
@@ -491,10 +491,9 @@ def get_upcoming_trip(session: Session, user_id: str) -> TripRead:
         .join(TripMember, TripMember.trip_id == Trip.id)
         .where(
             TripMember.user_id == user_id,
-            Trip.start_date >= today,
+            Trip.start_date > today, 
         )
         .order_by(Trip.start_date.asc())
-        .limit(1)
     )
 
     trip = session.exec(query).first()
