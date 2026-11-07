@@ -8,6 +8,7 @@ class VisitedCityRead(SQLModel):
     country: str | None
     image_url: str | None
     first_visited_on: date
+    avg_rating: float | None
     trips_count: int
 
 class VisitedCitiesRead(SQLModel):

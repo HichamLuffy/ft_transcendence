@@ -19,6 +19,13 @@ def get_my_invitations(session: sessionDeps, user: CurrentUser):
         message="your pending invitations"
     )
 
+@router.get("/{trip_id}/my-invitation", response_model=APIResponse[MyInvitationRead | None])
+def get_my_trip_invitation(session: sessionDeps, user: CurrentUser, trip_id: str):
+    return APIResponse(
+        data=crud.get_my_trip_invitation(session, trip_id, user.id),
+        message="your pending invitation for this trip",
+    )
+
 @router.get("/sent-invitations", response_model=APIResponse[list[SentInvitationRead]])
 def get_sent_invitations(session: sessionDeps, user: CurrentUser):
     return APIResponse(data=crud.get_sent_invitations(session, user.id), message="invitations you sent")

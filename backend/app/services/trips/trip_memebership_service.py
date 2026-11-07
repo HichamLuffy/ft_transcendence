@@ -213,27 +213,6 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
     session.commit()
 
 
-def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]:
-    query = select(TripInvitation).where(
-        TripInvitation.invitee_id == user_id,
-        TripInvitation.status == InvitationStatus.pending,
-    )
-    invitations = session.exec(query).all()
-    return [
-        MyInvitationRead(
-            id=inv.id,
-            trip_id=inv.trip_id,
-            trip_name=inv.trip.name,
-            inviter_id=inv.inviter_id,
-            inviter_full_name=inv.inviter.profile.full_name,
-            inviter_image_url=inv.inviter.profile.image_url,
-            message=inv.message,
-            status=inv.status,
-        )
-        for inv in invitations
-    ]
-
-
 def get_sent_invitations(session: Session, user_id: str) -> list[SentInvitationRead]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYS)
     invitations = session.exec(
@@ -536,3 +515,33 @@ def cancel_join_request(session: Session, trip_id: str, request_id: str, user_id
         raise ValueError("pending join request not found")
     session.delete(request)
     session.commit()
+
+
+def _my_invitation_to_read(inv: TripInvitation) -> MyInvitationRead:
+    return MyInvitationRead(
+        id=inv.id,
+        trip_id=inv.trip_id,
+        trip_name=inv.trip.name,
+        inviter_id=inv.inviter_id,
+        inviter_full_name=inv.inviter.profile.full_name,
+        inviter_image_url=inv.inviter.profile.image_url,
+        message=inv.message,
+        status=inv.status,
+    )
+
+
+def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]:
+    invitations = session.exec(select(TripInvitation).where(
+        TripInvitation.invitee_id == user_id,
+        TripInvitation.status == InvitationStatus.pending,
+    )).all()
+    return [_my_invitation_to_read(i) for i in invitations]
+
+
+def get_my_trip_invitation(session: Session, trip_id: str, user_id: str) -> MyInvitationRead | None:
+    inv = session.exec(select(TripInvitation).where(
+        TripInvitation.trip_id == trip_id,
+        TripInvitation.invitee_id == user_id,
+        TripInvitation.status == InvitationStatus.pending,
+    )).first()
+    return _my_invitation_to_read(inv) if inv else None
