@@ -183,4 +183,4 @@ def custom_openapi():
     app.openapi_schema = schema
     return schema
 
-app.openapi = custom_openapi
+# app.openapi = custom_openapi
