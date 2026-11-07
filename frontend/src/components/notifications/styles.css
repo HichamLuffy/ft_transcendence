@@ -29,3 +29,37 @@
 .square:active {
   transform: scale(0.95);
 }
+.attribution {
+  font-size: 12px;
+  color: #888;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.attribution a {
+  color: #888;
+  text-decoration: none;
+}
+
+.attribution a:hover {
+  text-decoration: underline;
+}
+
+/* <a
+  href="https://www.flaticon.com/free-icons/travel"
+  title="Travel icons"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  Travel icons created by Magnific - Flaticon
+</a>
+<footer className="attribution">
+  Icons made by{" "}
+  <a
+    href="https://www.flaticon.com/free-icons/travel"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Magnific - Flaticon
+  </a>
+</footer> */
