@@ -21,6 +21,7 @@ from app.models.city import City
 from sqlalchemy.orm import selectinload, aliased
 from .trip_notifications import display_name, member_ids, notify_users
 from app.models.notifications.notifications_model import NotificationType
+from app.models.trip_invitation import TripInvitation, InvitationStatus
 
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
@@ -542,4 +543,22 @@ def get_calendar(session: Session, user_id: str) -> CalendarRead:
     return CalendarRead(
         trips=[CalendarTrip.model_validate(t) for t in trips],
         activities=[CalendarActivity.model_validate(a) for a in activities],
+    )
+
+
+def has_pending_invitation(session: Session, trip_id: str, user_id: str) -> bool:
+    return session.exec(
+        select(TripInvitation.id).where(
+            TripInvitation.trip_id == trip_id,
+            TripInvitation.invitee_id == user_id,
+            TripInvitation.status == InvitationStatus.pending,
+        )
+    ).first() is not None
+
+def can_view_trip(session: Session, trip: Trip, user_id: str) -> bool:
+    """Public trip, member, or someone with a pending invitation."""
+    return (
+        trip.is_public
+        or is_user_in_trip(session, trip.id, user_id)
+        or has_pending_invitation(session, trip.id, user_id)
     )

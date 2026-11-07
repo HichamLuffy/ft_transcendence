@@ -40,7 +40,7 @@ function PlaceCard({ place }: { place: Place }) {
   return (
   <Link
     to={`/places/id/${place.id}/?${place?.city ? "kind=place" : "kind=city"}`}
-    className="group block w-full cursor-pointer p-2 border-2 rounded-4xl"
+    className="group block w-full cursor-pointer shadow-2xs p-2 rounded-4xl"
   >
     {/* Image only */}
     <div className="relative aspect-9/5 w-full overflow-hidden rounded-3xl bg-muted">
