@@ -3,82 +3,105 @@ import { useState } from 'react';
 import './styles.css';
 const user = {
   name: 'pablo aimar',
-  imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10',
+  imageUrl: "https://www.flaticon.com/free-icons/travel",
   imageSize: 900,
+  // imageUrl: '<a href="https://www.flaticon.com/free-icons/travel" title="travel icons">Travel icons created by Magnific - Flaticon</a>',
+
 };
 
 
-const handlePostRequest = async (notify: NotificationItem) => {
-  try {
-    const response = await customFetch("/friends", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        user_id: notify.sender_id,
-      }),
-    });
+// const handlePostRequest = async (notify: NotificationItem) => {
+//   try {
+//     const response = await customFetch("/friends", {
+//       method: "POST",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({
+//         user_id: notify.sender_id,
+//       }),
+//     });
 
-    if (!response.success) {
-      throw new Error("Request failed");
-    }
+//     if (!response.success) {
+//       throw new Error("Request failed");
+//     }
 
-    setNotifications((prev) =>
-      prev.filter((n) => n.id !== notify.id)
+//     setNotifications((prev) =>
+//       prev.filter((n) => n.id !== notify.id)
+//     );
+
+//     showToast("Friend request accepted!", "success");
+
+//   } catch (error) {
+//     showToast("Failed to accept friend request", "error");
+//   }
+// };
+
+// const handleDeclineRequest = async (notify: NotificationItem) => {
+//   try {
+//     const response = await customFetch("/friends", {
+//       method: "DELETE",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({
+//         user_id: notify.sender_id,
+//       }),
+//     });
+
+//     if (!response.success) {
+//       throw new Error("Failed to decline request");
+//     }
+
+//     setNotifications((prev) =>
+//       prev.filter((n) => n.id !== notify.id)
+//     );
+
+//     showToast("Friend request declined", "success");
+
+//   } catch {
+//     showToast("Failed to decline request", "error");
+//   }
+// };
+
+
+
+function renderAvatar(avatarType: string) {
+  if (avatarType === "TRIP") {
+    return (
+      <img
+        className="rounded-full size-12"
+        src={"frontend/"}
+        alt="Pablo Aimar"
+      />
     );
-
-    showToast("Friend request accepted!", "success");
-
-  } catch (error) {
-    showToast("Failed to accept friend request", "error");
   }
-};
-
-const handleDeclineRequest = async (notify: NotificationItem) => {
-  try {
-    const response = await customFetch("/friends", {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        user_id: notify.sender_id,
-      }),
-    });
-
-    if (!response.success) {
-      throw new Error("Failed to decline request");
-    }
-
-    setNotifications((prev) =>
-      prev.filter((n) => n.id !== notify.id)
+  else if (avatarType === "FRIEND") {
+    return (
+      <img
+        // className="rounded-full size-12"
+        src={user.imageUrl}
+        alt="Pablo Aimar"
+      />
     );
-
-    showToast("Friend request declined", "success");
-
-  } catch {
-    showToast("Failed to decline request", "error");
   }
-};
-export function ProfileAvatar()
-{
-
-  return (
-    <img 
-      // style={{
-
-          
-      //     borderRadius: "100%",
-      //   width: "20px"
-           
-      //     }}
-        className='rounded-full size-12'
-      src={user.imageUrl}
-      alt="Pablo Aimar"
-    />
-  );
+  else
+  {
+    return (
+      <img
+        className="rounded-full size-12"
+        src={user.imageUrl}
+        alt="Pablo Aimar"
+      />
+    );
+  }
 }
+
+
+export function ProfileAvatar(avatarType: string) {
+  return renderAvatar(avatarType);
+}
+
 {/* That for test the notification time */}
 const mockNotifications = [
   { id: 1, text: "Alex liked your photo", createdAt: "2026-11-02T08:00:00Z" }, // Today
