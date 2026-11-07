@@ -14,7 +14,14 @@ class NotificationType(Enum):
     TRIP_INVITATIONS = 'TRIP_INVITATIONS'
     SYSTEM = 'SYSTEM'
 
-
+class NotificationStatus(Enum):
+    PENDING = "PENDING"
+    ACCEPTED = "ACCEPTED"
+    DECLINED = "DECLINED"
+    REVOKED = "REVOKED"
+    EXPIRED = "EXPIRED"
+    READ = "READ"
+    UNREAD = "UNREAD"
 
 class NotificationBase(SQLModel):
     title: str = Field()

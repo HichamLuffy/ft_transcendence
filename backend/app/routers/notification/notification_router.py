@@ -103,11 +103,11 @@ def test_redis_notification():
             "Type": "Notification",
             "data": {
                 "id": event_id,
-                "user_id": "9gemAab",
+                "user_id": "QpWGSw3",
                 "type_enum": "FRIEND",
                 "title": "New friend request",
                 "body": "John sent you a friend request",
-                "reference_id": "friend_request_789",
+                "reference_id": "9gemAab",
                 "is_read": False,
                 "is_seen": False
             }
@@ -116,3 +116,4 @@ def test_redis_notification():
 
     send_publisher_notification(event)
     return "success"
+
