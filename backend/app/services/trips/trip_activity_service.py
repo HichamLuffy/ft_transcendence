@@ -66,7 +66,7 @@ def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int |
     trip = session.get(Trip, trip_id)
     if trip is None:
         raise ValueError("trip not found")
-    if not is_user_in_trip(session, trip_id, user_id) and not trip.is_public:
+    if not can_view_trip(session, trip, user_id):
         raise ValueError("you are not a member of this trip")
 
     query = (
