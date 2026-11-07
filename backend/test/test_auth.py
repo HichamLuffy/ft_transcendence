@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 from app.models import User
+from backend.app.models.user import UserProfile
 
 
 def test_register_user_success(client: TestClient, session: Session):
@@ -114,6 +115,7 @@ def test_login_success(client: TestClient, session: Session):
         email="login@example.com",
         password_hash=hash_password("password123"),
         full_name="Login User"
+        # profile=UserProfile()
     )
     session.add(user)
     session.commit()
