@@ -1,13 +1,8 @@
 import { compile } from 'tailwindcss';
 import { useState } from 'react';
 import './styles.css';
-const user = {
-  name: 'pablo aimar',
-  imageUrl: "https://www.flaticon.com/free-icons/travel",
-  imageSize: 900,
-  // imageUrl: '<a href="https://www.flaticon.com/free-icons/travel" title="travel icons">Travel icons created by Magnific - Flaticon</a>',
+import { Info, Plane, User, UserPlus } from 'lucide-react';
 
-};
 
 
 // const handlePostRequest = async (notify: NotificationItem) => {
@@ -69,30 +64,36 @@ const user = {
 function renderAvatar(avatarType: string) {
   if (avatarType === "TRIP") {
     return (
-      <img
-        className="rounded-full size-12"
-        src={"frontend/"}
-        alt="Pablo Aimar"
-      />
+      // <img
+      //   className="rounded-full size-12"
+      //   src={"../../src/assets/plane.svg"}
+      //   alt="Pablo Aimar"
+      // />
+      <div className='p-2 rounded-full bg-[var(--tint)]' >
+        <Plane className=' text-[var(--accent-light)]' />
+
+      </div>
     );
   }
   else if (avatarType === "FRIEND") {
     return (
-      <img
-        // className="rounded-full size-12"
-        src={user.imageUrl}
-        alt="Pablo Aimar"
-      />
+      <div  className='p-2 rounded-full bg-amber-100' >
+        <UserPlus className=' text-amber-300'/>
+      </div>
+      // <img
+      //   className="rounded-full size-12"
+      //   src={"../../src/assets/user-round-plus.svg"}
+      //   alt="Pablo Aimar"
+      // />
     );
   }
   else
   {
     return (
-      <img
-        className="rounded-full size-12"
-        src={user.imageUrl}
-        alt="Pablo Aimar"
-      />
+      <div  className='p-2 rounded-full bg-gray-100' >
+        <Info  className=' text-gray-300'/>
+      </div>
+    
     );
   }
 }
