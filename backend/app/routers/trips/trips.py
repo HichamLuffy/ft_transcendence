@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_service as crud
 import app.services.trips.trip_memebership_service as membership_crud
@@ -128,6 +128,13 @@ def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
         message="list of trips"
     )
 
+@router.get("/{trip_id}/bucketlist", response_model=APIResponse[list[TripBucketlistPlace]])
+def get_trip_bucketlist(session: sessionDeps, user: CurrentUser, trip_id: str):
+    try:
+        result = discovery_crud.get_trip_bucketlist(session, trip_id, user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return APIResponse(data=result, message="trip bucket list")
 
 @router.get("/{trip_id}", response_model=APIResponse[TripDetail], openapi_extra={"public": True}, description=(
         "Get the full details of a trip: dates, destination city, theme, "
@@ -176,3 +183,4 @@ def delete_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=None, message="trip deleted")
+
