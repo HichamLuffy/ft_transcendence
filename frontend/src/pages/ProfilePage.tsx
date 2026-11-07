@@ -190,42 +190,60 @@ export function FriendshipButton({
   }
 }
 
+
+
+type ProfileTab = "trips" | "places" | "cities";
+
+const PROFILE_TABS: { value: ProfileTab; label: string }[] = [
+  { value: "trips", label: "Trips" },
+  { value: "places", label: "Places Visited" },
+  { value: "cities", label: "Cities Visited" },
+];
+
+function Stat({ value, label }: { value: number | string; label: string }) {
+  return (
+    <div className="flex items-baseline gap-1.5">
+      <span className="text-lg font-bold leading-none">{value}</span>
+      <span className="text-sm text-muted-foreground">{label}</span>
+    </div>
+  );
+}
+
 function ProfilePage() {
   const { id } = useParams();
   const [data, setData] = useState<APIData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<ProfileTab>("trips");
   const { user: currUser } = useAuth();
   const { showToast } = useToast();
 
-  //! Hicham Part
-  const [activeTab, setActiveTab] = useState<"trips" | "places" | "cities">("trips");
-
   useEffect(() => {
-    // console.log(currUser);
+    if (!id) return;
+    let cancelled = false;
 
     const fetchUser = async () => {
-      if (!id) return;
       try {
         setLoading(true);
         const res = await customFetch(`/users/${id}`);
-        // console.log(res);
-
-        setData(res.data || null);
+        if (!cancelled) setData(res.data || null);
       } catch (err) {
-        showToast(
-          err instanceof Error ? err.message : "Could not fetch profile",
-          "error",
-        );
+        if (!cancelled) {
+          setData(null);
+          showToast(
+            err instanceof Error ? err.message : "Could not fetch profile",
+            "error",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-
-
     fetchUser();
-
-
+    // Ignore a slow response if the user navigates to another profile meanwhile
+    return () => {
+      cancelled = true;
+    };
   }, [id, showToast]);
 
   if (loading) {
@@ -236,117 +254,104 @@ function ProfilePage() {
     return <Navigate to="/home" />;
   }
 
+  const { profile, friendship, meta } = data;
+  const isOwnProfile = String(currUser?.user_id) === id;
+  const travelStyles = profile.travel_style ?? [];
+
+  // Merge instead of rebuilding the object, so new fields on APIData are never dropped
+  const patchData = (patch: Partial<APIData>) =>
+    setData((prev) => (prev ? { ...prev, ...patch } : prev));
 
   return (
     <div className="flex h-full">
-      <div className="flex-1 border-r">
-        <div className=" overflow-hidden">
-          <div
-            className="w-full h-48 md:h-64 relative bg-secondary bg-linear-to-t from-secondary to-muted"
-            // style={{
-            //   backgroundImage: "url('https://cdn.intra.42.fr/coalition/cover/73/BiosBG.jpg')",
-            //   backgroundSize: 'cover',
-            //   backgroundPosition: 'center',
-            //   backgroundRepeat: 'no-repeat',
-            // }}
-          >
-            <div className="w-28 h-28 md:w-36 md:h-36 overflow-hidden rounded-full border-4 border-background absolute -bottom-14 left-4 md:left-6  bg-background">
-              <img
-                src={data.profile.image_url || "/default.png"}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-                alt={data.profile.full_name}
-              />
-            </div>
+      <div className="flex-1 min-w-0 overflow-y-auto border-r">
+        {/* Cover + avatar */}
+        <div className="relative h-40 md:h-56 w-full bg-linear-to-br from-primary/25 via-muted to-secondary">
+          <div className="absolute -bottom-14 left-4 md:-bottom-[4.5rem] md:left-6 size-28 md:size-36 overflow-hidden rounded-full border-4 border-background bg-background shadow-md">
+            <img
+              src={profile.image_url || "/default.png"}
+              referrerPolicy="no-referrer"
+              className="size-full object-cover"
+              alt={profile.full_name}
+            />
           </div>
-          <div className="pt-16  md:pt-20 pb-6 px-4 md:px-6 flex flex-col md:flex-row md:items-start justify-between gap-6">
-            <div className="max-w-sm flex flex-col gap-2">
-              <h1 className="text-xl md:text-2xl font-bold tracking-tight flex items-center gap-4">
-                {data.profile.full_name} 
-              </h1>
-              {data.profile.country && (
-                <div className="flex items-center text-muted-foreground gap-1 text-sm">
-                  <Globe2 size={16} />
-                  <span>{data.profile.country}</span>
-                </div>
-              )}
-              <p className="text-sm text-secondary-foreground">
-                {data.profile.bio}
-              </p>
+        </div>
 
-              <div className="flex gap-2 text-sm">
-                <span className="font-bold">{data.meta?.total_friends ?? "-"}</span> Friends •{" "}
-                <span className="font-bold">{data.meta?.total_trips ?? "-"}</span> Trips {" "}
+        {/* Identity + actions */}
+        <div className="px-4 md:px-6 pt-16 md:pt-20 pb-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+          <div className="flex flex-col gap-2 min-w-0">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight truncate">
+              {profile.full_name}
+            </h1>
+
+            {profile.country && (
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Globe2 size={16} />
+                <span>{profile.country}</span>
               </div>
-            </div>
-            
-            <div className="flex items-center gap-2">
-              {currUser?.user_id == id ? (
-                <EditProfileButton
-                  profile={data.profile}
-                  onChange={(p) => {
-                    setData((prev) => {
-                      if (!prev) return prev;
-                      return {
-                        profile: p,
-                        friendship: prev.friendship,
-                        meta: prev.meta
-                      };
-                    });
-                  }}
-                />
-              ) : (
-                <FriendshipButton
-                  friendship={data.friendship}
-                  currUser={currUser as User}
-                  otherUser={id as string}
-                  onChange={(f: Friendship | null) => {
-                    setData((prev) => {
-                      if (!prev) return prev;
-                      return {
-                        profile: prev.profile,
-                        friendship: f,
-                        meta: prev.meta
-                      };
-                    });
-                  }}
-                />
-              )}
+            )}
+
+            {profile.bio && (
+              <p className="mt-1 max-w-prose text-sm leading-relaxed text-foreground/80">
+                {profile.bio}
+              </p>
+            )}
+
+            <div className="mt-3 flex items-center gap-5">
+              <Stat value={meta?.total_friends ?? "-"} label="Friends" />
+              <span className="h-4 w-px bg-border" aria-hidden="true" />
+              <Stat value={meta?.total_trips ?? "-"} label="Trips" />
             </div>
           </div>
 
-          <div className="p-1 md:p-4" hidden={!data.profile.travel_style}>
-            <h6 className="font-bold text-muted-foreground text-sm">Travel style</h6>
-            <div className="flex gap-1 mt-2">
-              {data.profile.travel_style?.map((style) => (
+          <div className="flex items-center gap-2 shrink-0">
+            {isOwnProfile ? (
+              <EditProfileButton
+                profile={profile}
+                onChange={(p) => patchData({ profile: p })}
+              />
+            ) : (
+              <FriendshipButton
+                friendship={friendship}
+                currUser={currUser as User}
+                otherUser={id as string}
+                onChange={(f: Friendship | null) => patchData({ friendship: f })}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Travel style */}
+        {travelStyles.length > 0 && (
+          <section className="px-4 md:px-6 pb-6">
+            <h2 className="text-sm font-bold text-muted-foreground">Travel style</h2>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {travelStyles.map((style) => (
                 <TravelStyleBadge key={style} style={style} />
               ))}
             </div>
-          </div>
+          </section>
+        )}
 
-          <div className="mt-4   md:p-6">
-            <Tabs
-              tabs={[
-                { value: "trips", label: "Trips" },
-                { value: "places", label: "Places Visited" },
-                { value: "cities", label: "Cities Visited" },
-              ]}
-              activeTab={activeTab}
-              onChange={(value) => setActiveTab(value as "trips" | "places")}
-            />
+        {/* Tabs */}
+        <section className="border-t px-4 md:px-6 pt-4 pb-8">
+          <Tabs
+            tabs={PROFILE_TABS}
+            activeTab={activeTab}
+            onChange={(value) => setActiveTab(value as ProfileTab)}
+          />
 
+          <div className="mt-4">
             {activeTab === "trips" && <TripsTab profileUserId={id!} />}
             {activeTab === "places" && <PlacesTabs profileUserId={id!} />}
             {activeTab === "cities" && <CitiesTab profileUserId={id!} />}
-            
-            
           </div>
-        </div>
+        </section>
       </div>
 
-      <div className="p-2 w-1/4 max-md:hidden">
+      <aside className="w-1/4 max-md:hidden overflow-y-auto p-4">
         <IncomingRequests />
-      </div>
+      </aside>
     </div>
   );
 }
