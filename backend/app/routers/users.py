@@ -237,12 +237,12 @@ def get_api_key(session: sessionDeps, user: CurrentUser):
 @router.post("/me/api_key", response_model=APIResponse[PublicApiRead])
 def post_api_key(session: sessionDeps, user: CurrentUser):
     res: PublicApiRead = public_api.create_api_key(session, user)
-    return APIResponse(message="created", data=res)
+    return APIResponse(message="ok", data=res)
 
-@router.delete("/me/api_key", response_model=APIResponse[str])
+@router.delete("/me/api_key", response_model=APIResponse[PublicApiRead])
 def delete_api_key(session: sessionDeps, user: CurrentUser):
     public_api.delete_api_key(session, user)
-    return APIResponse(message="deleted")
+    return APIResponse(message="ok", data=PublicApiRead())
 
 
 
