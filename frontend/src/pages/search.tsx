@@ -20,7 +20,7 @@ function SearchPage() {
 
   const rawStatus = params.get("status") ?? "";
   const initialStatus = STATUSES.includes(rawStatus) ? rawStatus : "";
-  const initialCityIds = params.getAll("city").slice(0, 10); // backend allows at most 10
+  const initialCityIds = params.getAll("city").slice(0, 10);
 
   const initialQ = params.get("q") ?? "";
   const rawFilter = params.get("filter") ?? "";
