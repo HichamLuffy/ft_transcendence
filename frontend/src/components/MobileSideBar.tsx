@@ -282,8 +282,6 @@ export default function MobileSidebar() {
 
       {/* The bottom section */}
       <div className="mt-auto">
-        <Link to={"/legals/privacy-policy"} className="underline text-muted-foreground">Privacy Policy</Link> {"|"}
-        <Link to={"/legals/terms-of-usage"} className="underline text-muted-foreground">Terms of usage</Link>
         <div className="mt-4 group p-2 border rounded-full flex items-center gap-2 bg-muted/50">
           <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-accent">
             <img
@@ -309,6 +307,20 @@ export default function MobileSidebar() {
             </span>
             <LogOut size={18} />
           </Button>
+        </div>
+         <div className="flex justify-center gap-5 mt-1">
+          <Link
+            to={"/legals/privacy-policy"}
+            className="underline text-muted-foreground text-[10px]"
+          >
+            Privacy Policy
+          </Link>
+          <Link
+            to={"/legals/terms-of-usage"}
+            className="underline text-muted-foreground text-[10px]"
+          >
+            Terms of usage
+          </Link>
         </div>
       </div>
       {/* Create Trip Modal */}

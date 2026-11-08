@@ -15,7 +15,7 @@ function RegisterPage() {
           tabIndex={-1}
           className="absolute inset-0 h-full w-full object-cover scale-130"
         >
-          <source src="/dexter.mp4" type="video/mp4" />
+          <source src="/vedio.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-black/10" />
       </div>
