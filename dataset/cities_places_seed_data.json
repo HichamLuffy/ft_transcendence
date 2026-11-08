@@ -7363,5 +7363,789 @@
         "images": []
       }
     ]
-  }
+  },
+  {
+  "name": "Casablanca",
+  "country": "Morocco",
+  "category": "city",
+  "latitude": 33.5731,
+  "longitude": -7.5898,
+  "tags": [
+    "sightseeing",
+    "food",
+    "shopping",
+    "nightlife",
+    "entertainment",
+    "outdoor"
+  ],
+  "images": [
+    {
+      "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfIYYRzq71drkljQCYYMXneNr0REUdOWOVbo2TcxiOqgVfXAB_pn0ETWIwPN1ZsW7-4xL8qEiz8QKktVt7adm367tkzwy6UFkKcle2DraMwF4SBCUSBaXozNhq__xRMye_VUQ=s4800-w800-h600"
+    }
+  ],
+  "places": [
+    {
+      "name": "Hassan II Mosque",
+      "category": "sightseeing",
+      "latitude": 33.6082229,
+      "longitude": -7.632668000000001,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfIYYRzq71drkljQCYYMXneNr0REUdOWOVbo2TcxiOqgVfXAB_pn0ETWIwPN1ZsW7-4xL8qEiz8QKktVt7adm367tkzwy6UFkKcle2DraMwF4SBCUSBaXozNhq__xRMye_VUQ=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeGntQrQ5E2y3KUnKZmGZJWo5jY_WwGru4TvUJOpn_vtlaeasyqGMEGmxS1o4j1LDHFSDEIqZCb5Jeyau5Ko83v0G2R5Jof0ZPmttweYahvIAiv4oywrdwJGfAUYEAHxjtZGHc=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Hassan II Mosque Museum",
+      "category": "sightseeing",
+      "latitude": 33.6054149,
+      "longitude": -7.6306758,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLchha9wTkJlLnlEG3CYZvRF5F5-lXMNZ2hAybMt33uMYwBUEiU3ozg6AUqc3fheWtOFy1AW6174Yzq4kMq4uZgUSZZqwheIvMGG1NV6dEamCi6KM6iWykPNwErujWg-vNCLiBVTLaFkphUB=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdgeJx0sQkmX-liPbl-RAtxZhOtadT4hcxQ_fK9fs05dIv75p6jtn0LKNoC2EA3xTNbkN8Aa8kWqUFf5nc0usMFb3hzGsZbITcytsbDfu95dTd9erPQFj8mtxUwPoyyNLi-PlOB=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "El Hank Lighthouse",
+      "category": "sightseeing",
+      "latitude": 33.6099664,
+      "longitude": -7.6547605,
+      "tags": [
+        "sightseeing",
+        "outdoor"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcL14QUs8Ge8zaFJ6Mh90NAK7qjlM1VJJfA2-CcBcAWYrAyH6n2RmpRxWDZRL_uihoalI0hRwHPHRYGCgQOtML4kZNSYDDIQ4Ri2DqrRC8yvg5L2Vu1mX-JC42iGh_HysLVa5EoeIi2_Q9g=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe7fzGoEp5k0RQTwG9EQxRJX7Oht_f0IeBdP8QoZ46OJN21UFBF1gxYB2QGCpGtwT1V3J4vkCU8kIkDgrmosjcqaGTQbVdD5hna_3Cvl-nXKYGB35yQT6wKke--zY59RrtSDis5zOExQpA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Mohammed V Square",
+      "category": "sightseeing",
+      "latitude": 33.5913336,
+      "longitude": -7.618285299999999,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcQ6iFblQEyFxE1AXk7QQmotbKwD17dKm-yymU9jhzWvIY2tMGkrc-bZC0BMciitQUaNjR_WZWHbJilg41DdQSNP8gMSDMaHdlsn-vHhTL01SHLCJ7EynwmeHDGR5T4zsMnmC69=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfnoZrfGwy1VFTKtWhRQj8_kkOJSVWvSaXwRyK0EPone6sX8s6whJe6fDHjVwOftcxToffZdzsYj_yKkmdf4jWvMpbptm5uNicbMy0ZeL2jdCfxzFcrBxow-YH57TJZGFJNKaNieQ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Sacred Heart Cathedral",
+      "category": "sightseeing",
+      "latitude": 33.5911582,
+      "longitude": -7.6244078,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfMWjJgvEyl_8yas_6OzV_TQRid-u9b6voKYmA9VJlDDcPsqItL7IXX_uTIoVqBrd6bnZllk2zjPIApJ1wZVt8B5umVxrahpGHeMN6kqTB_akUS2IVxdIru3yLjEDxnx_VtPNoocNcz9pBV=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc_rU_fBi00KXIgGRNOErGH2tt5PhoD4qXesUFbnXWJxhvvQSwqPofB8g_i-DcMHe6ye-WGi8ZlM1AARtADw3FHSi-iBx7EayBZQ7typlxUNEJOFtifwXImqtWC3bp0OxLCiimwfA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Old City (Casablanca)",
+      "category": "sightseeing",
+      "latitude": 33.5976086,
+      "longitude": -7.6135392,
+      "tags": [
+        "sightseeing",
+        "shopping"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcFzqhQghtmUgzK5jx61xfoEqy700DOhE4kBD2G2ZFLu4sPDicBR4_aKpN5iVDVwSvTLXh0elMMdUOb3USFuZsTzWNYVwb5x2koRaNGNUFogxR36aYSp_3bUERhpWhAV1lYJkdXwg=s4800-w720-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcgaV7ipbn-NmvLVTKbBLKDi7H3FZcgbOP43-ijO4s7zg0QyDy-eS0GOYtjJr89Yqff-WMTrtNIQDnosM5NQ2yQZX21dx3kmLywqQ-UV7KiRt-astK2Aygynr5jSta0TbS4pLkCdg=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Mahkama of Pacha",
+      "category": "sightseeing",
+      "latitude": 33.5789593,
+      "longitude": -7.6065806,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcUKY1esr3-Aanx2MAbhtzl2ssU8BxOOwhbjvIXCG5DzmovtOc1ToXfyEKvKBYwe0Aipov_mN1676Va4kJfkPZT6GSeOrGPR_OnWY9jSRhoua6jK65USiC2p-NtOglNJzmTp5Xl=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLedfdWVFP_gENjSxzCdk40h6pIu0YuoxBJhibb2RrDuWGAKC1etLb5zDmLOi657FRCfbGHEEJJ9iEwhYsN0BJrpQUkm7Zqxk2rePAei3PRv9Qlvg_2PZCUru4vms6Mhnsc1ByBe=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Abderrahman Slaoui Foundation Museum",
+      "category": "sightseeing",
+      "latitude": 33.5923928,
+      "longitude": -7.6225725,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeyoiQHR1v-zhtgxJXs6qR-U29K-AvzSkCSmYQQfpRXQmFfp8IFhH_M4JDN7xxlsRstOAu0YqVhQH_DthF9nLVhS43yUesc6BnF3EFuQCqKAk3tTT2cDHD9Vw46OB23H8E0cfRU=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdGPztfOs1Mn7UREHvuHpYU-4M2bJK0hquRZBTJg6Tq9gRhD8GdXb4Lvf_vSU8RIk-NlEw7KYPclDqWKQkY63cpH8fY0u8bn8ZbQkuRTa_DL8lf-QzqabiB-jk_oHwJ3_fkH1us0y9uy6LJ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Villa of Arts",
+      "category": "sightseeing",
+      "latitude": 33.586399,
+      "longitude": -7.6295476,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdvadKM2B28Cvlijkehgu93BVSN4MKVXBhXgxB_a5M30N96RV7p3QmJvvZ5U4lzTUXMlSMnYB25xdDENS-M2_Z-7U-BtSTJPDs78er6C6EGufvvdCUU9u6bwbqryYOsX8Ydc2kC=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfNMDXmauiSPEhfgsaTJsb_E5Z0hFPdRSUsyQ6nsUJJuZfOIRJ8HrjqKo6tToguH9LI6z2QNEvWk5YcL4KNTEjPH2CrRHHxsRvKg4m2JRxuTsz7gBLGyX-MK7_JEeIO1J8LT5nJRacIbAL5=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Museum of Moroccan Judaism",
+      "category": "sightseeing",
+      "latitude": 33.5522201,
+      "longitude": -7.639160599999999,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcqFH5eUr64XKNxEOK1PjZbgHW3fpkrJoH7Y3vt_yE-SjM-4Eqxhp_n22KV-Ui3Rp_3px8yIKCpdjbSdx1hAcDZIB5LsA_22qVcr0ZawGqF5cOAAyBqycuEe4bjmfLabV6oaMQ=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdil47d8NZvpUcdjfE8f2zzSGD3bKM7ena96dsNPTltwB_lfTBdvFnCeW5_-455De6UR4w83B8LwcxMS8m0DFIknqBQsxBiRZNK36_bfpOwBPx7nIDRozoHoOHL32bVoIXF5HUh5w=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Casablanca Twin Center",
+      "category": "sightseeing",
+      "latitude": 33.5866646,
+      "longitude": -7.6318566,
+      "tags": [
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfiXIkhinbW4czhVWaJMW70_p_Hjj3Hn_Qafw3sKefkII9ZJd1i6HiYb_85DLroB0ENeM8pubkgZp3kpf8EB-qPLQQ7LwBA0FyKKQCsyio7tn08lqXw6eRcP1Fam52M3rqUvuJCxw=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdjQDiGygB86qhi9x-VSmhDKmGxG-_ZgER3BbrM72Pdi0zfzmrrFwdX5bAG6WEc66hLVKFKMuxBLI9LKuG6lMEGY7kt5F01Dp5xcy4Kd0Fz5Hp09-2jFS535nsOUKUkSLvu6eaW=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Arab League Park",
+      "category": "outdoor",
+      "latitude": 33.5892017,
+      "longitude": -7.6237164,
+      "tags": [
+        "outdoor",
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLezczVgjUa1XYsa4Ch44judydbOQYHr0-WmEeQYJYatgDrn9QJP42XdGiOsSRx1GeXlRK5Ah35Vi7OqMsYJtTx89TN1QA7aRAkANbeEJTLJsDeQ1BL1yqh9tJNfjdP6c4ibgGzXLkuwQwO7=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLftzKU47TXm9qkqXtIf4L_fD1mKCtcD3-ybhpudX_T8CVXZiwiOb0Gu1lrL3wcjdOKNMlUHBHlrCFiOcOy1tzL4F31hB9MIfhcLZYsJ4lrV8Pc91wVKMEJTylbP1U_kz51Y3zouig=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Ain Diab Beach",
+      "category": "outdoor",
+      "latitude": 33.590046,
+      "longitude": -7.682774299999999,
+      "tags": [
+        "outdoor"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLerqgsBMT12f0AKLH9Qw8K0dcDywB32i5UJTKoBLfV1i-GhwW6GyG6aSw6N7BZl_Ozp0_-lNDTygMApAXioM_2M37n4b45iY2h8GaN_tCYk4DTpbJKMmeYC6RiCpuYrhs8qyz5KU91-4ZeI=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcHdBfNgGDl4Pj2gFwCMFcwsAuOkdsxM6wBe9ZeJM4xTy2qL3hknPRwNGLAhO3Ugzurv2iCJoNkDjdNXoWZfm43fw5-G-IpSU2Q3Ry5flfCrVfr_Emgr5TEx8AgbmTCdQoCaYxO=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Tahiti Beach Club",
+      "category": "entertainment",
+      "latitude": 33.596826899999996,
+      "longitude": -7.673306,
+      "tags": [
+        "entertainment",
+        "food",
+        "outdoor"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLciClqMRknqcX_pSPCNryU0lidnDub99jhnjKNIarXId3EvDlAM39YywShxSlsMHVRPAu1CqdydaYYlhvmsOuTTs4Khn8QuYN3Z_3wkQg4JrO72Glg0-J2Z7n-7isv-2g3Amqm82FgZYZmM=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLet87WNEqWKIju_St4k7Jt-E2zY73k3hOvzxetIl_DH6Prs_LV-DYPMDcfrsrC1dn6YmvN_bw4l88QXWE5rDQwHbCfTMtJqg_6T2CtEOLeoxdgM4Xoi9kH37aH6vkzzHndA377Uxb28WAtW=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Rick's Café",
+      "category": "food",
+      "latitude": 33.6050488,
+      "longitude": -7.6204046,
+      "tags": [
+        "food",
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc5TFvtwpAE1h0HRDjx0o7MSXavfXp1gaWU-HPeo_DzdvGNhAfMR_rw9Wp2XtlV7IY0d20IL0X-cMQE_m1ucL7GYp8z9VoxhiLs8jRoN6Ox2ZJWrp2TIVqefYkUnZMIxk1m-kqdQg=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd5Q9T6Yvh3iumsCF2HhqrsTwPB_QYb3JmIHGLvLeaaHAje_TWCKoOL6sfeJJncNWrlxY07piL8rexNcgg8UBXbGkWlqCLT6Q9rYQ0vLYcYzn3PB_sDQeg4EU117D4lHWK7B3bDL7sfoURi=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Moods Café-Restaurant",
+      "category": "food",
+      "latitude": 33.6065793,
+      "longitude": -7.6191761,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe8LBWcmXCppdW0l2KZ2xQlNay5nFwEDpUYKUNGtuyAumDD3kW4_Xenk_Q8DpT0MtAfX4nwUFimi1HRNPcV7S54XBasXTPPxhtrL0EZsxhFRUrLTCqUmHe3_kNpF6ctogJFm0s=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdV9rFzATvxs9aRKxj3VmAEs1-s-F7xyPoMjqag-wkKwDaEvkMNIPVDYMQGR5diPm4AdFcyle-dLY6ko6lsWBaqO1oM2ZzRWxEDf_7EdNrJH_rf5rpykFNWr7u8YsVI0noQgZ_IUdOen8oh=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Olive Tree Café-Restaurant",
+      "category": "food",
+      "latitude": 33.6078366,
+      "longitude": -7.6210157,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf0TVDgRsa_8ObSovDm-9aOPKv2iMp91VsZXHnKil14h6RzUiJaRdFh2LmKxCHoAGGAg_XrQMkHdVsV25ZPATWJNf9N3U6VFzYahjv0GfIKL4IkUPCA8YBiuIWWr0F6K2NLg40B4KPRewsX=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdvnMUqTVO4BRn39qmxJ454I8Z9eawV-orcxg7aRC-rJREKt1J30uc7AQ92zzyhJBH9r2aD1_3b7Lx1tP6-YxdUxmNCZn5KasuHYEJz1j3xBKGiA2ljcROicYOiVz8dA0q2GVEhrIOp_adl=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Green Black Marina",
+      "category": "food",
+      "latitude": 33.6076546,
+      "longitude": -7.620699500000001,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf7LWtOa2TTmMgmQVxWaPz5UgH5gWkcW3E6Ld0m2xncaLfqeUBf6QV_L9XCAtf5itLW22YDgGWmYJc1vBySpjN2oVfrUC5-95zNV5SoBiwoohnDLHR4xeDI5-Sue5V3QBHFEGRK=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfNNi29v7lLYbUt8uY72xJ33O3XoZFS9vkqjSy9VS59NFXpsvW67WPmUTzOQpmRby8Wp79buXBqcB7FRut9g3JSYj2fRxHFJVQQCQ2HwwoZZTqtqqc2N8s5HCeJ5agKhldh4VIUsA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "La Sqala",
+      "category": "food",
+      "latitude": 33.6029941,
+      "longitude": -7.619021899999999,
+      "tags": [
+        "food",
+        "sightseeing"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdZraLyDx9lKQJl6NYVvbtfGowGzW2tJa7cAhn40p9ghFJE7p6XVilSkz8SZCD1UspBZCrpoCNE0GS0d1_m6i2VEDGAtrJ2Cttmdjxt83uKRWeTrttaD0gndciwKr7n6K5GAQfQ=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdCPrGFZVUOkqvcRW7iEmKLZU2GZZ5r7W4-iQighgmeV6F_0Z5_565x13LNdwYqyLvY-NpsV8GkXq375dV3aTkInuBH0d0SMy2FinCM4CGjdSwDkx6bkqK2LMohhOivfTvvyhro6Q=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Le Cuistot Traditionnel",
+      "category": "food",
+      "latitude": 33.592798,
+      "longitude": -7.6213752999999995,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcplihldxIYk2-DbkexYJ3VkW2-y0wT3EsgUxtn8K0wqNEHRCY1Li0NEwhZUiIDjE7oZDkBp1CJBbztDP4qESrWp8F4st_LH0PCrX6xquCFS1PcgdxbXzdT_WBDcxmG9sTYaSbkob-qXZcp=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLclpAg1Nks8UGIqpGcfmWwV-G7dx-EEnuCz6ZWBILMZSKfkwFN-QTsaeR7UcIvPx0KguywU5p3Iusk4FKiDbysG3wNfB-MsmM3RRmqHkyNKDIc4rRfwXsfrFiJAeUzQilNDMX3wt_xIKroA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Mazayin",
+      "category": "food",
+      "latitude": 33.583751899999996,
+      "longitude": -7.634728399999999,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeYRvo7z-ig-U4W2iO4Rge35O9EzmNd5PMbIA_7f-qjtOH6zSDDB2jS2YtQUE8sVMtunAdikgWYsDIXbjfCPx6E3SlUHJy_cWEgD-5RCqHt_-v_YN5v5QfbgcieDsuVJFrtwkVqjIb462vk=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfwUIv56y1RRBr2a4ibkVXI76J44AxvrFdN0iFsWdyth3O6JEmhWF-NxptfDqIrPzEB9Heq_bUuUzufNpSy1RUmt6LRcxsd8EAIQxhmPt9BS0c_L_BkGqVueud7NdkOFSNUM7JbS8CskUA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Dar El Kaid",
+      "category": "food",
+      "latitude": 33.597125999999996,
+      "longitude": -7.6188368,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf0m3H-XSDbjFq03YeOGG_FXfJ0GlJ4vp1jpAdipUpg3ttUzJNVuDlCpf3klJvBxHGkqa0-L1rTRcedDPr3jApAl2i92t4SjZxpmRXWvfTmfsDZxBzN28zjdPQlgqiMY9uXdb7mVg=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcokCc15KkIRjrOotRpxy0fiUvMN9JsD3nXGaztZVSYFrTT5wjpM7SGMfy5bmKRlkjR_uqr5tGUPz96gtIfpjG54fKm6vrBHfgJqtTJNQAVE279Hiw9d25aK0HqgyfR52_BMpZIdH0Cs8KT=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "O'palm",
+      "category": "food",
+      "latitude": 33.5885326,
+      "longitude": -7.683118800000001,
+      "tags": [
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfQUKPZ4YEQVqSjm0BICs6--fq0NPZ1OCOrowmPt7PXPyqvMHokcnAIyT1IfBHS8VYKjyTvKc7OXaDCy4M-68EYgFC9cSg7imNAQlimQW2h1kEnoW5444LX_H-VVuKVZ6rGYFCz=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdTItVe-BSyxeWRaJQUPFKfP8L2NdQI7yFTGmXr1E4CgEOQcmAhrUSml5a9RNhi2_RYvttUTFvlih8KbzVzGprXCDIklY-RIzmruU13lUaV1ZN925Bk4CNyMZF7G8_Gq70PcNJC=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Sky 28",
+      "category": "food",
+      "latitude": 33.5866876,
+      "longitude": -7.6321145999999995,
+      "tags": [
+        "food",
+        "nightlife"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdX2xk7z_8W2bxdInFWsmyGqzIJc_gYIEV2LPnCPW4vZKzINRk-72LTnpDduScFzbtAfTtIg8s-tmfCverw9qXUQ8vpA2PZ3MrNzKpSVcsUklGVXMb0vyGZ8q4heaInelLv6GA=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdaIsNptxo05ddQjnNKmQgnHv-ijGzeDbT5YpL5zxYS0SJdOd2x7BDFUE_NT7jV3voD303oEYZZGMgM5DhIpnBL1NFPhNll2Lr14Xv5wNaciuEAFU-yOez1w7GVaM9nO5LdbUzHmA=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Central Marketplace",
+      "category": "shopping",
+      "latitude": 33.5948623,
+      "longitude": -7.6119912,
+      "tags": [
+        "shopping",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfj4uMOUiz8JqNQASXPvxfdTZ-LwSFrK5XUYPDmlI04ROIo7SWLHEcqjrHJAXnXoeHLaVLjXqqNKM2w-uK0IR9SUasZQQ7NafvVVXTPRSHeMk1wNQiQtwpelmpsh3Ds0pWJoYw=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfdkLjiOLGEYcUtBliGq2GhTT8ZCyuwn1mkvsCDBPB3f3rCkmym3of6_mC4-wuXHRM9skOCDvggUrTUFgRSYU-gckl0uhSMiB5HahPFVbw2aPdD9P4_YG3tY5QyEX2a2Anzx08=s4800-w800-h455"
+        }
+      ]
+    },
+    {
+      "name": "Le Rooftop",
+      "category": "nightlife",
+      "latitude": 33.5969402,
+      "longitude": -7.614334500000001,
+      "tags": [
+        "nightlife",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdr8UTHdHkO-2j6dt1kHTLky8RretVElwtOwknCylOWAErZnlq_umMacASnJXeoJjYiJfqjns6qgxOz9zZlBU92r8E6jAbeBnICjJG2n0AQAnW2q8hIt99igetMA_KPSviMIq4PYIBeg4VQ=s4800-w480-h270"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLekirR5CaLIwvECZU0kwtm8jemo22QNuZEwzVVVfl6G_SYVlJZUdkY9RBX5TXXd4payiFXqDeJm8VyV9Dg14vhpLuWlSTQpgXZwF_zbD73TLCvHW3t4DMlMfQSsBa3fsCgEl_e7lJ-MO4cJ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Thejamesrooftop",
+      "category": "nightlife",
+      "latitude": 33.5922842,
+      "longitude": -7.6256281999999995,
+      "tags": [
+        "nightlife",
+        "food"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcDSnvVjV8S8k9k7hrUlw0LbUd6QCT1RjXdAfjAjUSWUYT55QE0lOgsUI9lgEXnv0KZoNRdj3VK-vVIgGQb4nYaPuq2X-w9RtP1I0urMYGvFhfY8YxTFl9LdozpiJhb8FIh60YXPg=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeVYw2KTR6D9Fb8HXE4nrFGGmbFztBIW1KrVJijNtwiDxbwttCB3_WJEm4JrtpNGNAZCMntVu48EEAQKEUL6zXf0bX-HqUE280ubkz8aNBZVuEV_HZWC_kGEH1xwZMS8vJkYty7=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Diamond Lounge",
+      "category": "nightlife",
+      "latitude": 33.5929348,
+      "longitude": -7.6768479,
+      "tags": [
+        "nightlife"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLem77UQUxua6IzMMBtAU4J-yaoewCRwivQeOc_aZwvC_lcY2vulqyYrKtYe1IpTRmBEc2K2LG-snvshfxlskSKXkkt4xQ8WXha0P6nECBPu43NldjTT_YsEiZvWg7qtMF8u35WlWg=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLejfNgpke3BMG0yNBwwnRpeyWN9pFR0uVwruhxq4i8-gy9FzvQmgM5cSGrNIbCAbXblZD2zpvccNupApA7uIj1MMUt7iH37TGOMvJ5ZgzgssiqR2WZjK4g6AiqB9UDEFlxAR77j=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "RS Lounge by Rhodes",
+      "category": "nightlife",
+      "latitude": 33.5934581,
+      "longitude": -7.6760899,
+      "tags": [
+        "nightlife"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfSyDVXQ3BMj1Il_0o81mUk4RxBy6lBHxcHxgQHv3Z7cySx1FDWgD0v9V-o5nns3Qjj7qVL8ffECLtZJ_dNOvNeLmO0CU0BLN9mIlwvY6n-kn1njOdkyn6vc6o5fJXZ4B_GWadKKcQMZC4r=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeDdh6YgC3ighe7Ci3X06PTD78oXpI_hXU1w18JeR-QRY3c6YYCM1iPTPLmHbmqgslMGE8gydb3IW9kclRs60bteuA2t412zS50lYQ6SiNHRC3IpuraqZz6Nr9SSGeE6gn-ZxKb=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "La Promenade",
+      "category": "nightlife",
+      "latitude": 33.5865691,
+      "longitude": -7.6866485,
+      "tags": [
+        "nightlife",
+        "entertainment",
+        "outdoor"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeiXqcV9oJzXudXTDcTTqtvsOB3nALDYAsTDeAQm49obXQuIb2dgXqBbQf3Q7mJPatfkAJ9TQugeh_OXaRhkh1aSHsvEj0e69eUo6AwG8cZ-ixTUlqjvd5QcIzUBKEFm3QMS3KDJQ=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdGjEo5QT8HuqfJw1ZoulPengLnX7s0uC8zf1K_ioi6oQmNRe-E4__YHCjOtjU1e1O5dW2ktpZiQOeG0-9wrs-CHYNNs5C0htj--oV2RtXObeK-k9dfU0TpRHToR0OUkFzEcWh-=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Morocco Mall",
+      "category": "shopping",
+      "latitude": 33.5759105,
+      "longitude": -7.7068217,
+      "tags": [
+        "shopping",
+        "entertainment"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf381NETf58Zg9ilS6KkkqLpG9BblAKhSxH1jdRGF3OOQA4TWiuM_EmUPbST7i4ODfQyaQsO87dS50r2bLneM7VuJGjm_F17rRV77VmIcGs-7Z_1m2JHz_rBYy6zFnBVpJhzwNP=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdcGZPtynKEhX017Z74QrXwTCS6xpLaDTXilhXn2mlDyfdU9p05-ibduKA543OFPNPriJDAVjcbYcPOTzuzYFYBiIdeK6YeUNSHYW-JSfwWsid4dajkIW_4_5DgURttd8Go1OPL=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Marina Shopping",
+      "category": "shopping",
+      "latitude": 33.6070691,
+      "longitude": -7.6210742,
+      "tags": [
+        "shopping"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcraXBuLAAwgZUJZ9OxpCO1VmHKk1hkiORZ0qZaRdDCX0RRa0wqw915cFT3_42P6h9CLXZUhaXb2Mo6zW97Z5aOzwLvAYxyC3RkWFv9fQVG2yASVgNrQVhCPISlj2PTivglNAvmxw=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLegST8gW4P0fIhxhSvaaFanZu9DHDmFPki946Mr6qFNDmKGd4g8pUmu2K8cnxv6euliPOlc49i_WSfp9lBjdbqshUlWohDmWwQTcN0ukyadnxBUktZj0mjIFs3toWgAxsiU_5M7CutUONbl=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Anfaplace Mall",
+      "category": "shopping",
+      "latitude": 33.598129,
+      "longitude": -7.664635400000001,
+      "tags": [
+        "shopping"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeNJo5gjJ1jcsOHQln9-HEbFnKAcz_bsp8zd8sFvwMx22rke8FMlFa62Kj3FGwefr7C9EiFnp8CRTND7uh-Lf8upo8P7U88UXmqxxJWJTF64-yVYvCqoNML_AvKxL46hnm1_LEo=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeJ7eeAp71VRWIi_5R5KZLGMoH-YYffQiLxuHdEWJMUS6Ih_Uqel4Y61WSLxVVCFjfP5wP2_pWihQLR9ufyVZBHo9AhWuK1G_YEeNLoZzGp9zjR_GdOpjPQuE0am6b4UQdWJQ=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Aeria Mall",
+      "category": "shopping",
+      "latitude": 33.5632503,
+      "longitude": -7.6637259,
+      "tags": [
+        "shopping"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfDNZsAZEV7mMKb4095re1jC9Jn94KEcdalJ5qtCK87hsmQzi8I6DUy5sIXkVOsgPQz9huxqgrahzGTebckAIgP7-6jS9SkAaSp1_omaJNSWhe2ij8Sb9LGl0790-a_rNyru1FgGUVRkbDr=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdovJzlbrRK8nY89LPgqlauyU0ngUlMWrWA8Tg-w8LNbT0txwzWA2TYOVdmH8z-U4LjteC9qTp0fTUFNNU9xNQpVyr-sCNcZD8q15eh-6WiO6DPs4hiIwH4i30jj7QPyUmVWOc=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Medina Market",
+      "category": "shopping",
+      "latitude": 33.5967909,
+      "longitude": -7.6198645,
+      "tags": [
+        "shopping"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeuRAvHNBuiV8_l9ShmSGXuVZbGdoHdCnbuQIyvKyhNRST3ROftjlfrFQAxH2vuncg3pfhF0mZz91k1xExlLynwndikOP07YvwXercgQQ0wJSKmCu9unFJ4ux_dfhujFe-XgDf3=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfhcGhOTJPshp1rb5X6nDpKRGyEmzwUw4mt-K6gNEWx-MKaq8Nvwd5tMwlyRfESV1LdkPk89BWhpCEBVZiW3qt6Gdh4Dc_n636XZJpvGBKbTgSTQbXVeG-1w-NqLCSOvYmCv3eKGQ=s4800-w669-h446"
+        }
+      ]
+    },
+    {
+      "name": "Pathé Californie Casablanca",
+      "category": "entertainment",
+      "latitude": 33.5440783,
+      "longitude": -7.6398598,
+      "tags": [
+        "entertainment"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd51hUVcqspyfShzq8IBOX7ChbKy_wH1K-ni3kwsZcASXg7BXb7LgxALQqCLvUaDFlUE9ONZ79F3L7VOHvQk6GLOQ2HOOdu2ubrfVv5dNzSODAPx8f1U2TFnmN3QAxWLqZJb7YmWg=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeQQ1viUL4XxWhTxAOJdiuo3uHWn_TneIwz2YWbESzCO0nUPdR9SwA_mzW7QTZcDe--DiKf2ARmlG9443YoLV3zYaP72uAOAaf2js0-iRPFOSO0vF_rPLhfiWxIRFVPQH5DB4fKF5p8q9wr=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Megarama Cinema",
+      "category": "entertainment",
+      "latitude": 33.595970699999995,
+      "longitude": -7.668159299999999,
+      "tags": [
+        "entertainment"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd1m1Uqn5UX9eEmx0teqdorqMmTWymM8le29IkzfaPFcWZMtb7IGaTFakeJA0mo_fV1WnMvyUdQZG2SVqrDAaKFvvHxSvAWBh5tXWuDsk8zF3BtCzUjLsLOWdXhv5SC4O05kcA=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdNR8HN6MZRhzpazYishURzlOuqrWAzJzhFxcLsenQcBVQCwNgedMfuk6vq6omxHATnkwOug2K644sQ3uROB_vAFHYSfgmqqp8hAwIfqos40x5-UlLeyWyvBPqSiMC4ndGAYZIRHQ=s4800-w800-h500"
+        }
+      ]
+    },
+    {
+      "name": "Four Seasons Hotel Casablanca",
+      "category": "lodging",
+      "latitude": 33.5998021,
+      "longitude": -7.6639759,
+      "tags": [
+        "lodging"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfXLBDOQHI2sI1wFcN7kPvpaAKgqp1aoIKf1xdEMcprAIv7t3Yn_Zvp7xZRoJr1qZaW4Ue4rrdQ0OPuRJcG0eZODi8RXiFbtTrw67sx8AW68v4VwHzujoM4tAJbfU19IM0EcMxK=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeLCw5dCWbfNsq1SwzmjFJNNMH9CrQ6FM1t1nQT9HcWnA_TDrH9gUkrRJlWqYT3v3lQWA6BT0UkTY7EiK3ffi3sl6HuINwalbA1SzD0EH_mqMQZjKfXj4x9HAEa75NgDZ8cLOGkglgm9B_T=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Mövenpick Hotel Casablanca",
+      "category": "lodging",
+      "latitude": 33.58365,
+      "longitude": -7.6237064,
+      "tags": [
+        "lodging"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdS4xZsN52H9hnrYNnFx8jH8qKse7KbS-GGUjhzbomgrCX1Yl6vuyL02gdIHn4_WsKRUh0tXVAIYU8Lz_6GpbblqtQ7GJCS78MigjL7OxmFt_YpGOL-4FdPYItn75kJIdedJoU_=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfQCYRsUCusES4u8xuI4VXPWflDV0LPqwNtaGF_QuBtwbvAewh0pixuYTYPpry5vXtclu5wzfF9ZjY39DfFqAoyMuL1oIa8p3M6OPnMpy4kUAnbUS61uVyfzG4XRZEUkZ_iWN3H4g=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Casablanca Marriott Hotel",
+      "category": "lodging",
+      "latitude": 33.596387,
+      "longitude": -7.612171999999999,
+      "tags": [
+        "lodging"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfK48Lljdfip4hfWWBWHbKpfTTpEwZk3W4sQkH0WW7_7KDliVgZn-ooVjB8zjgFJZLccfNEfP1r0dzvTIQFiaacjAKUV3NMLpBOmKL9eLs1bmG19d_LuMO9_pzNaqCwnCuh9Ty4TRtAi1YT=s4800-w480-h320"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfLiejPA8ixBV6z4egu6JS2B4eXSSKxePJIR0IFfdzcVOGHJZ_g1JzYmPePJmXT76ZFZGUukpqEZXSBvRc4suoAYnBpxgtDsLylmNWFnj0XvgLarllfJFiG2IPI6sbUW393q9U_WXsx9F4=s4800-w480-h320"
+        }
+      ]
+    },
+    {
+      "name": "ibis Casablanca City Center",
+      "category": "lodging",
+      "latitude": 33.597167,
+      "longitude": -7.6150985,
+      "tags": [
+        "lodging"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcR0VKuA640Z9MkQzGD7nlvn0C5PCPfkScfZ6PmlKWiyu__6DxekKDp8ahmxU1d4jYSeoUYgljm6PzjJj9WuBdzywoIvxA1aL3GSTkuweHsLq33vzg2mtRJcWkLY1XHylzOLlrdWA=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeOAzmvC4NHvysxVW9_hMlE1NhjrAppWlqiszT9fuDgXtXqjeWvghbS2em1_RRQp5-6QsEF0C6288vYNxy27J44dAgZVDYrkYZzFfXZmp2I8Y-cYlPXnRtordgq47tl7jLqkK16qqm8AHbo=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Casa Voyageurs",
+      "category": "transport",
+      "latitude": 33.589931,
+      "longitude": -7.5897493,
+      "tags": [
+        "transport"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcTEfyw28qECeoEmBVxvoTYf9i-4EW1Fkc5w8HzzBnwbqz3CEdswznNxSsvpgtSaC8yEXpYhu5WUQZkk7qS9fAYIZf34mtJgyJv346FJxvq0x9rQcQgFUhUcRB4jWXmiAARtfNCM5y3XevI=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeGzjs1L65xlcXNNa5pe7Rtod78hajJxynGgfHt9pKsRCQZvo6e3toRd3fDsQ0nTSFzENlwqLPtqfgb8BHbATDXm7WhwdWEIo-aKpaHckkPyx-_fYZ_CoR5bDqGicFBOHZrsVL_=s4800-w800-h600"
+        }
+      ]
+    },
+    {
+      "name": "Casa Port",
+      "category": "transport",
+      "latitude": 33.5994804,
+      "longitude": -7.612826399999999,
+      "tags": [
+        "transport"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfmu-6ySazRP9pyaSQRIn5r3HfzaF0Bmc-ZVJVT1r6rZieRvXsA1eBslAKJWMmCcPpwJAX_9mT5YwoZgOUMUvJ7rtzOYd7lCQy7ToPpcUXsP3sH2wjldDB_qbBQqxyTLAvbQwUtDw=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeuS75wMOT9nPxkxYOi3LGC6E8xj7JLOXqXendGTnVA4Rw4UI_gX6fiz-3vE28fNwjyz7rQqzZalVSrqwtG1TgbBqtG8yjlVxURKbY5UBXi0jApgmo9lQAb_knQoGPruB8k_vQn=s4800-w600-h400"
+        }
+      ]
+    },
+    {
+      "name": "Casablanca Mohammed V International Airport",
+      "category": "transport",
+      "latitude": 33.3702714,
+      "longitude": -7.5829065,
+      "tags": [
+        "transport"
+      ],
+      "images": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe7BhCqCq4GirhTCd40MMjHJsZEOqsPQ6L_YIDZqrZmqcCktNU6GRQWBt9ENobESYd0yno69UkODdW4cevVEX6k6BIJ1vKMpuEttHvYtLJy7BA5wEHv989bxd17ymSqyWjElLz_=s4800-w800-h600"
+        },
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdoQD8caz9ty5sEZ3WThOqOFh3kFP1KAg-HMUYodFKrD5mNyrrV9n3r-FzvviWbmz4JsNrFNOfQgwIRaN6gAlZJrEEb0Y1yLNzGOuvylMIHSbQR8eLwqNucP6yRLpSS2uhf1r9T=s4800-w800-h600"
+        }
+      ]
+    }
+  ]
+}
 ]
