@@ -11,6 +11,9 @@ const buildPath = (page: number, search: string, _filter: string, tags: string[]
     else if (_filter == "A-Z") {
       path = search ? `/places/A-Z/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/places/A-Z/?index=${page}${tagQuery}`;
     }
+    else if (_filter == "Z-A") {
+      path = search ? `/places/A-Z/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}&desc=true` : `/places/A-Z/?index=${page}${tagQuery}&desc=true`;
+    }
     else if (_filter == "Rating") {
       path = search ? `/places/rating/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/places/rating/?index=${page}${tagQuery}`; 
     }
