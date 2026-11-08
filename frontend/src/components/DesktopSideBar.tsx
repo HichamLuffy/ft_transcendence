@@ -1,4 +1,3 @@
-
 import {
   Bell,
   Bookmark,
@@ -10,10 +9,10 @@ import {
   Home,
   LogOut,
 } from "lucide-react";
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation } from "react-router";
 import Button from "./common/Button";
 import { useAuth } from "@/providers/AuthProvider";
-import CreateTripForm from '@/components/trips/CreateTripForm'
+import CreateTripForm from "@/components/trips/CreateTripForm";
 import { useEffect, useState } from "react";
 import { customFetch } from "@/lib/utils";
 import type { FriendshipItem } from "@/lib/dtos";
@@ -31,22 +30,21 @@ export default function DesktopSideBar() {
   const { user, logout } = useAuth();
   const location = useLocation();
   // const [unreads, setUnreads] = useState(0)
-  const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
-  const { total_unread_messages } = useChatNotif()
-
+  const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([]);
+  const { total_unread_messages } = useChatNotif();
 
   useEffect(() => {
     const fetchOnline = async () => {
-      customFetch("/friends/online").then((res) => setOnlineFriends(res.data))
-    }
+      customFetch("/friends/online").then((res) => setOnlineFriends(res.data));
+    };
 
-    fetchOnline()
-  }, [])
+    fetchOnline();
+  }, []);
 
   const isActiveLink = (start: string) => {
     return location.pathname.startsWith(start);
   };
-  const [createTripOpen, setCreateTripOpen] = useState(false)
+  const [createTripOpen, setCreateTripOpen] = useState(false);
 
   return (
     <aside className="flex flex-col h-full w-2xs shrink-0  border-r p-2 bg-[#f8fafc]">
@@ -88,68 +86,76 @@ export default function DesktopSideBar() {
           <div className="mt-2 space-y-1">
             <Link
               to="/home"
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/home")
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink("/home")
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-3">
                 <Home
-                  className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/home")
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
-                    }`}
+                  className={`w-6 h-6 transition-colors duration-200 ${
+                    isActiveLink("/home")
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                  }`}
                 />
                 <h5 className="text-base">Home</h5>
               </div>
             </Link>
             <Link
               to="/calendar"
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/calendar")
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink("/calendar")
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-3">
                 <CalendarDays
-                  className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/calendar")
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
-                    }`}
+                  className={`w-6 h-6 transition-colors duration-200 ${
+                    isActiveLink("/calendar")
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                  }`}
                 />
                 <h5 className="text-base">Calendar</h5>
               </div>
             </Link>
             <Link
               to="/search"
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/search")
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink("/search")
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-3">
                 <Search
-                  className={`w-6 h-6 transition-colors duration-200 ${isActiveLink("/search")
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
-                    }`}
+                  className={`w-6 h-6 transition-colors duration-200 ${
+                    isActiveLink("/search")
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] group-hover:text-[var(--accent-deep)]"
+                  }`}
                 />
                 <h5 className="text-base">Search</h5>
               </div>
             </Link>
             <Link
               to={"/notifications"}
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/notifications")
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink("/notifications")
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-2">
                 <Bell
-                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/notifications")
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] transition-colors duration-200"
-                    }`}
+                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${
+                    isActiveLink("/notifications")
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] transition-colors duration-200"
+                  }`}
                 />
                 <h5 className="text-base">Notifications</h5>
               </div>
@@ -159,17 +165,19 @@ export default function DesktopSideBar() {
             </Link>
             <Link
               to={"/messages"}
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/messages")
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink("/messages")
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-3">
                 <MessageCircle
-                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/messages")
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] transition-colors duration-200"
-                    }`}
+                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${
+                    isActiveLink("/messages")
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] transition-colors duration-200"
+                  }`}
                 />
                 <h5 className="text-base">Messages</h5>
               </div>
@@ -181,17 +189,19 @@ export default function DesktopSideBar() {
             </Link>
             <Link
               to={"/friends"}
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/friends")
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink("/friends")
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-2">
                 <Users2
-                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/friends")
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] transition-colors duration-200"
-                    }`}
+                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${
+                    isActiveLink("/friends")
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] transition-colors duration-200"
+                  }`}
                 />
                 <h5 className="text-base">Friends</h5>
               </div>
@@ -202,17 +212,19 @@ export default function DesktopSideBar() {
 
             <Link
               to={"/bucket_list"}
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/bucket_list")
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink("/bucket_list")
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-2">
                 <Bookmark
-                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink("/bucket_list")
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] transition-colors duration-200"
-                    }`}
+                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${
+                    isActiveLink("/bucket_list")
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] transition-colors duration-200"
+                  }`}
                 />
                 <h5 className="text-base">Bucket list</h5>
               </div>
@@ -222,17 +234,19 @@ export default function DesktopSideBar() {
             </Link>
             <Link
               to={`/profile/${user?.user_id}`}
-              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink(`/profile/${user?.user_id}`)
-                ? "bg-[var(--tint)] text-foreground font-medium"
-                : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
-                }`}
+              className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${
+                isActiveLink(`/profile/${user?.user_id}`)
+                  ? "bg-[var(--tint)] text-foreground font-medium"
+                  : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
+              }`}
             >
               <div className="flex items-center gap-2">
                 <User
-                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${isActiveLink(`/profile/${user?.user_id}`)
-                    ? "text-[var(--accent-deep)]"
-                    : "text-[var(--accent-light)] transition-colors duration-200"
-                    }`}
+                  className={`w-6 h-6  group-hover:text-[var(--accent-deep)] ${
+                    isActiveLink(`/profile/${user?.user_id}`)
+                      ? "text-[var(--accent-deep)]"
+                      : "text-[var(--accent-light)] transition-colors duration-200"
+                  }`}
                 />
 
                 <h5 className="text-base">Profile</h5>
@@ -266,7 +280,7 @@ export default function DesktopSideBar() {
           className="p-6 px-20 font-bold"
           shape="pill"
           onClick={() => {
-            setCreateTripOpen(true)
+            setCreateTripOpen(true);
           }}
         >
           <h4 className="text-base">Create Trip</h4>
@@ -275,8 +289,6 @@ export default function DesktopSideBar() {
 
       {/* The bottom section */}
       <div className="mt-auto">
-        <Link to={"/legals/privacy-policy"} className="underline text-muted-foreground">Privacy Policy</Link> {"|"}
-        <Link to={"/legals/terms-of-usage"} className="underline text-muted-foreground">Terms of usage</Link>
         <div className="mt-4 group p-2 border rounded-full flex items-center gap-2 bg-muted/50">
           <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-accent">
             <img
@@ -302,6 +314,20 @@ export default function DesktopSideBar() {
             </span>
             <LogOut size={18} />
           </Button>
+        </div>
+        <div className="flex justify-center gap-5 mt-1">
+          <Link
+            to={"/legals/privacy-policy"}
+            className="underline text-muted-foreground text-[10px]"
+          >
+            Privacy Policy
+          </Link>
+          <Link
+            to={"/legals/terms-of-usage"}
+            className="underline text-muted-foreground text-[10px]"
+          >
+            Terms of usage
+          </Link>
         </div>
       </div>
       {/* Create Trip Modal */}
