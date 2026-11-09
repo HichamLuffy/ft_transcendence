@@ -316,7 +316,7 @@ def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
     return membership is not None
 
 
-def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) -> Trip:
+def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate, delete_out_of_range: bool = False) -> Trip:
     require_permission(session, trip_id, user_id, "trip:edit")
     current_trip = get_trip_by_id(session, trip_id, user_id)
 
@@ -336,6 +336,16 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate) 
     )
     if dates_changed:
         assert_no_member_overlap(session, trip_id, new_start, new_end)
+
+        orphaned = get_out_of_range_activities(session, trip_id, new_start, new_end)
+        if orphaned and not delete_out_of_range:
+            raise ValueError(
+                f"{len(orphaned)} activities fall outside the new dates. "
+                "Confirm to delete them."
+            )
+        for a in orphaned:
+            session.delete(a)
+
 
     changes = []
     if "name" in update_data and update_data["name"] != current_trip.name:
@@ -412,6 +422,7 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
         [target_user_id],
         title="Removed from trip",
         body=f'{actor_name} removed you from "{trip_name}"',
+        type_enum=NotificationType.SYSTEM,
         reference_id=None,
     )
     notify_users(
@@ -420,6 +431,7 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
         exclude=[user_id],
         title="Member removed",
         body=f'{target_name} is no longer part of "{trip_name}"',
+        type_enum=NotificationType.SYSTEM,
         reference_id=trip_id,
     )
 
@@ -503,6 +515,16 @@ def get_upcoming_trip(session: Session, user_id: str) -> TripRead | None:
 
     return TripRead.model_validate(trip)
 
+def get_out_of_range_activities(
+    session: Session, trip_id: str, start_date: date, end_date: date
+) -> list[TripActivity]:
+    new_length = (end_date - start_date).days + 1
+    return list(session.exec(
+        select(TripActivity).where(
+            TripActivity.trip_id == trip_id,
+            TripActivity.day_number > new_length,
+        )
+    ).all())
 
 def get_current_trip(session: Session, user_id: str) -> TripRead | None:
     today = date.today()

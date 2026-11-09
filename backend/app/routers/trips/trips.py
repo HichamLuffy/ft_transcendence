@@ -7,6 +7,7 @@ import app.services.trips.trip_activity_service as activity_crud
 import app.services.trips.trip_discovery_service as discovery_crud
 from app.utils.api_response import APIResponse
 from datetime import date
+from typing import Annotated
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -136,6 +137,13 @@ def get_trip_bucketlist(session: sessionDeps, user: CurrentUser, trip_id: str):
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=result, message="trip bucket list")
 
+
+@router.get("/{trip_id}/activities/out-of-range")
+def out_of_range_count(trip_id: str, start_date: date, end_date: date, session: sessionDeps, user: CurrentUser):
+    crud.require_permission(session, trip_id, user.id, "trip:edit")
+    return {"data": {"count": len(crud.get_out_of_range_activities(session, trip_id, start_date, end_date))}}
+
+
 @router.get("/{trip_id}", response_model=APIResponse[TripDetail], openapi_extra={"public": True}, description=(
         "Get the full details of a trip: dates, destination city, theme, "
         "visibility and the member list with roles. Returns 404 if the trip "
@@ -169,9 +177,9 @@ def get_public_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
 
 
 @router.patch("/{trip_id}", response_model=APIResponse[TripRead])
-def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: TripUpdate):
+def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: TripUpdate, delete_out_of_range: Annotated[bool, Query()] = False):
     try:
-        updated_trip = crud.update_trip(session, trip_id, user.id, payload)
+        updated_trip = crud.update_trip(session, trip_id, user.id, payload, delete_out_of_range)
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=TripRead.model_validate(updated_trip), message="Trip updated")
