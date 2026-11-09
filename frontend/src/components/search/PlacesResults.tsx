@@ -14,11 +14,23 @@ const buildPath = (page: number, search: string, _filter: string, tags: string[]
     else if (_filter == "Z-A") {
       path = search ? `/places/A-Z/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}&desc=true` : `/places/A-Z/?index=${page}${tagQuery}&desc=true`;
     }
-    else if (_filter == "Rating") {
+    else if (_filter == "Rating ↑") {
+      path = search ? `/places/rating/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}&desc=true` : `/places/rating/?index=${page}${tagQuery}&desc=true`; 
+    }
+    else if (_filter == "Rating ↓") {
       path = search ? `/places/rating/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/places/rating/?index=${page}${tagQuery}`; 
     }
     else if (_filter == "Trending") {
       path = search ? `/places/trending/search/?name=${encodeURIComponent(search)}&offset=${page}&limit=${LIMIT}${tagQuery}` : `/places/trending/?index=${page}${tagQuery}`;
+    }
+    else if (_filter == "week") {
+      path = search ? `/places/trending/search/?name=${encodeURIComponent(search)}&offset=${page}&limit=${LIMIT}${tagQuery}&period=week` : `/places/trending/?index=${page}${tagQuery}&period=week`;
+    }
+    else if (_filter == "month") {
+      path = search ? `/places/trending/search/?name=${encodeURIComponent(search)}&offset=${page}&limit=${LIMIT}${tagQuery}&period=month` : `/places/trending/?index=${page}${tagQuery}&period=month`;
+    }
+    else if (_filter == "year") {
+      path = search ? `/places/trending/search/?name=${encodeURIComponent(search)}&offset=${page}&limit=${LIMIT}${tagQuery}&period=year` : `/places/trending/?index=${page}${tagQuery}&period=year`;
     }
     return path
 }
