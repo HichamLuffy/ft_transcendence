@@ -121,6 +121,7 @@ function TripPage() {
     const [myInvitation, setMyInvitation] = useState<MyTripInvitation | null>(null)
     const [respondingInvite, setRespondingInvite] = useState(false)
     const [reloadKey, setReloadKey] = useState(0)
+    const [dataVersion, setDataVersion] = useState(0)
 
     useEffect(() => {
         if (!id) return
@@ -392,6 +393,7 @@ function TripPage() {
                 <>
                     <div className="rounded-md space-y-4 px-4">
                         <TripActivities
+                            key={`activities-${dataVersion}`}
                             tripId={trip.id}
                             cityId={trip.destination_city_id}
                             startDate={trip.start_date}
@@ -403,6 +405,7 @@ function TripPage() {
                     {isMember ? (
                         <div className="rounded-md space-y-4 px-4">
                             <SharedBucketList
+                                key={`bucket-${dataVersion}`}
                                 tripId={trip.id}
                                 currentUserId={currentUser?.user_id}
                                 cityName={trip.city.name}
@@ -550,9 +553,10 @@ function TripPage() {
                 trip={trip as TripDetail & { is_public: boolean }}
                 currentUserId={currentUser?.user_id ?? ""}
                 currentUserRole={currentUserRole}
-                onTripUpdated={(updatedTrip) =>
+                onTripUpdated={(updatedTrip) => {
                     setTrip((c) => (c ? { ...c, ...updatedTrip } : c))
-                }
+                    setDataVersion((v) => v + 1)
+                }}
                 onMemberRemoved={(userId) =>
                     setTrip((c) =>
                     c && isMember

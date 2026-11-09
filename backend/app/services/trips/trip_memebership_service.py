@@ -58,6 +58,7 @@ def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: 
             [invitee.id],
             title="Trip invite",
             body=f'{display_name(session, inviter_id)} sent you invitation to join the trip "{trip.name}"',
+            type_enum=NotificationType.TRIP_INVITATIONS,
             reference_id=trip_id,
         )
 
@@ -180,7 +181,6 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
             session, [inviter_id],
             title="Invitation accepted",
             body=f'{name} accepted your invitation to "{trip_name}"',
-            type_enum=NotificationType.TRIP_INVITATIONS,
             reference_id=trip_id,
         )
         notify_users(
@@ -443,13 +443,13 @@ def approve_join_request(
             session, [requester_id],
             title="Join request approved",
             body=f'{approver_name} approved your request to join "{trip.name}"',
-            type_enum=NotificationType.TRIP_INVITATIONS,
+            type_enum=NotificationType.SYSTEM,
             reference_id=trip_id,
         )
         notify_users(
             session, member_ids(session, trip_id), exclude=[requester_id, approver_id],
             title="New member",
-            body=f'{approver_name} approved a new member in "{trip.name}"',
+            body=f'{approver_name} joined"{trip.name}"',
             reference_id=trip_id,
         )
     except Exception:
