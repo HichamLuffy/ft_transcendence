@@ -1,6 +1,6 @@
-  import { useEffect, useMemo, useState, type FormEvent } from "react";
+  import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from "react";
   import { Link, useParams, useSearchParams } from "react-router";
-  import { ArrowLeft, Users, Bookmark, Star, MessageCircle, CalendarDays, ExternalLink, MapPin } from "lucide-react";
+  import { ArrowLeft, Users, X, Bookmark, Star, MessageCircle, CalendarDays, ExternalLink, MapPin } from "lucide-react";
   import { customFetch } from "@/lib/utils";
   import { useToast } from "@/providers/ToastProvider";
   import Loading from "@/components/Loading";
@@ -25,7 +25,7 @@
     best_time: string
   }
 
-  export interface TripDetail {
+  interface TripDetail {
       user_id: string
       full_name: string
       image_url: string | null
@@ -34,14 +34,14 @@
       trip_end_date: string
   }
 
-  export interface reviews {
+  interface reviews {
     user_id: { id: string; profile: { full_name: string; image_url: string | null } | null }
     comment: string | null
     rating: number
     created_at: string
   }
 
-  export interface imageUrl {
+  interface imageUrl {
     url: string | null
     small_url: string | null
   }
@@ -215,21 +215,24 @@
       return () => { cancelled = true }
     }, [place?.id, page, revcommit])
 
-    async function handlesubmit(e: FormEvent<HTMLFormElement>) {
+    async function handlesubmit(e: FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement>, method: string) {
       e.preventDefault()
       if (!place)
         return
-      if (rating < 1) {
+      if (rating < 1 && method == "POST") {
         showToast("Pick a rating first", "error")
         return
       }
       try {
-        await customFetch("/reviews/", {
-          method: "POST",
+        await customFetch(`/reviews/${method.toLowerCase()}/`, {
+          method: method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ rating: rating, comment: (comment == "" ? " " : comment.trim()), ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
         })
-        showToast("Review added", "success")
+        if (method === "POST")
+          showToast("Review added", "success")
+        if (method === "DELETE")
+          showToast("Review deleted", "success")
         setRating(0)
         setComment("")
       } catch (err) {
@@ -464,7 +467,7 @@
                     </button>
                   ))}
                 </div>
-                <form onSubmit={handlesubmit}>
+                <form onSubmit={(e) => handlesubmit(e, "POST")}>
                   <p className="text-sm font-semibold text-muted-foreground">COMMENT</p>
                   <textarea className="border-2 rounded-2xl p-2 mb-2 w-[calc(100%-14px)]" value={comment} onChange={(e) => {
                     setComment(e.target.value)
@@ -493,6 +496,9 @@
                         <p className="text-xs text-muted-foreground">{(d)}</p>
                       </div>
                       <p className="text-sm mt-2">{c.comment}</p>
+                      <div className="flex justify-end">
+                        <button className="rounded-full p-1.5 bg-gray-100 hover:bg-gray-200" onClick={(e) => handlesubmit(e, "DELETE")}><X size={20}/></button>
+                      </div>
                     </div>
                   </div>
                 )})}
@@ -509,9 +515,9 @@
   function Stat({ icon, label, value, classname }: { icon: React.ReactNode; label: string; value: string; classname: string }) {
     return (
       <div className="flex flex-[1_1_150px] items-center gap-3 overflow-hidden rounded-xl border p-3">
-        <div className={`text-muted-foreground ${classname}`}>{icon}</div>
+        <div className={`${classname}`}>{icon}</div>
         <div className="min-w-0">
-          <p className="truncate text-base font-semibold capitalize">{value}</p>
+          <p className="font-semibold">{value}</p>
           <p className="text-xs text-muted-foreground">{label}</p>
         </div>
       </div>
