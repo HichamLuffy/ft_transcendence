@@ -11,7 +11,7 @@ export default defineConfig({
     port: 5173,
     allowedHosts: true,
     headers: {
-      "Cross-Origin-Opener-Policy": "same-origin-allow-popups"
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     },
     watch: {
       usePolling: true

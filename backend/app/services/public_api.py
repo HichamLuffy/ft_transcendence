@@ -14,7 +14,6 @@ def get_api_key(session: Session, user: User)-> PublicApiRead:
     return PublicApiRead(exist=True, last_used_at=api.last_used_at)
 
 
-
 def create_api_key(session: Session, user: User) -> PublicApiRead:
 
     key:str = gen_key()

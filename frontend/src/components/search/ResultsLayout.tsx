@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import Loading from "@/components/Loading";
 
 const pill = "rounded-full border px-3 py-1.5 text-sm transition-colors";
 
-export const FILTERS = ["All", "A-Z", "Rating", "Trending"];
+export const FILTERS = ["All", "A-Z", "Z-A", "Rating", "Trending"];
 
 type Props = {
   label: string;
@@ -19,25 +19,35 @@ type Props = {
   children: ReactNode;
 };
 
+
 export default function ResultsLayout(p: Props) {
   return (
     <>
       {/* Filter chips */}
       <div className="mt-4 flex flex-wrap gap-2">
-        {p.filters.map((f) => (
-          <button
-            key={f}
-            onClick={() => p.onFilter(f)}
-            className={cn(
-              pill,
-              p.filter === f
-                ? "bg-accent text-white"
-                : "border-border bg-transparent text-muted-foreground hover:bg-muted/50",
-            )}
-          >
-            {f}
-          </button>
-        ))}
+        {p.filters.map((f) => {
+          if (f === "Z-A")
+            return ;
+          if (f === "A-Z") {
+            return (
+            <select 
+            className={`rounded-full border px-3 py-1.5 text-sm ${p.filter === f || p.filter == "Z-A"? "bg-accent text-white hover:bg-blue-400" : "bg-gray-100 hover:bg-gray-200"} `}
+            key={f} value={p.filter === "A-Z" || p.filter === "Z-A" ? p.filter : ""} onChange={(e) => p.onFilter(e.target.value)}>
+              <option value="A-Z">A to Z</option>
+              <option value="Z-A">Z to A</option>
+            </select>
+            )
+          }
+          return (
+            <button
+              key={f}
+              onClick={() => p.onFilter(f)}
+              className={`rounded-full border px-3 py-1.5 text-sm ${p.filter === f ? "bg-accent text-white hover:bg-blue-300" : "bg-gray-100 hover:bg-gray-200"} `} 
+            >
+              {f}
+            </button>
+          )
+        })}
       </div>
       {/* Cards */}
       {p.loading ? (
@@ -55,7 +65,7 @@ export default function ResultsLayout(p: Props) {
             type="button"
             aria-label="Previous page"
             disabled={p.page === 1}
-            className={cn(pill, "text-muted-foreground")}
+            className="rounded-full border px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200"
             onClick={() => p.onPage(p.page - 1)}
           >
             {"<"}
@@ -66,10 +76,7 @@ export default function ResultsLayout(p: Props) {
               key={n}
               type="button"
               onClick={() => p.onPage(n)}
-              className={cn(
-                pill,
-                n === p.page ? "bg-blue-400 text-white" : "bg-gray-200 text-muted-foreground",
-              )}
+              className={`rounded-full border px-3 py-1.5 text-sm ${n === p.page ? "bg-accent text-white hover:bg-blue-300" : "bg-gray-100 hover:bg-gray-200"}`}
             >
               {n}
             </button>
@@ -79,7 +86,7 @@ export default function ResultsLayout(p: Props) {
             type="button"
             aria-label="Next page"
             disabled={p.page === p.maxPages}
-            className={cn(pill, "text-muted-foreground")}
+            className="rounded-full border px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200"
             onClick={() => p.onPage(p.page + 1)}
           >
             {">"}

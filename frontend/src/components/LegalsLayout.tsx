@@ -1,14 +1,16 @@
 
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useNavigate } from 'react-router'
 
 import { ArrowLeft } from 'lucide-react'
+import Button from './common/Button'
 
 function LegalsLayout() {
+    const navigate = useNavigate()
   return (
     <main className='max-w-350  bg-white/90 mx-auto p-10 h-screen'>
         <div className='flex justify-between items-center border-b p-4 flex-wrap space-y-4'>
             <div>
-                <Link to={"/home"} className='flex underline' ><ArrowLeft /> Go back</Link>
+                <Button onClick={() => navigate(-1)} className='flex' variant={"ghost"} ><ArrowLeft /> Go back</Button>
             </div>
             <div>
                 <h1 className='text-3xl font-bold'>Legals Page</h1>

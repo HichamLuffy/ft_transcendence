@@ -53,10 +53,7 @@ def fetch_place_by_id(session: Session, ident: str):
     return place
 
 def get_places(session: Session, offset: int = 0, limit: int = 10):
-    # total = session.exec(select(func.count()).select_from(select(Places).subquery())).one()
     cities = list(session.exec(select(Places).offset(offset).limit(limit)))
-    # cities.append(int(total))
-    # cities.append(math.ceil(int(total) / limit))
     return cities
 
 def add_point(session, place_id, category, amount):
@@ -129,7 +126,7 @@ def get_page_place(user_id: str, session: Session, index: str, limit: int | None
     return list(places), int(total)
 
 
-def get_page_place_A_Z(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None):
+def get_page_place_A_Z(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None, desc: bool = False):
     query = select(Places)
     if exclude:
         query = query.where(Places.id != exclude)
@@ -137,9 +134,17 @@ def get_page_place_A_Z(user_id: str, session: Session, index: str, limit: int | 
         query = query.where(cast(Places.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if not limit:
-        query = query.order_by(Places.name).offset((index - 1) * 10).limit(10)
+        if not desc:
+            query = query.order_by(func.lower(Places.name)).offset((index - 1) * 10).limit(10)
+        else:
+            query = query.order_by(func.lower(Places.name).desc()).offset((index - 1) * 10).limit(10)
+
     else:
-        query = query.order_by(Places.name).offset((index - 1) * limit).limit(limit)
+        if not desc:
+            query = query.order_by(func.lower(Places.name)).offset((index - 1) * limit).limit(limit)
+        else:
+            query = query.order_by(func.lower(Places.name).desc()).offset((index - 1) * limit).limit(limit)
+
     places = session.exec(query)
     return list(places), int(total)
 
@@ -260,8 +265,11 @@ def place_del(session: Session, id: str):
     session.delete(place)
     return place
 
-def get_page_place_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
-    result = select(Places).order_by(Places.name)
+def get_page_place_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None, desc: bool = False):
+    if not desc:
+        result = select(Places).order_by(Places.name)
+    else:
+        result = select(Places).order_by(Places.name.desc())
     if name:
         result = result.where(or_(col(Places.name).ilike(f"%{name}%"), cast(Places.tags, JSONB).contains([name])))
     if tags:
