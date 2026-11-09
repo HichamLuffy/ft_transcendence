@@ -2,7 +2,7 @@ import { Link } from "react-router"
 import { Check, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-export interface PendingUserRowProps {
+interface PendingUserRowProps {
     userId: string
     fullName: string
     imageUrl: string | null

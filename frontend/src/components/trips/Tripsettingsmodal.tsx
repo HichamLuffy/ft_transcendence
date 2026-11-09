@@ -10,9 +10,9 @@ import ActivitiesSettings from "./activities/activitysettings";
 import { Switch } from "../common/Switch";
 
 
-export type TripRole = "creator" | "organizer" | "member"
+type TripRole = "creator" | "organizer" | "member"
 
-export interface TripMember {
+interface TripMember {
     user_id: string
     role: TripRole
     joined_at: string
@@ -20,7 +20,7 @@ export interface TripMember {
     image_url: string | null
 }
 
-export interface TripSettingsTrip {
+interface TripSettingsTrip {
     id: string
     name: string
     start_date: string

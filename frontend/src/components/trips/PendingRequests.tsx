@@ -3,7 +3,7 @@ import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import PendingUserRow from "@/components/common/PendingUserRow"
 
-export interface PendingInvitation {
+interface PendingInvitation {
     id: string
     invitee_id: string
     invitee_full_name: string
@@ -18,7 +18,7 @@ interface JoinRequest {
     message: string | null
 }
 
-export interface ApprovedMember {
+interface ApprovedMember {
     user_id: string
     role: "member"
     joined_at: string
