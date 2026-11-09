@@ -95,7 +95,7 @@ function TripCard({ trip, className }: TripCardProps) {
           src={city?.images?.[0] || FALLBACK_IMAGE}
           alt={location || trip.name}
           loading="lazy"
-          className="aspect-[10/10] w-full object-cover rounded-2xl p-1"
+          className="aspect-[16/10] w-full object-cover rounded-2xl p-1"
         />
         {isPrivate && (
             <span
