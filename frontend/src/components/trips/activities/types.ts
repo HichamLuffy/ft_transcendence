@@ -16,17 +16,6 @@ export interface TripActivity {
     is_done: boolean
 }
 
-export const CATEGORY_LABEL: Record<string, string> = {
-    food: "Food",
-    sightseeing: "Sightseeing",
-    transport: "Transport",
-    lodging: "Lodging",
-    entertainment: "Entertainment",
-    outdoor: "Outdoor",
-    shopping: "Shopping",
-    nightlife: "Nightlife",
-    other: "Other",
-}
 
 export function formatTime(time: string): string {
     // "09:00:00" -> "9:00 AM"
