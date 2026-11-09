@@ -29,3 +29,7 @@ class reviewsRead(SQLModel):
     rating: int = Field(ge=1, le=5)
     comment: Optional[str] = None
     created_at: datetime
+
+class paginatedReview(SQLModel):
+    reviews: list[reviewsRead]
+    total: int
