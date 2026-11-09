@@ -82,7 +82,6 @@ class TripActivityUpdate(SQLModel):
     description: Optional[str] = None
     category: Optional[ActivityCategory] = None
     tags: Optional[list[str]] = None
-    place_id: Optional[str] = None
     place_name: Optional[str] = None
 
 class ActivityDoneUpdate(SQLModel):
