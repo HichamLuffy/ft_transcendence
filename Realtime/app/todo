@@ -128,3 +128,10 @@ user_offline
 Backend → Frontend
 
 User disconnected
+
+
+curl -v -H "Upgrade: websocket" \
+        -H "Connection: Upgrade" \
+        -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" \
+        -H "Sec-WebSocket-Version: 13" \
+        https://example.com
