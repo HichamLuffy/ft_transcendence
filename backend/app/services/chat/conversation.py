@@ -1,4 +1,4 @@
-from app.models.chat.conversation import ConversationPairCreate, Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead, ConversationShare
+from app.models.chat.conversation import Conversation, t_conversation, t_messageMember, ConversationType, ConversationRead, ConversationShare
 from app.dependencies import Session
 from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate
 from fastapi import HTTPException
@@ -8,10 +8,10 @@ from app.models.chat.message import Message, MessageCreate, MessageRead
 from sqlmodel import select, update, delete, Session, SQLModel
 from app.models.user import User
 from sqlalchemy import func
-from pydantic import ValidationError
+
 from datetime import datetime
 from app.models.trip import Trip
-from app.models.trip_member import TripMember
+
 from app.services.users import get_user_by_id
 
 from datetime import datetime,timezone
@@ -190,9 +190,7 @@ def get_unread_convs(user: User, session: Session) -> int :
     memberships: list[ConversationMember] = session.exec(
             select(ConversationMember).where(ConversationMember.user_id == user.id)
         ).all()
-    print("---------------------1----------------------------")
-    print(memberships)
-    print("----------------------2---------------------------")
+
     return [ 
         UnreadConversations(
             id=membership.conversation_id, 
@@ -200,20 +198,12 @@ def get_unread_convs(user: User, session: Session) -> int :
                 session, 
                 membership.conversation_id, 
                 user.id, 
-                membership.last_read_at
-                )
+                membership.last_read_at)
             )  
         for membership in memberships 
         ]
 
 
-    # return session.exec(
-    #     select(func.count(func.distinct(ConversationMember.conversation_id)))
-    #     .join(Message, Message.conversation_id == ConversationMember.conversation_id)
-    #     .where(ConversationMember.user_id == user.id
-    #            , Message.sender_id != user.id
-    #            , Message.created_at > func.coalesce(ConversationMember.last_read_at, datetime.min))
-    #     ).one()
 
 
 def get_unread_messages_count(session: Session, conv_id:str , user_id: str, last_read_at: datetime) -> int:
@@ -345,7 +335,7 @@ def get_messages(conversation_id: str, index: int, session: Session, user: User)
     if not is_conversation_member(conversation_id, session, user):
         raise HTTPException(status_code=403, detail="You are not a member of this conversation")
 
-    count = 30
+    count = 40
 
     messages: list[Message] = session.exec(
                                     select(Message)
@@ -380,17 +370,6 @@ def is_conversation_member(conversation_id: str, session:Session, user:User):
     return True
 
 
-# def does_conversation_exist_between_pair(otherUserId: str, user: User, session: Session) ->  str:
-#     return session.exec(select(ConversationMember.conversation_id)
-#                        .join(Conversation)
-#                        .where(Conversation.type == ConversationType.pair, 
-#                               ConversationMember.user_id.in_([otherUserId, user.id]))
-#                        .group_by(ConversationMember.conversation_id)
-#                         .having(
-#                             func.count(func.distinct(ConversationMember.user_id)) == 2
-#                         )).first()
-
-
 def get_other_pair_conv_member(conversation_id: str, user: User, session: Session):
     conv : Conversation = session.get(Conversation, conversation_id)
     if not conv:
@@ -412,12 +391,4 @@ def get_my_conversation_membership(conversation_id: str, user: User, session: Se
                         ).first()
 
 
-# def does_trip_have_conversation(trip_id: str, session: Session, user: User):
-#     try:
-#         trip: Trip = get_trip_by_id(session, trip_id, user)
-        
-#     except ValueError as e:
-#         return False
-
-# ----------------- all ------------------ there is no net !!!!!!!!!!!!!!!! 
 
