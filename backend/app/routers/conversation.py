@@ -1,17 +1,16 @@
-from fastapi import HTTPException, APIRouter, Query
+from fastapi import HTTPException, APIRouter, Query, Body
 from app.models.chat.conversation import t_conversation, ConversationShare, UnreadConversations
 from app.dependencies import sessionDeps, CurrentUser
 from app.utils.api_response import APIResponse
 import app.services.chat.conversation as crud
 from app.models.chat.message import Message, MessageRead, MessageCreate
-from sqlmodel import select, SQLModel
 from typing import Annotated
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 @router.get("/conversation", response_model=APIResponse[t_conversation])
-def get_conversation(id: str, session: sessionDeps, user: CurrentUser):
+def get_conversation(id: Annotated[str, Query()], session: sessionDeps, user: CurrentUser):
     conversation: t_conversation = crud.get_conversation(id, session, user)
     return APIResponse(data=conversation, message="ok")
 
@@ -29,9 +28,9 @@ def get_messages(conversation_id:Annotated[str, Query()], index: Annotated[int, 
 
 
 @router.post('/message', response_model=APIResponse[MessageRead])
-def post_message(payload: MessageCreate, session:sessionDeps, user:CurrentUser):
+def post_message(payload: Annotated[MessageCreate, Body()], session:sessionDeps, user:CurrentUser):
     msg: MessageRead = crud.create_message(payload, session, user)
-    return APIResponse(message="Message Sent", data=msg)
+    return APIResponse(message="ok", data=msg)
 
 
 @router.patch('/setRead', response_model=APIResponse[str])
