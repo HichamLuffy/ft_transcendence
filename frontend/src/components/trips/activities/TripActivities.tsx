@@ -145,6 +145,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
                 dayCount={dayCount}
                 defaultDay={activeDay ?? 1}
                 onCreated={handleCreated}
+                existingActivities={activities}
             />
             </div>
         </div>

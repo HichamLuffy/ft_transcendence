@@ -40,3 +40,4 @@ export function dayDateLabel(startDate: string, dayNumber: number): string {
     date.setDate(start.getDate() + (dayNumber - 1))
     return date.toLocaleDateString(undefined, { month: "long", day: "numeric" })
 }
+
