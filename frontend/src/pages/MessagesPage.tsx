@@ -106,7 +106,7 @@ function ConversationPage(){
     return (
         <main className="flex h-screen min-w-0 w-full overflow-hidden">
 
-            <section className={`w-full md:w-90 md:border-r-2 ${id ? "hidden md:flex md:flex-col" : "flex flex-col"}`} >
+            <section className={`w-full lg:w-90 lg:border-r-2 ${id ? "hidden lg:flex lg:flex-col" : "flex flex-col"}`} >
                 
                 <label htmlFor="search for conversation" className="flex" >
                     <input
@@ -144,7 +144,7 @@ function ConversationPage(){
                 }
                     </div>
             </section>
-            <section className={`flex min-h-0 min-w-0 flex-1 overflow-hidden ${id ? "" : "hidden md:flex"}`}>
+            <section className={`flex min-h-0 min-w-0 flex-1 overflow-hidden ${id ? "" : "hidden lg:flex"}`}>
                 {id ? <ChatArea update_conversations={update_conversations} conversation_id={id}/> : <p className="select-none m-auto text-xs text-gray-500">select a conversation</p>}
             </section>
         </main>
