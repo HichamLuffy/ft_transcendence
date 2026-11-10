@@ -224,7 +224,6 @@ function ActivitiesSettings({
                 description: draft.description?.trim() || null,
                 day_number: Number(draft.day_number),
                 time: draft.time,
-                place_id: draft.place_id || null,
             }
 
             const res = await customFetch(
@@ -560,42 +559,7 @@ function ActivitiesSettings({
                         </p>
                     </div>
 
-                    {/* Place */}
-                    <div className="space-y-1.5">
-                        <label
-                            htmlFor="activity-place"
-                            className="text-sm font-medium"
-                        >
-                            Place
-                        </label>
-
-                        <input
-                            id="activity-place"
-                            type="text"
-                            value={draft.place_id ?? ""}
-                            onChange={(e) =>
-                                updateDraft(
-                                    "place_id",
-                                    e.target.value || null
-                                )
-                            }
-                            disabled={!canEdit || saving}
-                            placeholder="Place ID"
-                            className="
-                                h-10 w-full rounded-lg border
-                                bg-background px-3 text-sm
-                                outline-none transition-colors
-                                focus:border-primary
-                                disabled:cursor-not-allowed
-                                disabled:opacity-60
-                            "
-                        />
-
-                        <p className="text-[11px] text-muted-foreground">
-                            Select a place from your place picker here
-                            once it's connected.
-                        </p>
-                    </div>
+                    
                 </div>
 
                 {/* Footer */}

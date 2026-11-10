@@ -53,13 +53,15 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
         suggested_by_image_url=user.profile.image_url,
     )
     trip = session.get(Trip, trip_id)
-    notify_users(
-        session, member_ids(session, trip_id),
-        exclude=[user_id],
-        title="New activity",
-        body=f'{display_name(session, user_id)} added "{activity.title}" to "{trip.name}"',
-        reference_id=trip_id,
-    )
+    # !TODO
+    # notify_users(
+    #     session, member_ids(session, trip_id),
+    #     exclude=[user_id],
+    #     title="New activity",
+    #     body=f'{display_name(session, user_id)} added "{activity.title}" to "{trip.name}"',
+    #     type_enum=NotificationType.PlaceRate
+    #     reference_id=activity.place_id,
+    # )
     return result
 
 def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int | None = None) -> list[TripActivityRead]:
@@ -135,16 +137,6 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     update_data = activity.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(current_activity, field, value)
-
-    if current_activity.place_id:
-        place = session.get(Places, current_activity.place_id)
-        if place is None:
-            raise ValueError("place not found")
-        trip = get_trip_by_id(session, trip_id, user_id)
-        if trip is None:
-            raise ValueError("trip not found")
-        if place.city_id and place.city_id != trip.destination_city_id:
-            raise ValueError("place is not in this trip's destination city")
 
     session.add(current_activity)
     session.commit()

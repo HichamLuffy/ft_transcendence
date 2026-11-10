@@ -6,7 +6,7 @@ import Modal from '@/components/common/Modal'
 import Button from '@/components/common/Button'
 import { useToast } from '@/providers/ToastProvider'
 
-export interface CloneSource {
+interface CloneSource {
   id: string
   name: string
   theme_description: string | null

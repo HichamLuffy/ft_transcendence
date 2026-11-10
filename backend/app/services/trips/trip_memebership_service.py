@@ -21,7 +21,7 @@ import datetime
 from datetime import datetime, timezone, date, timedelta
 from sqlalchemy.exc import IntegrityError
 from app.services.chat.conversation import add_new_member_to_group
-from sqlalchemy import or_, and_
+from sqlalchemy import or_, and_, exists
 from app.services.trips.trip_service import *
 from .trip_notifications import display_name, member_ids, notify_users
 from app.models.notifications.notifications_model import NotificationType
@@ -58,6 +58,7 @@ def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: 
             [invitee.id],
             title="Trip invite",
             body=f'{display_name(session, inviter_id)} sent you invitation to join the trip "{trip.name}"',
+            type_enum=NotificationType.TRIP_INVITATIONS,
             reference_id=trip_id,
         )
 
@@ -180,7 +181,6 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
             session, [inviter_id],
             title="Invitation accepted",
             body=f'{name} accepted your invitation to "{trip_name}"',
-            type_enum=NotificationType.TRIP_INVITATIONS,
             reference_id=trip_id,
         )
         notify_users(
@@ -215,12 +215,17 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
 
 def get_sent_invitations(session: Session, user_id: str) -> list[SentInvitationRead]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYS)
+    invitee_is_member = exists().where(
+        TripMember.trip_id == TripInvitation.trip_id,
+        TripMember.user_id == TripInvitation.invitee_id,
+    )
     invitations = session.exec(
         select(TripInvitation)
         .join(Trip, Trip.id == TripInvitation.trip_id)
         .where(
             TripInvitation.inviter_id == user_id,
             Trip.end_date >= date.today(),
+            ~invitee_is_member,
             or_(
                 TripInvitation.status == InvitationStatus.pending,
                 and_(
@@ -330,6 +335,7 @@ def create_join_request(
 def get_pending_join_requests(
     session: Session, user_id: str
 ) -> list[TripJoinRequestRead]:
+
     memberships = session.exec(
         select(TripMember).where(
             TripMember.user_id == user_id,
@@ -422,34 +428,37 @@ def approve_join_request(
         trip_id=trip_id,
         user_id=request.requester_id,
     ))
-    notify_users(
-            session, [request_id],
-            title="Join request approved",
-            body=f'{display_name(session, approver_id)} approved your request to join "{trip.name}"',
-            type_enum=NotificationType.TRIP_INVITATIONS,
-            reference_id=trip_id,
-        )
-    notify_users(
-            session, member_ids(session, trip_id), exclude=[request_id],
-            title="New member",
-            body=f'{display_name(session, approver_id)} joined "{trip.name}"',
-            reference_id=trip_id,
-        )
     try:
         session.commit()
     except IntegrityError:
         session.rollback()
         raise ValueError("could not add user to the trip")
 
+    requester_id = request.requester_id
+    approver_name = display_name(session, approver_id)
+
+    # side effects AFTER the commit: a failure here must never undo the approval
+    try:
+        notify_users(
+            session, [requester_id],
+            title="Join request approved",
+            body=f'{approver_name} approved your request to join "{trip.name}"',
+            type_enum=NotificationType.SYSTEM,
+            reference_id=trip_id,
+        )
+        notify_users(
+            session, member_ids(session, trip_id), exclude=[requester_id, approver_id],
+            title="New member",
+            body=f'{approver_name} joined"{trip.name}"',
+            reference_id=trip_id,
+        )
+    except Exception:
+        session.rollback()  # only affects the notification attempt, approval is already committed
+
     if trip.conversation_id:
         try:
-            add_new_member_to_group(
-                request.requester_id,
-                trip.conversation_id,
-                session,
-            )
+            add_new_member_to_group(requester_id, trip.conversation_id, session)
         except Exception:
-            # Log this and retry/synchronize conversation membership separately.
             pass
     
 
@@ -483,12 +492,17 @@ def decline_join_request(
 
 def get_my_sent_requests(session: Session, user_id: str) -> list[TripJoinRequestRead]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYS)
+    requester_is_member = exists().where(
+    TripMember.trip_id == TripJoinRequest.trip_id,
+    TripMember.user_id == TripJoinRequest.requester_id,
+    )
     requests = session.exec(
         select(TripJoinRequest)
         .join(Trip, Trip.id == TripJoinRequest.trip_id)
         .where(
             TripJoinRequest.requester_id == user_id,
             Trip.end_date >= date.today(),
+            ~requester_is_member,
             or_(
                 TripJoinRequest.status == JoinRequestStatus.pending,
                 and_(

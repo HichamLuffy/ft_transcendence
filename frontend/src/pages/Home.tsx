@@ -346,7 +346,7 @@ function Home() {
         </div>
 
         {/* SIDE COLUMN */}
-        <aside className="space-y-6">
+        <aside className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-1">
           {showUpcoming && (
             <div>
               <h2 className="mb-2 text-base font-bold text-gray-900">Upcoming trip</h2>
@@ -469,7 +469,7 @@ function Home() {
               </div>
             )}
           </SectionCard>
-
+            
           <SectionCard title="Friends on the move">
             {friends.length === 0 ? (
               <EmptyState

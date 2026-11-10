@@ -32,11 +32,13 @@ function addDays(date: string, n: number) {
   d.setDate(d.getDate() + n)
   return d.toLocaleDateString("sv-SE")
 }
+ 
 
 export default function CalendarPage() {
   const navigate = useNavigate()
   const [trips, setTrips] = useState<CalTrip[]>([])
   const [activities, setActivities] = useState<CalActivity[]>([])
+
 
   useEffect(() => {
     customFetch("/trips/calendar")
@@ -85,7 +87,7 @@ export default function CalendarPage() {
   }, [trips, activities])
 
   return (
-    <div className="min-h-[calc(100vh-80px)] ">
+    <div className="min-h-[calc(100vh-80px)]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-2">
           <h1 className="text-3xl font-bold tracking-tight">
@@ -97,7 +99,71 @@ export default function CalendarPage() {
         </div>
 
         {/* Calendar */}
-        <div className=" sm:p-6">
+        <div className="
+          rounded-2xl p-3 sm:p-5
+
+          /* Theme: FullCalendar defines these on .fc itself, so target it */
+          [&_.fc]:[--fc-border-color:var(--color-border)]
+          [&_.fc]:[--fc-today-bg-color:transparent]
+          [&_.fc]:[--fc-neutral-bg-color:var(--color-muted)]
+          [&_.fc]:[--fc-button-bg-color:transparent]
+          [&_.fc]:[--fc-button-border-color:var(--color-border)]
+          [&_.fc]:[--fc-button-text-color:var(--color-foreground)]
+          [&_.fc]:[--fc-button-hover-bg-color:var(--color-muted)]
+          [&_.fc]:[--fc-button-hover-border-color:var(--color-border)]
+          [&_.fc]:[--fc-button-active-bg-color:var(--color-muted)]
+          [&_.fc]:[--fc-button-active-border-color:var(--color-border)]
+
+          /* Toolbar */
+          [&_.fc-toolbar]:!mb-4
+          [&_.fc-toolbar-title]:!text-lg
+          [&_.fc-toolbar-title]:!font-semibold
+
+          [&_.fc-button]:!px-3
+          [&_.fc-button]:!py-1.5
+          [&_.fc-button]:!text-sm
+          [&_.fc-button]:!capitalize
+          [&_.fc-button]:!shadow-none
+          [&_.fc-button-active]:!font-semibold
+
+          /* Grid: lighter, no outer frame */
+          [&_.fc-col-header-cell-cushion]:!py-2
+          [&_.fc-col-header-cell-cushion]:!text-xs
+          [&_.fc-col-header-cell-cushion]:!font-medium
+          [&_.fc-col-header-cell-cushion]:!uppercase
+          [&_.fc-col-header-cell-cushion]:text-muted-foreground
+
+          /* Day numbers: today becomes a filled circle instead of a tinted cell */
+          [&_.fc-daygrid-day-number]:m-1
+          [&_.fc-daygrid-day-number]:grid
+          [&_.fc-daygrid-day-number]:size-7
+          [&_.fc-daygrid-day-number]:place-items-center
+          [&_.fc-daygrid-day-number]:rounded-full
+          [&_.fc-daygrid-day-number]:text-sm
+          [&_.fc-day-today_.fc-daygrid-day-number]:bg-primary
+          [&_.fc-day-today_.fc-daygrid-day-number]:font-semibold
+          [&_.fc-day-today_.fc-daygrid-day-number]:text-white
+
+          /* Events */
+          [&_.fc-event]:cursor-pointer
+          [&_.fc-event:hover]:brightness-110
+          [&_.fc-daygrid-block-event]:!rounded-md
+          [&_.fc-daygrid-block-event]:!border-0
+          [&_.fc-daygrid-block-event]:!px-1.5
+          [&_.fc-event-title]:!text-xs
+          [&_.fc-event-title]:!font-medium
+          [&_.fc-more-link]:text-xs
+          [&_.fc-more-link]:font-medium
+          [&_.fc-more-link]:text-primary
+
+          /* List view */
+          [&_.fc-list]:!border-0
+          [&_.fc-list-day-cushion]:!bg-muted/50
+          [&_.fc-list-event]:cursor-pointer
+          [&_.fc-list-event:hover_td]:!bg-muted/50
+
+          [&_.fc-day-today]:!bg-primary/10
+        ">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
 
             {/* Legend */}
@@ -112,8 +178,8 @@ export default function CalendarPage() {
               </div>
             </div>
           </div>
-
-          <FullCalendar
+          
+          <FullCalendar 
             plugins={[dayGridPlugin, listPlugin, interactionPlugin]}
             initialView={window.innerWidth < 640 ? "listMonth" : "dayGridMonth"}
             headerToolbar={{
