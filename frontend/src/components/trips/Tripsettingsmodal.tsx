@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Trash2, UserMinus, LogOut } from "lucide-react";
 import Modal from "@/components/common/Modal"
 import Button from "@/components/common/Button"
@@ -10,9 +10,9 @@ import ActivitiesSettings from "./activities/activitysettings";
 import { Switch } from "../common/Switch";
 
 
-export type TripRole = "creator" | "organizer" | "member"
+type TripRole = "creator" | "organizer" | "member"
 
-export interface TripMember {
+interface TripMember {
     user_id: string
     role: TripRole
     joined_at: string
@@ -20,7 +20,7 @@ export interface TripMember {
     image_url: string | null
 }
 
-export interface TripSettingsTrip {
+interface TripSettingsTrip {
     id: string
     name: string
     start_date: string
@@ -79,7 +79,7 @@ function TripSettingsModal ({
     const [changingRoleId, setChangingRoleId] = useState<string | null>(null)
 
     // activities section state
-
+    const [outOfRangeCount, setOutOfRangeCount] = useState(0)
 
     // danger zone state
     const [deleteConfirmText, setDeleteConfirmText] = useState("")
@@ -102,11 +102,28 @@ function TripSettingsModal ({
         if (targetRole == "organizer") return actingRole === "creator"
         return actingRole === "creator" || actingRole === "organizer"
     }
+
+    
+
+    useEffect(() => {
+        if (!open || !canEdit || !startDate || !endDate || endDate < startDate) {
+            setOutOfRangeCount(0)
+            return
+        }
+        let cancelled = false
+        customFetch(
+            `/trips/${trip.id}/activities/out-of-range?start_date=${startDate}&end_date=${endDate}`
+        )
+            .then((res) => { if (!cancelled) setOutOfRangeCount(res.data.count) })
+            .catch(() => { if (!cancelled) setOutOfRangeCount(0) })
+        return () => { cancelled = true }
+    }, [open, canEdit, trip.id, startDate, endDate])
     
     const handleSaveOverview = async () => {
         try {
             setSavingOverview(true)
-            const res = await customFetch(`/trips/${trip.id}`,{
+            const query = outOfRangeCount > 0 ? "?delete_out_of_range=true" : ""
+            const res = await customFetch(`/trips/${trip.id}${query}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -118,6 +135,7 @@ function TripSettingsModal ({
                 }),
             })
             onTripUpdated(res.data)
+            setOutOfRangeCount(0)
             showToast("Trip updated", "success")
         } catch (err) {
             showToast(err instanceof Error ? err.message : "Could not update trip", "error")
@@ -192,6 +210,8 @@ function TripSettingsModal ({
             setChangingRoleId(null)
         }
     }
+
+
 
     const deleteConfirmed = deleteConfirmText.trim() === trip.name
 
@@ -320,9 +340,23 @@ function TripSettingsModal ({
                             
                             {canEdit ? (
                                 <div className="flex justify-end pt-2">
-                                    <Button variant="primary" shape="pill" disabled={savingOverview} onClick={handleSaveOverview}>
-                                        {savingOverview ? "Saving..." : "Save changes"}
-                                    </Button>
+                                    {outOfRangeCount > 0 ? (
+                                        <ButtonAreYouSure
+                                            variant="danger"
+                                            shape="pill"
+                                            disabled={savingOverview}
+                                            onClick={handleSaveOverview}
+                                            title="Delete activities outside the new dates?"
+                                            description={`${outOfRangeCount} ${outOfRangeCount === 1 ? "activity falls" : "activities fall"} outside the new timeline and will be permanently deleted.`}
+                                            confirmText="Save & delete"
+                                        >
+                                            {savingOverview ? "Saving..." : "Save changes"}
+                                        </ButtonAreYouSure>
+                                    ) : (
+                                        <Button variant="primary" shape="pill" disabled={savingOverview} onClick={handleSaveOverview}>
+                                            {savingOverview ? "Saving..." : "Save changes"}
+                                        </Button>
+                                    )}
                                 </div>
                             ) : (
                                 <p className="text-xs text-muted-foreground pt-1">

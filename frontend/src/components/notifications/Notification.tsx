@@ -1,84 +1,108 @@
 import { compile } from 'tailwindcss';
 import { useState } from 'react';
 import './styles.css';
-const user = {
-  name: 'pablo aimar',
-  imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs7DC9khL-kMLrYVYWVwacpvUPTNzPonGPAYO7Tpz1XEFRE9NVcDb5l0c&s=10',
-  imageSize: 900,
-};
+import { Info, Plane, User, UserPlus } from 'lucide-react';
 
 
-const handlePostRequest = async (notify: NotificationItem) => {
-  try {
-    const response = await customFetch("/friends", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        user_id: notify.sender_id,
-      }),
-    });
 
-    if (!response.success) {
-      throw new Error("Request failed");
-    }
+// const handlePostRequest = async (notify: NotificationItem) => {
+//   try {
+//     const response = await customFetch("/friends", {
+//       method: "POST",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({
+//         user_id: notify.sender_id,
+//       }),
+//     });
 
-    setNotifications((prev) =>
-      prev.filter((n) => n.id !== notify.id)
+//     if (!response.success) {
+//       throw new Error("Request failed");
+//     }
+
+//     setNotifications((prev) =>
+//       prev.filter((n) => n.id !== notify.id)
+//     );
+
+//     showToast("Friend request accepted!", "success");
+
+//   } catch (error) {
+//     showToast("Failed to accept friend request", "error");
+//   }
+// };
+
+// const handleDeclineRequest = async (notify: NotificationItem) => {
+//   try {
+//     const response = await customFetch("/friends", {
+//       method: "DELETE",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({
+//         user_id: notify.sender_id,
+//       }),
+//     });
+
+//     if (!response.success) {
+//       throw new Error("Failed to decline request");
+//     }
+
+//     setNotifications((prev) =>
+//       prev.filter((n) => n.id !== notify.id)
+//     );
+
+//     showToast("Friend request declined", "success");
+
+//   } catch {
+//     showToast("Failed to decline request", "error");
+//   }
+// };
+
+
+
+function renderAvatar(avatarType: string) {
+  if (avatarType === "TRIP") {
+    return (
+      // <img
+      //   className="rounded-full size-12"
+      //   src={"../../src/assets/plane.svg"}
+      //   alt="Pablo Aimar"
+      // />
+      <div className='p-2 rounded-full bg-[var(--tint)]' >
+        <Plane className=' text-[var(--accent-light)]' />
+
+      </div>
     );
-
-    showToast("Friend request accepted!", "success");
-
-  } catch (error) {
-    showToast("Failed to accept friend request", "error");
   }
-};
-
-const handleDeclineRequest = async (notify: NotificationItem) => {
-  try {
-    const response = await customFetch("/friends", {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        user_id: notify.sender_id,
-      }),
-    });
-
-    if (!response.success) {
-      throw new Error("Failed to decline request");
-    }
-
-    setNotifications((prev) =>
-      prev.filter((n) => n.id !== notify.id)
+  else if (avatarType === "FRIEND") {
+    return (
+      <div  className='p-2 rounded-full bg-amber-100' >
+        <UserPlus className=' text-amber-300'/>
+      </div>
+      // <img
+      //   className="rounded-full size-12"
+      //   src={"../../src/assets/user-round-plus.svg"}
+      //   alt="Pablo Aimar"
+      // />
     );
-
-    showToast("Friend request declined", "success");
-
-  } catch {
-    showToast("Failed to decline request", "error");
   }
-};
-export function ProfileAvatar()
-{
-
-  return (
-    <img 
-      // style={{
-
-          
-      //     borderRadius: "100%",
-      //   width: "20px"
-           
-      //     }}
-        className='rounded-full size-12'
-      src={user.imageUrl}
-      alt="Pablo Aimar"
-    />
-  );
+  else
+  {
+    return (
+      <div  className='p-2 rounded-full bg-gray-100' >
+        <Info  className=' text-gray-300'/>
+      </div>
+    
+    );
+  }
 }
+
+
+export function ProfileAvatar(avatarType: string) {
+  return renderAvatar(avatarType);
+}
+
 {/* That for test the notification time */}
 const mockNotifications = [
   { id: 1, text: "Alex liked your photo", createdAt: "2026-11-02T08:00:00Z" }, // Today

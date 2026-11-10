@@ -14,7 +14,7 @@ import TripActivities from "@/components/trips/activities/TripActivities"
 import TripMemories from "@/components/trips/memories/TripMemories"
 import PendingRequests from "@/components/trips/PendingRequests"
 import CloneTripForm from "@/components/trips/CloneTripForm"
-
+import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
 interface TripMember {
     user_id: string
     role: "creator" | "organizer" | "member"
@@ -121,6 +121,7 @@ function TripPage() {
     const [myInvitation, setMyInvitation] = useState<MyTripInvitation | null>(null)
     const [respondingInvite, setRespondingInvite] = useState(false)
     const [reloadKey, setReloadKey] = useState(0)
+    const [dataVersion, setDataVersion] = useState(0)
 
     useEffect(() => {
         if (!id) return
@@ -266,7 +267,7 @@ function TripPage() {
                     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1 text-sm text-white/90">
                         <span className="flex items-center gap-1.5">
                             <MapPin size={14} />
-                            <Link to={`/places/id/${trip.city.id}`} className="hover:underline">
+                            <Link to={`/places/id/${trip.city.id}/?kind=city`} className="hover:underline">
                                 {trip.city.name}, {trip.city.country}
                             </Link>
                         </span>
@@ -387,11 +388,12 @@ function TripPage() {
                 </div>
             )}
 
-            {/* ACTIVITIES */}
+            
             {canSeeDetails ? (
                 <>
                     <div className="rounded-md space-y-4 px-4">
                         <TripActivities
+                            key={`activities-${dataVersion}`}
                             tripId={trip.id}
                             cityId={trip.destination_city_id}
                             startDate={trip.start_date}
@@ -400,6 +402,19 @@ function TripPage() {
                             onProgressChange={setProgress}
                         />
                     </div>
+                    {isMember ? (
+                        <div className="rounded-md space-y-4 px-4">
+                            <SharedBucketList
+                                key={`bucket-${dataVersion}`}
+                                tripId={trip.id}
+                                currentUserId={currentUser?.user_id}
+                                cityName={trip.city.name}
+                            />
+                        </div>
+                        ) : (
+                            <>
+                            </>
+                        )}
                     <div className="rounded-md space-y-4 px-4">
                         <TripMemories
                             tripId={trip.id}
@@ -538,9 +553,10 @@ function TripPage() {
                 trip={trip as TripDetail & { is_public: boolean }}
                 currentUserId={currentUser?.user_id ?? ""}
                 currentUserRole={currentUserRole}
-                onTripUpdated={(updatedTrip) =>
+                onTripUpdated={(updatedTrip) => {
                     setTrip((c) => (c ? { ...c, ...updatedTrip } : c))
-                }
+                    setDataVersion((v) => v + 1)
+                }}
                 onMemberRemoved={(userId) =>
                     setTrip((c) =>
                     c && isMember

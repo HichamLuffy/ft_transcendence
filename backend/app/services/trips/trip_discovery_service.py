@@ -13,14 +13,15 @@ Exposes operations for:
 
 from sqlmodel import Session, select
 from sqlmodel import col, func
-from app.models.trip import Trip, FriendTravelerRead, TripRead, TripPublicRead, TripPublicListRead, CityTravelerRead, SameDestinationTripsRead
+from app.models.trip import Trip, FriendTravelerRead, TripRead, TripPublicRead, TripPublicListRead, CityTravelerRead, SameDestinationTripsRead, BucketlistSaver, TripBucketlistPlace
 from app.models.trip_member import TripMember, TripMemberRead
 from datetime import date
 from app.models.trip_activities import TripActivity
 from app.models.places import Places
-from app.models.user import UserProfile
+from app.models.user import UserProfile, User
 from app.models.city import City
-from app.models.places import Places
+from app.models.places import Places, PlacesRead
+from app.models.bucketlist import BucketlistPlace
 from sqlalchemy import or_
 from app.models.friendship import Friendship, FriendshipStatus
 from app.services.trips.trip_service import _public_trips_options, _trip_to_public_list, can_view_trip
@@ -118,6 +119,60 @@ def get_public_trip_detail(session: Session, trip_id: str, user_id: str) -> Trip
     )
 
 
+def get_trip_bucketlist(session: Session, trip_id: str, user_id: str) -> list[TripBucketlistPlace]:
+    trip = session.get(Trip, trip_id)
+    if not trip:
+        raise ValueError("Trip not found")
+
+    is_member = session.exec(
+        select(TripMember.user_id).where(
+            TripMember.trip_id == trip_id, TripMember.user_id == user_id
+        )
+    ).first()
+    if not can_view_trip(session, trip, user_id):
+        raise ValueError("Only trip members can see the shared bucket list")
+
+    # one query: places in the trip's city, saved by ANY member of this trip
+    rows = session.exec(
+        select(Places, BucketlistPlace.user_id, BucketlistPlace.created_at)
+        .join(BucketlistPlace, BucketlistPlace.place_id == Places.id)
+        .join(TripMember, TripMember.user_id == BucketlistPlace.user_id)
+        .where(
+            TripMember.trip_id == trip_id,
+            Places.city_id == trip.destination_city_id,
+        )
+    ).all()
+
+    grouped: dict = {}
+    for place, saver_id, saved_at in rows:
+        entry = grouped.setdefault(
+            place.id, {"place": place, "saver_ids": [], "latest": saved_at}
+        )
+        entry["saver_ids"].append(saver_id)
+        entry["latest"] = max(entry["latest"], saved_at)
+
+    # enrich savers (same user.profile pattern as get_trip_detail)
+    all_ids = {sid for e in grouped.values() for sid in e["saver_ids"]}
+    users = session.exec(select(User).where(User.id.in_(all_ids))).all() if all_ids else []
+    savers_by_id = {
+        u.id: BucketlistSaver(
+            user_id=u.id,
+            full_name=u.profile.full_name,
+            image_url=u.profile.image_url,
+        )
+        for u in users
+    }
+
+    result = []
+    for e in sorted(grouped.values(), key=lambda e: (-len(e["saver_ids"]), -e["latest"].timestamp())):
+        ids = sorted(e["saver_ids"], key=lambda sid: sid != user_id)  # me first
+        result.append(
+            TripBucketlistPlace(
+                place=PlacesRead.model_validate(e["place"]),
+                savers=[savers_by_id[sid] for sid in ids if sid in savers_by_id],
+            )
+        )
+    return result
 
 def get_current_travelers_in_city(session: Session, city_id: str) -> list[CityTravelerRead]:
     if session.get(City, city_id) is None:
