@@ -98,41 +98,21 @@ function isOnline(lastSeen: string | null | undefined, now: number): boolean {
     return time !== null && now - time < ONLINE_THRESHOLD_MS
 }
 
-function formatLastSeen(lastSeen: string | null | undefined, now: number): string {
-    const time = parseLastSeen(lastSeen)
-    if (time === null) return "Offline"
-
-    const minutes = Math.floor((now - time) / 60_000)
-    if (minutes < 60) return `Last seen ${Math.max(minutes, 1)}m ago`
-
-    const hours = Math.floor(minutes / 60)
-    if (hours < 24) return `Last seen ${hours}h ago`
-
-    const days = Math.floor(hours / 24)
-    return days < 30 ? `Last seen ${days}d ago` : "Offline"
-}
 
 
 const MemberList = ({
     members,
     currentUserId,
-}: {
-    members: TripMember[]
-    currentUserId?: string
-}) => {
-    // Re-evaluate every 30s so people drift to offline without a refetch.
-    const [now, setNow] = useState(() => Date.now())
-
-    useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), 30_000)
-        return () => clearInterval(timer)
-    }, [])
+    }: {
+        members: TripMember[]
+        currentUserId?: string
+    }) => {
 
     return (
         <div className="space-y-2">
             {members.map((m) => {
                 // You are obviously online while viewing this page.
-                const online = m.user_id === currentUserId || isOnline(m.last_seen, now)
+                const online = m.user_id === currentUserId || isOnline(m.last_seen, Date.now())
 
                 return (
                     <Link
@@ -165,7 +145,7 @@ const MemberList = ({
                                     online ? "text-emerald-600" : "text-muted-foreground"
                                 }`}
                             >
-                                {online ? "Online" : formatLastSeen(m.last_seen, now)}
+                                {online ? "Online" : "Offline"}
                             </p>
                         </div>
 
