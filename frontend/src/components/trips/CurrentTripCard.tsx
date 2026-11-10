@@ -15,15 +15,6 @@ export interface CurrentTripData {
   city: { id: string; name: string | null; country: string | null; images: string[] }
 }
 
-interface Activity {
-  id: string
-  day_number: number
-  time: string | null
-  title: string
-  place_name: string | null
-  is_done: boolean
-}
-
 interface Member {
   user_id: string
   role: "creator" | "organizer" | "member"
@@ -34,6 +25,8 @@ interface Member {
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
 const DAY_MS = 86_400_000
 const MAX_TODAY = 3
+
+
 
 // "2026-10-12" -> local midnight (avoids timezone shifts)
 export const toDate = (s: string) => new Date(`${s.slice(0, 10)}T00:00:00`)
@@ -52,16 +45,16 @@ export function tripDayInfo(startDate: string, endDate: string) {
   return { totalDays, dayNumber, daysLeft, percent: Math.round((dayNumber / totalDays) * 100) }
 }
 
-const byTime = (a: Activity, b: Activity) =>
+const byTime = (a: TripActivity, b: TripActivity) =>
   a.day_number - b.day_number || (a.time ?? "").localeCompare(b.time ?? "")
 
 function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
   const { user } = useAuth()
-  const [activities, setActivities] = useState<Activity[]>([])
   const [members, setMembers] = useState<Member[]>([])
   const [loaded, setLoaded] = useState(false)
   const [imgFailed, setImgFailed] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
+  const [activities, setActivities] = useState<TripActivity[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -296,6 +289,7 @@ function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
           cityId={trip.city.id}
           dayCount={tripDayCount(trip.start_date, trip.end_date)}
           defaultDay={dayNumber}
+          existingActivities={activities}
           onCreated={(activity: TripActivity) => {
               setActivities((current) => [...current, activity])
               setModalOpen(false)

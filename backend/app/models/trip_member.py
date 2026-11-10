@@ -41,6 +41,7 @@ class TripMemberRead(SQLModel):
     joined_at: datetime
     full_name: str
     image_url: str | None
+    last_seen: datetime | None = None
 
 class TripRoleUpdate(SQLModel):
     role: TripRole
