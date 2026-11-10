@@ -21,6 +21,8 @@ interface TripMember {
     joined_at: string
     full_name: string
     image_url: string | null
+    conversation_id: string | null
+    last_seen: string | null
 }
 
 interface CityRead {
@@ -81,22 +83,107 @@ const ROLE_TEXT: Record<TripMember["role"], string> = {
     member: "text-blue-700",
 }
 
-const MemberList = ({ members }: { members: TripMember[] }) => (
-    <div className="space-y-2">
-        {members.map((m) => (
-            <Link
-                key={m.user_id}
-                to={`/profile/${m.user_id}`}
-                className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-[var(--tint)] hover:zoom-101 transition:transform transition-colors`}
-            >
-                <div className="w-9 h-9 rounded-full overflow-hidden bg-accent shrink-0">
-                    <img src={m.image_url || "/default.png"} className="w-full h-full object-cover" alt={m.full_name} />
-                </div>
-                <p className="text-sm font-medium truncate flex-1">{m.full_name}</p>
-            </Link>
-        ))}
-    </div>
-)
+const ONLINE_THRESHOLD_MS = 2 * 60 * 1000 // 2 minutes
+
+// Backend datetimes may come without a timezone; treat them as UTC.
+function parseLastSeen(value?: string | null): number | null {
+    if (!value) return null
+    const hasTz = /([zZ]|[+-]\d{2}:?\d{2})$/.test(value)
+    const time = new Date(hasTz ? value : `${value}Z`).getTime()
+    return Number.isNaN(time) ? null : time
+}
+
+function isOnline(lastSeen: string | null | undefined, now: number): boolean {
+    const time = parseLastSeen(lastSeen)
+    return time !== null && now - time < ONLINE_THRESHOLD_MS
+}
+
+function formatLastSeen(lastSeen: string | null | undefined, now: number): string {
+    const time = parseLastSeen(lastSeen)
+    if (time === null) return "Offline"
+
+    const minutes = Math.floor((now - time) / 60_000)
+    if (minutes < 60) return `Last seen ${Math.max(minutes, 1)}m ago`
+
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `Last seen ${hours}h ago`
+
+    const days = Math.floor(hours / 24)
+    return days < 30 ? `Last seen ${days}d ago` : "Offline"
+}
+
+
+const MemberList = ({
+    members,
+    currentUserId,
+}: {
+    members: TripMember[]
+    currentUserId?: string
+}) => {
+    // Re-evaluate every 30s so people drift to offline without a refetch.
+    const [now, setNow] = useState(() => Date.now())
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 30_000)
+        return () => clearInterval(timer)
+    }, [])
+
+    return (
+        <div className="space-y-2">
+            {members.map((m) => {
+                // You are obviously online while viewing this page.
+                const online = m.user_id === currentUserId || isOnline(m.last_seen, now)
+
+                return (
+                    <Link
+                        key={m.user_id}
+                        to={`/profile/${m.user_id}`}
+                        className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-[var(--tint)] transition-colors ${
+                            online ? "" : "opacity-60 hover:opacity-100"
+                        }`}
+                    >
+                        <div className="relative shrink-0">
+                            <div className="w-9 h-9 rounded-full overflow-hidden bg-accent">
+                                <img
+                                    src={m.image_url || "/default.png"}
+                                    className={`w-full h-full object-cover ${online ? "" : "grayscale"}`}
+                                    alt={m.full_name}
+                                />
+                            </div>
+                            <span
+                                aria-hidden="true"
+                                className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white ${
+                                    online ? "bg-emerald-500" : "bg-gray-300"
+                                }`}
+                            />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium truncate">{m.full_name}</p>
+                            <p
+                                className={`text-xs truncate ${
+                                    online ? "text-emerald-600" : "text-muted-foreground"
+                                }`}
+                            >
+                                {online ? "Online" : formatLastSeen(m.last_seen, now)}
+                            </p>
+                        </div>
+
+                        {m.conversation_id && (
+                            <Link
+                                to={`/messages/${m.conversation_id}`}
+                                title={`Message ${m.full_name}`}
+                                className="shrink-0 rounded-full p-2 text-gray-400 hover:bg-white hover:text-[var(--accent-deep)]"
+                            >
+                                <MessageCircle size={18} />
+                            </Link>
+                        )}
+                    </Link>
+                )
+            })}
+        </div>
+    )
+}
 
 function TripPage() {
     const { id } = useParams()
@@ -485,7 +572,7 @@ function TripPage() {
                                     CREATOR · {creator.length}
                                 </h2>
 
-                                <MemberList members={creator} />
+                                <MemberList members={creator} currentUserId={currentUser?.user_id} />
                                 </div>
                             )}
 
@@ -495,7 +582,7 @@ function TripPage() {
                                     ORGANIZERS · {organizers.length}
                                 </h2>
 
-                                <MemberList members={organizers} />
+                                <MemberList members={organizers}  currentUserId={currentUser?.user_id}/>
                                 </div>
                             )}
 
@@ -505,7 +592,7 @@ function TripPage() {
                                     CREW MEMBERS · {crewMembers.length}
                                 </h2>
 
-                                <MemberList members={crewMembers} />
+                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id}/>
                                 </div>
                             )}
 
