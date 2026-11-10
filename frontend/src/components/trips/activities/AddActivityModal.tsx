@@ -6,6 +6,7 @@ import Button from "@/components/common/Button"
 import Modal from "@/components/common/Modal"
 import { CategoryPicker } from "./CategoryPicker"
 import type { TripActivity } from "./types"
+import { findTimeConflict } from "./activityTime"
 
 interface AddActivityModalProps {
     open: boolean
@@ -15,6 +16,7 @@ interface AddActivityModalProps {
     dayCount: number
     defaultDay: number
     onCreated: (activity: TripActivity) => void
+    existingActivities: TripActivity[]
 }
 
 interface Place {
@@ -157,6 +159,7 @@ function AddActivityModal({
     dayCount,
     defaultDay,
     onCreated,
+    existingActivities,
 }: AddActivityModalProps) {
     const { showToast } = useToast()
     const titleRef = useRef<HTMLInputElement>(null)
@@ -189,6 +192,11 @@ function AddActivityModal({
 
     const query = placeName.trim()
     const isSearching = !selectedPlaceId && query.length > 0
+
+    const conflict = findTimeConflict(existingActivities, dayNumber, time)
+    const timeError = conflict
+        ? `Too close to "${conflict.title}" (${conflict.time?.slice(0, 5)}). Keep at least 1 hour between activities`
+        : undefined
 
     // Reset the form whenever the modal opens.
     useEffect(() => {
@@ -315,7 +323,7 @@ function AddActivityModal({
     const handleSubmit = async () => {
         setTouched(true)
 
-        if (!title.trim() || submitting) return
+        if (!title.trim() || submitting || conflict) return
 
         setSubmitting(true)
 
@@ -461,13 +469,14 @@ function AddActivityModal({
                                 </select>
                             </Field>
 
-                            <Field label="Time" htmlFor={ids.time}>
+                            <Field label="Time" htmlFor={ids.time} error={timeError}>
                                 <input
                                     id={ids.time}
                                     type="time"
                                     value={time}
                                     onChange={(e) => setTime(e.target.value)}
-                                    className={inputClass}
+                                    aria-invalid={!!timeError}
+                                    className={`${inputClass} ${timeError ? "border-red-500" : ""}`}
                                 />
                             </Field>
                         </div>
@@ -563,7 +572,7 @@ function AddActivityModal({
                     <Button
                         variant="primary"
                         onClick={handleSubmit}
-                        disabled={submitting || !title.trim()}
+                        disabled={submitting || !title.trim() || !!conflict}
                     >
                         {submitting ? "Adding..." : "Add Activity"}
                     </Button>
