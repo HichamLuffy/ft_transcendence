@@ -15,6 +15,9 @@ import TripMemories from "@/components/trips/memories/TripMemories"
 import PendingRequests from "@/components/trips/PendingRequests"
 import CloneTripForm from "@/components/trips/CloneTripForm"
 import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
+// import { TripThemeCard, PlanningProgressCard } from "@/components/trips/TripOverviewCards"
+import { TripThemeCard, PlanningProgressCard, MobileTripSummary } from "@/components/trips/TripOverviewCards"
+
 interface TripMember {
     user_id: string
     role: "creator" | "organizer" | "member"
@@ -103,14 +106,18 @@ function isOnline(lastSeen: string | null | undefined, now: number): boolean {
 const MemberList = ({
     members,
     currentUserId,
+    limit,
     }: {
         members: TripMember[]
         currentUserId?: string
+        limit?: number
     }) => {
-
+    const [expanded, setExpanded] = useState(false)
+    const visible = limit && !expanded ? members.slice(0, limit) : members
+    const hiddenCount = members.length - visible.length
     return (
         <div className="space-y-2">
-            {members.map((m) => {
+            {visible.map((m) => {
                 // You are obviously online while viewing this page.
                 const online = m.user_id === currentUserId || isOnline(m.last_seen, Date.now())
 
@@ -148,19 +155,18 @@ const MemberList = ({
                                 {online ? "Online" : "Offline"}
                             </p>
                         </div>
-
-                        {m.conversation_id && (
-                            <Link
-                                to={`/messages/${m.conversation_id}`}
-                                title={`Message ${m.full_name}`}
-                                className="shrink-0 rounded-full p-2 text-gray-400 hover:bg-white hover:text-[var(--accent-deep)]"
-                            >
-                                <MessageCircle size={18} />
-                            </Link>
-                        )}
                     </Link>
                 )
             })}
+            {limit && members.length > limit && (
+                <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    className="w-full rounded-lg py-1.5 text-xs font-medium text-primary hover:bg-primary/5"
+                >
+                    {expanded ? "Show less" : `Show ${hiddenCount} more`}
+                </button>
+            )}
         </div>
     )
 }
@@ -196,14 +202,32 @@ function TripPage() {
         const fetchAll = async () => {
             try {
                 setLoading(true)
-                const tripRes = await customFetch(`/trips/${id}`)
-                setTrip(tripRes.data)
-                setIsMember(true)
-                setMyInvitation(null)
 
-                const invitationsRes = await customFetch(`/trips/${id}/invitations`)
-                setInvitations(invitationsRes.data || [])
-            } catch {
+                // 1. Membership check: ONLY this call decides isMember
+                let memberTrip: TripDetail | null = null
+                try {
+                    const tripRes = await customFetch(`/trips/${id}`)
+                    memberTrip = tripRes.data
+                } catch {
+                    memberTrip = null
+                }
+
+                if (memberTrip) {
+                    setTrip(memberTrip)
+                    setIsMember(true)
+                    setMyInvitation(null)
+
+                    // 2. Invitations are optional extra data
+                    try {
+                        const invitationsRes = await customFetch(`/trips/${id}/invitations`)
+                        setInvitations(invitationsRes.data || [])
+                    } catch {
+                        setInvitations([])
+                    }
+                    return
+                }
+
+                // 3. Not a member: public view
                 try {
                     const publicRes = await customFetch(`/trips/${id}/public`)
                     setTrip(publicRes.data)
@@ -325,13 +349,18 @@ function TripPage() {
             {/* LEFT SIDE */}
             <div className="lg:col-span-2 lg:border-r space-y-4 pb-6">
 
-            <div className="relative w-full h-48 sm:h-56 bg-muted">
-                <img src={coverImage} alt={trip.city.name ?? ""} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
-                <div className="absolute bottom-11 left-4 right-4 text-white">
-                    <h1 className="text-xl md:text-2xl font-bold line-clamp-2">{trip.name}</h1>
+            <div className="relative flex min-h-52 w-full items-end bg-muted sm:min-h-60">
+                <img
+                    src={coverImage}
+                    alt={trip.city.name ?? ""}
+                    className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1 text-sm text-white/90">
+                <div className="relative w-full px-4 pb-12 pt-20 text-white">
+                    <h1 className="line-clamp-2 text-xl font-bold md:text-2xl">{trip.name}</h1>
+
+                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-white/90">
                         <span className="flex items-center gap-1.5">
                             <MapPin size={14} />
                             <Link to={`/places/id/${trip.city.id}/?kind=city`} className="hover:underline">
@@ -346,7 +375,7 @@ function TripPage() {
                     </div>
 
                     {!isMember && (
-                        <p className="text-xs text-white/70 mt-1">
+                        <p className="mt-1 text-xs text-white/70">
                             {memberCount} members{"is_public" in trip && trip.is_public ? " · Public trip" : " · Private trip"}
                         </p>
                     )}
@@ -360,7 +389,7 @@ function TripPage() {
                         <Button
                             variant="primary"
                             shape="pill"
-                            className="flex items-center gap-2 hover:scale-101 transition-transform"
+                            className="flex flex-1 items-center justify-center gap-2 transition-transform hover:scale-101 sm:flex-none"
                             onClick={() => setInviteModalOpen(true)}
                         >
                             <UserPlus size={16} />
@@ -370,7 +399,7 @@ function TripPage() {
                         <Button
                             variant="secondary"
                             shape="pill"
-                            className="border flex items-center gap-2 hover:scale-101 transition-transform"
+                            className="flex flex-1 items-center justify-center gap-2 border transition-transform hover:scale-101 sm:flex-none"
                             disabled={!conversationId}
                             onClick={() => conversationId && navigate(`/messages/${conversationId}`)}
                         >
@@ -393,7 +422,7 @@ function TripPage() {
                             <Button
                                 variant="primary"
                                 shape="pill"
-                                className="flex items-center gap-2 hover:scale-101 transition-transform"
+                                className="flex flex-1 items-center justify-center gap-2 transition-transform hover:scale-101 sm:flex-none"
                                 onClick={handleRequestJoin}
                                 disabled={requestingJoin || hasRequestedJoin}
                             >
@@ -455,6 +484,24 @@ function TripPage() {
                 </div>
             )}
 
+            {canSeeDetails && (
+                <>
+                    <div className="px-4 md:px-12 lg:hidden">
+                        <TripThemeCard
+                            theme={trip.theme_description}
+                            canEdit={isMember && canManageRequests}
+                            onEdit={() => setSettingsModalOpen(true)}
+                        />
+                    </div>
+                    <MobileTripSummary
+                        members={sortedMembers}
+                        total={progress.total}
+                        done={progress.done}
+                        percent={progress.percent}
+                    />
+                </>
+            )}
+
             
             {canSeeDetails ? (
                 <>
@@ -503,47 +550,22 @@ function TripPage() {
                 <>
                     {/* RIGHT SIDE */}
                     <div className="p-4 lg:p-5 space-y-3 bg-[#f8fafc] border-t lg:border-t-0">
-                        {trip.theme_description && (
-                            <div className="bg-primary/10 border border-primary/20 rounded-md p-4">
-                                <h1 className="text-xl md:text-2xl font-bold text-primary">
-                                    Theme
-                                </h1>
+                        <div className="hidden space-y-3 lg:block">
+                            <TripThemeCard
+                                theme={trip.theme_description}
+                                canEdit={canManageRequests}
+                                onEdit={() => setSettingsModalOpen(true)}
+                            />
 
-                                <p className="text-primary/70 text-sm">
-                                    {trip.theme_description}
-                                </p>
-                            </div>
-                        )}
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium text-primary">
-                                        Planning progress
-                                    </span>
-
-                                    <span className="text-sm font-semibold text-primary">
-                                        {progress.percent}%
-                                    </span>
-                                </div>
-
-                                <div
-                                    className="h-2 w-full overflow-hidden rounded-full bg-primary/15"
-                                    role="progressbar"
-                                    aria-label="Planning progress"
-                                    aria-valuemin={0}
-                                    aria-valuemax={100}
-                                    aria-valuenow={progress.percent}
-                                >
-                                    <div
-                                        className="h-full rounded-full bg-primary transition-all duration-300"
-                                        style={{ width: `${progress.percent}%` }}
-                                    />
-                                </div>
-
-                            <p className="text-xs text-primary/70">
-                                {progress.done} of {progress.total} activities completed
-                            </p>
+                            <PlanningProgressCard
+                                total={progress.total}
+                                done={progress.done}
+                                percent={progress.percent}
+                                startDate={trip.start_date}
+                                endDate={trip.end_date}
+                            />
                         </div>
-                        <div className="rounded-md border p-4 bg-white">
+                        <div id="crew" className="scroll-mt-4 rounded-md border bg-white p-4">
                             <div className="space-y-5">
 
                             {creator.length > 0 && (
@@ -552,7 +574,7 @@ function TripPage() {
                                     CREATOR · {creator.length}
                                 </h2>
 
-                                <MemberList members={creator} currentUserId={currentUser?.user_id} />
+                                <MemberList members={creator} currentUserId={currentUser?.user_id} limit={5} />
                                 </div>
                             )}
 
@@ -562,7 +584,7 @@ function TripPage() {
                                     ORGANIZERS · {organizers.length}
                                 </h2>
 
-                                <MemberList members={organizers}  currentUserId={currentUser?.user_id}/>
+                                <MemberList members={organizers}  currentUserId={currentUser?.user_id} limit={5}/>
                                 </div>
                             )}
 
@@ -572,7 +594,7 @@ function TripPage() {
                                     CREW MEMBERS · {crewMembers.length}
                                 </h2>
 
-                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id}/>
+                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id} limit={6}/>
                                 </div>
                             )}
 
