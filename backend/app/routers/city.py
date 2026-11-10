@@ -200,7 +200,7 @@ def city_page_trending_search(user: CurrentUser, session: sessionDeps, name: Ann
     try:
         results, total = crud.get_page_city_trending_search(session, name, offset, limit, period, tags)
     except ValueError as e:
-        HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=paginated_cities(places=results, total=total),
         message="data got"
