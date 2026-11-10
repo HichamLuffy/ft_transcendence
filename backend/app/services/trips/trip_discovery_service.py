@@ -108,6 +108,7 @@ def get_public_trip_detail(session: Session, trip_id: str, user_id: str) -> Trip
                 joined_at=m.joined_at,
                 full_name=m.user.profile.full_name,
                 image_url=m.user.profile.image_url,
+                last_seen=m.user.profile.last_seen,
             )
             for m in trip.members
         ]
