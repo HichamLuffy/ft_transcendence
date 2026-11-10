@@ -13,7 +13,7 @@ Exposes operations for:
 from sqlmodel import Session, select
 from app.models.trip import Trip
 from app.models.user import User
-from datetime import date, timedelta
+from datetime import date, timedelta, time
 from app.models.trip_activities import TripActivityCreate, TripActivity, TripActivityRead, TripActivityUpdate
 from app.models.places import Places
 from app.models.user import UserProfile
@@ -22,6 +22,34 @@ from app.services.trips.trip_service import *
 from .trip_notifications import display_name, member_ids, notify_users
 from app.models.notifications.notifications_model import NotificationType
 
+
+MIN_ACTIVITY_GAP_MINUTES = 60
+
+
+def _to_minutes(t: time) -> int:
+    return t.hour * 60 + t.minute
+
+
+def ensure_no_time_conflict(
+    session: Session,
+    trip_id: str,
+    day_number: int,
+    new_time: time,
+    exclude_activity_id: str | None = None,
+) -> None:
+    query = select(TripActivity).where(
+        TripActivity.trip_id == trip_id,
+        TripActivity.day_number == day_number,
+    )
+    if exclude_activity_id is not None:
+        query = query.where(TripActivity.id != exclude_activity_id)
+
+    for other in session.exec(query).all():
+        if abs(_to_minutes(other.time) - _to_minutes(new_time)) < MIN_ACTIVITY_GAP_MINUTES:
+            raise ValueError(
+                f'"{other.title}" is already planned at {other.time.strftime("%H:%M")}. '
+                "Activities must be at least 1 hour apart"
+            )
 
 def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:
     member = require_permission(session, trip_id, user_id, "activity:managment")
@@ -34,7 +62,7 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
         trip = get_trip_by_id(session, trip_id, user_id)
         if place.city_id and place.city_id != trip.destination_city_id:
             raise ValueError("place is not in this trip's destination city")
-
+    ensure_no_time_conflict(session, trip_id, activity.day_number, activity.time)
     new_activity = TripActivity.model_validate(
         activity,
         update={
@@ -135,6 +163,14 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     current_activity = get_activity_by_id(session, trip_id, activity_id)
 
     update_data = activity.model_dump(exclude_unset=True)
+    if "day_number" in update_data or "time" in update_data:
+        ensure_no_time_conflict(
+            session,
+            trip_id,
+            update_data.get("day_number", current_activity.day_number),
+            update_data.get("time", current_activity.time),
+            exclude_activity_id=current_activity.id,
+        )
     for field, value in update_data.items():
         setattr(current_activity, field, value)
 

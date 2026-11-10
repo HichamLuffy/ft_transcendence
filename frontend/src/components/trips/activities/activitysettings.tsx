@@ -5,6 +5,7 @@ import { useToast } from "@/providers/ToastProvider"
 import { customFetch } from "@/lib/utils"
 import Button from "@/components/common/Button"
 import ButtonAreYouSure from "@/components/common/ButtonAreYouSure"
+import { findTimeConflict } from "./activityTime"
 
 interface TripActivitySettingsProps {
     tripId: string
@@ -199,7 +200,15 @@ function ActivitiesSettings({
         if (!draft.time) {
             return "Time is required"
         }
-
+        const conflict = findTimeConflict(
+            activities,
+            day,
+            draft.time,
+            editingActivity?.id
+        )
+        if (conflict) {
+            return `Too close to "${conflict.title}" (${conflict.time?.slice(0, 5)}). Keep at least 1 hour between activities`
+        }
         return null
     }
 
@@ -339,6 +348,9 @@ function ActivitiesSettings({
     if (editingActivity && draft) {
         const hasChanges =
             JSON.stringify(editingActivity) !== JSON.stringify(draft)
+        const conflict = draft.time
+        ? findTimeConflict(activities, Number(draft.day_number), draft.time, editingActivity.id)
+        : null
 
         return (
             <div className="space-y-5">
@@ -429,6 +441,7 @@ function ActivitiesSettings({
                     {/* Day + Time */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
+                            
                             <label
                                 htmlFor="activity-day"
                                 className="text-sm font-medium"
@@ -519,7 +532,14 @@ function ActivitiesSettings({
                                     "
                                 />
                             </div>
+                            {conflict && (
+                                <p role="alert" className="text-xs text-red-600">
+                                    Too close to "{conflict.title}" ({conflict.time?.slice(0, 5)}).
+                                    Keep at least 1 hour between activities.
+                                </p>
+                            )}
                         </div>
+                        
                     </div>
 
                     {/* Description */}
@@ -588,7 +608,7 @@ function ActivitiesSettings({
 
                             <Button
                                 variant="primary"
-                                disabled={saving}
+                                disabled={saving || !!conflict}
                                 onClick={handleSave}
                             >
                                 {saving ? "Saving..." : "Save"}

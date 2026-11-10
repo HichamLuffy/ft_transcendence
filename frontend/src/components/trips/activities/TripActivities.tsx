@@ -26,6 +26,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
     const [activeDay, setActiveDay] = useState<number | null>(null)
     const [modalOpen, setModalOpen] = useState(false)
     const { showToast } = useToast()
+    const [showAllActivities, setShowAllActivities] = useState(false)
 
     const dayCount = tripDayCount(startDate, endDate)
 
@@ -69,6 +70,10 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
         .filter((a) => a.day_number === activeDay)
         .sort((a, b) => a.time.localeCompare(b.time))
 
+    const visibleActivities = showAllActivities
+        ? activitiesForActiveDay
+        : activitiesForActiveDay.slice(0, 4)
+
     const handleCreated = (activity: TripActivity) => {
         setActivities((current) => [...current, activity])
         setActiveDay(activity.day_number)
@@ -98,7 +103,10 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
                 <DayTabs
                     days={daysWithActivities}
                     activeDay={activeDay ?? 0}
-                    onChange={setActiveDay}
+                    onChange={(day) => {
+                        setActiveDay(day)
+                        setShowAllActivities(false)
+                    }}
                 />
             </div>
             <div className="rounded-md border p-4 space-y-4" >
@@ -115,15 +123,25 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
                         {activitiesForActiveDay.length} activities scheduled
                     </p>
 
-                    {activitiesForActiveDay.map((activity, index) => (
+                    {visibleActivities.map((activity, index) => (
                         <ActivityCard
                             key={activity.id}
                             activity={activity}
-                            isLast={index === activitiesForActiveDay.length - 1}
+                            isLast={index === visibleActivities.length - 1}
                             canMarkDone={canAddActivity}
                             onToggleDone={handleToggleDone}
                         />
                     ))}
+                    {activitiesForActiveDay.length > 4 && (
+                        <button
+                            onClick={() => setShowAllActivities((prev) => !prev)}
+                            className="w-full text-sm font-medium text-primary hover:text-primary/80 py-2 transition-colors"
+                        >
+                            {showAllActivities
+                                ? "Show less"
+                                : `Show all ${activitiesForActiveDay.length} activities`}
+                        </button>
+                    )}
                 </div>
             )}
 
@@ -145,6 +163,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
                 dayCount={dayCount}
                 defaultDay={activeDay ?? 1}
                 onCreated={handleCreated}
+                existingActivities={activities}
             />
             </div>
         </div>
