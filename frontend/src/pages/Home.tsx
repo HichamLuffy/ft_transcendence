@@ -138,10 +138,10 @@ function SentRow({
           <img
             src={imageUrl || "/default.png"}
             alt={title}
-            className="h-9 w-9 shrink-0 rounded-full object-cover"
+            className="h-10 w-10 shrink-0 rounded-full object-cover"
           />
         ) : (
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--accent-deep)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--accent-deep)]">
             <Send size={15} />
           </div>
         )}
@@ -320,10 +320,13 @@ function Home() {
         {/* MAIN COLUMN */}
         <div className="space-y-6 lg:col-span-2">
           {currentTrip ? (
-            <CurrentTripCard trip={currentTrip} />
+            <div>
+              <h2 className="mb-3 text-base font-bold text-gray-900">Current trip</h2>
+              <CurrentTripCard trip={currentTrip} />
+            </div>
           ) : (
             <section className="flex flex-col items-center gap-3 rounded-3xl border bg-white px-6 py-14 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--tint)] text-[var(--accent-deep)]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--tint)] text-[var(--accent-deep)]">
                 <Compass size={28} />
               </div>
               <h2 className="text-lg font-bold text-gray-900">You're not traveling right now</h2>
@@ -347,11 +350,11 @@ function Home() {
         </div>
 
         {/* SIDE COLUMN */}
-        <aside className="grid content-start items-start gap-4 self-start md:grid-cols-2 lg:grid-cols-1">
+        <aside className="grid content-start items-start gap-6 self-start md:grid-cols-2 lg:grid-cols-1">
           {showUpcoming && (
             <div>
-              <h2 className="mb-2 text-base font-bold text-gray-900">Upcoming trip</h2>
-              <TripCard key={upcomingTrip.id} trip={upcomingTrip} />
+              <h2 className="mb-3 text-base font-bold text-gray-900">Upcoming trip</h2>
+              <TripCard key={upcomingTrip.id} trip={upcomingTrip} className="rounded-3xl" />
             </div>
           )}
           <SectionCard title="Invites & requests">
@@ -485,7 +488,7 @@ function Home() {
                   return (
                     <div
                       key={f.user_id}
-                      className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-[var(--tint)]"
+                      className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--tint)]"
                     >
                       <Link to={`/profile/${f.user_id}`} className="shrink-0">
                         <img
@@ -528,7 +531,7 @@ function Home() {
                         <Link
                           to={`/messages/${f.conversation_id}`}
                           title={`Message ${f.full_name}`}
-                          className="shrink-0 rounded-full p-2 text-gray-400 hover:bg-white hover:text-[var(--accent-deep)]"
+                          className="shrink-0 rounded-full p-2 text-gray-400 transition-colors hover:bg-[var(--tint)] hover:text-[var(--accent-deep)]"
                         >
                           <MessageCircle size={18} />
                         </Link>

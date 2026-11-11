@@ -7,6 +7,7 @@ import { useAuth } from "@/providers/AuthProvider"
 import Loading from "@/components/Loading"
 import { useNavigate } from "react-router"
 import PlaceCard, { type Place } from "./PlaceCard"
+import { EmptyState } from "../common/EmptyState"
 
 interface PlacesTabsProps {
   profileUserId: string
@@ -79,12 +80,7 @@ function PlacesTabs({ profileUserId }: PlacesTabsProps) {
 
   if (places.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <MapPin size={32} className="mb-3 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">
-          No visited places yet.
-        </p>
-      </div>
+      <EmptyState title="No visited places yet." message="The places you visit will appear here." icon={MapPin}/>
     )
   }
 
