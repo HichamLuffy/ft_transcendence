@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase,  UpdateNotification, NotificationResponse
 import datetime as dt
 
@@ -11,6 +13,8 @@ from app.dependencies import CurrentUser
 from app.services.users import get_user_by_id
 from app.services.notifications.notification_publisher import send_publisher_notification ,generate_event
 
+import datetime as dt
+from collections import defaultdict
 import datetime as dt
 
 
@@ -91,6 +95,7 @@ def sortNotification(items: list) -> list:
 		key=lambda n: n.created_at.timestamp() if n.created_at else 0,
 		reverse=True
 	)
+
 def get_range_notifications(
 	user: User,
 	session: Session,
@@ -112,6 +117,80 @@ def get_range_notifications(
 	items: list = sortNotification(list(session.exec(statement).all()))
 	return (items)
 
+
+
+
+
+
+def get_notification_period(date_string, now: dt.datetime) -> str:
+    # date = dt.datetime.fromisoformat(date_string)
+    date = date_string
+
+    yesterday = now - dt.timedelta(days=1)
+
+    start_of_today = now.replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+
+    start_of_yesterday = start_of_today - dt.timedelta(days=1)
+
+    start_of_this_week = start_of_today - dt.timedelta(
+        days=now.weekday()
+    )
+
+    if date >= start_of_today:
+        return "Today"
+
+    if date >= start_of_yesterday:
+        return "Yesterday"
+
+    if date >= start_of_this_week:
+        return "This Week"
+
+    return "Earlier"
+
+
+def group_notifications_by_date(
+    items: list[Notification]
+) -> dict[str, list[Notification]]:
+
+    now = dt.datetime.now()
+
+    groups: dict[str, list[Notification]] = {
+        "Today": [],
+        "Yesterday": [],
+        "This Week": [],
+        "Earlier": []
+    }
+
+    for notification in items:
+        period = get_notification_period(notification.created_at, now)
+        groups[period].append(notification)
+
+    return groups
+
+
+
+def get_range_notifications_in_group(
+	user: User,
+	session: Session,
+	offset: int = 0,
+	limit: int = 20,
+) -> list[Notification]:
+	if (offset < 0):
+		raise ValueError("Offset cannot be negative.")
+
+	if (limit < 1 or limit > 100):
+		raise ValueError("Limit must be between 1 and 100.")
+
+	statement = (
+		select(Notification)
+		.where(Notification.user_id == user.id)
+		.offset(offset)
+		.limit(limit)
+	)
+	items: list = sortNotification(list(session.exec(statement).all()))
+	return (items)
 
 
 def update_notification(
