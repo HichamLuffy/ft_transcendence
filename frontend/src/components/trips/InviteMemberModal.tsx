@@ -151,7 +151,7 @@ function InviteMemberModal({
             <div className="relative">
             <Search
                 size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
             />
 
             <input
@@ -174,7 +174,7 @@ function InviteMemberModal({
             </div>
 
             <div>
-                <h3 className="mb-3 text-xs font-semibold uppercase text-muted-foreground">
+                <h3 className="mb-2 text-xs font-semibold text-gray-500">
                     {search ? 'Search results' : 'Your friends'}
                 </h3>
 
@@ -207,7 +207,7 @@ function InviteMemberModal({
                                 "
                             >
                                 {/* Avatar */}
-                                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-accent">
+                                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[var(--tint)]">
                                     <img
                                         src={friend.image_url || '/default.png'}
                                         alt={friend.full_name || 'User'}
@@ -216,7 +216,7 @@ function InviteMemberModal({
                                 </div>
 
                                 {/* Name */}
-                                <p className="flex-1 truncate text-sm font-medium">
+                                <p className="flex-1 truncate text-sm font-semibold text-gray-900">
                                     {friend.full_name || 'Unknown user'}
                                 </p>
 
