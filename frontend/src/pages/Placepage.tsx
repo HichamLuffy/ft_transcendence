@@ -227,13 +227,13 @@
         await customFetch(`/reviews/${method.toLowerCase()}/`, {
           method: method,
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rating: rating, comment: (comment == "" ? " " : comment.trim()), ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
+          body: JSON.stringify({ rating: rating, comment: (comment === "" ? null : comment.trim()), ...(place?.city ? {place_id: place.id} : {city_id: place.id}) }),
         })
         if (method === "POST")
           showToast("Review added", "success")
         if (method === "DELETE")
           showToast("Review deleted", "success")
-        setRating(0)
+        setRating(1)
         setComment("")
       } catch (err) {
         if (String(err.message) === "duplicate detected") {
@@ -452,7 +452,7 @@
             <Modal open={open} onClose={() => {setOpen(false);setDuplicate(false)}} className="w-100">
               <div className="pl-4">
                 <p className="flex justify-center items-center font-bold ">Write a review</p>
-                {duplicate && <p className="bg-red-300 text-black border-red-400  flex justify-center items-center font-semibold">you already reviewed this</p>}
+                {duplicate && <p className="bg-red-300 text-black border-red-400  flex justify-center font-semibold">you already reviewed this</p>}
                 <div className="flex justify-center items-center pt-6">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <button
@@ -468,8 +468,9 @@
                   ))}
                 </div>
                 <form onSubmit={(e) => handlesubmit(e, "POST")}>
+                  {comment.length > 500 && (<p className="flex justify-center bg-red-300 text-black border-red-400 font-semibold">no more than 500 character</p>)}
                   <p className="text-sm font-semibold text-muted-foreground">COMMENT</p>
-                  <textarea className="border-2 rounded-2xl p-2 mb-2 w-[calc(100%-14px)]" value={comment} onChange={(e) => {
+                  <textarea max-length={500} className="border-2 rounded-2xl p-2 mb-2 w-[calc(100%-14px)]" value={comment} onChange={(e) => {
                     setComment(e.target.value)
                   }}/>
                   <button type="submit" className="block text-sm font-semibold text-muted-foreground border-2 rounded-2xl p-2">submit</button>
@@ -487,7 +488,7 @@
                       alt="profile"
                       className="h-10 w-10 rounded-full object-cover"
                     />
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start">
                         <div>
                           <p className="text-sm font-semibold">{c.user_id.profile?.full_name}</p>
@@ -495,7 +496,7 @@
                         </div>
                         <p className="text-xs text-muted-foreground">{(d)}</p>
                       </div>
-                      <p className="text-sm mt-2">{c.comment}</p>
+                      <p className="text-sm mt-2 max-w-md break-words">{c.comment}</p>
                       <div className="flex justify-end">
                         <button className="rounded-full p-1.5 bg-gray-100 hover:bg-gray-200" onClick={(e) => handlesubmit(e, "DELETE")}><X size={20}/></button>
                       </div>
