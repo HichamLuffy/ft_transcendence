@@ -28,6 +28,56 @@ interface City {
   }[]
 }
 
+function TripPreview({
+  city,
+  name,
+  isPublic,
+  startDate,
+  endDate,
+}: {
+  city: City | null
+  name: string
+  isPublic: boolean
+  startDate: string
+  endDate: string
+}) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl bg-[var(--tint)] p-3">
+      <img
+        src={city?.images?.[0]?.small_url || city?.images?.[0]?.url || FALLBACK_IMAGE}
+        alt={city?.name ?? 'Destination'}
+        className="h-20 w-20 shrink-0 rounded-xl object-cover"
+      />
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-sm font-semibold text-gray-900">
+            {name || 'Untitled trip'}
+          </p>
+          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--accent-deep)]">
+            {isPublic ? 'Public' : 'Private'}
+          </span>
+        </div>
+
+        {city && (
+          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-gray-500">
+            <MapPin size={12} className="shrink-0" />
+            <span className="truncate">
+              {city.name}, {city.country}
+            </span>
+          </p>
+        )}
+
+        <p className="mt-1 truncate text-xs text-gray-500">
+          {startDate} → {endDate}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+
 function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const navigate = useNavigate()
 
@@ -321,7 +371,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           </span>
         </div>
 
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--tint)]">
           <div
             className="h-full rounded-full bg-primary transition-all duration-300"
             style={{
@@ -472,8 +522,8 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                 <div
                   className="
                     absolute left-0 right-0 top-full z-50 mt-2
-                    overflow-hidden rounded-xl border
-                    bg-background shadow-lg
+                    overflow-hidden rounded-2xl border
+                    bg-white shadow-xs
                   "
                 >
                   {searchLoading ? (
@@ -529,8 +579,8 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           </div>
 
           {/* Visibility */}
-          <div className="rounded-xl px-1 py-2">
-            <h3 className="mb-4 text-xl font-semibold">
+          <div className="px-1 py-2">
+            <h3 className="mb-3 text-base font-bold text-gray-900">
               Visibility
             </h3>
 
@@ -696,15 +746,13 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           {startDate &&
             endDate &&
             endDate >= startDate && (
-              <div className="rounded-xl bg-muted/50 p-4">
-                <p className="text-sm text-muted-foreground">
-                  Trip dates
-                </p>
-
-                <p className="mt-1 font-medium">
-                  {startDate} → {endDate}
-                </p>
-              </div>
+              <TripPreview
+                city={selectedCity}
+                name={name}
+                isPublic={is_public}
+                startDate={startDate}
+                endDate={endDate}
+              />
             )}
         </div>
       )}
@@ -749,38 +797,19 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           </div>
 
           {/* Preview */}
-          <div className="rounded-xl bg-muted/50 p-4">
-            <p className="text-sm font-medium">
-              {name}
-            </p>
-
-            {selectedCity && (
-              <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                <MapPin size={14} />
-
-                <span>
-                  {selectedCity.name},{' '}
-                  {selectedCity.country}
-                </span>
-              </div>
-            )}
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              {startDate} → {endDate}
-            </p>
-
-            <p className="mt-2 text-xs text-muted-foreground">
-              {is_public
-                ? 'Public trip'
-                : 'Private trip'}
-            </p>
-          </div>
+          <TripPreview
+            city={selectedCity}
+            name={name}
+            isPublic={is_public}
+            startDate={startDate}
+            endDate={endDate}
+          />
         </div>
       )}
 
       {/* Error */}
       {error && (
-        <p className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p className="mt-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700">
           {error}
         </p>
       )}
