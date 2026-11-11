@@ -105,10 +105,29 @@ export function ProfileAvatar(avatarType: string) {
 
 {/* That for test the notification time */}
 const mockNotifications = [
-  { id: 1, text: "Alex liked your photo", createdAt: "2026-11-02T08:00:00Z" }, // Today
-  { id: 2, text: "Sam sent you a message", createdAt: "2026-11-01T14:30:00Z" }, // Yesterday
-  { id: 3, text: "Your order has shipped", createdAt: "2026-10-29T10:15:00Z" }, // This Week
-  { id: 4, text: "Welcome to the platform!", createdAt: "2026-10-20T12:00:00Z" }, // Last Week
+  // Today
+  { id: 1, text: "Alex liked your photo", createdAt: "2026-11-10T08:00:00Z" },
+  { id: 2, text: "Sam sent you a message", createdAt: "2026-11-10T09:30:00Z" },
+  { id: 3, text: "You have a new follower", createdAt: "2026-11-10T10:15:00Z" },
+  { id: 4, text: "Your profile was viewed", createdAt: "2026-11-10T11:00:00Z" },
+
+  // Yesterday
+  { id: 5, text: "Emma commented on your post", createdAt: "2026-11-09T08:00:00Z" },
+  { id: 6, text: "Your order has shipped", createdAt: "2026-11-09T12:30:00Z" },
+  { id: 7, text: "Michael mentioned you", createdAt: "2026-11-09T15:15:00Z" },
+  { id: 8, text: "Your password was updated", createdAt: "2026-11-09T18:00:00Z" },
+
+  // This Week (previous 7 days, excluding today and yesterday)
+  { id: 9, text: "Lisa shared a document with you", createdAt: "2026-11-08T09:00:00Z" },
+  { id: 10, text: "You received a new review", createdAt: "2026-11-07T14:30:00Z" },
+  { id: 11, text: "Your subscription was renewed", createdAt: "2026-11-06T11:15:00Z" },
+  { id: 12, text: "David invited you to a group", createdAt: "2026-11-05T16:00:00Z" },
+
+  // Last Week / Older
+  { id: 13, text: "Welcome to the platform!", createdAt: "2026-11-02T10:00:00Z" },
+  { id: 14, text: "Your account settings were changed", createdAt: "2026-11-01T13:30:00Z" },
+  { id: 15, text: "New features are available", createdAt: "2026-10-30T09:15:00Z" },
+  { id: 16, text: "You completed your profile", createdAt: "2026-10-25T17:00:00Z" },
 ];
 
 
