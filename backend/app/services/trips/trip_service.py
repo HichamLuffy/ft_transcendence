@@ -260,6 +260,7 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
             joined_at=m.joined_at,
             full_name=m.user.profile.full_name,
             image_url=m.user.profile.image_url,
+            last_seen=m.user.profile.last_seen,
         )
         for m in trip.members
     ]
@@ -462,6 +463,7 @@ def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_use
         joined_at=target.joined_at,
         full_name=target.user.profile.full_name,
         image_url=target.user.profile.image_url,
+        last_seen=target.user.profile.last_seen,
     )
 
     if new_role != old_role:
