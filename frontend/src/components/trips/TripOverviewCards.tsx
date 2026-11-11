@@ -54,10 +54,10 @@ export function TripThemeCard({
             <button
                 type="button"
                 onClick={onEdit}
-                className="group w-full rounded-2xl border border-dashed border-primary/30 bg-white p-4 text-left transition-colors hover:border-primary/60 hover:bg-primary/5"
+                className="group w-full rounded-3xl border border-dashed border-[var(--accent)] bg-white p-5 text-left transition-colors hover:bg-[var(--tint)]"
             >
                 <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--accent-deep)]">
                         <Plus size={18} />
                     </span>
                     <div>
@@ -75,24 +75,24 @@ export function TripThemeCard({
     const text = !isLong || expanded ? theme : `${theme.slice(0, THEME_PREVIEW_LENGTH).trimEnd()}…`
 
     return (
-        <section className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-white to-white p-4">
+        <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-[var(--tint)] via-white to-white p-5">
             <Sparkles
                 aria-hidden="true"
                 size={64}
-                className="pointer-events-none absolute -right-3 -top-3 text-primary/10"
+                className="pointer-events-none absolute -right-3 -top-3 text-[var(--accent-deep)] opacity-10"
             />
 
             <div className="relative">
                 <div className="mb-2 flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
                         <Sparkles size={13} />
                     </span>
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    <h2 className="text-base font-bold text-gray-900">
                         Trip vibe
                     </h2>
                 </div>
 
-                <p className="text-base font-medium leading-relaxed text-foreground">{text}</p>
+                <p className="text-sm leading-relaxed text-gray-700">{text}</p>
 
                 {isLong && (
                     <button
@@ -145,13 +145,13 @@ export function PlanningProgressCard({
     const offset = RING_CIRCUMFERENCE * (1 - Math.min(Math.max(percent, 0), 100) / 100)
 
     const timingStyles = {
-        upcoming: "bg-primary/10 text-primary",
-        live: "bg-emerald-100 text-emerald-700",
-        past: "bg-gray-100 text-gray-600",
+        upcoming: "bg-[var(--tint)] text-[var(--accent-deep)]",
+        live: "bg-teal-500/10 text-teal-700",
+        past: "bg-gray-500/10 text-gray-600",
     }[timing.tone]
 
     return (
-        <section className="rounded-2xl border bg-white p-4">
+        <section className="rounded-3xl border bg-white p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Planning progress
@@ -245,10 +245,10 @@ export function MobileTripSummary({
     const extra = members.length - shown.length
 
     return (
-        <div className="mx-4 space-y-3 rounded-2xl border bg-white p-3 md:mx-12 lg:hidden">
+        <div className="mx-4 space-y-3 rounded-3xl border bg-white p-4 md:mx-12 lg:hidden">
             <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-semibold uppercase tracking-wider text-muted-foreground">
+                    <span className="font-semibold text-gray-500">
                         Planning
                     </span>
                     <span className="font-semibold text-foreground">
@@ -256,7 +256,7 @@ export function MobileTripSummary({
                     </span>
                 </div>
                 <div
-                    className="h-2 w-full overflow-hidden rounded-full bg-primary/15"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--tint)]"
                     role="progressbar"
                     aria-label="Planning progress"
                     aria-valuemin={0}
@@ -264,7 +264,7 @@ export function MobileTripSummary({
                     aria-valuenow={percent}
                 >
                     <div
-                        className="h-full rounded-full bg-primary transition-all duration-300"
+                        className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
                         style={{ width: `${percent}%` }}
                     />
                 </div>
