@@ -40,16 +40,20 @@ def read_notifications(
     notif = crud.get_range_notifications(user, session, offset, limit)
     return APIResponse(data=notif, message="ok")
 
-
-# @router.get("/user", response_model=APIResponse[list[Notification]])
-# def read_all_user_notifications(
-#     session: sessionDeps,
-#     user: CurrentUser,
-#     offset: int = 0,
-#     limit: Annotated[int, Query(le=100)] = 100,
-#     ):
-#     notif = crud.get_range_notifications(session, offset, limit)
-#     return APIResponse(data=notif, message="ok")
+# 
+@router.get("/notifications", response_model=APIResponse[dict[str, list[Notification]]])
+def read_notifications_date(
+    session: sessionDeps,
+    user: CurrentUser,
+    offset: int = 0,
+    limit: Annotated[int, Query(le=100)] = 100,
+    ):
+    items: list = crud.get_range_notifications(user, session, offset, limit)
+    print("=======================================")
+    print("🔔 REDIS NOTIFICATION RECEIVED")
+    # print(items)
+    notify = crud.group_notifications_by_date(items=items)
+    return APIResponse(data=notify, message="ok")
 
 
 @router.get("/{notification_id}",  response_model=APIResponse[Notification])
@@ -104,9 +108,9 @@ def test_redis_notification():
             "data": {
                 "id": event_id,
                 "user_id": "QpWGSw3",
-                "type_enum": "FRIEND",
+                "type_enum": "SYSTEM",
                 "title": "New friend request",
-                "body": "John sent you a friend request",
+                "body": "John sent you a friend request :-)",
                 "reference_id": "9gemAab",
                 "is_read": False,
                 "is_seen": False
