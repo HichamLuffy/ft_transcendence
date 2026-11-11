@@ -89,7 +89,14 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
 
   useEffect(() => {
     if (!token) return ;
-    const socket = new WebSocket(`ws://localhost:8000/ws?token=${token}`);
+    
+  // const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const protocol = "wss:";
+  const socket = new WebSocket(`${protocol}//${window.location.host}/realTime/ws?token=${encodeURIComponent(token)}`);
+//     const socket = new WebSocket(
+//     `wss://localhost:8443/realTime/ws?token=${encodeURIComponent(token)}`
+// );
+    
     socketRef.current = socket;
 
     socket.onopen = () => {

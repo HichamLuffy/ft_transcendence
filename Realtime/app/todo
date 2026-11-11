@@ -78,7 +78,11 @@ ws.onmessage = (event) => {
   }
 };
 
+const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 
+const socket = new WebSocket(
+    `${protocol}//${window.location.host}/realTime/ws?token=${token}`
+);
 docker exec -it notification-redis redis-cli -a "1024test@QWE" SUBSCRIBE notifications
 
 Event
@@ -128,3 +132,10 @@ user_offline
 Backend → Frontend
 
 User disconnected
+
+
+curl -v -H "Upgrade: websocket" \
+        -H "Connection: Upgrade" \
+        -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" \
+        -H "Sec-WebSocket-Version: 13" \
+        https://example.com

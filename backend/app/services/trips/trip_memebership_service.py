@@ -173,6 +173,7 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
         joined_at=new_member.joined_at,
         full_name=new_member.user.profile.full_name,
         image_url=new_member.user.profile.image_url,
+        last_seen=new_member.user.profile.last_seen,
     )
 
     if newly_joined:

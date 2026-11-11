@@ -26,6 +26,7 @@ import TripsToYourDestination, {
 } from "@/components/trips/TripsToYourDestination"
 import PendingUserRow from "@/components/common/PendingUserRow"
 import { EmptyState } from "@/components/common/EmptyState"
+import TrendingCities from "@/components/TrendingCities"
 
 /* ---------- types ---------- */
 type SentStatus = "pending" | "declined" | "accepted"
@@ -339,14 +340,14 @@ function Home() {
             </section>
           )}
 
-          
+          <TrendingCities />
 
           {/* hidden completely when there is nothing to show */}
           {sameDestination && sameTotal > 0 && <TripsToYourDestination data={sameDestination} />}
         </div>
 
         {/* SIDE COLUMN */}
-        <aside className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-1">
+        <aside className="grid content-start items-start gap-4 self-start md:grid-cols-2 lg:grid-cols-1">
           {showUpcoming && (
             <div>
               <h2 className="mb-2 text-base font-bold text-gray-900">Upcoming trip</h2>
