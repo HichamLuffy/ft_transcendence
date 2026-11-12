@@ -8,7 +8,7 @@ import { deleteFriendship, sendFriendRequest } from "@/lib/friend-crud";
 
 
 
-export function IncomingRequests() {
+export function IncomingRequests({exclude}: {exclude?: string}) {
   const [requests, setRequests] = useState<FriendshipItem[]>([])
   useEffect(() => {
     const fetchRequests = async () => {
@@ -16,16 +16,21 @@ export function IncomingRequests() {
         const data = await customFetch("/friends/requests")
 
         setRequests(data.data)
+        
 
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (error) {
         // empty-block
 
       }
+      finally{
+        if (exclude)
+          setRequests(r => r.filter(f => f.friend_id != exclude))
+      }
     }
       fetchRequests()
 
-  }, []);
+  }, [exclude]);
 
   async function friendRequestAction (request: FriendshipItem, accept: boolean) {
     if (accept)
@@ -37,7 +42,7 @@ export function IncomingRequests() {
   }
 
   return (
-    <div className="p-2 rounded-sm">
+    <div className="p-4  border bg-white rounded-lg">
       <div className="flex justify-between">
         <h5 className="font-semibold text-lg">Pending requests</h5>{" "}
         <Link to={"/friends"} className="text-primary underline block">
