@@ -28,6 +28,33 @@ interface City {
   }[]
 }
 
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+
+const MIN_NAME_LENGTH = 2
+const MAX_NAME_LENGTH = 64
+const MAX_DESCRIPTION_LENGTH = 500
+const MAX_TRIP_DAYS = 60
+const MAX_ADVANCE_DAYS = 730
+
+// Local-time YYYY-MM-DD (toISOString would shift the day because it uses UTC)
+const toISODate = (d: Date) => {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+const addDays = (iso: string, days: number) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return toISODate(new Date(y, m - 1, d + days))
+}
+
+const tripLength = (start: string, end: string) => {
+  const [sy, sm, sd] = start.split('-').map(Number)
+  const [ey, em, ed] = end.split('-').map(Number)
+  return Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000) + 1
+}
+
 function TripPreview({
   city,
   name,
@@ -76,8 +103,6 @@ function TripPreview({
   )
 }
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
-
 function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const navigate = useNavigate()
 
@@ -91,7 +116,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   // The actual city selected by the user
   const [selectedCity, setSelectedCity] = useState<City | null>(null)
 
-  // All cities fetched from the existing city endpoint
+  // Cities returned by the city search endpoint
   const [citySuggestions, setCitySuggestions] = useState<City[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
 
@@ -110,6 +135,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const totalSteps = 3
   const progress = ((step - 1) / (totalSteps - 1)) * 100
 
+  const today = toISODate(new Date())
 
   useEffect(() => {
     if (!open) return
@@ -181,14 +207,12 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     }
   }, [])
 
-
-
   const resetForm = () => {
     setStep(1)
     setName('')
     setDestinationQuery('')
     setSelectedCity(null)
-    setCitySuggestions([])        // was: nothing, allCities persisted across opens before
+    setCitySuggestions([])
     setShowCitySuggestions(false)
     setStartDate('')
     setEndDate('')
@@ -231,23 +255,51 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     }
   }
 
+  /*
+   * Validation helpers: each returns an error message, or null if valid.
+   */
+  const validateStep1 = (): string | null => {
+    const trimmed = name.trim()
+    if (trimmed.length < MIN_NAME_LENGTH) {
+      return `Trip name must be at least ${MIN_NAME_LENGTH} characters.`
+    }
+    if (trimmed.length > MAX_NAME_LENGTH) {
+      return `Trip name must be at most ${MAX_NAME_LENGTH} characters.`
+    }
+    if (!selectedCity) {
+      return 'Please select a destination city from the list.'
+    }
+    return null
+  }
+
+  const validateDates = (): string | null => {
+    if (!startDate || !endDate) return 'Please select both dates.'
+    if (startDate < today) return "Start date can't be in the past."
+    if (startDate > addDays(today, MAX_ADVANCE_DAYS)) {
+      return 'Start date is too far in the future (max 2 years ahead).'
+    }
+    if (endDate < startDate) return 'End date cannot be before start date.'
+    if (tripLength(startDate, endDate) > MAX_TRIP_DAYS) {
+      return `A trip can't be longer than ${MAX_TRIP_DAYS} days.`
+    }
+    return null
+  }
+
   const handleNext = async () => {
     setError('')
 
-    if (step === 1) { 
-      if (name.length >= 64) {
-        setError('Name must be less than 64 character.')
+    if (step === 1) {
+      const step1Error = validateStep1()
+      if (step1Error) {
+        setError(step1Error)
         return
-     }
+      }
     }
 
     if (step === 2) {
-      if (!startDate || !endDate) {
-        setError('Please select both dates.')
-        return
-      }
-      if (endDate < startDate) {
-        setError('End date cannot be before start date.')
+      const dateError = validateDates()
+      if (dateError) {
+        setError(dateError)
         return
       }
 
@@ -286,25 +338,21 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
   const handleSubmit = async () => {
     setError('')
 
-    if (!selectedCity) {
-      setError('Please select a destination city.')
+    const step1Error = validateStep1()
+    if (step1Error) {
+      setError(step1Error)
       setStep(1)
       return
     }
 
-    if (!startDate || !endDate) {
-      setError('Please select both dates.')
+    const dateError = validateDates()
+    if (dateError) {
+      setError(dateError)
       setStep(2)
       return
     }
 
-    if (endDate < startDate) {
-      setError(
-        'End date cannot be before start date.',
-      )
-      setStep(2)
-      return
-    }
+    if (!selectedCity) return // already covered by validateStep1, narrows the type
 
     setLoading(true)
 
@@ -352,7 +400,6 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     }
   }
 
-
   return (
     <Modal
       open={open}
@@ -397,22 +444,21 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           {/* Trip name */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-
               <label
                 htmlFor="trip-name"
                 className="text-sm font-medium"
               >
-                Trip name 
+                Trip name
               </label>
               <span
                 className={`text-xs tabular-nums transition-colors ${
-                  name.length >= 60
+                  name.length >= MAX_NAME_LENGTH - 4
                     ? 'text-red-600'
                     : 'text-muted-foreground'
                 }`}
                 aria-live="polite"
               >
-                {name.length}/64
+                {name.length}/{MAX_NAME_LENGTH}
               </span>
             </div>
 
@@ -420,18 +466,21 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               id="trip-name"
               type="text"
               value={name}
-              onChange={(e) => {setName(e.target.value)}}
+              onChange={(e) => {
+                setName(e.target.value)
+                setError('')
+              }}
               placeholder="Summer in Morocco"
-              maxLength={64}
+              maxLength={MAX_NAME_LENGTH}
               className={`
-                h-11 w-full rounded-lg border 
+                h-11 w-full rounded-lg border
                 bg-background px-3
                 outline-none
                 transition-colors
                 ${
-                  name.length >=64
-                  ? 'focus:border-red-600 border-red-500'
-                  : 'focus:border-primary'
+                  name.length >= MAX_NAME_LENGTH
+                    ? 'focus:border-red-600 border-red-500'
+                    : 'focus:border-primary'
                 }
               `}
             />
@@ -704,9 +753,21 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                 id="start-date"
                 type="date"
                 value={startDate}
-                onChange={(e) =>
-                  setStartDate(e.target.value)
-                }
+                min={today}
+                max={addDays(today, MAX_ADVANCE_DAYS)}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setStartDate(value)
+                  setError('')
+                  // clear the end date if it is no longer valid
+                  if (
+                    endDate &&
+                    value &&
+                    (endDate < value || tripLength(value, endDate) > MAX_TRIP_DAYS)
+                  ) {
+                    setEndDate('')
+                  }
+                }}
                 className="
                   h-11 w-full rounded-lg border
                   bg-background px-3
@@ -729,10 +790,12 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                 id="end-date"
                 type="date"
                 value={endDate}
-                min={startDate || undefined}
-                onChange={(e) =>
+                min={startDate || today}
+                max={startDate ? addDays(startDate, MAX_TRIP_DAYS - 1) : undefined}
+                onChange={(e) => {
                   setEndDate(e.target.value)
-                }
+                  setError('')
+                }}
                 className="
                   h-11 w-full rounded-lg border
                   bg-background px-3
@@ -742,6 +805,12 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               />
             </div>
           </div>
+
+          {startDate && endDate && endDate >= startDate && (
+            <p className="text-xs text-muted-foreground">
+              {tripLength(startDate, endDate)} days (max {MAX_TRIP_DAYS})
+            </p>
+          )}
 
           {startDate &&
             endDate &&
@@ -772,12 +841,24 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
           {/* Description */}
           <div className="space-y-2">
-            <label
-              htmlFor="description"
-              className="text-sm font-medium"
-            >
-              Description
-            </label>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="description"
+                className="text-sm font-medium"
+              >
+                Description
+              </label>
+              <span
+                className={`text-xs tabular-nums transition-colors ${
+                  themeDescription.length >= MAX_DESCRIPTION_LENGTH - 20
+                    ? 'text-red-600'
+                    : 'text-muted-foreground'
+                }`}
+                aria-live="polite"
+              >
+                {themeDescription.length}/{MAX_DESCRIPTION_LENGTH}
+              </span>
+            </div>
 
             <textarea
               id="description"
@@ -787,6 +868,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               }
               placeholder="A summer adventure with friends..."
               rows={5}
+              maxLength={MAX_DESCRIPTION_LENGTH}
               className="
                 w-full resize-none rounded-lg border
                 bg-background p-3
@@ -829,7 +911,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
         </Button>
 
         {step < totalSteps ? (
-          <Button onClick={handleNext}>
+          <Button onClick={handleNext} disabled={loading}>
             Next
           </Button>
         ) : (

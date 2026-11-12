@@ -86,7 +86,7 @@ const ROLE_TEXT: Record<TripMember["role"], string> = {
     member: "text-blue-700",
 }
 
-const ONLINE_THRESHOLD_MS = 2 * 60 * 1000 // 2 minutes
+const ONLINE_THRESHOLD_MS = 5 * 60 * 1000
 
 // Backend datetimes may come without a timezone; treat them as UTC.
 function parseLastSeen(value?: string | null): number | null {
