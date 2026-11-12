@@ -349,8 +349,8 @@ function ProfilePage() {
         </section>
       </div>
 
-      <aside className="w-1/4 max-md:hidden overflow-y-auto p-4">
-        <IncomingRequests />
+      <aside className="w-1/4 max-md:hidden overflow-y-auto p-2 bg-background">
+        <IncomingRequests  exclude={id}/>
       </aside>
     </div>
   );
