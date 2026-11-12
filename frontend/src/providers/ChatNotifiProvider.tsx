@@ -22,6 +22,7 @@ const ChatNotif = createContext<ChatNotifContext | null>(null)
 
 export default function ChatNotifProvider ({children}: {children:React.ReactNode}){
 
+    const location = useLocation();
     const {lastMessage} = useWebSocket()
     const [count, setCount] = useState(0)
     const [conversations, setConversations] = useState<ChatNotifData[]>([])
@@ -29,7 +30,15 @@ export default function ChatNotifProvider ({children}: {children:React.ReactNode
     
     const getUnreadedConversations  = async () => {
         await customFetch("chat/unreads")
-        .then((res) => setConversations(res.data))
+        .then((res) => 
+            {
+                const data: ChatNotifData[] = res.data;
+                const url = location.pathname.split('/');
+                const id = (url[1] === 'messages' && url[2]) ? url[2] : '';
+
+                setConversations(data.filter(e=> e.id !== id))
+
+            })
         .catch(() => setIsError(true))
     }
     
@@ -48,12 +57,12 @@ export default function ChatNotifProvider ({children}: {children:React.ReactNode
         setConversationAsRead(conversation_id);
     } 
 
-    useEffect(() => {
+    useEffect( () => {
         getUnreadedConversations();
-
     }, [lastMessage])
-
+    
     useEffect(()=>{
+        
         setCount(conversations.filter(c => c.unreadMessages > 0).length)
     },[conversations])
 
