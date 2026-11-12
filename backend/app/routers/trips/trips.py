@@ -47,8 +47,10 @@ def get_current_trip(session: sessionDeps, user: CurrentUser):
 
 @router.get("/check-overlap", response_model=APIResponse[TripConflictRead | None])
 def check_trip_overlap(session: sessionDeps, user: CurrentUser, start_date: date, end_date: date):
-    if end_date < start_date:
-        raise HTTPException(status_code=400, detail="end date cannot be before start date")
+    try:
+        crud.validate_trip_dates(start_date, end_date)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     conflict = crud.find_overlapping_trip(session, user.id, start_date, end_date)
     return APIResponse(
         data=TripConflictRead(
@@ -140,7 +142,11 @@ def get_trip_bucketlist(session: sessionDeps, user: CurrentUser, trip_id: str):
 
 @router.get("/{trip_id}/activities/out-of-range")
 def out_of_range_count(trip_id: str, start_date: date, end_date: date, session: sessionDeps, user: CurrentUser):
-    crud.require_permission(session, trip_id, user.id, "trip:edit")
+    try:
+        crud.require_permission(session, trip_id, user.id, "trip:edit")
+        crud.validate_trip_dates(start_date, end_date, check_past=False)
+    except ValueError as e:
+        raise HTTPException(status_code=403 if "permission" in str(e) or "member" in str(e) else 400, detail=str(e))
     return {"data": {"count": len(crud.get_out_of_range_activities(session, trip_id, start_date, end_date))}}
 
 

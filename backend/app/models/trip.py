@@ -35,6 +35,7 @@ class Trip(TripBase, table=True):
         max_length=7,
     )
     conversation_id: str | None = Field(default=None, max_length=7)
+    rating_notified_at: datetime | None = Field(default=None)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     city: Optional[City] = Relationship()
     members: list["TripMember"] = Relationship(
@@ -124,7 +125,7 @@ class TripCreate(TripBase):
 
 
 class TripUpdate(SQLModel):
-    name: str | None = Field(default=None, min_length=2, max_length=100)
+    name: str | None = Field(default=None, min_length=2, max_length=64)
     start_date: date | None = None
     end_date: date | None = None
     theme_description: str | None = None
