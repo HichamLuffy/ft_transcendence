@@ -132,33 +132,6 @@ export default function Root() {
               />
             </div>
           </div>
-
-          {/* <aside
-            className="wp-in absolute left-4 right-4 sm:right-auto sm:w-80 -bottom-10 lg:-left-10 rounded-3xl bg-card text-card-foreground p-5 shadow-xl border border-border"
-            style={delay(0.7)}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="display text-xl font-extrabold">Lisbon with the crew</p>
-                <p className="text-sm text-muted-foreground">Jun 12 to 17, 4 travelers</p>
-              </div>
-              <div className="flex -space-x-2" aria-hidden="true">
-                {["A", "M", "S", "K"].map((n) => (
-                  <span
-                    key={n}
-                    className="size-8 rounded-full bg-muted text-sm font-bold grid place-items-center border-2 border-card"
-                  >
-                    {n}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <ul className="mt-3 space-y-1.5 text-sm">
-              <li><span className="font-bold">Day 1</span> Alfama walk and sunset at Miradouro</li>
-              <li><span className="font-bold">Day 2</span> Day trip to Sintra</li>
-              <li><span className="font-bold">Day 3</span> Seafood dinner in Cais do Sodré</li>
-            </ul>
-          </aside> */}
         </div>
       </section>
 
@@ -254,7 +227,7 @@ export default function Root() {
       </section>
 
       <footer className="px-6 lg:px-10 py-8 mt-6 flex flex-col sm:flex-row gap-4 justify-between items-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} Waypoint. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Waypoint. Some rights reserved.</p>
         <Link to="/legals/privacy-policy" className="hover:underline">
           Privacy policy
         </Link>
