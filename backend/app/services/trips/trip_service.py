@@ -7,13 +7,13 @@ and advanced trip queries for the Waypoint platform.
 
 """
 
-from sqlmodel import Session, select
+from sqlmodel import Session, select, func
 from sqlmodel import update
 from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicListRead, CalendarActivity, CalendarRead, CalendarTrip
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.trip_image import TripImageRead, TripImage
 from app.models.user import User
-from datetime import date
+from datetime import date, timedelta
 from app.models.trip_activities import TripActivity
 from app.models.user import UserProfile
 from app.services.chat.conversation import create_group_conversation, delete_conversation, remove_user_from_conversation
@@ -22,7 +22,7 @@ from sqlalchemy.orm import selectinload, aliased
 from .trip_notifications import display_name, member_ids, notify_users
 from app.models.notifications.notifications_model import NotificationType
 from app.models.trip_invitation import TripInvitation, InvitationStatus
-
+from app.utils import image_storage
 
 TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
     "trip:edit": {TripRole.creator, TripRole.organizer},
@@ -40,6 +40,32 @@ TRIP_PERMISSIONS: dict[str, set[TripRole]] = {
 }
 
 RECENT_DECLINE_DAYS = 7
+MAX_TRIP_DAYS = 60
+MAX_ADVANCE_DAYS = 730
+MAX_TRIP_MEMBERS = 30
+
+def validate_trip_dates(start_date: date, end_date: date, *, check_past: bool = True) -> None:
+    if end_date < start_date:
+        raise ValueError("end date cannot be before start date")
+
+    today = date.today()
+    if check_past:
+        if start_date < today:
+            raise ValueError("start date can't be in the past")
+        if start_date > today + timedelta(days=MAX_ADVANCE_DAYS):
+            raise ValueError("start date is too far in the future (max 2 years ahead)")
+
+    length = (end_date - start_date).days + 1
+    if length > MAX_TRIP_DAYS:
+        raise ValueError(f"a trip can't be longer than {MAX_TRIP_DAYS} days")
+
+
+def assert_trip_not_full(session: Session, trip_id: str) -> None:
+    count = session.exec(
+        select(func.count()).select_from(TripMember).where(TripMember.trip_id == trip_id)
+    ).one()
+    if count >= MAX_TRIP_MEMBERS:
+        raise ValueError(f"this trip is full (max {MAX_TRIP_MEMBERS} members)")
 
 def find_overlapping_trip(
     session: Session,
@@ -147,8 +173,7 @@ def _copy_activities(session: Session, source_trip_id: str, new_trip: Trip, user
 
 
 def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
-    if trip_in.end_date < trip_in.start_date:
-        raise ValueError("end date cannot be before start date")
+    validate_trip_dates(trip_in.start_date, trip_in.end_date)
 
     assert_no_trip_overlap(session, user_id, trip_in.start_date, trip_in.end_date)
 
@@ -329,8 +354,8 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate, 
     new_start = update_data.get("start_date") or current_trip.start_date
     new_end = update_data.get("end_date") or current_trip.end_date
 
-    if new_end < new_start:
-        raise ValueError("end date cannot be before start date")
+    start_changed = new_start != current_trip.start_date
+    validate_trip_dates(new_start, new_end, check_past=start_changed)
 
     dates_changed = (
         new_start != current_trip.start_date or new_end != current_trip.end_date
@@ -405,7 +430,7 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
         raise ValueError("You can't remove yourself dumpass")
     member_to_remove = get_TripMember_by_id(session, trip_id, target_user_id)
     if (member_to_remove.role == TripRole.creator):
-        raise ValueError("You can't remove the trip cget_reator")
+        raise ValueError("You can't remove the trip creator")
     if member_to_remove.role == TripRole.organizer and user.role != TripRole.creator:
         raise ValueError("Only the creator can remove an organizer")
 
