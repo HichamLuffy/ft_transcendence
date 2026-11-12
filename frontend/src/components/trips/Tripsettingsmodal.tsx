@@ -221,9 +221,8 @@ function TripSettingsModal ({
         <Modal open={open} onClose={handleClose} title={`${trip.name} settings`}>
             <div className="flex flex-col md:flex-row min-h-[420px] -m-4 h-full">
                 {/* Sidebar */}
-                <div className="order-2 bg-transparent md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r bg-muted/30 px-2 py-2 md:py-3">
+                <div className="order-2 md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r px-2 py-2 md:py-3">
                     <div className="flex md:flex-col gap-1 overflow-x-auto">
-
                         <button
                             onClick={() => setSection("overview")}
                             className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
@@ -270,7 +269,7 @@ function TripSettingsModal ({
                 <div className="order-1 md:order-2 flex-1 min-w-0 p-5 overflow-y-auto">
                     {section === "overview" && (
                         <div className="space-y-4 max-w-md">
-                            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                            <h3 className="text-base font-bold text-gray-900">
                                 Overview
                             </h3>
  
@@ -318,14 +317,14 @@ function TripSettingsModal ({
                                 />
                             </div>
 
-                            <div className="flex items-center justify-between rounded-xl border px-4 py-3">
+                            <div className="flex items-center justify-between rounded-2xl border px-4 py-3">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--tint)] text-[var(--accent-deep)]">
                                         {isPublic ? <Globe className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                                     </div>
                                     <div>
-                                        <p className="font-medium ">{isPublic ? "Public" : "Private"}</p>
-                                        <p className="text-sm text-muted-foreground max-md:hidden">
+                                        <p className="text-sm font-semibold text-gray-900">{isPublic ? "Public" : "Private"}</p>
+                                        <p className="text-xs text-gray-500 max-md:hidden">
                                             {isPublic ? "Anyone can search for and view this trip" : "Only members can see this trip"}
                                         </p>
                                     </div>
@@ -378,15 +377,15 @@ function TripSettingsModal ({
                                     return (
                                         <div
                                             key={member.user_id}
-                                            className="flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-muted/50"
+                                            className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-[var(--tint)]"
                                         >
                                             <img
                                                 src={member.image_url || "/default.png"}
-                                                className="w-8 h-8 rounded-full object-cover shrink-0"
+                                                className="w-10 h-10 rounded-full object-cover shrink-0"
                                                 alt={member.full_name}
                                             />
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-sm font-medium truncate">
+                                                <p className="text-sm font-semibold text-gray-900 truncate">
                                                     {member.full_name}
                                                     {member.user_id === currentUserId && (
                                                         <span className="text-muted-foreground font-normal"> (you)</span>
@@ -442,13 +441,13 @@ function TripSettingsModal ({
                     )}
                     {section === "danger" && (
                         <div className="space-y-4 max-w-md">
-                            <h3 className="text-sm font-semibold text-red-600 uppercase tracking-wide">
+                            <h3 className="text-base font-bold text-rose-700">
                                 Danger Zone
                             </h3>
 
                             {/* Creator can delete */}
                             {isCreator && (
-                                <div className="border border-red-500/30 rounded-lg p-4 space-y-3">
+                                <div className="rounded-2xl border border-rose-500/30 p-4 space-y-3">
                                     <div>
                                         <p className="text-sm font-medium">Delete this trip</p>
                                         <p className="text-xs text-muted-foreground mt-1">
@@ -484,7 +483,7 @@ function TripSettingsModal ({
 
                             {/* Organizer/member can leave */}
                             {canLeave && (
-                                <div className="border border-red-500/30 rounded-lg p-4 space-y-3">
+                                <div className="rounded-2xl border border-rose-500/30 p-4 space-y-3">
                                     <div>
                                         <p className="text-sm font-medium">Leave this trip</p>
                                         <p className="text-xs text-muted-foreground mt-1">

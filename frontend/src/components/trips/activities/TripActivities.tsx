@@ -6,6 +6,8 @@ import DayTabs from "./DayTabs"
 import ActivityCard from "./activvityCard"
 import AddActivityModal from "./AddActivityModal"
 import { tripDayCount, dayDateLabel, type TripActivity } from "./types"
+import { CalendarDays } from "lucide-react"
+import { EmptyState } from "@/components/common/EmptyState"
 
 interface TripActivitiesProps {
     tripId: string
@@ -111,9 +113,11 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
             </div>
             <div className="rounded-md border p-4 space-y-4" >
             {daysWithActivities.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-6">
-                    No activities planned yet.
-                </p>
+                <EmptyState
+                    title="Your itinerary is looking empty"
+                    message="Start adding activities to make the most of your trip."
+                    icon={CalendarDays}
+                />
             ) : (
                 <div>
                     <p className="font-semibold">
