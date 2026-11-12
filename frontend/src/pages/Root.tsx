@@ -17,7 +17,7 @@ const features = [
     icon: CalendarCheck,
     title: "Keep every detail in one place",
     text: "Flights, stays and reservations sit next to the stops they belong to, not buried in chat threads.",
-  }
+  },
 ];
 
 const steps = [
@@ -33,6 +33,14 @@ const steps = [
     title: "Go, and stay in sync",
     text: "Open the day's plan on your phone. Changes show up for everyone straight away.",
   },
+];
+
+// TODO: replace the placeholder entries with the real teammates
+const team = [
+  { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
+  { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
+  { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
+  { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
 ];
 
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
@@ -59,6 +67,9 @@ export default function Root() {
           </a>
           <a href="#how-it-works" className="hidden sm:block hover:underline underline-offset-4">
             How it works
+          </a>
+          <a href="#about" className="hidden sm:block hover:underline underline-offset-4">
+            About
           </a>
         </div>
         <Link
@@ -96,16 +107,33 @@ export default function Root() {
         </div>
 
         <div className="lg:col-span-6 relative mb-10 lg:mb-0">
-          <div className="relative aspect-4/5 sm:aspect-5/4 lg:aspect-[4/5] rounded-[2rem] overflow-hidden bg-muted">
-            <img
-              src="/friends.png"
-              alt="A group of friends traveling together"
-              className="absolute inset-0 w-full h-full object-cover object-[center_30%]"
+          <div className="relative mx-auto w-full max-w-[560px] -rotate-3">
+            <span
+              aria-hidden="true"
+              className="absolute -top-4 -left-5 z-10 h-9 w-24 -rotate-[38deg] bg-secondary/70 shadow-sm backdrop-blur-[1px]"
+              style={{
+                clipPath:
+                  "polygon(0 8%, 6% 0, 12% 8%, 18% 0, 100% 0, 100% 100%, 18% 100%, 12% 92%, 6% 100%, 0 92%)",
+              }}
             />
-            <div className="absolute inset-0 bg-black/25" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-4 -right-5 z-10 h-9 w-24 rotate-[38deg] bg-secondary/70 shadow-sm backdrop-blur-[1px]"
+              style={{
+                clipPath:
+                  "polygon(0 0, 82% 0, 88% 8%, 94% 0, 100% 8%, 100% 92%, 94% 100%, 88% 92%, 82% 100%, 0 100%)",
+              }}
+            />
+            <div className="relative aspect-4/5 sm:aspect-5/4 overflow-hidden rounded-xl bg-primary/20 border-[6px] border-card shadow-xl">
+              <img
+                src="/friends.png"
+                alt="A group of friends traveling together"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            </div>
           </div>
 
-          <aside
+          {/* <aside
             className="wp-in absolute left-4 right-4 sm:right-auto sm:w-80 -bottom-10 lg:-left-10 rounded-3xl bg-card text-card-foreground p-5 shadow-xl border border-border"
             style={delay(0.7)}
           >
@@ -130,7 +158,7 @@ export default function Root() {
               <li><span className="font-bold">Day 2</span> Day trip to Sintra</li>
               <li><span className="font-bold">Day 3</span> Seafood dinner in Cais do Sodré</li>
             </ul>
-          </aside>
+          </aside> */}
         </div>
       </section>
 
@@ -173,6 +201,38 @@ export default function Root() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section
+        id="about"
+        className="scroll-mt-16 px-6 lg:px-10 py-24 lg:py-36 grid lg:grid-cols-[1fr_1.3fr] gap-12 lg:gap-24"
+      >
+        <div className="lg:sticky lg:top-28 self-start">
+          <h2 className="display text-4xl lg:text-6xl font-extrabold leading-[1.02]">
+            Built by five people who love to travel.
+          </h2>
+          <p className="mt-6 text-lg text-muted-foreground max-w-md">
+            Waypoint is our final project of the 42 Network common core, ft_transcendence. We started
+            building it in August 2026 and finished in November 2026.
+          </p>
+        </div>
+
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-8">
+          {team.map((member, i) => (
+            <li key={`${member.name}-${i}`}>
+              <div className="aspect-square rounded-3xl overflow-hidden bg-muted">
+                <img
+                  src={member.img_url}
+                  alt={`Portrait of ${member.name}`}
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
+              </div>
+              <h3 className="display mt-4 text-xl lg:text-2xl font-extrabold">{member.name}</h3>
+              <p className="text-muted-foreground">{member.role}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mx-3 mt-3 rounded-[2rem] bg-primary text-primary-foreground px-6 lg:px-14 py-20 lg:py-28 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
