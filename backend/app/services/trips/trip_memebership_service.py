@@ -17,7 +17,6 @@ from app.models.trip_member import TripMember, TripRole, TripMemberRead
 from app.models.user import User
 from app.models.trip_invitation import TripInvitation, TripInvitationCreate, InvitationStatus, TripInvitationRead, MyInvitationRead, SentInvitationRead
 from app.models.trip_join_request import TripJoinRequest, JoinRequestStatus, TripJoinRequestRead, TripJoinRequestCreate
-import datetime
 from datetime import datetime, timezone, date, timedelta
 from sqlalchemy.exc import IntegrityError
 from app.services.chat.conversation import add_new_member_to_group
@@ -25,16 +24,20 @@ from sqlalchemy import or_, and_, exists
 from app.services.trips.trip_service import *
 from .trip_notifications import display_name, member_ids, notify_users
 from app.models.notifications.notifications_model import NotificationType
+import logging
+log = logging.getLogger(__name__)
 
 def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitationRead:
+    require_permission(session, trip_id, inviter_id, "invitation:create")
     trip = get_trip_by_id(session, trip_id, inviter_id)
+    _require_active_trip(trip)
     query = select(User).where(User.id == payload.invitee_id)
     invitee: User | None = session.exec(query).first()
     if invitee is None:
         raise ValueError("user not found")
     if is_user_in_trip(session, trip.id, invitee.id):
         raise ValueError("user is already in the trip")
-
+    
     query = select(TripInvitation).where(
             TripInvitation.trip_id == trip.id,
             TripInvitation.invitee_id == invitee.id,
@@ -114,6 +117,7 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
     if trip is None:
         raise ValueError("trip not found")
     trip_name = trip.name
+    _require_active_trip(trip)
     assert_no_trip_overlap(
         session, invitee_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id
     )
@@ -131,7 +135,7 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
             TripInvitation.trip_id == trip_id,
             TripInvitation.invitee_id == invitee_id,
             TripInvitation.status == InvitationStatus.pending,
-        ).values(status=InvitationStatus.accepted, responded_at=datetime.utcnow())
+        ).values(status=InvitationStatus.accepted, responded_at=datetime.now(timezone.utc))
     )
     if result.rowcount == 0:
         raise ValueError("invitation not found or already responded to")
@@ -215,7 +219,7 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
 
 
 def get_sent_invitations(session: Session, user_id: str) -> list[SentInvitationRead]:
-    cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYS)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYSRECENT_DECLINE_DAYS)
     invitee_is_member = exists().where(
         TripMember.trip_id == TripInvitation.trip_id,
         TripMember.user_id == TripInvitation.invitee_id,
@@ -252,8 +256,6 @@ def get_sent_invitations(session: Session, user_id: str) -> list[SentInvitationR
         )
         for inv in invitations
     ]
-
-RECENT_DECLINE_DAYS = 7
 
 APPROVER_ROLES = {TripRole.creator, TripRole.organizer}
 
@@ -450,7 +452,7 @@ def approve_join_request(
         notify_users(
             session, member_ids(session, trip_id), exclude=[requester_id, approver_id],
             title="New member",
-            body=f'{approver_name} joined"{trip.name}"',
+            body=f'{display_name(session, requester_id)} joined"{trip.name}"',
             reference_id=trip_id,
         )
     except Exception:

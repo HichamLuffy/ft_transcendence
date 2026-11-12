@@ -1,5 +1,5 @@
 from fastapi import FastAPI, BackgroundTasks, Request
-from sqlmodel import SQLModel
+from sqlmodel import SQLModel, Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse, HTMLResponse
 from fastapi.encoders import jsonable_encoder
@@ -13,7 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from app.services.email import send_email
 from app.core.config import FRONTEND_URL
-
+import asyncio
+import logging
+from app.services.trips.trip_notifications import notify_finished_trips
 from pydantic import ValidationError
 from app.routers.notification import notification_router
 
@@ -21,6 +23,20 @@ from app.routers.notification import notification_router
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.utils.limiter import limiter
+
+log = logging.getLogger(__name__)
+
+def _run_rating_job():
+    with Session(engine) as session:
+        notify_finished_trips(session)
+
+async def _rating_loop():
+    while True:
+        try:
+            await asyncio.to_thread(_run_rating_job)
+        except Exception:
+            log.exception("rating job failed")
+        await asyncio.sleep(3600) 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,8 +46,9 @@ async def lifespan(app: FastAPI):
     except Exception:
         print("\n[ERROR] Could not connect to the database. Please check if your database server is running and your connection string is correct.")
         sys.exit(1)
+    task = asyncio.create_task(_rating_loop())
     yield
-
+    task.cancel()
     engine.dispose()
 
 
