@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { ImagePlus } from "lucide-react"
+import { ImagePlus, Images } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Button from "@/components/common/Button"
@@ -7,6 +7,7 @@ import UploadImageModal from "./Uploadimagemodal"
 import ImageViewerModal from "./ImageViewerModal"
 import type { TripImage, TripImageList } from "./types"
 import TripImageCard from "./Tripimagecard"
+import { EmptyState } from "@/components/common/EmptyState"
 
 interface TripMemoriesProps {
     tripId: string
@@ -138,11 +139,13 @@ function TripMemories({
                     Photos aren&rsquo;t available for this trip.
                 </p>
             ) : images.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-                    {isMember
-                        ? "No photos yet. Add the first one."
-                        : "No photos yet."}
-                </p>
+                <EmptyState
+                    title="No photos yet"
+                    message={isMember
+                        ? "Share the first photo from this trip!"
+                        : "Photos from this trip will appear here."}
+                    icon={Images}
+                />
             ) : (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {images.map((image) => (

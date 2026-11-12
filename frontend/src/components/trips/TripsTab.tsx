@@ -5,6 +5,8 @@ import { useToast } from "@/providers/ToastProvider"
 import { useAuth } from "@/providers/AuthProvider"
 import Loading from "@/components/Loading"
 import TripCard, { type Trip } from "./TripCard"
+import { EmptyState } from "../common/EmptyState"
+import { PlaneTakeoff } from "lucide-react"
 
 interface TripsTabProps {
   profileUserId: string
@@ -52,13 +54,14 @@ function TripsTab({ profileUserId }: TripsTabProps) {
     <div>
         <>
           {trips.length === 0 ? (
-            <p className="text-muted-foreground text-sm py-8 text-center">
-              {trips.length === 0
-                ? "No trips yet."
-                : "No trips match your search."}
-            </p>
+            <EmptyState title="No trips yet." message="You haven't planned any trips yet. Start planning your next getaway!" icon={PlaneTakeoff}/>
+            // <p className="py-8 text-center text-sm text-gray-500">
+            //   {trips.length === 0
+            //     ? "No trips yet."
+            //     : "No trips match your search."}
+            // </p>
           ) : (
-            <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
               {trips.map((trip) => (
                 <TripCard
                   key={trip.id}

@@ -78,7 +78,11 @@ ws.onmessage = (event) => {
   }
 };
 
+const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 
+const socket = new WebSocket(
+    `${protocol}//${window.location.host}/realTime/ws?token=${token}`
+);
 docker exec -it notification-redis redis-cli -a "1024test@QWE" SUBSCRIBE notifications
 
 Event

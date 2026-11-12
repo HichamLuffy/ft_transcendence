@@ -31,9 +31,11 @@ async def startup_event():
         redis_notification_listener()
     )
 
-@app.websocket("/ws")
+@app.websocket("/realTime/ws")
 async def websocket_endpoint(websocket: WebSocket):
   
+    print("WebSocket path:", websocket.url.path)
+    print("WebSocket query:", websocket.url.query)
     token = websocket.query_params.get("token")
 
     user_id = verify_token(token)

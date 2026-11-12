@@ -85,7 +85,7 @@ function TripCard({ trip, className }: TripCardProps) {
     <Link
       to={`/trips/${trip.id}`}
       className={cn(
-        "flex h-full flex-col overflow-hidden border border-gray-300 bg-white transition-colors hover:border-foreground/30 rounded-xl",
+        "flex h-full flex-col overflow-hidden rounded-3xl border bg-white transition-colors hover:border-gray-300",
         className
       )}
     >
@@ -95,7 +95,7 @@ function TripCard({ trip, className }: TripCardProps) {
           src={city?.images?.[0] || FALLBACK_IMAGE}
           alt={location || trip.name}
           loading="lazy"
-          className="aspect-[16/10] w-full object-cover rounded-2xl p-1"
+          className="aspect-[16/10] w-full object-cover"
         />
         {isPrivate && (
             <span
@@ -109,9 +109,9 @@ function TripCard({ trip, className }: TripCardProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-3.5 pt-1">
+      <div className="flex flex-1 flex-col p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="min-w-0 truncate font-medium">{trip.name}</h3>
+          <h3 className="min-w-0 truncate text-sm font-semibold text-gray-900">{trip.name}</h3>
           <span
             className={`shrink-0 text-xs ${
               status.state === "ongoing"
@@ -127,7 +127,7 @@ function TripCard({ trip, className }: TripCardProps) {
           {location || "No destination"}
         </p>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t pt-2.5 text-xs text-muted-foreground mt-3">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
           <span className="min-w-0 truncate">
             {formatDateRange(trip.start_date, trip.end_date)}
           </span>
