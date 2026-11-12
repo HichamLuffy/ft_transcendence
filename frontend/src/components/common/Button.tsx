@@ -9,9 +9,12 @@ const buttonVariants = cva(
       variant: {
         primary: 'bg-[var(--accent)] text-primary-foreground hover:bg-[var(--accent-deep)] focus-visible:ring-blue-500',
         secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300 focus-visible:ring-gray-400',
-        ghost: 'bg-transparent hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-300',
-        danger: 'bg-rose-700 text-white hover:bg-rose-800 focus-visible:ring-red-500',
-        outline: 'bg-white border border-gray-300 text-gray-900 hover:bg-gray-50 focus-visible:ring-gray-300',
+        ghost:
+          'bg-transparent text-gray-700 hover:bg-[var(--tint)] hover:text-[var(--accent-deep)] focus-visible:ring-[var(--accent)]',
+        danger:
+          'bg-rose-700 text-white hover:bg-rose-800 focus-visible:ring-rose-500',
+        outline:
+          'border bg-white text-gray-900 hover:bg-[var(--tint)] focus-visible:ring-[var(--accent)]',
       },
       size: {
         sm: 'h-8 px-3 text-sm',

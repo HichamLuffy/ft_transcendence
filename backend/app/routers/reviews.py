@@ -23,7 +23,7 @@ def get_review(session: sessionDeps, user: CurrentUser, index: Annotated[int, Qu
 # @router.get("/")
 
 @router.post("/post/", response_model=APIResponse[reviewsRead])
-def create_review(session: sessionDeps, user: CurrentUser, rating: Annotated[int, Body()], comment: Annotated[str, Body()], place_id: Annotated[str, Body()] = None, city_id: Annotated[str, Body()] = None):
+def create_review(session: sessionDeps, user: CurrentUser, rating: Annotated[int, Body(ge=1, le=5)], comment: Annotated[str | None, Body(max_length=500)] = None, place_id: Annotated[str, Body()] = None, city_id: Annotated[str, Body()] = None):
     try:
         results = crud.review_create(session, rating, comment, user.id, place_id, city_id)
     except ValueError as e:

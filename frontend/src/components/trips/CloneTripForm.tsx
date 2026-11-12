@@ -179,7 +179,7 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
     <Modal open={open} onClose={onClose} title="Plan a similar trip">
       <div className="space-y-6">
         {/* Destination (locked) */}
-        <div className="flex items-center gap-2 rounded-xl bg-muted/50 p-3 text-sm">
+        <div className="flex items-center gap-2 rounded-2xl bg-[var(--tint)] p-3 text-sm">
           <MapPin size={16} className="text-primary" />
           <span className="font-medium">
             {source.city.name}, {source.city.country}
@@ -258,10 +258,10 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
               key={label}
               type="button"
               onClick={() => setIsPublic(value)}
-              className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-sm transition-colors ${
+              className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm transition-colors ${
                 isPublic === value
-                  ? 'border-primary bg-primary/10 font-medium'
-                  : 'hover:bg-muted/50'
+                  ? 'border-[var(--accent)] bg-[var(--tint)] font-medium text-[var(--accent-deep)]'
+                  : 'hover:bg-[var(--tint)]'
               }`}
             >
               <Icon size={16} />
@@ -271,14 +271,14 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
         </div>
 
         {/* Copy plan */}
-        <div className="space-y-3 rounded-xl border p-4">
+        <div className="space-y-3 rounded-2xl border p-4">
           <label className="flex items-start gap-3">
             <input
               type="checkbox"
               checked={copyPlan}
               disabled={activitiesLoading || activities.length === 0}
               onChange={(e) => setCopyPlan(e.target.checked)}
-              className="mt-1"
+              className="mt-1 accent-[var(--accent)]"
             />
             <span className="text-sm">
               <span className="font-medium">Copy the activity plan</span>

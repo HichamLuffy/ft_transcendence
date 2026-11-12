@@ -18,7 +18,7 @@ class TripBase(SQLModel):
     """
     Fields shared between the DB table and API read/create schemas.
     """
-    name: str = Field(min_length=2, max_length=100)
+    name: str = Field(min_length=2, max_length=64)
     start_date: date
     end_date: date
     theme_description: str | None = Field(default=None)

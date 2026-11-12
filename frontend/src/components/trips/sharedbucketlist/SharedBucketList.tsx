@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
-import { Bookmark, Users, MapPin, Star } from "lucide-react"
+import { Bookmark, Users, MapPin, Star, MapPinned } from "lucide-react"
 import { customFetch } from "@/lib/utils"
+import { EmptyState } from "@/components/common/EmptyState"
 import { useToast } from "@/providers/ToastProvider"
 
 type Sort = "popular" | "rating" | "reviews"
@@ -261,10 +262,11 @@ function SharedBucketList({ tripId, currentUserId, cityName }: Props) {
             {loading ? (
                 <Skeleton />
             ) : items.length === 0 ? (
-                <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                    Nobody on this trip has saved a place in this city yet. Save places to your bucket list
-                    and they'll show up here.
-                </div>
+                <EmptyState
+                    title="Nothing to explore yet"
+                    message="Places saved by your trip members in this city will appear here."
+                    icon={MapPinned}
+                />
             ) : (
                 <>
                     <div className="flex flex-wrap items-center justify-between gap-2">

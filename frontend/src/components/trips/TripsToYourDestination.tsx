@@ -78,7 +78,7 @@ function TripsToYourDestination({ data }: { data: SameDestinationTrips }) {
             <Link
               key={t.id}
               to={`/trips/${t.id}`}
-              className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--tint)]"
+              className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-[var(--tint)]"
             >
               <img
                 src={t.city.images?.[0] || FALLBACK_IMAGE}

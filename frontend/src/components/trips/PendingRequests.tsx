@@ -84,13 +84,13 @@ function PendingRequests({ tripId, invitations, onInvitationCancelled, onMemberA
     if (joinRequests.length === 0 && invitations.length === 0) return null
 
     return (
-        <div className="rounded-md border p-4 bg-white space-y-5">
+        <div className="space-y-5 rounded-3xl border bg-white p-5">
             {joinRequests.length > 0 && (
                 <div>
                     <h2 className="font-semibold text-xs text-muted-foreground mb-2">
                         JOIN REQUESTS · {joinRequests.length}
                     </h2>
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                         {joinRequests.map((r) => (
                             <PendingUserRow
                                 key={r.id}
@@ -110,10 +110,10 @@ function PendingRequests({ tripId, invitations, onInvitationCancelled, onMemberA
 
             {invitations.length > 0 && (
                 <div>
-                    <h2 className="font-semibold text-xs text-muted-foreground mb-2">
+                    <h2 className="mb-2 text-xs font-semibold text-gray-500">
                         PENDING INVITATIONS · {invitations.length}
                     </h2>
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                         {invitations.map((inv) => (
                             <PendingUserRow
                                 key={inv.id}
