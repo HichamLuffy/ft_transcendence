@@ -44,7 +44,7 @@ function Message({ message, isHead }: { message: ChatMessage, isHead: boolean}) 
                     : `rounded-tl-xs ${isHead ? 'rounded-tl-xs' : ''} bg-[var(--tint)] text-foreground`
                 }`}
             >
-                {isHead && !isMine && <h1> {message.full_name} </h1>}
+                {isHead && !isMine && <h1 className="text-sm font-bold text-muted-foreground" > {message.full_name} </h1>}
                 <p className="whitespace-pre-wrap break-all">{message.content}</p>
 
                 <p className={`mt-1 text-[10px] opacity-70 ${ isMine ? "text-right" : "text-left"}`} >
