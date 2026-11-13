@@ -72,6 +72,10 @@ const unreadCount = countUnreadNotification(allNotifications);
       (notify.is_read || !read) &&
       (notify.is_seen || !seen)
     ) {
+      console.log("=============================================\n");
+      console.log("=[TEST IF TYPE IS VALID]=\n");
+      console.log("=============================================\n");
+
       return;
     }
 
@@ -156,26 +160,16 @@ const unreadCount = countUnreadNotification(allNotifications);
         </div>)
       }
       return (
-        // titile Group invitation
-        // You have been invited to join a group.
-        // status // Pending
        
         <div className="flex  items-center gap-2">
         <Button
   
-          className="ml-auto bg-transparent  rounded-full px-4 py-2 text-sm font-medium text-accent underline transition-all hover:bg-accent hover:text-white hover:cursor-pointer"
+          className="ml-auto bg-transparent  rounded-full px-4 py-2 text-sm font-medium text-accent transition-all hover:bg-accent hover:text-white hover:cursor-pointer"
           onClick={() => handleRedirect(notify, `/trips/${notify.reference_id}`)}
         >
         View invitation
         </Button>
 
-        {/* <button
-          type="button"
-          className="w-full rounded-lg border border-border bg-transparent px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
-          onClick={() => markNotificationAsRead(notify)}
-        >
-          Dismiss
-        </button> */}
       </div>
 
       );
@@ -184,20 +178,13 @@ const unreadCount = countUnreadNotification(allNotifications);
       return (
         <div className="flex items-center gap-2">
           <button
-            type="button"
-            className="rounded-full bg-accent px-4 py-1.5 text-sm text-white"
+          className="ml-auto bg-transparent  rounded-full px-4 py-2 text-sm font-medium text-accent transition-all hover:bg-accent hover:text-white hover:cursor-pointer"
+            
             onClick={() => handleRedirect(notify,`/profile/${notify.reference_id}`)}
           >
            View friendship
           </button>
 
-          {/* <button
-            type="button"
-            className="rounded-full bg-red-500 px-4 py-1.5 text-sm text-white"
-            onClick={() => markNotificationAsRead(notify, true, true)}
-          >
-          Dismiss
-          </button> */}
         </div>
       );
     }
@@ -261,12 +248,15 @@ const unreadCount = countUnreadNotification(allNotifications);
 
         if (!notify || notify.is_seen) return;
 
-        if (
-          notify.type_enum === "SYSTEM" ||
-          notify.type_enum === "TRIP_INVITATIONS"
-        ) {
+        if (notify.type_enum === "SYSTEM" 
+         || notify.type_enum === "TRIP_INVITATIONS" 
+        ) 
+        {
+          console.log("=============================================\n");
+          console.log("=[TEST IF TYPE IS VALID]=\n");
+          console.log("=============================================\n");
           observer.unobserve(entry.target);
-          markNotificationAsRead(notify, false, true);
+          markNotificationAsRead(notify, true, true);
         }
       });
     },
@@ -291,8 +281,6 @@ const getTimeAgo = (dateString: string) => {
 return (
   <div className="p-5 ">
     <NotificationHeader length={unreadCount} /> 
-    {/* <span className="  border-4 border-white  bg-purple-50 text-[var(--accent-light)]" > {getWeeksBetweenDates(notify., Date.now())} </span> */}
-    {/* <span  > {getWeeksBetweenDates(notifications.map((notify) => {notify.created_at}) , Date.now())} </span> */}
     {loading ? (
       <p className="text-gray-500">Loading...</p>
     ) : allNotifications.length  === 0 ? (
@@ -326,9 +314,9 @@ return (
                             notificationRefs.current.delete(notify.id);
                           }
                         }}
-                        className={`my-1 gap-3 rounded-md border-b border-gray-200 p-3 transition-colors ${
+                        className={`my-1 gap-3 rounded-md border-b border-gray-200 p-1 transition-colors ${
                           isUnread
-                            ? "border-l-4 border-l-blue-500 bg-[var(--tint)] hover:bg-blue-50"
+                            ? "border-l-3 border-l-blue-500 bg-[var(--tint)] hover:bg-blue-50"
                             : "bg-white hover:bg-[var(--tint)]"
                         }`}
                       >
@@ -336,14 +324,14 @@ return (
                           <Circle
                             className={`${
                               isUnread ? "" : "hidden"
-                            } size-3 fill-[var(--accent-deep)] text-[var(--accent-deep)]`}
+                            } size-2 fill-[var(--accent-deep)] text-[var(--accent-deep)]`}
                           />
 
                           <span>
                             {ProfileAvatar(notify.type_enum)}
                           </span>
 
-                          <span className="min-w-0 flex-1 text-sm text-gray-700">
+                          <span className="min-w-auto flex-1 text-sm text-gray-700">
                             {notify.body}
                           </span>
 
