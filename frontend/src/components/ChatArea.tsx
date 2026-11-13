@@ -245,6 +245,7 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                                     )
                                     // a "head" is the first message of a run from the same sender
                                     const isHead = messages[i - 1]?.sender_id !== message.sender_id
+                                    console.log(message, isHead, member?.full_name, member?.id)
 
                                     return (
                                         <Message
