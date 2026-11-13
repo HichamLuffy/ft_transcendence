@@ -1,297 +1,142 @@
+*This project has been created as part of the 42 curriculum by aalahyan, hfhad, makkach, massrayb, ybassour*
+
 # Waypoint
 
-Waypoint is a travel social platform where users log real visited places, get
-personalized recommendations, form trip groups (Solo / Traveling Together /
-Trip Crew — one unified concept, differing only by member count), chat in
-real time, and build shared itineraries together.
+Waypoint is a travel social platform where users log real visited places, get personalized recommendations, form trip groups (Solo / Traveling Together / Trip Crew, one unified concept that differs only by member count), chat in real time, and build shared itineraries together.
+
+The goal of this project is to create an environment where travelers with shared interests can meet, connect, and organize trips together.
+
+## Key Features
+
+- **Secure authentication**: access is limited to authorized users, with support for both email/password and Google OAuth.
+- **Account recovery and security**: users can reset a forgotten password at any time and add an extra layer of protection with two-factor authentication (2FA).
+- **Profile management**: users can update their personal information (profile image, full name, bio, etc.) at any time.
+- **Trip collaboration**: any user can create a trip and invite others. Trips have role-based access and come with planning tools, including a group chat for the trip crew.
+- **Trip memories**: members can upload photos and memories, which are saved in a centralized place on the trip page.
+- **Social interaction**: users can send, accept, and decline friend requests, and chat in real time with friends and with the groups tied to their trips.
+- **Search and discovery**: users can easily browse and search across the platform: other users, trips, places, and cities.
+- **API keys**: users can create an API key to talk directly to the backend, backed by clear documentation and well-defined rate limiting.
+- **Reviews**: users can leave reviews for places and cities to help others decide on their destinations.
+- **Real-time notifications**: all trip members are notified instantly about major changes and updates in their trips.
+- **Bucket list (saves)**: users can save places and cities to a bucket list for easy access later.
+## Getting Started
+
+### Prerequisites
+
+- **Docker** (and Docker Compose): this project uses Docker as a containerized solution for deployment. Install it from the [official docs](https://docs.docker.com/get-docker/).
+
+### Steps
+
+1. **Clone the repository**
+
+   ```bash
+   git clone <repository-url>
+   cd <repository-folder>
+   ```
+
+2. **Set up the `.env` file**
+
+   Create a `.env` file at the root of the repository containing the following keys:
 
-Built as our `ft_transcendence` final project at 1337/42 Khouribga.
+   ```env
+   # Database
+   DB_USER=your_db_user
+   DB_PASS=your_db_password
+   DB_NAME=your_db_name
+
+   # Auth
+   JWT_SECRET_KEY=your_random_secret_key
+
+   # SMTP (email)
+   SMTP_TLS=True
+   SMTP_SSL=False
+   SMTP_PORT=587
+   SMTP_HOST=smtp.gmail.com
+   SMTP_USER=your_email@gmail.com
+   SMTP_PASSWORD=your_app_password
+   EMAILS_FROM_EMAIL=your_email@gmail.com
+
+   # Google OAuth
+   GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+
+   # Redis
+   REDIS_HOST=redis
+   REDIS_PORT=6379
+   REDIS_PASSWORD=your_redis_password
+   REDIS_CHANNEL=notifications
+   ```
+
+   | Key | Description |
+   | --- | --- |
+   | `DB_USER` | Username for the database |
+   | `DB_PASS` | Password for the database user |
+   | `DB_NAME` | Name of the database |
+   | `JWT_SECRET_KEY` | Secret used to sign JWT tokens (use a long random string) |
+   | `SMTP_TLS` / `SMTP_SSL` | Enable TLS or SSL for the mail server |
+   | `SMTP_PORT` | Mail server port (587 for TLS) |
+   | `SMTP_HOST` | Mail server host (e.g. `smtp.gmail.com`) |
+   | `SMTP_USER` | Account used to send emails |
+   | `SMTP_PASSWORD` | Password or app password for the SMTP account |
+   | `EMAILS_FROM_EMAIL` | Sender address shown on outgoing emails |
+   | `GOOGLE_CLIENT_ID` | OAuth client ID from Google Cloud Console |
+   | `REDIS_HOST` / `REDIS_PORT` | Redis connection details (`redis` is the service name in Docker) |
+   | `REDIS_PASSWORD` | Password for Redis |
+   | `REDIS_CHANNEL` | Redis channel used for notifications |
+
+   > **Note:** Never commit your `.env` file. Make sure it is listed in `.gitignore`.
+   > To generate a secure JWT key, run: `openssl rand -hex 32`
+
+3. **Build and run the containers**
+
+   ```bash
+   docker compose up --build
+   ```
+
+   Add `-d` to run in the background:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+4. **Stop the containers**
+
+   ```bash
+   docker compose down
+   ```
 
----
+## Team
 
+### Ayoub Alahyne: Tech Lead
 
+- Makes architectural decisions, including frameworks, packages, and libraries
+- Set up the initial project structure so other team members could start contributing right away
+- Provides help and guidance to other members when needed
+- Responsible for secure authentication, user profiles, and the friend system, Landing page and legals page.
 
-## 1. Team
+### Hicham Fhad: Product Owner
 
-| Name | Role | Owns |
-|---|---|---|
-| prismo | Person 4 | ChatSystem |
-| akkach | | |
-| younes | | |
-| ayoub | | Auth, Profile and friends system |
-| Luffy | Person 3 | Organization & Trips 
+- Created the original idea and listed the features to be implemented
+- Brought the initial Figma design
+- Created the design system Waypoint is built on: colors, logo, border radius, and more
+- Checks in with team members as the project iterates
+- Responsible for the trip organization system and user insights (home and calendar)
 
-*(Fill in names/roles before submission — the subject requires this section to be complete and accurate, with real commits from every listed member.)*
+### Younes Bassour: Project Manager
 
----
+- Schedules the weekly meetings
+- Bridges communication between team members
+- Sets deadlines for each development phase
+- Responsible for realtime service and notification system.
 
-# Team Module Distribution
+### Mohamed Amine Akkach: Developer
 
-## Person 1
-* Authentication (Major – 2 points)
-* GDPR (Minor – 1 point) // it holds some complexity , we leave it for later 
-### Notes
-GDPR naturally belongs with the authentication and user profile system, making it a logical addition without introducing unnecessary cross-team dependencies.
+- Seeded the database with our own dataset of cities and places
+- Built an advanced search system for cities and places
+- Built the city and place profile pages, with insights such as reviews, images, and other useful data to help travelers understand a place's vibe
+- Built the bucket list system for saving items to browse later
 
----
+### Mohamed Assraybil: Developer
 
-## Person 2
-
-* Public API (Major – 2 points) // we don't have clear vision yet
-* Advanced Search (Minor – 1 point)
-* Sentiment Analysis (Minor – 1 point) // phase 2
-* Image Tagging (Minor – 1 point) // phase 2
-
-### Notes
-
-These minor features are all closely related to reviews and photo submissions. Most of the work involves connecting the API to the Analytics service rather than implementing completely separate systems, which keeps the workload cohesive.
-
----
-
-## Person 3
-
-* Organization & Trips (Major – 2 points) : Crud trips, permessions
-
-### Additional Team Responsibility
-
-* Own and maintain the Alembic database migration workflow for the entire project.
-
-### Notes
-
-Although this person owns only one major module, the Trips module contains hidden complexity, especially around preventing race conditions during trip management. Managing the project's database migrations further balances the workload.
-
----
-
-## Person 4
-
-* Social & Messaging (Major – 2 points)
-
-### Additional Team Responsibility
-
-* Own the final Docker Compose orchestration.
-* Set up and maintain the CI pipeline for all four services.
-
-### Notes
-
-Real-time messaging requires extensive integration testing. Taking responsibility for deployment and continuous integration adds significant project-wide work that balances the module count.
-
----
-
-## Person 5
-
-* Live Service / WebSockets (Major – 2 points)
-* Recommendation System (Major – 2 points) // for later phases
-
-### Notes
-
-This member is responsible for two major modules. The Live Service introduces a different programming language and real-time communication, while the Recommendation System requires designing and implementing a recommendation algorithm. Together, these represent two distinct, technically demanding areas that balance well with the additional project-wide responsibilities assigned to other team members.
-
-
-## 2. Tech Stack
-
-| Layer | Choice |
-|---|---|
-| Frontend | React |
-| Main App (backend) | FastAPI (Python) — modular monolith |
-| Live Service | Go, WebSocket |
-| Analytics / Recommendation Service | FastAPI (Python) |
-| Database | PostgreSQL (shared by Main App), Redis (presence, pub/sub) |
-| Deployment | Docker Compose, single-command bring-up |
-
-**Why FastAPI for both Main App and Analytics:** keeping two of our three
-backend services on the same language/framework reduces the total surface
-area a 5-person team has to maintain and secure, which matters given we don't
-have a dedicated security specialist. Auto-generated OpenAPI docs also feed
-directly into the Public API module's documentation requirement.
-
-**Why a modular monolith + one real microservice split, not full microservices:**
-Main App owns everything transactional (auth, places, trips, social,
-messages). Live Service is a pure stateless real-time delivery pipe with zero
-persistent data. Analytics owns its own tables and all AI/ML-flavored work.
-Main App is the only service that ever initiates cross-service calls — Live
-and Analytics never call each other or call back — which keeps the system
-easy to reason about and avoids circular dependencies.
-
-Full schema and endpoint contracts: see `architecture.md` and
-`module-service-spec.md`.
-
----
-
-## 3. Database Schema (Summary)
-
-Core tables: `users`, `user_travel_tags`, `places` (self-referencing
-`parent_id` for city → specific-spot relationships), `place_tags`, `reviews`,
-`likes`, `visited_places`, `bucket_list`, `follows`, `notifications`, `trips`,
-`trip_members`, `trip_theme_tags`, `trip_activities`,
-`trip_activity_confirmations`, `conversations`, `conversation_members`,
-`messages`.
-
-Analytics Service owns separately: `user_place_interactions`,
-`user_tag_affinity`.
-
-Full DDL and ERD: see `architecture.md`.
-
----
-
-## 4. Module List & Justification
-
-We're targeting **125% (19 points)**, planning for **21–23** as a buffer.
-Language/i18n modules are intentionally excluded from this pass — can be
-added later if we have slack near the deadline.
-
-### Majors (2 pts each)
-
-| Module | Category | Justification |
-|---|---|---|
-| Framework for both frontend and backend | Web | React frontend, FastAPI backend |
-| Real-time features (WebSockets) | Web | Live Service: chat delivery, presence, live itinerary sync, live notifications, all via one generic `/broadcast` endpoint |
-| User interaction (chat + profile + friends) | Web | DM + trip-group chat, full profile pages, follow-based friends with mutual-friend computation |
-| Public API (key + rate limit + docs + 5 endpoints) | Web | `/public/v1/*`, separate module, `x-api-key` guard, OpenAPI docs auto-generated |
-| Standard user management & auth | User Management | Profile edit, avatar upload/default, friends + online status, profile page |
-| Organization system | User Management | **Trips/Trip Crew is this module.** Create/edit/delete trip, add/remove members, role-gated actions within it |
-| Recommendation system (ML) | AI | Adaptive content-based scoring: declared tags + `user_tag_affinity` learned via exponential-moving-average updates from real behavior — genuinely improves over time, not a one-time filter |
-| Backend as microservices | Devops | Main App / Live Service / Analytics Service, single-responsibility, one-directional REST calls |
-
-**Subtotal: 16 pts**
-
-### Minors (1 pt each)
-
-| Module | Category | Justification |
-|---|---|---|
-| ORM | Web | SQLAlchemy (Main App), used for all relational tables |
-| Sentiment analysis  (not darori)| AI | Run on review text via Analytics Service, pretrained model |
-| Image recognition/tagging (not darori) | AI | Run on uploaded review/place photos via Analytics Service |
-| Advanced search (filters/sort/pagination) | Web | Place filtering by tag/country/category — needed for Discover anyway |
-
-
-**Subtotal: 5 pts**
-
-### Total: 21 pts (2 pts of buffer over the 19 target)
-
-### Explicitly cut, and why it's safe
-- **Advanced Analytics Dashboard (Major)** — cut. Not needed once the above
-  covers 21 pts; would have been nice-to-have polish, not a gap-filler.
-- **Advanced Permissions (Major)** — cut. Platform-wide roles aren't needed;
-  Trip-level roles (creator/co-organizer/member) satisfy what we actually use,
-  and are already inside the Organization system module above.
-- **Cybersecurity (WAF/ModSecurity + Vault, Major)** — cut. Heavy module, no
-  owner, not worth the risk given we're already over target without it.
-- **Gamification, Content moderation** — cut, no point value lost (never a
-  distinct claimable module in our plan; moderation was a feature choice, not
-  a module).
-
----
-
-## 5. Build Priority
-
-### Phase 1 — Foundation (start immediately, everything else depends on this)
-- [ ] Auth + standard user management (Main App)
-- [ ] Places CRUD + Place page (Main App)
-- [ ] Trips / Organization system core: create/edit/delete trip, add/remove
-      members, role gating — **this is a free 2-pt module sitting in our
-      existing schema, don't let it slip**
-- [ ] Live Service skeleton: WebSocket connect/subscribe + generic
-      `POST /broadcast`, presence via Redis
-- [ ] Basic chat (DM) wired end-to-end through Live Service
-- [ ] Frontend shell: auth flow, profile page, trip page, chat window
-
-### Phase 2 — Core differentiators (the modules that actually justify our point total)
-- [ ] Analytics Service: `user_place_interactions` + `user_tag_affinity`
-      tables, the EMA affinity-update logic (test this standalone before
-      wiring endpoints)
-- [ ] `/interactions` (fire-and-forget logging) and `/recommend/places`
-      endpoints
-- [ ] Public API module: separate `/public/v1` router, API-key guard, rate
-      limiting, OpenAPI docs page
-- [ ] Backend-as-microservices write-up: make sure the README/demo can
-      clearly show the one-directional call rule and each service's single
-      responsibility — this module is "free" but only if we can explain it
-      well at evaluation
-
-### Phase 3 — Fill in once Phase 1–2 are solid (can slip a bit if time is short)
-- [ ] Sentiment analysis on reviews
-- [ ] Image tagging on uploaded photos
-- [ ] Advanced search/filter/pagination on Places
-- [ ] GDPR data export/deletion endpoints
-- [ ] ORM cleanup/consistency pass (likely already mostly done by Phase 1)
-
-### Deferred / only if there's real slack near the deadline
-- [ ] Multi-language support (3 languages) + RTL — intentionally skipped for
-      now per team decision, revisit only if Phase 1–3 finish early
-
----
-
----
-# Database Architecture
-
-The project uses:
-
-- **PostgreSQL** as the database
-- **SQLAlchemy** as the ORM
-- **Alembic** for database schema migrations
-
-## Project Structure
-
-```text
-app/
-├── db/
-│   ├── base.py          # SQLAlchemy Base and model registration
-│   ├── database.py      # Database engine configuration
-│   └── session.py       # Session factory (SessionLocal)
-│
-├── models/              # All SQLAlchemy models
-│   ├── user.py
-│   ├── trip.py
-│   ├── place.py
-│   └── ...
-│
-├── migrations/          # (optional) project migration helpers
-└── main.py
-
-alembic/
-│
-├── versions/            # Auto-generated migration files
-└── env.py               # Alembic configuration
-
-alembic.ini
-```
-
-# Team Workflow
-
-To keep the database schema consistent, **all database migrations are managed by a single Migration Owner.**
-
-## Responsibilities
-
-### Team Members
-
-Each developer is responsible for:
-
-- Creating or modifying SQLAlchemy models.
-- Opening a Pull Request containing only model changes.
-- Not generating or committing Alembic migration files.
-
-Example:
-
-```
-models/
-    user.py
-```
-
-```python
-class User(Base):
-    ...
-```
-
----
-
-### Migration Owner
-
-The Migration Owner is responsible for:
-
-- Reviewing model changes.
-- Generating Alembic migrations.
-- Reviewing generated SQL before committing.
-- Resolving migration conflicts.
-- Maintaining a clean migration history.
-
----
+- Responsible for the chat system: one-to-one and group chats, with a mini search feature
+- Integrated real-time WebSockets for a better real-time chatting experience
+- Created the public API system and implemented rate-limiting policies
