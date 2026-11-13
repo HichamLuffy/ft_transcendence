@@ -58,8 +58,9 @@ class t_conversation(SQLModel):
     type: ConversationType
     image:str | None
     updated_at: datetime
-    lastMessage:str
-    unreadCount:int
+    lastMessage:str | None
+    unreadCount:int | None = 0
+    target_url: str | None
     members: list[t_messageMember]
 
 class ConversationShare(SQLModel):
