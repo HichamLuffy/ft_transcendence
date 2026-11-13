@@ -1,4 +1,4 @@
-import { ChevronsLeft, MessageCircleOff, Send } from "lucide-react"
+import { ChevronsLeft, MessageCircleOff, SendHorizontal } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import type { FormEvent, UIEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
@@ -20,7 +20,7 @@ const PAGE_SIZE = 0
 function ChatArea({update_conversations, conversation_id}: { update_conversations: (conversation_id: string, content: string) => void,  conversation_id: string}) {
     const user_id: string = useAuth().user?.user_id || ""
 
-    const [conv, setConv] = useState<ConversationInfo>()
+    const [conv, setConv] = useState<ConversationInfo | null>(null)
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
     const draftInputRef = useRef<HTMLTextAreaElement>(null)
@@ -86,7 +86,13 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
         try {
             const res = await customFetch(`chat/conversation?id=${requestedConv}`)
             if (activeConvRef.current !== requestedConv) return
-            setConv(res.data)
+            let data: ConversationInfo = res.data;
+            if (data.type === 'group') 
+                data.target_url = `/places/id/${data.target_url}/?kind=city`
+            else if (data.type === 'pair') 
+                data.target_url = `/profile/${data.target_url}`
+
+            setConv(data)
             setConvFound(true)
             await load_messages(1)
         } catch {
@@ -182,8 +188,15 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
         chatNotif.update(conversation_id)
     }, [lastMessage])
 
+
+    const navigateToTarget = () => {
+        if (conv?.target_url) 
+            navigate(conv.target_url)
+    }
+
+
     return (
-        <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background">
+        <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background border-r-2">
             {initialLoading ? (
                 <Loading className="m-auto" />
             ) : convFound ? (
@@ -195,17 +208,21 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                         >
                             <ChevronsLeft size={20}></ChevronsLeft>
                         </button>
+                        
                         <img
                             referrerPolicy="no-referrer"
                             src={(conv && conv?.image) || "/default.png"}
                             alt=""
-                            className="size-10 rounded-full object-cover"
+                            className="size-10 rounded-full object-cover cursor-pointer " 
+                            onClick={navigateToTarget}
                         />
-                        <div className="min-w-0 flex-1">
-                            <h1 className="truncate font-semibold text-foreground">
+                        <div 
+                            className="min-w-0" 
+                            onClick={navigateToTarget}
+                        >
+                            <h1  className="truncate font-semibold text-foreground select-none cursor-pointer">
                                 {conv ? conv.name : "none"}
                             </h1>
-                            <p className="text-xs text-muted-foreground">Conversation</p>
                         </div>
                     </header>
 
@@ -218,7 +235,7 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                             {loadingMore && <Loading className="mx-auto my-2" />}
 
                             {messages.length === 0 && !loadingMore ? (
-                                <p className="m-auto text-sm text-muted-foreground">
+                                <p className="m-auto text-sm  text-muted-foreground">
                                     Start the conversation
                                 </p>
                             ) : (
@@ -228,6 +245,7 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                                     )
                                     // a "head" is the first message of a run from the same sender
                                     const isHead = messages[i - 1]?.sender_id !== message.sender_id
+                                    console.log(message, isHead, member?.full_name, member?.id)
 
                                     return (
                                         <Message
@@ -247,7 +265,7 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
 
                     <form
                         onSubmit={handleSubmit}
-                        className="flex min-w-0 shrink-0 max-lg:mb-14 gap-2 border-t border-blue-100 bg-white p-4"
+                        className="flex min-w-0 shrink-0 max-lg:mb-14 gap- border-t border-blue-100 bg-white p-4"
                     >
                         <textarea
                             onKeyDown={(e) => {
@@ -274,10 +292,10 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                         <button
                             type="submit"
                             aria-label="Send message"
-                            className="grid size-10   place-items-center rounded-full bg-[var(--accent)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                            className=" my-auto size-10 place-items-center  transition-opacity hover:opacity-60 disabled:opacity-50"
                             disabled={!draft.trim()}
                         >
-                            <Send size={16} />
+                            <SendHorizontal className="text-[var(--accent-deep)]" size={36} />
                         </button>
                     </form>
                 </>
