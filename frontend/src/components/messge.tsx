@@ -2,6 +2,7 @@
 import { useAuth } from "@/providers/AuthProvider"
 import { useNavigate } from "react-router";
 
+
 export type ChatMessage = {
     id: string,
     content: string,
@@ -14,8 +15,6 @@ export type ChatMessage = {
 
 function Message({ message, isHead }: { message: ChatMessage, isHead: boolean}) {
     const user_id = useAuth().user?.user_id
-    const date  = message.created_at.match(/\d{4}-\d\d-\d\d/);
-    const hours = message.created_at.match(/T([^.]*)/)?.[1].match(/\d\d:\d\d/);
     
     const navigate = useNavigate()
 
@@ -32,7 +31,7 @@ function Message({ message, isHead }: { message: ChatMessage, isHead: boolean}) 
                     onClick={() => navigate(`/profile/${message.sender_id}`)} 
                     referrerPolicy="no-referrer" 
                     src={message.img || "/default.png"} 
-                    className="rounded-full size-10 object-cover"
+                    className={`rounded-full size-10 object-cover ${isHead ? '' : 'hidden'}`}
                 />
             </div>
         }
@@ -47,9 +46,6 @@ function Message({ message, isHead }: { message: ChatMessage, isHead: boolean}) 
                 {isHead && !isMine && <h1 className="text-sm font-bold text-muted-foreground" > {message.full_name} </h1>}
                 <p className="whitespace-pre-wrap break-all">{message.content}</p>
 
-                <p className={`mt-1 text-[10px] opacity-70 ${ isMine ? "text-right" : "text-left"}`} >
-                    {message.created_at !== "now" ? `${date} | ${hours}` : "now"}
-                </p>
             </div>
         </div>
     </div>
