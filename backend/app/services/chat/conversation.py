@@ -2,7 +2,7 @@ from app.models.chat.conversation import Conversation, t_conversation, t_message
 from app.dependencies import Session
 from app.models.chat.conversation_member import ConversationMember, ConversationMemberCreate
 from fastapi import HTTPException
-
+from app.models.trip import Trip
 from app.dependencies import User
 from app.models.chat.message import Message, MessageCreate, MessageRead
 from sqlmodel import select, update, delete, Session, SQLModel
@@ -122,11 +122,17 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
         raise HTTPException(status_code=500, detail="Failed to get Conversation")
 
     image_url: str = ""
+    target_url: str = None
 
     if conv.type == ConversationType.pair:
         other = session.get(User, get_other_pair_conv_member(conversation_id, user, session).user_id)
         image_url = other.profile.image_url
         conv.name = other.profile.full_name
+        target_url = other.id
+    else :
+        trip = session.exec(select(Trip).where(Trip.conversation_id == conversation_id)).first()
+        if (trip):
+            target_url = trip.city.id
 
     return_conversation: t_conversation  = t_conversation  (id=conv.id,
                             name=conv.name,
@@ -135,6 +141,7 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
                             updated_at=conv.updated_at,
                             lastMessage=last_message,
                             unreadCount=unreadCount,
+                            target_url=target_url,
                             members = [])
 
     for member in conv.members:

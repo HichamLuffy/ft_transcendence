@@ -256,10 +256,10 @@ def start():
         users: list[User] = []
 
         i = 0;
-        while i < 20:
+        while i < 5:
             user = User(
                 email=f'user_{i}@gmail.com',
-                password_hash=hash_password('123456'),
+                password_hash=hash_password('aaaaaa'),
                 profile=UserProfile(
                     full_name=f'user_{i}',
                     bio=".",
