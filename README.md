@@ -1,142 +1,335 @@
-*This project has been created as part of the 42 curriculum by aalahyan, hfhad, makkach, massrayb, ybassour*
+## Database Schema
 
-# Waypoint
+The database is organized into four domains. Each diagram repeats the tables it references from other domains (for example `users` or `city`) as small stubs, so every diagram can be read on its own.
 
-Waypoint is a travel social platform where users log real visited places, get personalized recommendations, form trip groups (Solo / Traveling Together / Trip Crew, one unified concept that differs only by member count), chat in real time, and build shared itineraries together.
+**Legend**
 
-The goal of this project is to create an environment where travelers with shared interests can meet, connect, and organize trips together.
+| Symbol | Meaning |
+|---|---|
+| `PK` | Primary key |
+| `FK` | Foreign key (the column and the table it points to are written next to it) |
+| `UK` | Unique |
+| `\|\|` | Exactly one |
+| `o\|` | Zero or one |
+| `\|{` | One or many |
+| `o{` | Zero or many |
+| Dotted line (`..`) | Logical link with no real foreign key in the database |
 
-## Key Features
+**Conventions**
 
-- **Secure authentication**: access is limited to authorized users, with support for both email/password and Google OAuth.
-- **Account recovery and security**: users can reset a forgotten password at any time and add an extra layer of protection with two-factor authentication (2FA).
-- **Profile management**: users can update their personal information (profile image, full name, bio, etc.) at any time.
-- **Trip collaboration**: any user can create a trip and invite others. Trips have role-based access and come with planning tools, including a group chat for the trip crew.
-- **Trip memories**: members can upload photos and memories, which are saved in a centralized place on the trip page.
-- **Social interaction**: users can send, accept, and decline friend requests, and chat in real time with friends and with the groups tied to their trips.
-- **Search and discovery**: users can easily browse and search across the platform: other users, trips, places, and cities.
-- **API keys**: users can create an API key to talk directly to the backend, backed by clear documentation and well-defined rate limiting.
-- **Reviews**: users can leave reviews for places and cities to help others decide on their destinations.
-- **Real-time notifications**: all trip members are notified instantly about major changes and updates in their trips.
-- **Bucket list (saves)**: users can save places and cities to a bucket list for easy access later.
-## Getting Started
+- Most primary keys are 7-character generated string IDs. `friendships`, `user_otps`, and `password_resets` use auto-increment integers.
+- All timestamps are stored in UTC.
+- Each relationship line is labeled with the FK column that creates it.
 
-### Prerequisites
+---
 
-- **Docker** (and Docker Compose): this project uses Docker as a containerized solution for deployment. Install it from the [official docs](https://docs.docker.com/get-docker/).
+### 1. Accounts & Security
 
-### Steps
+```mermaid
+erDiagram
+    users ||--o{ password_resets : "user_id"
+    users ||--o| user_otps : "user_id"
+    users ||--o| settings : "user_id"
+    users ||--o| public_api : "user_id"
+    users ||--o{ notifications : "user_id"
 
-1. **Clone the repository**
+    users {
+        string id PK "7 chars, generated"
+        string email UK
+        string password_hash "nullable (Google login)"
+        string google_id UK "nullable"
+        datetime created_at
+        datetime updated_at
+    }
+    settings {
+        string user_id PK, FK "users.id"
+        boolean active_account
+        boolean active_otp
+        boolean email_verified
+    }
+    user_otps {
+        int id PK
+        string user_id FK, UK "users.id"
+        string otp
+        datetime expires_at
+        datetime used_at "nullable"
+        datetime created_at
+    }
+    password_resets {
+        int id PK
+        string user_id FK "users.id"
+        string token_hash UK
+        datetime expires_at
+        datetime used_at "nullable"
+        datetime created_at
+    }
+    public_api {
+        string user_id PK, FK "users.id, ON DELETE CASCADE"
+        string hash_key UK
+        datetime created_at
+        datetime last_used_at "nullable"
+    }
+    notifications {
+        string id PK
+        string user_id FK "users.id"
+        string title
+        string body
+        enum type_enum "FRIEND, LIKE, TRIP, TRIP_INVITATIONS, SYSTEM"
+        string reference_id "nullable, no FK"
+        boolean is_read
+        boolean is_seen
+        datetime created_at
+        datetime updated_at "nullable"
+    }
+```
 
-   ```bash
-   git clone <repository-url>
-   cd <repository-folder>
-   ```
+---
 
-2. **Set up the `.env` file**
+### 2. Friends & Messaging
 
-   Create a `.env` file at the root of the repository containing the following keys:
+```mermaid
+erDiagram
+    users ||--o{ friendships : "requester_id"
+    users ||--o{ friendships : "addresse_id"
+    users ||--o{ conversation_members : "user_id"
+    users ||--o{ messages : "sender_id"
+    conversations ||--o{ conversation_members : "conversation_id"
+    conversations ||--o{ messages : "conversation_id"
+    messages |o--o{ conversation_members : "last_message"
+    conversations |o..o| friendships : "conversation_id (no FK)"
 
-   ```env
-   # Database
-   DB_USER=your_db_user
-   DB_PASS=your_db_password
-   DB_NAME=your_db_name
+    users {
+        string id PK
+    }
+    friendships {
+        int id PK
+        string requester_id FK "users.id"
+        string addresse_id FK "users.id"
+        enum status "pending, accepted"
+        string conversation_id "nullable, no FK"
+        datetime created_at
+        datetime updated_at
+    }
+    conversations {
+        string id PK
+        string name "nullable"
+        enum type "pair, group"
+        datetime created_at
+        datetime updated_at
+    }
+    conversation_members {
+        string id PK
+        string conversation_id FK "conversations.id"
+        string user_id FK "users.id"
+        string last_message FK "messages.id, nullable"
+        datetime joined_at
+        datetime last_read_at "nullable"
+    }
+    messages {
+        string id PK
+        string conversation_id FK "conversations.id"
+        string sender_id FK "users.id"
+        string content "max 1024"
+        datetime created_at
+    }
+```
 
-   # Auth
-   JWT_SECRET_KEY=your_random_secret_key
+---
 
-   # SMTP (email)
-   SMTP_TLS=True
-   SMTP_SSL=False
-   SMTP_PORT=587
-   SMTP_HOST=smtp.gmail.com
-   SMTP_USER=your_email@gmail.com
-   SMTP_PASSWORD=your_app_password
-   EMAILS_FROM_EMAIL=your_email@gmail.com
+### 3. Trips
 
-   # Google OAuth
-   GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+```mermaid
+erDiagram
+    users ||--o{ trips : "created_by"
+    city ||--o{ trips : "destination_city_id"
+    conversations |o..o| trips : "conversation_id (no FK)"
 
-   # Redis
-   REDIS_HOST=redis
-   REDIS_PORT=6379
-   REDIS_PASSWORD=your_redis_password
-   REDIS_CHANNEL=notifications
-   ```
+    trips ||--|{ trip_members : "trip_id"
+    users ||--o{ trip_members : "user_id"
 
-   | Key | Description |
-   | --- | --- |
-   | `DB_USER` | Username for the database |
-   | `DB_PASS` | Password for the database user |
-   | `DB_NAME` | Name of the database |
-   | `JWT_SECRET_KEY` | Secret used to sign JWT tokens (use a long random string) |
-   | `SMTP_TLS` / `SMTP_SSL` | Enable TLS or SSL for the mail server |
-   | `SMTP_PORT` | Mail server port (587 for TLS) |
-   | `SMTP_HOST` | Mail server host (e.g. `smtp.gmail.com`) |
-   | `SMTP_USER` | Account used to send emails |
-   | `SMTP_PASSWORD` | Password or app password for the SMTP account |
-   | `EMAILS_FROM_EMAIL` | Sender address shown on outgoing emails |
-   | `GOOGLE_CLIENT_ID` | OAuth client ID from Google Cloud Console |
-   | `REDIS_HOST` / `REDIS_PORT` | Redis connection details (`redis` is the service name in Docker) |
-   | `REDIS_PASSWORD` | Password for Redis |
-   | `REDIS_CHANNEL` | Redis channel used for notifications |
+    trips ||--o{ trip_invitations : "trip_id"
+    users ||--o{ trip_invitations : "inviter_id"
+    users ||--o{ trip_invitations : "invitee_id"
 
-   > **Note:** Never commit your `.env` file. Make sure it is listed in `.gitignore`.
-   > To generate a secure JWT key, run: `openssl rand -hex 32`
+    trips ||--o{ trip_join_requests : "trip_id"
+    users ||--o{ trip_join_requests : "requester_id"
+    users |o--o{ trip_join_requests : "responded_by_id"
 
-3. **Build and run the containers**
+    trips ||--o{ trip_activities : "trip_id"
+    users ||--o{ trip_activities : "suggested_by_id"
+    places |o--o{ trip_activities : "place_id"
 
-   ```bash
-   docker compose up --build
-   ```
+    trips ||--o{ trip_images : "trip_id"
+    users ||--o{ trip_images : "uploaded_by"
 
-   Add `-d` to run in the background:
+    users {
+        string id PK
+    }
+    city {
+        string id PK
+    }
+    places {
+        string id PK
+    }
+    conversations {
+        string id PK
+    }
 
-   ```bash
-   docker compose up --build -d
-   ```
+    trips {
+        string id PK
+        string created_by FK "users.id"
+        string destination_city_id FK "city.id"
+        string conversation_id "nullable, no FK"
+        string name "2-64 chars"
+        date start_date
+        date end_date
+        string theme_description "nullable"
+        boolean is_public
+        datetime rating_notified_at "nullable"
+        datetime created_at
+    }
+    trip_members {
+        string trip_id PK, FK "trips.id"
+        string user_id PK, FK "users.id"
+        enum role "creator, organizer, member"
+        datetime joined_at
+    }
+    trip_invitations {
+        string id PK
+        string trip_id FK "trips.id"
+        string inviter_id FK "users.id"
+        string invitee_id FK "users.id"
+        string message "nullable"
+        enum status "pending, accepted, declined"
+        datetime created_at
+        datetime responded_at "nullable"
+    }
+    trip_join_requests {
+        string id PK
+        string trip_id FK "trips.id"
+        string requester_id FK "users.id"
+        string responded_by_id FK "users.id, nullable"
+        string message "nullable, max 500"
+        enum status "pending, accepted, declined"
+        datetime created_at
+        datetime responded_at "nullable"
+    }
+    trip_activities {
+        string id PK
+        string trip_id FK "trips.id"
+        string suggested_by_id FK "users.id"
+        string place_id FK "places.id, nullable"
+        string place_name "nullable"
+        int day_number
+        time time
+        string title
+        string description "nullable"
+        string category "food, sightseeing, transport, lodging, entertainment, outdoor, shopping, nightlife, other"
+        json tags
+        boolean is_done
+        datetime created_at
+    }
+    trip_images {
+        string id PK
+        string trip_id FK "trips.id"
+        string uploaded_by FK "users.id"
+        string storage_key
+        string description "nullable, max 300"
+        datetime created_at
+    }
+```
 
-4. **Stop the containers**
+---
 
-   ```bash
-   docker compose down
-   ```
+### 4. Places, Cities & Reviews
 
-## Team
+```mermaid
+erDiagram
+    city ||--o{ places : "city_id"
 
-### Ayoub Alahyne: Tech Lead
+    users ||--o{ reviews : "user_id"
+    places |o--o{ reviews : "place_id"
+    city |o--o{ reviews : "city_id"
 
-- Makes architectural decisions, including frameworks, packages, and libraries
-- Set up the initial project structure so other team members could start contributing right away
-- Provides help and guidance to other members when needed
-- Responsible for secure authentication, user profiles, and the friend system, Landing page and legals page.
+    users ||--o{ bucketlist_places : "user_id"
+    places ||--o{ bucketlist_places : "place_id"
+    users ||--o{ bucketlist_cities : "user_id"
+    city ||--o{ bucketlist_cities : "city_id"
 
-### Hicham Fhad: Product Owner
+    users {
+        string id PK
+    }
+    city {
+        string id PK
+        string name
+        string country
+        string category
+        float latitude
+        float longitude
+        float avg_rating
+        int review_count
+        json images
+        json tags
+    }
+    places {
+        string id PK
+        string city_id FK "city.id"
+        string name "3-72 chars"
+        string country
+        string city "name text, not FK"
+        float latitude
+        float longitude
+        float avg_rating
+        int review_count
+        string top_category
+        json category_scores
+        json images
+        json tags
+        datetime created_at
+    }
+    reviews {
+        string id PK
+        string user_id FK "users.id"
+        string place_id FK "places.id, nullable"
+        string city_id FK "city.id, nullable"
+        int rating "1 to 5"
+        string comment "nullable"
+        datetime created_at
+    }
+    bucketlist_places {
+        string user_id PK, FK "users.id"
+        string place_id PK, FK "places.id"
+        datetime created_at
+    }
+    bucketlist_cities {
+        string user_id PK, FK "users.id"
+        string city_id PK, FK "city.id"
+        datetime created_at
+    }
+```
 
-- Created the original idea and listed the features to be implemented
-- Brought the initial Figma design
-- Created the design system Waypoint is built on: colors, logo, border radius, and more
-- Checks in with team members as the project iterates
-- Responsible for the trip organization system and user insights (home and calendar)
+---
 
-### Younes Bassour: Project Manager
+### Constraints not shown in the diagrams
 
-- Schedules the weekly meetings
-- Bridges communication between team members
-- Sets deadlines for each development phase
-- Responsible for realtime service and notification system.
+| Table | Constraint |
+|---|---|
+| `friendships` | `UNIQUE(requester_id, addresse_id)` and `CHECK(requester_id != addresse_id)` (no self-friendship) |
+| `trip_members` | Partial unique index `uq_one_creator_per_trip`: only one member with `role = 'creator'` per trip |
+| `reviews` | `UNIQUE(user_id, place_id)`, `UNIQUE(user_id, city_id)`, and `CHECK((place_id IS NULL) <> (city_id IS NULL))` (a review targets either a place or a city, never both) |
+| `user_otps` | `user_id` is unique (one OTP row per user) |
+| `settings` | `user_id` is both the primary key and a foreign key (strict 1:1 with `users`) |
+| `public_api` | `user_id` is both the primary key and a foreign key, with `ON DELETE CASCADE` |
+| `bucketlist_places`, `bucketlist_cities` | Composite primary keys, with `ON DELETE CASCADE` on both foreign keys |
 
-### Mohamed Amine Akkach: Developer
+### Enum values
 
-- Seeded the database with our own dataset of cities and places
-- Built an advanced search system for cities and places
-- Built the city and place profile pages, with insights such as reviews, images, and other useful data to help travelers understand a place's vibe
-- Built the bucket list system for saving items to browse later
-
-### Mohamed Assraybil: Developer
-
-- Responsible for the chat system: one-to-one and group chats, with a mini search feature
-- Integrated real-time WebSockets for a better real-time chatting experience
-- Created the public API system and implemented rate-limiting policies
+| Enum | Used in | Values |
+|---|---|---|
+| `NotificationType` | `notifications.type_enum` | `FRIEND`, `LIKE`, `TRIP`, `TRIP_INVITATIONS`, `SYSTEM` |
+| `FriendshipStatus` | `friendships.status` | `pending`, `accepted` |
+| `ConversationType` | `conversations.type` | `pair`, `group` |
+| `TripRole` | `trip_members.role` | `creator`, `organizer`, `member` |
+| `InvitationStatus` | `trip_invitations.status` | `pending`, `accepted`, `declined` |
+| `JoinRequestStatus` | `trip_join_requests.status` | `pending`, `accepted`, `declined` |
+| `ActivityCategory` | `trip_activities.category` | `food`, `sightseeing`, `transport`, `lodging`, `entertainment`, `outdoor`, `shopping`, `nightlife`, `other` |
