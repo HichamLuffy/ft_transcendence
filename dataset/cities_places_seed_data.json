@@ -14,7 +14,23 @@
       "food",
       "nightlife"
     ],
-    "images": [],
+    "images": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial%20photograph%20of%20Agadir.jpg"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Coastal%20city%20of%20Agadir.jpg"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agadir.jpg"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agadir%20city.jpg"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agadir%20morocco.jpg"
+      }
+    ],
     "places": [
       {
         "name": "Agadir Oufella",

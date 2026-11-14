@@ -257,7 +257,7 @@ function TripPage() {
     }
     const coverImage =
         trip.city?.images?.[0] ||
-        "https://images.unsplash.com/photo-1528360983277-13d401cdc186";    // member-only derived data — only valid when isMember is true
+        "/tripDefault.png";    // member-only derived data — only valid when isMember is true
     const today = new Date();
     const todayString = [
         today.getFullYear(),
