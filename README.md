@@ -290,20 +290,86 @@ The entire application is containerized using **Docker**. Each service (backend,
 
 # For Hicham to add it
 
-# Features list
-## User Managment and secure browsing
-### Done by: Ayoub Alahyane
-Jwt based secure authentication stored in httoOnly cookie for better protection, email and password, and google oauth is suported as well
-additional propreties supported like password rest in case of forgetting, and simple 2fa for better protection.
-provideed clean api for the client side so other team members can easilty track current logged user.
+## Features
 
-## Friends & Profile System
-### Done by: Ayoub Alahyane
-users can interact with each other, users can send friend request, the addresse camn react by accepting or declining, we made the friend very important for future connection like chatting and invitaions to trip.
-user profile is public and any user can see someone elese profile and data like basic infos (name, bio, country , image ...), and also trips and places visited.
+### User Management and Secure Browsing
 
-## Live service
-### done by: Younes Bassour
+**Done by:** Ayoub Alahyane
+
+- JWT-based authentication stored in an HttpOnly cookie for better protection
+- Email/password login, with Google OAuth also supported
+- Password reset in case of a forgotten password
+- Simple two-factor authentication (2FA) for extra security
+- A clean API for the client side, so other team members can easily track the currently logged-in user
+
+### Friends and Profile System
+
+**Done by:** Ayoub Alahyane
+
+- Users can send friend requests, and the recipient can accept or decline them
+- Friendships are central to future interactions such as chatting and trip invitations
+- Profiles are public: any user can view another user's basic info (name, bio, country, image, etc.), along with their trips and visited places
+
+### Live Service
+
+**Done by:** Younes Bassour
+
+- A separate FastAPI application responsible for WebSockets and seamless real-time communication
+- Used by other team members' features so users receive real-time updates such as notifications and messages
+
+### Chat
+
+**Done by:** Mohamed Assraybil
+
+- A responsive, user-friendly messaging interface
+- Friends and trip members can chat in real time through the live service
+
+### Trip Organization
+
+**Done by:** Hicham Fhad
+
+- A centralized dashboard and organization system for the trip crew
+- Users can create a trip to a destination and invite others
+- Members can view the trip's activities and memories
+
+### Notifications
+
+**Done by:** Younes Bassour
+
+- A dedicated place where users can view all notifications in real time
+- Covers events in joined trips and interactions with other users, such as friend requests
+
+### Places and Cities
+
+**Done by:** Mohamed Amine Akkach
+
+- A seeded dataset of cities and places, available from the first launch
+- Each place and city has a profile with details such as ratings, reviews, trip counts, and images when available
+
+### Public API
+
+**Done by:** Mohamed Assraybil
+
+- Users can generate an API key to interact with our backend without being logged in to the platform
+- Mainly read-only data access
+- Predefined rate-limiting policies and clear documentation
+
+### Advanced Search
+
+**Done by:** Mohamed Amine Akkach, Hicham Fhad, and Ayoub Alahyane
+
+- Every resource (places, cities, trips, and users) is searchable
+- All resources are combined in one search center, with filters available for each resource type
+
+### Bucket List
+
+**Done by:** Mohamed Amine Akkach
+
+- Users can save places and cities to browse later
+- Saved items persist between logins and are available in one centralized place
+
+
+### Calendar System & Isnight dashboard
 
 
 
