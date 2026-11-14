@@ -81,15 +81,14 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
         suggested_by_image_url=user.profile.image_url,
     )
     trip = session.get(Trip, trip_id)
-    # !TODO
-    # notify_users(
-    #     session, member_ids(session, trip_id),
-    #     exclude=[user_id],
-    #     title="New activity",
-    #     body=f'{display_name(session, user_id)} added "{activity.title}" to "{trip.name}"',
-    #     type_enum=NotificationType.PlaceRate
-    #     reference_id=activity.place_id,
-    # )
+    notify_users(
+        session, member_ids(session, trip_id),
+        exclude=[user_id],
+        title="New activity",
+        body=f'{display_name(session, user_id)} added "{activity.title}" to "{trip.name}"',
+        type_enum=NotificationType.TRIP,
+        reference_id=trip.id,
+    )
     return result
 
 def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int | None = None) -> list[TripActivityRead]:
@@ -201,22 +200,8 @@ def set_activity_done(session: Session, user_id: str, trip_id: str, activity_id:
     activity_day = trip.start_date + timedelta(days=activity.day_number - 1)
     if is_done and activity_day > date.today():
         raise ValueError("you can't mark an activity as done before its day")
-    just_completed = is_done and not activity.is_done
     activity.is_done = is_done
     session.add(activity)
     session.commit()
     session.refresh(activity)
-    place_label = activity.place_name
-    if activity.place_id:
-        place = session.get(Places, activity.place_id)
-        if place is not None:
-            place_label = place.name or activity.place_name
-
-    if just_completed and place_label:
-        notify_users(
-            session, member_ids(session, trip_id),
-            title="How was it?",
-            body=f'"{activity.title}" is done. Rate {place_label} and tell others what you thought',
-            reference_id=trip_id,
-        )
     return _activity_to_read(activity)
