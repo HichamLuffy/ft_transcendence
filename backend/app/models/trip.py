@@ -96,7 +96,7 @@ class TripDetail(TripRead):
     members: list[TripMemberRead] = []
 
 
-# ---------- public views (no conversation_id, no created_by) ----------
+# ---------- public views (no conversation_id) ----------
 class TripPublicRead(TripSummary):
     member_count: int
     members: list[TripMemberRead] = []
