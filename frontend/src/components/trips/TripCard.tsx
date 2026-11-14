@@ -28,7 +28,7 @@ interface TripCardProps {
   className?: string
 }
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+const FALLBACK_IMAGE = "/tripDefault.png"
 const DAY_MS = 86_400_000
 
 const startOfDay = (d: Date) =>
