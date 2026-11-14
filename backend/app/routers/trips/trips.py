@@ -203,18 +203,4 @@ def delete_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=None, message="trip deleted")
 
-import datetime
-
-def dick(f):
-    start_time = datetime.now()
-    f()
-    res = datetime.now() - start_time
-    print(res)
-
-@dick()
-def func():
-    for i in range(19999):
-        print(i)
-
-
 
