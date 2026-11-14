@@ -284,8 +284,29 @@ The entire application is containerized using **Docker**. Each service (backend,
 - **Simple deployment**: the same images used in development can be used in production.
 - **Industry standard**: Docker is widely used and well documented, and it is a valuable skill for our future careers.
 
-### Database Schema
+###  
+
+# Database Schema
 
 # For Hicham to add it
+
+# Features list
+## User Managment and secure browsing
+### Done by: Ayoub Alahyane
+Jwt based secure authentication stored in httoOnly cookie for better protection, email and password, and google oauth is suported as well
+additional propreties supported like password rest in case of forgetting, and simple 2fa for better protection.
+provideed clean api for the client side so other team members can easilty track current logged user.
+
+## Friends & Profile System
+### Done by: Ayoub Alahyane
+users can interact with each other, users can send friend request, the addresse camn react by accepting or declining, we made the friend very important for future connection like chatting and invitaions to trip.
+user profile is public and any user can see someone elese profile and data like basic infos (name, bio, country , image ...), and also trips and places visited.
+
+## Live service
+### done by: Younes Bassour
+
+
+
+
 
 
