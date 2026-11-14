@@ -16,8 +16,12 @@ import { customFetch } from "@/lib/utils";
 import { Circle } from "lucide-react";
 import { useWebSocket } from "@/providers/WebSocketProvider";
 import Button from "@/components/common/Button";
+import {EmptyState} from "@/components/common/EmptyState";
+import Loading from "@/components/Loading";
+import renderNotificationActions, { getTimeAgo } from "@/components/notifications/NotificationButton";
 
-interface NotificationItem {
+export interface NotificationItem {
+  Today: any;
   title: string;
   user_id: string;
   is_seen: boolean;
@@ -106,7 +110,7 @@ const unreadCount = countUnreadNotification(allNotifications);
         const updated = { ...prev };
 
         for (const key of Object.keys(updated)) {
-          updated[key] = updated[key].map((n) =>
+          updated[key] = updated[key].map((n: { id: string; is_read: any; is_seen: any; }) =>
             n.id === notify.id
               ? {
                   ...n,
@@ -141,57 +145,6 @@ const unreadCount = countUnreadNotification(allNotifications);
  */
 
   
-  const renderNotificationActions = (
-    notify: NotificationItem
-  ) => {
-    if (notify.type_enum === "TRIP") {
-      //title :Group invitation accepted
-      //body :You are now a member of this group.
-      // status :Joined
-      if(notify.is_read === true)
-      {
-          return (<div className="flex items-center gap-2">
-          <Button
-            className="ml-auto  bg-transparent rounded-full px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-[var(--accent)] hover:text-white"
-            onClick={() => handleRedirect(notify,`/trips/${notify.reference_id}`)}
-          >
-          View Trip
-          </Button>
-        </div>)
-      }
-      return (
-       
-        <div className="flex  items-center gap-2">
-        <Button
-  
-          className="ml-auto bg-transparent  rounded-full px-4 py-2 text-sm font-medium text-accent transition-all hover:bg-accent hover:text-white hover:cursor-pointer"
-          onClick={() => handleRedirect(notify, `/trips/${notify.reference_id}`)}
-        >
-        View invitation
-        </Button>
-
-      </div>
-
-      );
-    }
-    if (notify.type_enum === "FRIEND") {
-      return (
-        <div className="flex items-center gap-2">
-          <button
-          className="ml-auto bg-transparent  rounded-full px-4 py-2 text-sm font-medium text-accent transition-all hover:bg-accent hover:text-white hover:cursor-pointer"
-            
-            onClick={() => handleRedirect(notify,`/profile/${notify.reference_id}`)}
-          >
-           View friendship
-          </button>
-
-        </div>
-      );
-    }
-
-    return null;
-  };
-
 
   useEffect(() => {
   customFetch("notifications/notifications?offset=0&limit=100")
@@ -270,21 +223,15 @@ const unreadCount = countUnreadNotification(allNotifications);
   return () => observer.disconnect();
 }, [allNotifications, loading, markNotificationAsRead]);
  
-const getTimeAgo = (dateString: string) => {
-  const hours = Math.floor(
-    (Date.now() - new Date(dateString).getTime()) / (1000 * 60 * 60)
-  );
-  return `${hours}h`;
-};
-
 
 return (
   <div className="p-5 ">
     <NotificationHeader length={unreadCount} /> 
+   
     {loading ? (
-      <p className="text-gray-500">Loading...</p>
+      <Loading message="Loading notifications..."  />
     ) : allNotifications.length  === 0 ? (
-      <p className="text-gray-500">No notifications found.</p>
+      <EmptyState title="No notifications" message="You don't have any notifications yet."  icon={Circle} />
     ) : (
 
         <ul className="list-none p-0">
@@ -300,7 +247,7 @@ return (
 
                 {/* Notifications */}
                 <ul className="list-none p-0">
-                  {notifications.map((notify) => {
+                  {notifications.map((notify: NotificationItem) => {
                     const isUnread = !notify.is_read;
 
                     return (
@@ -335,7 +282,7 @@ return (
                             {notify.body}
                           </span>
 
-                          {renderNotificationActions(notify)}
+                          {renderNotificationActions(notify, navigate)}
 
                           <div className="flex shrink-0 items-center gap-2">
                             <span className="text-xs text-gray-500">
