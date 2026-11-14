@@ -162,20 +162,20 @@ function RegisterForm() {
                         />
                         <label htmlFor='accept-terms' className='text-sm text-muted-foreground select-none leading-none cursor-pointer'>
                             I agree to the{' '}
-                            <a
-                                href='#'
+                            <Link
+                                to='/legals/privacy-policy'
                                 className='font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
                             >
                                 privacy policy
-                            </a>{' '}
+                            </Link>{' '}
                             and{' '}
-                            <a
-                                href='#'
+                            <Link
+                                to="/legals/terms-of-usage"
                                 className='font-medium text-primary underline 
                                 underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
                             >
                                 terms of usage
-                            </a>
+                            </Link>
                         </label>
                     </div>
                 </div>

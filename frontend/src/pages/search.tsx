@@ -38,21 +38,21 @@ function SearchPage() {
   const [search, setSearch] = useState(initialQ);
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">Search</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <div className="p-3 lg:p-6">
+      <h1 className="text-3xl font-black text-gray-900">Search</h1>
+      <p className="mt-1 text-gray-500">
         Find your next adventure from curated community destinations.
       </p>
 
-      <label>
+      {/* <label> */}
         <form
-        className="mt-6 flex items-center gap-2 rounded-xl border bg-muted/30 px-3 py-2.5 text-muted-foreground"
+        className="mt-6 flex items-center gap-2 rounded-full border bg-white px-4 py-2.5 text-gray-400"
         onSubmit={(e) => {
           e.preventDefault()
           setSearch(draft.trim())
         }}>
           <select
-            className="m-0 rounded-[5px] border border-gray p-1"
+            className="rounded-full border bg-white px-2 py-1 text-sm text-gray-500"
             value={tab}
             onChange={(e) => setParams({ tab: e.target.value }, { replace: true })}
             >
@@ -62,13 +62,14 @@ function SearchPage() {
           </select>
           <Search size={16} />
           <input
+            aria-label="Search"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Search cities, places, trips..."
-            className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
             />
           </form>
-      </label>
+      {/* </label> */}
 
       {tab === "trips" ? (
         <TripsResults
