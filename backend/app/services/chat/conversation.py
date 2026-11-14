@@ -132,7 +132,7 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
     else :
         trip = session.exec(select(Trip).where(Trip.conversation_id == conversation_id)).first()
         if (trip):
-            target_url = trip.city.id
+            target_url = trip.id
 
     return_conversation: t_conversation  = t_conversation  (id=conv.id,
                             name=conv.name,

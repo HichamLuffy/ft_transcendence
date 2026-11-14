@@ -1,8 +1,9 @@
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile, Request, Response
 from app.models.trip_image import TripImageList, TripImageRead
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_image as crud
 from app.utils.api_response import APIResponse
+from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/trips", tags=["Trip Images"])
 
@@ -12,7 +13,8 @@ router = APIRouter(prefix="/trips", tags=["Trip Images"])
         "Images are viewable by anyone, even if they aren't a member of the trip. "
         "Returns 404 if the trip doesn't exist."
     ),)
-def list_trip_images(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def list_trip_images(request:Request, response: Response, session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
     try:
         images = crud.list_trip_images(session, trip_id, user.id)
     except ValueError as e:
