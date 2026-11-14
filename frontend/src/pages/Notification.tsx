@@ -16,8 +16,12 @@ import { customFetch } from "@/lib/utils";
 import { Circle } from "lucide-react";
 import { useWebSocket } from "@/providers/WebSocketProvider";
 import Button from "@/components/common/Button";
+import {EmptyState} from "@/components/common/EmptyState";
+import Loading from "@/components/Loading";
+import renderNotificationActions, { getTimeAgo } from "@/components/notifications/NotificationButton";
 
-interface NotificationItem {
+export interface NotificationItem {
+  Today: any;
   title: string;
   user_id: string;
   is_seen: boolean;
@@ -72,6 +76,10 @@ const unreadCount = countUnreadNotification(allNotifications);
       (notify.is_read || !read) &&
       (notify.is_seen || !seen)
     ) {
+      console.log("=============================================\n");
+      console.log("=[TEST IF TYPE IS VALID]=\n");
+      console.log("=============================================\n");
+
       return;
     }
 
@@ -102,7 +110,7 @@ const unreadCount = countUnreadNotification(allNotifications);
         const updated = { ...prev };
 
         for (const key of Object.keys(updated)) {
-          updated[key] = updated[key].map((n) =>
+          updated[key] = updated[key].map((n: { id: string; is_read: any; is_seen: any; }) =>
             n.id === notify.id
               ? {
                   ...n,
@@ -137,74 +145,6 @@ const unreadCount = countUnreadNotification(allNotifications);
  */
 
   
-  const renderNotificationActions = (
-    notify: NotificationItem
-  ) => {
-    if (notify.type_enum === "TRIP") {
-      //title :Group invitation accepted
-      //body :You are now a member of this group.
-      // status :Joined
-      if(notify.is_read === true)
-      {
-          return (<div className="flex items-center gap-2">
-          <Button
-            className="ml-auto  bg-transparent rounded-full px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-[var(--accent)] hover:text-white"
-            onClick={() => handleRedirect(notify,`/trips/${notify.reference_id}`)}
-          >
-          View Trip
-          </Button>
-        </div>)
-      }
-      return (
-        // titile Group invitation
-        // You have been invited to join a group.
-        // status // Pending
-       
-        <div className="flex  items-center gap-2">
-        <Button
-  
-          className="ml-auto bg-transparent  rounded-full px-4 py-2 text-sm font-medium text-accent underline transition-all hover:bg-accent hover:text-white hover:cursor-pointer"
-          onClick={() => handleRedirect(notify, `/trips/${notify.reference_id}`)}
-        >
-        View invitation
-        </Button>
-
-        {/* <button
-          type="button"
-          className="w-full rounded-lg border border-border bg-transparent px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
-          onClick={() => markNotificationAsRead(notify)}
-        >
-          Dismiss
-        </button> */}
-      </div>
-
-      );
-    }
-    if (notify.type_enum === "FRIEND") {
-      return (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="rounded-full bg-accent px-4 py-1.5 text-sm text-white"
-            onClick={() => handleRedirect(notify,`/profile/${notify.reference_id}`)}
-          >
-           View friendship
-          </button>
-
-          {/* <button
-            type="button"
-            className="rounded-full bg-red-500 px-4 py-1.5 text-sm text-white"
-            onClick={() => markNotificationAsRead(notify, true, true)}
-          >
-          Dismiss
-          </button> */}
-        </div>
-      );
-    }
-
-    return null;
-  };
-
 
   useEffect(() => {
   customFetch("notifications/notifications?offset=0&limit=100")
@@ -261,12 +201,15 @@ const unreadCount = countUnreadNotification(allNotifications);
 
         if (!notify || notify.is_seen) return;
 
-        if (
-          notify.type_enum === "SYSTEM" ||
-          notify.type_enum === "TRIP_INVITATIONS"
-        ) {
+        if (notify.type_enum === "SYSTEM" 
+         || notify.type_enum === "TRIP_INVITATIONS" 
+        ) 
+        {
+          console.log("=============================================\n");
+          console.log("=[TEST IF TYPE IS VALID]=\n");
+          console.log("=============================================\n");
           observer.unobserve(entry.target);
-          markNotificationAsRead(notify, false, true);
+          markNotificationAsRead(notify, true, true);
         }
       });
     },
@@ -280,23 +223,15 @@ const unreadCount = countUnreadNotification(allNotifications);
   return () => observer.disconnect();
 }, [allNotifications, loading, markNotificationAsRead]);
  
-const getTimeAgo = (dateString: string) => {
-  const hours = Math.floor(
-    (Date.now() - new Date(dateString).getTime()) / (1000 * 60 * 60)
-  );
-  return `${hours}h`;
-};
-
 
 return (
   <div className="p-5 ">
     <NotificationHeader length={unreadCount} /> 
-    {/* <span className="  border-4 border-white  bg-purple-50 text-[var(--accent-light)]" > {getWeeksBetweenDates(notify., Date.now())} </span> */}
-    {/* <span  > {getWeeksBetweenDates(notifications.map((notify) => {notify.created_at}) , Date.now())} </span> */}
+   
     {loading ? (
-      <p className="text-gray-500">Loading...</p>
+      <Loading message="Loading notifications..."  />
     ) : allNotifications.length  === 0 ? (
-      <p className="text-gray-500">No notifications found.</p>
+      <EmptyState title="No notifications" message="You don't have any notifications yet."  icon={Circle} />
     ) : (
 
         <ul className="list-none p-0">
@@ -312,7 +247,7 @@ return (
 
                 {/* Notifications */}
                 <ul className="list-none p-0">
-                  {notifications.map((notify) => {
+                  {notifications.map((notify: NotificationItem) => {
                     const isUnread = !notify.is_read;
 
                     return (
@@ -326,9 +261,9 @@ return (
                             notificationRefs.current.delete(notify.id);
                           }
                         }}
-                        className={`my-1 gap-3 rounded-md border-b border-gray-200 p-3 transition-colors ${
+                        className={`my-1 gap-3 rounded-md border-b border-gray-200 p-1 transition-colors ${
                           isUnread
-                            ? "border-l-4 border-l-blue-500 bg-[var(--tint)] hover:bg-blue-50"
+                            ? "border-l-3 border-l-blue-500 bg-[var(--tint)] hover:bg-blue-50"
                             : "bg-white hover:bg-[var(--tint)]"
                         }`}
                       >
@@ -336,18 +271,18 @@ return (
                           <Circle
                             className={`${
                               isUnread ? "" : "hidden"
-                            } size-3 fill-[var(--accent-deep)] text-[var(--accent-deep)]`}
+                            } size-2 fill-[var(--accent-deep)] text-[var(--accent-deep)]`}
                           />
 
                           <span>
                             {ProfileAvatar(notify.type_enum)}
                           </span>
 
-                          <span className="min-w-0 flex-1 text-sm text-gray-700">
+                          <span className="min-w-auto flex-1 text-sm text-gray-700">
                             {notify.body}
                           </span>
 
-                          {renderNotificationActions(notify)}
+                          {renderNotificationActions(notify, navigate)}
 
                           <div className="flex shrink-0 items-center gap-2">
                             <span className="text-xs text-gray-500">

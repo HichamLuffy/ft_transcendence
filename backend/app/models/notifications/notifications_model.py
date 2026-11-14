@@ -8,11 +8,16 @@ from app.utils.id_generator import generate_id
 from datetime import datetime, timezone
 
 class NotificationType(Enum):
-    FRIEND = 'FRIEND' 
-    LIKE = 'LIKE'
-    TRIP = 'TRIP'
-    TRIP_INVITATIONS = 'TRIP_INVITATIONS'
-    SYSTEM = 'SYSTEM'
+    FRIEND = "FRIEND"
+    TRIP = "TRIP"
+    TRIP_INVITATIONS = "TRIP_INVITATIONS"
+    TRIP_JOIN_REQUEST = "TRIP_JOIN_REQUEST"
+    TRIP_JOINED = "TRIP_JOINED"
+    TRIP_LEFT = "TRIP_LEFT"
+    TRIP_MEMBER_JOINED = "TRIP_MEMBER_JOINED"
+    TRIP_MEMBER_LEFT = "TRIP_MEMBER_LEFT"
+    CITY_RATE = "CITY_RATE"
+    SYSTEM = "SYSTEM"
 
 class NotificationStatus(Enum):
     PENDING = "PENDING"
