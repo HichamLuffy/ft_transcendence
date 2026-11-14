@@ -38,7 +38,7 @@ export function usePaginated<T>({ buildPath, parse, search, filter, tags }: Opti
       .then((data) => {
         if (cancelled)
           return;
-        const parsed = parse(data, page);
+        const parsed = parse(data);
         setItems(parsed.items);
         setMaxPages(Math.ceil(parsed.total / LIMIT));
       })
