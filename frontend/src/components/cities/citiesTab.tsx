@@ -1,10 +1,11 @@
 
 import { useEffect, useState } from "react"
-import { MapPin } from "lucide-react"
+import { Building2 } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import Loading from "@/components/Loading"
 import PlaceCard, { type Place } from "@/components/places/PlaceCard"
+import { EmptyState } from "../common/EmptyState"
 
 interface CitiesTabProps {
   profileUserId: string
@@ -24,6 +25,7 @@ function CitiesTab({ profileUserId }: CitiesTabProps) {
   const [cities, setCities] = useState<VisitedCity[]>([])
   const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
+  const [total, setTotal] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -38,6 +40,7 @@ function CitiesTab({ profileUserId }: CitiesTabProps) {
 
         if (!cancelled) {
           setCities(res.data?.cities ?? [])
+          setTotal(res.data?.total ?? 0)
         }
       } catch (err) {
         if (!cancelled) {
@@ -70,36 +73,49 @@ function CitiesTab({ profileUserId }: CitiesTabProps) {
 
   if (cities.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <MapPin size={32} className="mb-3 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">
-          No visited cities yet.
-        </p>
-      </div>
+      <EmptyState
+        title="No cities explored yet."
+        message="The cities you visit will find their home here."
+        icon={Building2}
+      />
     )
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
-      {cities.map((city) => {
-        const cardCity: Place = {
-          id: city.city_id,
-          name: city.name ?? "Unknown city",
-          city_id: city.city_id,
-          country: city.country,
-          avg_rating: city.avg_rating,
-          images: city.image_url
-            ? [{ url: city.image_url }]
-            : [],
-        }
+    <div className="space-y-4">
+    <div className="flex items-center justify-between">
+      <div>
+        <h3 className="text-sm font-semibold">Explored cities</h3>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          {total} {total === 1 ? "city" : "cities"} discovered
+        </p>
+      </div>
+      <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <Building2 size={15} />
+        <span className="font-semibold tabular-nums">{total}</span>
+      </div>
+    </div>
+      <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+        {cities.map((city) => {
+          const cardCity: Place = {
+            id: city.city_id,
+            name: city.name ?? "Unknown city",
+            city_id: city.city_id,
+            country: city.country,
+            avg_rating: city.avg_rating,
+            images: city.image_url
+              ? [{ url: city.image_url }]
+              : [],
+          }
 
-        return (
-          <PlaceCard
-            key={city.city_id}
-            place={cardCity}
-          />
-        )
-      })}
+          return (
+            <PlaceCard
+              key={city.city_id}
+              place={cardCity}
+            />
+          )
+        })}
+      </div>
     </div>
   )
 }
