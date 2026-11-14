@@ -14,6 +14,7 @@ from app.utils.otp_generator import generate_otp
 from app.services.email import send_email, compose_html
 import app.services.public_api as public_api
 from app.models.public_api import PublicApiRead 
+from  app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -21,8 +22,8 @@ class UsersPaginated(SQLModel):
     users: Sequence[ProfileOut]
     total: int
     
-
 @router.get("/", response_model=APIResponse[UsersPaginated], openapi_extra={"public": True}, description="get all users, using paginated approach")
+@limiter.limit("60/minute", exempt_when=no_api_key)
 def get_users(
     session: sessionDeps,
     user: CurrentUserAllowAPI,
