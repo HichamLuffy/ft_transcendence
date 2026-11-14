@@ -1,4 +1,4 @@
-import { ChevronsLeft, MessageCircleOff, SendHorizontal, MapPin } from "lucide-react"
+import { ChevronsLeft, MessageCircleOff, SendHorizontal } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import type { FormEvent, UIEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
@@ -209,16 +209,13 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                             <ChevronsLeft size={20}></ChevronsLeft>
                         </button>
                         
-                        {conv?.type === 'pair' ? <img
+                        { <img
                             referrerPolicy="no-referrer"
                             src={(conv && conv?.image) || "/default.png"}
                             alt=""
-                            className="size-10 rounded-full object-cover cursor-pointer " 
+                            className="size-10 rounded-full object-cover cursor-pointer" 
                             onClick={navigateToTarget}
-                        /> : 
-                        <span className="size-12 flex bg-[var(--tint)] rounded-full">
-                            <MapPin className="m-auto text-[var(--accent)]" />
-                        </span>
+                        /> 
                         }
                         <div 
                             className="min-w-0" 
