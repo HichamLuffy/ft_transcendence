@@ -67,7 +67,8 @@ def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | No
     )
 
 @router.get("/id/{city_id}", response_model=APIResponse[CityGet], openapi_extra={"public": True}, description="this route gets a specific city using its id")
-def get_city(user: CurrentUserAllowAPI, city_id: str, session: sessionDeps):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def get_city(request:Request, response: Response, user: CurrentUserAllowAPI, city_id: str, session: sessionDeps):
     try:
         city_got = crud.get_city_by_id(ident=city_id, session=session)
     except ValueError as e:
