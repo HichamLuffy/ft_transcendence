@@ -278,7 +278,7 @@
     }
 
     const hero = gallery[selected]?.url ?? getCover(place);
-    const subtitle = [place.city, place.country].filter(Boolean).join(", ");
+    // const subtitle = [place.city, place.country].filter(Boolean).join(", ");
     const hasCoords = place.latitude != null && place.longitude != null;
 
     return (
@@ -303,15 +303,14 @@
                     onClick={() => {
                       if (selected < gallery.length - 1)
                         setSelected(selected + 1)
-                    }}><ChevronRight size={18}/></button>                  </div>
+                    }}><ChevronRight size={18}/></button>
+                  </div>
                 )}
               <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-                {subtitle && (
+                {(place?.city || place?.country) && (
                   <div className="flex items-center gap-1 text-xs text-white/80">
                     <MapPin size={12} />
-                    <Link to={place.city ? `/places/id/${place?.city_id}/?kind=city` : `/places/id/${place?.id}/?kind=${place?.city ? "place" : "city"}`}>
-                      <span>{subtitle}</span>
-                    </Link>
+                    {place?.city ? <><Link to={`/places/id/${place?.city_id}/?kind=city`}><p>{place?.city},</p></Link><p> {place?.country}</p></> : <p>{place?.country}</p>}
                     <Bookmark 
                     size={18}
                       onClick={async (e) => {
