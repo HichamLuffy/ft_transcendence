@@ -88,9 +88,9 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
             if (activeConvRef.current !== requestedConv) return
             let data: ConversationInfo = res.data;
             if (data.type === 'group') 
-                data.target_url = `/places/id/${data.target_url}/?kind=city`
+                data.target_id = `/trips/${data.target_id}`
             else if (data.type === 'pair') 
-                data.target_url = `/profile/${data.target_url}`
+                data.target_id = `/profile/${data.target_id}`
 
             setConv(data)
             setConvFound(true)
@@ -190,8 +190,8 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
 
 
     const navigateToTarget = () => {
-        if (conv?.target_url) 
-            navigate(conv.target_url)
+        if (conv?.target_id) 
+            navigate(conv.target_id)
     }
 
 
