@@ -140,3 +140,59 @@ The goal of this project is to create an environment where travelers with shared
 - Responsible for the chat system: one-to-one and group chats, with a mini search feature
 - Integrated real-time WebSockets for a better real-time chatting experience
 - Created the public API system and implemented rate-limiting policies
+
+## Project Management
+
+Each team member takes responsibility for building a feature or group of features and starts working on it right away. Sometimes one member's code depends on another's feature, so keeping live communication is key to getting things done.
+
+We organize meetings, typically once a week. In these meetings, we present the work we've completed, review each other's code, and decide how to solve open issues.
+
+### Tools
+
+For smooth communication and coordination, we use different tools:
+
+- **GitHub**: version control and pull requests.
+- **Discord**: a server with several channels (`#general`, `#issues`, `#progress`, `#announcements`), plus bot and app integrations that constantly monitor the repository and list pull requests and the latest commits.
+- **WhatsApp**: a group chat for fast, informal conversations.
+- **Trello and Miro**: task management and progress tracking.
+- **Figma**: UI design reference.
+
+## Technical Stack
+
+### Backend: FastAPI
+
+Waypoint's backend is built with **FastAPI**, a modern, high-performance Python web framework for building APIs.
+
+#### Why we chose it
+
+- **Easy to learn**: FastAPI has a gentle learning curve, with clean syntax and excellent documentation, so every team member could become productive quickly.
+- **Python ecosystem**: we wanted to explore the Python ecosystem, and Python is in strong demand in the job market.
+- **Automatic API documentation**: interactive docs (Swagger UI and ReDoc) are generated from the code, which fits well with our public API and API key system.
+- **Data validation**: built on Pydantic, FastAPI validates requests and responses using standard Python type hints, which reduces bugs.
+- **Async support**: native `async`/`await` support makes it a good fit for real-time features such as WebSocket chat and notifications.
+- **Great performance**: it is among the fastest Python frameworks, comparable to Node.js and Go in many benchmarks.
+- **Dependency injection**: its built-in system keeps authentication, database sessions, and role-based access checks clean and reusable.
+
+### Frontend: React
+
+Waypoint's frontend is built with **React**, a popular JavaScript library for building user interfaces.
+
+#### Why we chose it
+
+- **Industry standard**: React is one of the most widely used frontend technologies, trusted by companies of all sizes.
+- **Great learning resources**: it has extensive documentation, tutorials, and community support, which helped us learn and solve problems quickly.
+- **Easy to learn**: its component-based approach is intuitive, so team members could become productive fast.
+- **High market demand**: React skills are in strong demand and frequently required in job listings.
+- **Reusable components**: the UI can be split into small, reusable pieces, which fits well with a design system of shared colors, radius, and styles.
+- **Large ecosystem**: a wide range of libraries for routing, state management, forms, and data fetching.
+
+### Database: PostgreSQL
+
+Waypoint uses **PostgreSQL** as its primary database. It runs locally as a Docker container, with a persistent volume so data is kept between restarts.
+
+#### Why we chose it
+
+- **High performance**: it handles complex queries, indexing, and large datasets efficiently.
+- **Industry standard**: it is one of the most widely used and trusted relational databases, with strong community and tooling support.
+- **Reliability**: full ACID compliance keeps data consistent, which matters for users, trips, and memberships.
+- **Relational model**: it fits our data well, such as users, trips, friendships, reviews, and saved places that reference each other.
