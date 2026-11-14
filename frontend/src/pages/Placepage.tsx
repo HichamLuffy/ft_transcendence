@@ -316,7 +316,8 @@
                       onClick={async (e) => {
                         e.preventDefault()
                         try {
-                          await toggle(kind ?? place.city? "place" : "city", place.id)
+                          console.log(kind)
+                          await toggle(kind ?? (place.city? "place" : "city"), place.id)
                           showToast(!saved ? "Review added" : "Review deleted", "success")
                           setSaved(!saved)
                         }
