@@ -1,11 +1,12 @@
 from sqlmodel import SQLModel
-from fastapi import APIRouter, HTTPException, Query, Path
+from fastapi import APIRouter, HTTPException, Query, Path, Request, Response
 from app.models.places import Places, PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 from typing import Annotated, Literal
 from sqlalchemy import and_
+from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/places", tags=["places"])
 
@@ -23,7 +24,8 @@ def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionD
 
 
 @router.get("/id/{place_id}", response_model=APIResponse[PlacesRead], openapi_extra={"public": True}, description="this route gets a specific place using its id")
-def get_place(place_id: str, session: sessionDeps, user: CurrentUserAllowAPI):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def get_place(request:Request, response: Response, place_id: str, session: sessionDeps, user: CurrentUserAllowAPI):
     try:
         place_read = crud.fetch_place_by_id(session, place_id)
     except ValueError as e:
@@ -37,7 +39,8 @@ def get_place(place_id: str, session: sessionDeps, user: CurrentUserAllowAPI):
 
 
 @router.get("/all/", response_model=APIResponse[list], openapi_extra={"public": True}, description="this route gets every place we have in the database")
-def get_all(user: CurrentUserAllowAPI, session: sessionDeps, offset: int = 0, limit: int = 10):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def get_all(request:Request, response: Response, user: CurrentUserAllowAPI, session: sessionDeps, offset: int = 0, limit: int = 10):
     try:
         places_list = crud.get_places(session, offset, limit)
     except ValueError as e:
