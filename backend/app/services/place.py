@@ -12,24 +12,7 @@ from app.models.trip import Trip
 from app.models.trip_member import TripMember
 from app.models.trip_activities import TripActivity
 from datetime import date, timedelta
-# from app.services.bucketlist import bool_bucketlist_existance
 
-# from app.models.trip import TripCityRead, Trip
-# class imageItem(SQLModel):
-#     url: Optional[str] = None
-#     small_url: Optional[str] = None
-
-# class PlacePost(SQLModel):
-#     # id: str
-#     name: str
-#     category: str
-#     country: str
-#     latitude: float
-#     longitude: float
-#     tags: list[str]
-#     city: str
-#     images: list[imageItem]
-#     cover_photo_url: Optional[str] = None
 
 def create_place(session: Session, input_place: PlacePost):
     images_collection = [img.model_dump() for img in input_place.images]
@@ -87,8 +70,6 @@ def get_data_query(user_id: str, session: Session, name: str | None = None, offs
     result = session.exec(result).all()
     return result, int(total)
 
-# /nearby/?lat=&long
-
 class NearbyPLace(SQLModel):
     distance: float = 0.0
     target: PlacesRead
@@ -111,8 +92,10 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
     return res[:4]
 
 
-def get_page_place(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None):
+def get_page_place(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None, city: str | None = None):
     query = select(Places)
+    if city:
+        query = query.where(Places.city_id == city)
     if exclude:
         query = query.where(Places.id != exclude)
     if tags:
@@ -126,8 +109,10 @@ def get_page_place(user_id: str, session: Session, index: str, limit: int | None
     return list(places), int(total)
 
 
-def get_page_place_A_Z(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None, desc: bool = False):
+def get_page_place_A_Z(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None, desc: bool = False, city: str | None = None):
     query = select(Places)
+    if city:
+        query = query.where(Places.city_id == city)
     if exclude:
         query = query.where(Places.id != exclude)
     if tags:
@@ -172,51 +157,7 @@ TrendingPeriod = Literal["week", "month", "year"]
 
 PERIOD_DAYS: dict[str, int] = {"week": 7, "month": 30, "year": 365}
 
-# def get_page_place_trending(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
-#     today = date.today()
-#     visit_date = Trip.start_date + (TripActivity.day_number - 1)
-#     condition = [
-#         TripActivity.is_done == True,
-#         visit_date <= today
-#     ]
-#     if period:
-#         condition.append(visit_date >= today - timedelta(days=PERIOD_DAYS[period]))
-#     if tags:
-#         condition.append(cast(Places.tags, JSONB).contains(tags))
-#     visited = (
-#         select(
-#             TripActivity.place_id.label("place_id"),
-#             func.count(func.distinct(TripMember.user_id)).label("visited_count"),
-#         )
-#         .select_from(TripActivity)
-#         .join(Trip, Trip.id == TripActivity.trip_id)
-#         .join(TripMember, TripMember.trip_id == Trip.id)
-#         .where(*condition)
-#         .group_by(TripActivity.place_id)
-#         .subquery()
-#     )
-#     visited_count = func.coalesce(visited.c.visited_count, 0)
-#     query = (
-#         select(Places, visited_count.label("visited_count"))
-#         .outerjoin(visited, visited.c.place_id == Places.id)
-#         .where(Places.id != exclude)
-#         .order_by(
-#             visited_count.desc(),
-#             Places.avg_rating.desc().nulls_last(),
-#             Places.name,
-#             Places.id,
-
-#         )
-#     )
-#     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-#     if not limit:
-#         rows = session.exec(query.offset((index - 1) * 10).limit(10)).all()
-#     else:
-#         rows = session.exec(query.offset((index - 1) * limit).limit(limit)).all()
-#     place = [place for place, _count in rows]
-#     return place, int(total)
-
-def get_page_place_trending(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
+def get_page_place_trending(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None, city: str | None = None):
     today = date.today()
     visit_date = Trip.start_date + (TripActivity.day_number - 1)
     condition = [
@@ -240,13 +181,17 @@ def get_page_place_trending(user_id: str, session: Session, index: str, limit: i
     query = (
         select(Places, visited_count.label("visited_count"))
         .outerjoin(visited, visited.c.place_id == Places.id)
+        # if city:
+        #     .where(Places.city_id == city)
         .where(Places.id != exclude)
-        .order_by(
-            visited_count.desc(),
-            # Places.avg_rating.desc().nulls_last(),
-            Places.name,
-            Places.id,
-        )
+    )
+    if city:
+        query = query.where(Places.city_id == city)
+    query = query.order_by(
+        visited_count.desc(),
+        # Places.avg_rating.desc().nulls_last(),
+        Places.name,
+        Places.id,
     )
     if tags:
         query = query.where(cast(Places.tags, JSONB).contains(tags))
@@ -259,7 +204,6 @@ def get_page_place_trending(user_id: str, session: Session, index: str, limit: i
     return place, int(total)
 
 def get_trips_place(session: Session, id: str):
-    # place = session.exec(select(Places).where(Places.id == id))
     query = select(Trip).where(Trip.destination_city_id == select(Places).where(Places.id == id).subquery().city_id)
     data = session.exec(query)
     return list(data)
@@ -306,50 +250,6 @@ def get_page_place_rating_search(user_id: str, session: Session, name: str | Non
     result = session.exec(result)
     result = list(result)
     return result, int(total)
-
-# def get_page_place_trending_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
-#     today = date.today()
-#     visit_date = Trip.start_date + (TripActivity.day_number - 1)
-#     condition = [
-#         TripActivity.is_done == True,
-#         visit_date <= today
-#     ]
-#     if period:
-#         condition.append(visit_date >= today - timedelta(days=PERIOD_DAYS[period]))
-#     if tags:
-#         condition.append(cast(Places.tags, JSONB).contains(tags))
-#     visited = (
-#         select(
-#             TripActivity.place_id.label("place_id"),
-#             func.count(func.distinct(TripMember.user_id)).label("visited_count"),
-#         )
-#         .select_from(TripActivity)
-#         .join(Trip, Trip.id == TripActivity.trip_id)
-#         .join(TripMember, TripMember.trip_id == Trip.id)
-#         .where(*condition)
-#         .group_by(TripActivity.place_id)
-#         .subquery()
-#     )
-#     visited_count = func.coalesce(visited.c.visited_count, 0)
-#     query = (
-#         select(Places, visited_count.label("visited_count"))
-#         .outerjoin(visited, visited.c.place_id == Places.id)
-#         .where(Places.name).ilike(f"%${name}%")
-#         .order_by(
-#             visited_count.desc(),
-#             Places.avg_rating.desc().nulls_last(),
-#             Places.name,
-#             Places.id,
-
-#         )
-#     )
-#     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-#     if not limit:
-#         rows = session.exec(query.offset((offset - 1) * 10).limit(10)).all()
-#     else:
-#         rows = session.exec(query.offset((offset - 1) * limit).limit(limit)).all()
-#     place = [place for place, _count in rows]
-#     return place, int(total)
 
 def get_page_place_trending_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
     today = date.today()
@@ -401,7 +301,7 @@ def get_page_place_trending_search(user_id: str, session: Session, name: str | N
 def get_city_places(session: Session, city_id: str, name: str | None = None, offset: int = 1, tags: list[str] | None = None):
     base = select(Places).where(Places.city_id == city_id)
     if name:
-        base = base.where(Places.name.icontains(name, autoescape=True))
+        base = base.where(Places.name).ilike(f"%{name}%")
     if tags:
         base = base.where(cast(Places.tags, JSONB).contains(tags))
 
