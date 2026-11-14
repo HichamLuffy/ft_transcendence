@@ -104,7 +104,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   return (
     <div
       role={toast.type === "error" ? "alert" : "status"}
-      className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-border bg-background p-4 text-foreground transition-all duration-200 ease-out sm:w-96 ${
+      className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-border bg-background p-4 text-foreground shadow-xs transition-all duration-200 ease-out sm:w-96 ${
         visible ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
       }`}
     >
