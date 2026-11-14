@@ -222,4 +222,4 @@ class ResetPassword(SQLModel):
 
 from app.models.friendship import Friendship
 
-ProfileOut.model_rebuild()
+Friendship.model_rebuild()
