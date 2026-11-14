@@ -324,12 +324,183 @@ erDiagram
 
 ### Enum values
 
-| Enum | Used in | Values |
-|---|---|---|
-| `NotificationType` | `notifications.type_enum` | `FRIEND`, `LIKE`, `TRIP`, `TRIP_INVITATIONS`, `SYSTEM` |
-| `FriendshipStatus` | `friendships.status` | `pending`, `accepted` |
-| `ConversationType` | `conversations.type` | `pair`, `group` |
-| `TripRole` | `trip_members.role` | `creator`, `organizer`, `member` |
-| `InvitationStatus` | `trip_invitations.status` | `pending`, `accepted`, `declined` |
-| `JoinRequestStatus` | `trip_join_requests.status` | `pending`, `accepted`, `declined` |
-| `ActivityCategory` | `trip_activities.category` | `food`, `sightseeing`, `transport`, `lodging`, `entertainment`, `outdoor`, `shopping`, `nightlife`, `other` |
+- Seeded the database with our own dataset of cities and places
+- Built an advanced search system for cities and places
+- Built the city and place profile pages, with insights such as reviews, images, and other useful data to help travelers understand a place's vibe
+- Built the bucket list system for saving items to browse later
+
+### Mohamed Assraybil: Developer
+
+- Responsible for the chat system: one-to-one and group chats, with a mini search feature
+- Integrated real-time WebSockets for a better real-time chatting experience
+- Created the public API system and implemented rate-limiting policies
+
+## Project Management
+
+Each team member takes responsibility for building a feature or group of features and starts working on it right away. Sometimes one member's code depends on another's feature, so keeping live communication is key to getting things done.
+
+We organize meetings, typically once a week. In these meetings, we present the work we've completed, review each other's code, and decide how to solve open issues.
+
+### Tools
+
+For smooth communication and coordination, we use different tools:
+
+- **GitHub**: version control and pull requests.
+- **Discord**: a server with several channels (`#general`, `#issues`, `#progress`, `#announcements`), plus bot and app integrations that constantly monitor the repository and list pull requests and the latest commits.
+- **WhatsApp**: a group chat for fast, informal conversations.
+- **Trello and Miro**: task management and progress tracking.
+- **Figma**: UI design reference.
+
+## Technical Stack
+
+### Backend: FastAPI
+
+Waypoint's backend is built with **FastAPI**, a modern, high-performance Python web framework for building APIs.
+
+#### Why we chose it
+
+- **Easy to learn**: FastAPI has a gentle learning curve, with clean syntax and excellent documentation, so every team member could become productive quickly.
+- **Python ecosystem**: we wanted to explore the Python ecosystem, and Python is in strong demand in the job market.
+- **Automatic API documentation**: interactive docs (Swagger UI and ReDoc) are generated from the code, which fits well with our public API and API key system.
+- **Data validation**: built on Pydantic, FastAPI validates requests and responses using standard Python type hints, which reduces bugs.
+- **Async support**: native `async`/`await` support makes it a good fit for real-time features such as WebSocket chat and notifications.
+- **Great performance**: it is among the fastest Python frameworks, comparable to Node.js and Go in many benchmarks.
+- **Dependency injection**: its built-in system keeps authentication, database sessions, and role-based access checks clean and reusable.
+
+### Frontend: React
+
+Waypoint's frontend is built with **React**, a popular JavaScript library for building user interfaces.
+
+#### Why we chose it
+
+- **Industry standard**: React is one of the most widely used frontend technologies, trusted by companies of all sizes.
+- **Great learning resources**: it has extensive documentation, tutorials, and community support, which helped us learn and solve problems quickly.
+- **Easy to learn**: its component-based approach is intuitive, so team members could become productive fast.
+- **High market demand**: React skills are in strong demand and frequently required in job listings.
+- **Reusable components**: the UI can be split into small, reusable pieces, which fits well with a design system of shared colors, radius, and styles.
+- **Large ecosystem**: a wide range of libraries for routing, state management, forms, and data fetching.
+
+### Database: PostgreSQL
+
+Waypoint uses **PostgreSQL** as its primary database. It runs locally as a Docker container, with a persistent volume so data is kept between restarts.
+
+#### Why we chose it
+
+- **High performance**: it handles complex queries, indexing, and large datasets efficiently.
+- **Industry standard**: it is one of the most widely used and trusted relational databases, with strong community and tooling support.
+- **Reliability**: full ACID compliance keeps data consistent, which matters for users, trips, and memberships.
+- **Relational model**: it fits our data well, such as users, trips, friendships, reviews, and saved places that reference each other.
+
+### ORM: SQLModel
+
+**SQLModel** is a library that combines SQLAlchemy and Pydantic. It is the ORM created by the author of FastAPI and the natural fit for it. It lets us define each model once and use it both as a database table and as a data validation schema, so we write less code and avoid duplication.
+
+#### Why we chose it
+
+- **Single model definition**: one class serves as the database table and the request/response schema, which removes duplicated code.
+- **Built for FastAPI**: it integrates smoothly with FastAPI's type hints, validation, and automatic docs.
+- **Powered by SQLAlchemy**: we get a mature, battle-tested ORM underneath, and can drop down to raw SQLAlchemy when needed.
+- **Type safety**: Python type hints give better editor autocompletion and catch errors early.
+- **Easy to learn**: the syntax is simple and close to plain Python classes.
+- **Migration support**: it works with Alembic for managing database schema changes.
+
+### Real-time: Redis
+
+We use **Redis**, an in-memory data store, to power real-time communication, such as chat and notifications, through its pub/sub messaging.
+
+#### Why we chose it
+
+- **Pub/Sub messaging**: it lets multiple backend instances broadcast messages (chat, notifications) to connected WebSocket clients.
+- **Very fast**: data lives in memory, so latency is extremely low, which is ideal for real-time features.
+- **Simple to use**: it has a small, easy-to-learn API.
+- **Versatile**: besides messaging, it can handle caching and rate limiting, which suits our public API.
+- **Easy to run with Docker**: it runs as a lightweight container next to the rest of the stack.
+
+### Calendar: FullCalendar
+
+**FullCalendar** is a popular JavaScript library, with an official React integration, for rendering interactive calendars. It supports month, week, day, and list views, event display, drag-and-drop, and event clicking and customization.
+
+#### Why we chose it
+
+- **Centralized view of plans**: we want one place where users can see all their plans, including upcoming trips and events.
+- **Ready-made views**: month, week, day, and list layouts save us from building a calendar from scratch.
+- **React support**: it integrates cleanly with our React frontend.
+- **Customizable**: events can be styled to match the Waypoint design system.
+- **Interactive**: click and drag interactions make it easy to view and manage trip dates.
+
+### Migrations: Alembic
+
+**Alembic** is a database migration tool for Python that works seamlessly with SQLAlchemy (and therefore SQLModel). We use it to keep track of database versions and apply schema changes in a controlled way.
+
+#### Why we chose it
+
+- **Version-controlled schema**: every database change is stored as a migration file in the repository, so the history of the schema is tracked like code.
+- **Works with SQLModel**: it is the standard migration tool for SQLAlchemy-based projects.
+- **Auto-generation**: it can detect model changes and generate migration scripts automatically.
+- **Reversible changes**: migrations can be upgraded or rolled back when something goes wrong.
+- **Team consistency**: everyone applies the same migrations, so all developers and environments share the same database structure.
+
+### Rate Limiting: SlowAPI
+
+For the public API, we use **SlowAPI** to limit the number of requests a single API key can make within a given time window.
+
+#### Why we chose it
+
+- **Built for FastAPI**: it integrates easily as a decorator or middleware.
+- **Per-key limits**: limits can be applied per API key, so one user can't overload the service.
+- **Flexible policies**: different rates (for example per minute or per hour) can be set per endpoint.
+- **Redis support**: it can store counters in Redis, which we already use.
+- **Simple to configure**: it requires very little code to set up.
+
+### Reverse Proxy: Nginx
+
+We use **Nginx** as a reverse proxy server. It handles HTTPS connections and routes each request to the right service depending on the requested URL.
+
+#### Why we chose it
+
+- **HTTPS termination**: it manages SSL/TLS certificates, so the application services don't have to.
+- **Request routing**: it maps URLs to the right resource, for example frontend pages, API endpoints, and WebSocket connections.
+- **High performance**: it is lightweight and handles many concurrent connections efficiently.
+- **Industry standard**: it is widely used and well documented.
+- **Security layer**: it hides internal services from direct public access.
+- **Docker-friendly**: it runs easily as a container alongside the rest of the stack.
+
+### Containerization: Docker
+
+The entire application is containerized using **Docker**. Each service (backend, frontend, database, Redis, and Nginx) runs in its own container, and Docker Compose ties them together so the whole stack can be started with a single command.
+
+#### Why we chose it
+
+- **Consistent environments**: the app runs the same way on every developer's machine and in deployment, which removes "it works on my machine" problems.
+- **Easy onboarding**: new team members can run the full project with one command instead of installing each dependency manually.
+- **Isolated services**: each component runs separately, so changes or failures in one don't affect the others.
+- **Data persistence**: volumes keep database data safe between container restarts.
+- **Simple deployment**: the same images used in development can be used in production.
+- **Industry standard**: Docker is widely used and well documented, and it is a valuable skill for our future careers.
+
+###  
+
+# Database Schema
+
+# For Hicham to add it
+
+# Features list
+## User Managment and secure browsing
+### Done by: Ayoub Alahyane
+Jwt based secure authentication stored in httoOnly cookie for better protection, email and password, and google oauth is suported as well
+additional propreties supported like password rest in case of forgetting, and simple 2fa for better protection.
+provideed clean api for the client side so other team members can easilty track current logged user.
+
+## Friends & Profile System
+### Done by: Ayoub Alahyane
+users can interact with each other, users can send friend request, the addresse camn react by accepting or declining, we made the friend very important for future connection like chatting and invitaions to trip.
+user profile is public and any user can see someone elese profile and data like basic infos (name, bio, country , image ...), and also trips and places visited.
+
+## Live service
+### done by: Younes Bassour
+
+
+
+
+
+
