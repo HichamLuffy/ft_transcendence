@@ -60,7 +60,7 @@ class t_conversation(SQLModel):
     updated_at: datetime
     lastMessage:str | None
     unreadCount:int | None = 0
-    target_url: str | None
+    target_id: str | None
     members: list[t_messageMember]
 
 class ConversationShare(SQLModel):
