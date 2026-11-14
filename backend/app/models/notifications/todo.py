@@ -58,3 +58,19 @@ Application-wide notifications
 
 
 The field of update notification is not 
+
+
+docker compose exec backend python -c "
+from sqlmodel import Session
+from app.database.db import engine
+
+with Session(engine) as session:
+    result = session.exec(
+        __import__('sqlalchemy').text(
+            \"SELECT enumlabel FROM pg_enum \"
+            \"JOIN pg_type ON pg_enum.enumtypid = pg_type.oid \"
+            \"WHERE pg_type.typname = 'notificationtype'\"
+        )
+    )
+    print([row[0] for row in result])
+"
