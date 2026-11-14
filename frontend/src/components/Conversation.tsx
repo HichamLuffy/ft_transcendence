@@ -1,5 +1,5 @@
 
-import { UserGroup } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useParams } from "react-router";
 
 
@@ -28,8 +28,8 @@ function Conversation({onSelect, conversation}: {onSelect:(id: string) => void, 
         >
             {conversation?.type === 'pair' ?
                 <img referrerPolicy="no-referrer" src={conversation?.image || "/default.png"} className="size-12 rounded-full object-cover"></img>
-                : <span className="size-12 rounded-full p-1 place-items-center">
-                    <UserGroup className="text-[var(--accent-deep)] " size={40} />
+                : <span className="size-12 flex bg-[var(--tint)] rounded-full p-2 ">
+                    <MapPin className=" m-auto  text-[var(--accent)] " size={26} />
                    </span>
             }
             <div>
