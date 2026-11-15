@@ -11,7 +11,7 @@ export type ConversationInfo = {
     updated_at:string
     unreadCount:number
     type:string 
-    target_url:string
+    target_id:string
     members:[{id:string, full_name: string, img:string, isBlocked:boolean}]
 }
 
