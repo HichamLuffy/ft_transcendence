@@ -1,45 +1,19 @@
 services:
-
-  # postgres:
-  #   image: postgres:16-alpine
-  #   build: ./postgres
-  #   container_name: database
-
-  #   restart: unless-stopped
-
-  #   environment:
-  #     POSTGRES_USER: ${DB_USER}
-  #     POSTGRES_PASSWORD: ${DB_PASS}
-  #     POSTGRES_DB: ${DB_NAME}
-
-  #   volumes:
-  #     - postgres_data:/var/lib/postgresql/data
-  #     - ./database/init:/docker-entrypoint-initdb.d
-
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
-  #     interval: 5s
-  #     timeout: 5s
-  #     retries: 5
   postgres:
     image: postgres:16-alpine
     container_name: database
     restart: unless-stopped
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
       POSTGRES_DB: ${DB_NAME}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
       timeout: 5s
       retries: 5
-
 
   frontend:
     container_name: frontend
@@ -53,7 +27,6 @@ services:
       watch:
         - action: rebuild
           path: ./frontend/package.json
-
 
   backend:
     build:
@@ -73,7 +46,7 @@ services:
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_TLS=${SMTP_TLS}
       - SMTP_SSL=${SMTP_SSL}
-      - FRONTEND_URL=https://localhost:8443
+      - FRONTEND_URL=${FRONTEND_URL}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - REDIS_HOST=${REDIS_HOST}
       - REDIS_PORT=${REDIS_PORT}
@@ -103,8 +76,6 @@ services:
       - backend
       - frontend
 
-
-
   realtime_service:
     build:
       context: ./Realtime/app/
@@ -114,8 +85,6 @@ services:
     ports:
       - "8000:8000"
     restart: on-failure
-    # networks:
-    #   - public-net
     environment:
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - REDIS_HOST=${REDIS_HOST}
@@ -139,28 +108,8 @@ services:
       - "yes"
     volumes:
       - redis_data:/data
-    # networks:
-    #   - backend
 
-
-
-   
 volumes:
   postgres_data:
   uploads_data:
   redis_data:
-    
-
-
-
-networks:
-  backend_net:
-    internal: true
-    driver: bridge
-  frontend_net:
-    driver: bridge
-    internal: true
-  public-net:
-    driver: bridge
-
-
