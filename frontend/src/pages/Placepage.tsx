@@ -81,7 +81,7 @@
       setSaved(has(place.city ? "place" : "city", place.id))
       let cancelled = false
       const endpoint = place.city ? "/places/nearby/" : "/city/nearby/"
-        customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}&rating=False`)
+        customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}`)
         .then((res) => {
           if (!cancelled) {
             setNearby(res.data ?? [])
@@ -489,35 +489,7 @@
                 </form>
               </div>
             </Modal>
-              {/* <div className="space-y-4">
-              {comments.map((c, i) => {
-                const d = new Date(c.created_at).toLocaleDateString();
-                  return (
-                  <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-3xl border bg-white p-5">
-                    <img
-                      src={c.user_id.profile?.image_url ?? undefined}
-                      alt="profile"
-                      className="h-10 w-10 rounded-full object-cover"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <p className="text-sm font-semibold text-gray-900">{c.user_id.profile?.full_name}</p>
-                          <div className="flex gap-0.5 mt-1">{Array.from({ length: c.rating }, (_, k) => <Star key={k} size={12} className="fill-[var(--accent-deep)] text-[var(--accent-deep)]" />)}</div>
-                        </div>
-                        <p className="text-xs text-gray-500">{(d)}</p>
-                      </div>
-                      <p className="text-sm mt-2 max-w-md break-words text-gray-900">{c.comment}</p>
-                      <div className="flex justify-end mt-2">
-                        <button className="rounded-full p-1.5 text-gray-400 hover:bg-[var(--tint)]" onClick={(e) => handlesubmit(e, "DELETE")}><X size={16}/></button>
-                      </div>
-                    </div>
-                  </div>
-                )})}
-              {total > page && (<div className="flex justify-center"><button type="button" className="rounded-full border px-4 py-2 text-sm font-medium text-gray-900 hover:bg-[var(--tint)]" onClick={() => {
-                setPage(page + 1)
-              }}>Show more</button></div>)}
-            </div> */}
+
           </aside>
         </div>
       </>
