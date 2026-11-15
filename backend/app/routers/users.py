@@ -23,7 +23,7 @@ class UsersPaginated(SQLModel):
     total: int
     
 @router.get("/", response_model=APIResponse[UsersPaginated], openapi_extra={"public": True}, description="get all users, using paginated approach")
-@limiter.limit("60/minute", exempt_when=no_api_key)
+# @limiter.limit("60/minute", exempt_when=no_api_key)
 def get_users(
     session: sessionDeps,
     user: CurrentUserAllowAPI,
