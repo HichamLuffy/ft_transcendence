@@ -48,7 +48,6 @@ function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Root />} />
-
               <Route path="/legals" element={<LegalsLayout />}>
                 <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
                 <Route path="terms-of-usage" element={<TermsPage />} />

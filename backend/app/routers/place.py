@@ -41,7 +41,7 @@ def get_all(user: CurrentUserAllowAPI, session: sessionDeps, offset: int = 0, li
     try:
         places_list = crud.get_places(session, offset, limit)
     except ValueError as e:
-        raise HTTPException(ssqlalchemytatus_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
     if not places_list:
         raise HTTPException(status_code=404, detail="database is empty")
     return APIResponse(
@@ -80,9 +80,9 @@ class NearbyPLace(SQLModel):
     target: PlacesRead
 
 @router.get("/nearby/", response_model=APIResponse[list[NearbyPLace]])
-def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()], rating: Annotated[bool, Query()] = False):
+def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query()], long: Annotated[float | None, Query()], exclude: Annotated[str | None, Query()]):
     try:
-        results = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude, rating=rating)
+        results = crud.nearby_get(session, lat, long, exclude)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -170,7 +170,7 @@ def place_page_trending_search(user: CurrentUser, session: sessionDeps, name: An
 @router.get("/id/{place_id}/trips", response_model=APIResponse[list])
 def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, Query()]):
     try:
-        results = crud.get_trips_place(session=session, id=id)
+        results = crud.get_trips_place(session, id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -181,7 +181,7 @@ def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, 
 @router.delete("/id/{place_id}/delete", response_model=APIResponse[Places])
 def del_place(place_id: str, user: CurrentUser, session: sessionDeps):
     try:
-        results = crud.place_del(session=session, id=place_id)
+        results = crud.place_del(session, place_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
