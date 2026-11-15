@@ -19,7 +19,7 @@ SMTP_HOST = os.getenv("SMTP_HOST")
 FRONTEND_URL = os.getenv("FRONTEND_URL") or "https://localhost:8443"
 
 
-UPLOADS_BASE_UL = "https://localhost:8443/uploads"
+UPLOADS_BASE_UL = f"{FRONTEND_URL}/uploads"
 
 GOOGLE_CLIENT_ID=os.getenv("GOOGLE_CLIENT_ID")
 
