@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response, Body, BackgroundTasks
+from fastapi import APIRouter, HTTPException, Form, Depends, File, UploadFile, Query, Response, Body, BackgroundTasks, Request, Response
 from sqlmodel import SQLModel
 from app.models.user import UserCreate, UserRead, ProfileUpdate, UserProfile, UserProfileBase, ProfileOut, SelfPofileRead, TravelStyle, OTP
 from pydantic import Field, ValidationError
@@ -16,6 +16,7 @@ import app.services.public_api as public_api
 from app.models.public_api import PublicApiRead 
 from  app.utils.limiter import limiter, no_api_key
 
+
 router = APIRouter(prefix="/users", tags=["Users"])
 
 class UsersPaginated(SQLModel):
@@ -25,6 +26,8 @@ class UsersPaginated(SQLModel):
 @router.get("/", response_model=APIResponse[UsersPaginated], openapi_extra={"public": True}, description="get all users, using paginated approach")
 # @limiter.limit("60/minute", exempt_when=no_api_key)
 def get_users(
+    request: Request,
+    response: Response,
     session: sessionDeps,
     user: CurrentUserAllowAPI,
     q: Annotated[str | None, Query(description="optional search query", max_length=25)] = None,
@@ -288,7 +291,8 @@ async def update_profile(session: sessionDeps, user: CurrentUser,
 
 
 @router.get("/{user_id}", response_model=APIResponse[ProfileOut], openapi_extra={"public": True}, description="Find a user profile by it's id", name="Find a user")
-def get_user_profile(session: sessionDeps, user: CurrentUserAllowAPI, user_id: str):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def get_user_profile(request:Request, response: Response, session: sessionDeps, user: CurrentUserAllowAPI, user_id: str):
     found_user = crud.get_user_by_id(session, user_id)
     meta = crud.get_user_metadata(session, user, user_id)
     if not found_user:

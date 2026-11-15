@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_service as crud
@@ -8,6 +8,7 @@ import app.services.trips.trip_discovery_service as discovery_crud
 from app.utils.api_response import APIResponse
 from datetime import date
 from typing import Annotated
+from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -18,7 +19,8 @@ router = APIRouter(prefix="/trips", tags=["Trips"])
         "is fixed at creation and cannot be changed afterwards. "
         "Returns 400 if the payload breaks a business rule (e.g. invalid dates)."
     ),)
-def create_trip(session: sessionDeps, user: CurrentUserAllowAPI, trip_in: TripCreate):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def create_trip(request:Request, response: Response, session: sessionDeps, user: CurrentUserAllowAPI, trip_in: TripCreate):
     try:
         trip = crud.create_trip(session, user.id, trip_in)
     except ValueError as e:
@@ -65,7 +67,9 @@ def check_trip_overlap(session: sessionDeps, user: CurrentUser, start_date: date
         "Search and browse public trips. Private trips are never returned. "
         "All filters are optional and can be combined. Results are paginated."
     ),)
+@limiter.limit("60/minute", exempt_when=no_api_key)
 def search_trips(
+    request:Request, response: Response,
     session: sessionDeps,
     user: CurrentUserAllowAPI,
     q: str | None = Query(default=None, description="Free-text search on the trip name."),
@@ -155,7 +159,8 @@ def out_of_range_count(trip_id: str, start_date: date, end_date: date, session: 
         "visibility and the member list with roles. Returns 404 if the trip "
         "doesn't exist or isn't accessible to the caller."
     ),)
-def get_trip_by_id(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def get_trip_by_id(request:Request, response: Response, session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
     try:
         trip: TripDetail = crud.get_trip_detail(session, trip_id, user.id)
     except ValueError as e:
@@ -197,4 +202,5 @@ def delete_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=None, message="trip deleted")
+
 
