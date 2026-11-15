@@ -29,21 +29,12 @@ import { BucketlistProvider } from "./providers/BucketlistProvider";
 import CalendarPage from "./pages/CalendarPage";
 import ChatNotifProvider from "./providers/ChatNotifiProvider";
 
-// import SearchPage from "./pages/SearchPage"
 
 function App() {
   return (
     <AuthProvider>
       <ToastProvider>
-        {/* <h1 class="text-4xl flex">
-            <span>screen size :</span>
-            <span class="sm:hidden">xs</span>
-            <span class="hidden sm:inline md:hidden">sm</span>
-            <span class="hidden md:inline lg:hidden">md</span>
-            <span class="hidden lg:inline xl:hidden">lg</span>
-            <span class="hidden xl:inline 2xl:hidden">xl</span>
-            <span class="hidden 2xl:inline">2xl</span>
-        </h1> */}
+
         <BucketlistProvider>
           <BrowserRouter>
             <Routes>
@@ -59,7 +50,7 @@ function App() {
                 <Route path="new-password" element={<PasswordPage />} />
                 <Route path="otp" element={<OTPPage />} />
               </Route>
-                
+
               <Route element={<ProtectedRoute />}>
                 <Route path="/onboarding" element={<OnboardingPage />} />
                 <Route element={
@@ -68,24 +59,20 @@ function App() {
                       <AppLayout />
                     </ChatNotifProvider>
                   </WebSocketProvider>
-                  }>
+                }>
                   <Route path="/home" element={<Home />} />
                   <Route path="/profile/:id" element={<ProfilePage />} />
                   <Route path="/trips/:id" element={<TripPage />} />
                   <Route path="/calendar" element={<CalendarPage />} />
                   <Route path="/notifications" element={<Notification />} />
-                  <Route path="/bucket_list" element={< Bucketlist />}/>
-                  {/* <Route path="/notifiacations" element={< WebSocketDemo/>} /> */}
+                  <Route path="/bucket_list" element={< Bucketlist />} />
                   <Route path="/search" element={<SearchPage />} />
-                  <Route path="/places/id/:id" element={<PlacePage />} /> 
-                  {/* <ChatNotifProvider> */}
-                    <Route path="/messages" element={<MessagesPage />} />
-                    <Route path="/messages/:id" element={<MessagesPage />} />
-                  {/* </ChatNotifProvider> */}
+                  <Route path="/places/id/:id" element={<PlacePage />} />
+                  <Route path="/messages" element={<MessagesPage />} />
+                  <Route path="/messages/:id" element={<MessagesPage />} />
                   <Route path="/friends" element={<Friends />} />
                   <Route path="/search" element={<SearchPage />} />
                 </Route>
-    
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
