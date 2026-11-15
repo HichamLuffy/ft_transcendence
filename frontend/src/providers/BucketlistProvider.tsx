@@ -13,7 +13,8 @@ export function BucketlistProvider({ children }: { children: ReactNode }) {
   const [ids, setIds] = useState<Ids>({ place: [], city: [] });
 
   useEffect(() => {
-    if (!user) return;
+    if (!user)
+      return;
     customFetch("/bucketlist/ids").then((res) => {
       setIds({ place: res.data.place_ids, city: res.data.city_ids });
     });
@@ -22,15 +23,14 @@ export function BucketlistProvider({ children }: { children: ReactNode }) {
   const has = (kind: "place" | "city", id: string) => ids[kind].includes(id);
 
   const toggle = async (kind: "place" | "city", id: string) => {
-    const adding = !has(kind, id);
     await customFetch(`/bucketlist/${kind === "place" ? "places" : "cities"}/`, {
-      method: adding ? "POST" : "DELETE",
+      method: !has(kind, id) ? "POST" : "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ [`${kind}_id`]: id }),
     });
     setIds((prev) => ({
       ...prev,
-      [kind]: adding ? [...prev[kind], id] : prev[kind].filter((x) => x !== id),
+      [kind]: !has(kind, id) ? [...prev[kind], id] : prev[kind].filter((x) => x !== id),
     }));
   };
   return <BucketlistContext.Provider value={{ ids, has, toggle }}>{children}</BucketlistContext.Provider>;
