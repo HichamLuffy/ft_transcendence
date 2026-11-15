@@ -3,8 +3,6 @@ from typing import Literal
 from app.models.places import Places, PlacePost, PlacesRead
 # from fastapi import HTTPException
 from app.models.city import City
-from app.models.trip_activities import ActivityCategory
-from app.services.top_category import top_category
 import math
 from sqlalchemy import and_, cast, or_
 from sqlalchemy.dialects.postgresql import JSONB
@@ -12,7 +10,6 @@ from app.models.trip import Trip
 from app.models.trip_member import TripMember
 from app.models.trip_activities import TripActivity
 from datetime import date, timedelta
-
 
 def create_place(session: Session, input_place: PlacePost):
     images_collection = [img.model_dump() for img in input_place.images]
@@ -25,7 +22,7 @@ def create_place(session: Session, input_place: PlacePost):
     if not city_selected:
         raise ValueError('couldnt fill city_id')
     else:
-        new_place = Places(name=input_place.name, category=input_place.category, country=input_place.country, latitude=input_place.latitude, longitude=input_place.longitude, tags=input_place.tags, city=input_place.city, images=images_collection, city_id=city_selected.id)
+        new_place = Places(name=input_place.name, top_category=input_place.category, country=input_place.country, latitude=input_place.latitude, longitude=input_place.longitude, tags=input_place.tags, city=input_place.city, images=images_collection, city_id=city_selected.id)
     session.add(new_place)
     session.commit()
     session.refresh(new_place)
@@ -38,22 +35,6 @@ def fetch_place_by_id(session: Session, ident: str):
 def get_places(session: Session, offset: int = 0, limit: int = 10):
     cities = list(session.exec(select(Places).offset(offset).limit(limit)))
     return cities
-
-def add_point(session, place_id, category, amount):
-    if not place_id:
-        raise ValueError('invalid place_id')
-    Place = session.get(Places, place_id)
-    if not Place:
-        raise ValueError('Place doesnt exist')
-    cat = ActivityCategory(category).value
-    if cat == 'other':
-        return
-    scores = dict(Place.category_scores or {})
-    scores[cat] = max(0, scores.get(cat) + amount)
-    Place.category_scores = scores
-    Place.category = top_category(scores)
-    session.add(Place)
-    session.commit()
 
 def get_data_query(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
     result = select(Places)
@@ -79,10 +60,8 @@ def km_between(lat1, lon1, lat2, lon2):
     dx = (lon2 - lon1) * 111 * math.cos(math.radians(lat1))
     return math.sqrt(dx * dx + dy * dy)
 
-def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, rating: bool = False):
+def nearby_get(session, lat: float, long: float, exclude_id: str | None = None):
     query = select(Places).where(col(Places.latitude).between(lat - 0.449, lat + 0.449), col(Places.longitude).between(long - 0.53, long + 0.53), col(Places.id) != exclude_id)
-    if rating:
-        query = query.order_by(Places.avg_rating.desc())
     rows = session.exec(query).all()
     res: list[NearbyPLace] = []
     for place in rows:
@@ -161,7 +140,7 @@ def get_page_place_trending(user_id: str, session: Session, index: str, limit: i
     today = date.today()
     visit_date = Trip.start_date + (TripActivity.day_number - 1)
     condition = [
-        Trip.start_date <= today
+        visit_date <= today
     ]
     if period:
         condition.append(visit_date >= today - timedelta(days=PERIOD_DAYS[period]))
@@ -204,7 +183,10 @@ def get_page_place_trending(user_id: str, session: Session, index: str, limit: i
     return place, int(total)
 
 def get_trips_place(session: Session, id: str):
-    query = select(Trip).where(Trip.destination_city_id == select(Places).where(Places.id == id).subquery().city_id)
+    place = session.get(Places, id)
+    if not place or not place.city_id:
+        return []
+    query = select(Trip).where(Trip.destination_city_id == place.city_id)
     data = session.exec(query)
     return list(data)
 
@@ -212,7 +194,10 @@ def get_trips_place(session: Session, id: str):
 def place_del(session: Session, id: str):
     query = select(Places).where(Places.id == id)
     place = session.exec(query).first()
+    if not place:
+        raise ValueError("Not Found")
     session.delete(place)
+    session.commit()
     return place
 
 def get_page_place_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None, desc: bool = False):
@@ -255,7 +240,7 @@ def get_page_place_trending_search(user_id: str, session: Session, name: str | N
     today = date.today()
     visit_date = Trip.start_date + (TripActivity.day_number - 1)
     condition = [
-        Trip.start_date <= today
+        visit_date <= today
     ]
     if period:
         condition.append(visit_date >= today - timedelta(days=PERIOD_DAYS[period]))
@@ -296,21 +281,13 @@ def get_page_place_trending_search(user_id: str, session: Session, name: str | N
     place = [place for place, _count in rows]
     return place, int(total)
 
-
-
 def get_city_places(session: Session, city_id: str, name: str | None = None, offset: int = 1, tags: list[str] | None = None):
     base = select(Places).where(Places.city_id == city_id)
     if name:
-        base = base.where(Places.name).ilike(f"%{name}%")
+        base = base.where(Places.name.ilike(f"%{name}%"))
     if tags:
         base = base.where(cast(Places.tags, JSONB).contains(tags))
 
     total = int(session.exec(select(func.count()).select_from(base.subquery())).one())
     results = session.exec(base.order_by(Places.name, Places.id).offset((offset - 1) * 10).limit(10)).all()
     return results, total
-
-# def place_get_by_tags(session: Session, tag: str, offset: int = 1):
-#     query = select(Places).where(cast(Places.tags, JSONB).contains([tag]))
-#     total = int(session.exec(select(func.count()).select_from(query.subquery())).one())
-#     results = session.exec(query)
-#     return results, total

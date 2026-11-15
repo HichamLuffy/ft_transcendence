@@ -4,16 +4,12 @@ from pydantic import field_validator
 from datetime import datetime, timezone
 from app.utils.id_generator import generate_id
 from sqlalchemy import Column, JSON
-from app.services.top_category import top_category 
 
 class PlacesBase(SQLModel):
     country: Optional[str] = None
     images: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     city: Optional[str] = None
-    tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
-    category_scores: dict[str, int] = Field(default_factory=dict, sa_column=Column(JSON, server_default="{}"),)
-    top_category: Optional[str] = Field(default=None)
-    
+    tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))    
 
 class Places(PlacesBase, table=True):
     __tablename__='places'
