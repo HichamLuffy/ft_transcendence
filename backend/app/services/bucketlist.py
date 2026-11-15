@@ -3,8 +3,17 @@ from sqlmodel import Session, select, func
 from app.models.bucketlist import BucketlistPlace, BucketlistCity, BucketlistIds, BucketlistRead
 from app.models.places import Places
 from app.models.city import City
+from app.models.user import User
 
 def add_bl_place(session, user_id, place_id):
+    if not user_id or not place_id:
+        raise ValueError("Error")
+    test = session.get(User.id, user_id)
+    if not test:
+        raise ValueError("User Not Found")
+    test = session.get(Places.id, place_id)
+    if not test:
+        raise ValueError("Place Not Found")
     test = session.get(BucketlistPlace, (user_id, place_id))
     if test:
         return BucketlistRead(place_id=place_id, created_at=test.created_at)
@@ -16,6 +25,14 @@ def add_bl_place(session, user_id, place_id):
 
 
 def add_bl_city(session, user_id, city_id):
+    if not user_id or not city_id:
+        raise ValueError("Error")
+    test = session.get(User.id, user_id)
+    if not test:
+        raise ValueError("User Not Found")
+    test = session.get(City.id, city_id)
+    if not test:
+        raise ValueError("City Not Found")
     test = session.get(BucketlistCity, (user_id, city_id))
     if test:
         return BucketlistRead(city_id=city_id, created_at=test.created_at)
@@ -30,7 +47,7 @@ def add_bl_city(session, user_id, city_id):
 def remove_bl_place(session, user_id, place_id):
     place = session.get(BucketlistPlace, (user_id, place_id))
     if not place:
-        raise ValueError("not found")
+        raise ValueError("Error")
     session.delete(place)
     session.commit()
     return BucketlistRead(place_id=place_id, created_at=place.created_at)
@@ -40,12 +57,12 @@ def remove_bl_place(session, user_id, place_id):
 def remove_bl_city(session, user_id, city_id):
     city = session.get(BucketlistCity, (user_id, city_id))
     if not city:
-        raise ValueError("not found")
+        raise ValueError("Error")
     session.delete(city)
     session.commit()
     return BucketlistRead(city_id=city_id, created_at=city.created_at)
 
-def get_bl_entries_ids(session: Session, user_id: str) -> BucketlistIds:
+def get_bl_entries_ids(session: Session, user_id: str):
     places = session.exec(select(BucketlistPlace.place_id).where(BucketlistPlace.user_id == user_id)).all()
     cities = session.exec(select(BucketlistCity.city_id).where(BucketlistCity.user_id == user_id)).all()
     return BucketlistIds(place_ids=list(places), city_ids=list(cities))
