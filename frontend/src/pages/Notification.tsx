@@ -70,75 +70,75 @@ const unreadCount = countUnreadNotification(allNotifications);
 
   const pendingReadIds = useRef(new Set<string>());
 
-  const markNotificationAsRead = useCallback(
-  async (notify: NotificationItem, read: boolean, seen: boolean) => {
-    if (
-      (notify.is_read || !read) &&
-      (notify.is_seen || !seen)
-    ) {
-      console.log("=============================================\n");
-      console.log("=[TEST IF TYPE IS VALID]=\n");
-      console.log("=============================================\n");
+//   const markNotificationAsRead = useCallback(
+//   async (notify: NotificationItem, read: boolean, seen: boolean) => {
+//     if (
+//       (notify.is_read || !read) &&
+//       (notify.is_seen || !seen)
+//     ) {
+//       console.log("=============================================\n");
+//       console.log("=[TEST IF TYPE IS VALID]=\n");
+//       console.log("=============================================\n");
 
-      return;
-    }
+//       return;
+//     }
 
-    if (pendingReadIds.current.has(notify.id)) return;
+//     if (pendingReadIds.current.has(notify.id)) return;
 
-    pendingReadIds.current.add(notify.id);
+//     pendingReadIds.current.add(notify.id);
 
-    try {
-      const response = await customFetch(
-        `notifications/${notify.id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...(read && { is_read: true }),
-            ...(seen && { is_seen: true }),
-          }),
-        }
-      );
+//     try {
+//       const response = await customFetch(
+//         `notifications/${notify.id}`,
+//         {
+//           method: "PATCH",
+//           headers: {
+//             "Content-Type": "application/json",
+//           },
+//           body: JSON.stringify({
+//             ...(read && { is_read: true }),
+//             ...(seen && { is_seen: true }),
+//           }),
+//         }
+//       );
 
-      if (!response.success) {
-        throw new Error("Failed to update notification");
-      }
+//       if (!response.success) {
+//         throw new Error("Failed to update notification");
+//       }
 
-      setGroups((prev) => {
-        const updated = { ...prev };
+//       setGroups((prev) => {
+//         const updated = { ...prev };
 
-        for (const key of Object.keys(updated)) {
-          updated[key] = updated[key].map((n: { id: string; is_read: any; is_seen: any; }) =>
-            n.id === notify.id
-              ? {
-                  ...n,
-                  is_read: n.is_read || read,
-                  is_seen: n.is_seen || seen,
-                }
-              : n
-          );
-        }
+//         for (const key of Object.keys(updated)) {
+//           updated[key] = updated[key].map((n: { id: string; is_read: any; is_seen: any; }) =>
+//             n.id === notify.id
+//               ? {
+//                   ...n,
+//                   is_read: n.is_read || read,
+//                   is_seen: n.is_seen || seen,
+//                 }
+//               : n
+//           );
+//         }
 
-        return updated;
-      });
-    } catch (error) {
-      console.error("Failed to update notification:", error);
-    } finally {
-      pendingReadIds.current.delete(notify.id);
-    }
-  },
-  []
-);
+//         return updated;
+//       });
+//     } catch (error) {
+//       console.error("Failed to update notification:", error);
+//     } finally {
+//       pendingReadIds.current.delete(notify.id);
+//     }
+//   },
+//   []
+// );
  
 
-  // Redirect to trip
-  const handleRedirect = (notify: NotificationItem, path:string) => {
-    markNotificationAsRead(notify, true, true);
-    // todo: The person handle invitation of trip has to tell me when the notification is accept
-    navigate(path);
-  };
+//   // Redirect to trip
+//   const handleRedirect = (notify: NotificationItem, path:string) => {
+//     markNotificationAsRead(notify, true, true);
+//     // todo: The person handle invitation of trip has to tell me when the notification is accept
+//     navigate(path);
+//   };
 
 /**
  * I found new idea about the seen flags make dismiss when user click dismiss
@@ -181,47 +181,47 @@ const unreadCount = countUnreadNotification(allNotifications);
   }, [lastNotification]);
 
 
-  useEffect(() => {
-  if (loading) return;
+//   useEffect(() => {
+//   if (loading) return;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
+//   const observer = new IntersectionObserver(
+//     (entries) => {
+//       entries.forEach((entry) => {
+//         if (!entry.isIntersecting) return;
 
-        const notifyId = (
-          entry.target as HTMLLIElement
-        ).dataset.notificationId;
+//         const notifyId = (
+//           entry.target as HTMLLIElement
+//         ).dataset.notificationId;
 
-        if (!notifyId) return;
+//         if (!notifyId) return;
 
-        const notify = allNotifications.find(
-          (n) => n.id === notifyId
-        );
+//         const notify = allNotifications.find(
+//           (n) => n.id === notifyId
+//         );
 
-        if (!notify || notify.is_seen) return;
+//         if (!notify || notify.is_seen) return;
 
-        if (notify.type_enum === "SYSTEM" 
-         || notify.type_enum === "TRIP_INVITATIONS" 
-        ) 
-        {
-          console.log("=============================================\n");
-          console.log("=[TEST IF TYPE IS VALID]=\n");
-          console.log("=============================================\n");
-          observer.unobserve(entry.target);
-          markNotificationAsRead(notify, true, true);
-        }
-      });
-    },
-    { threshold: 0.5 }
-  );
+//         if (notify.type_enum === "SYSTEM" 
+//          || notify.type_enum === "TRIP_INVITATIONS" 
+//         ) 
+//         {
+//           console.log("=============================================\n");
+//           console.log("=[TEST IF TYPE IS VALID]=\n");
+//           console.log("=============================================\n");
+//           observer.unobserve(entry.target);
+//           markNotificationAsRead(notify, true, true);
+//         }
+//       });
+//     },
+//     { threshold: 0.5 }
+//   );
 
-  notificationRefs.current.forEach((element) => {
-    observer.observe(element);
-  });
+//   notificationRefs.current.forEach((element) => {
+//     observer.observe(element);
+//   });
 
-  return () => observer.disconnect();
-}, [allNotifications, loading, markNotificationAsRead]);
+//   return () => observer.disconnect();
+// }, [allNotifications, loading, markNotificationAsRead]);
  
 
 return (
@@ -261,11 +261,7 @@ return (
                             notificationRefs.current.delete(notify.id);
                           }
                         }}
-                        className={`my-1 gap-3 rounded-md border-b border-gray-200 p-1 transition-colors ${
-                          isUnread
-                            ? "border-l-3 border-l-blue-500 bg-[var(--tint)] hover:bg-blue-50"
-                            : "bg-white hover:bg-[var(--tint)]"
-                        }`}
+                        className={`my-1 gap-3 rounded-md border-b border-gray-200 p-1 transition-colors  bg-white hover:bg-[var(--tint)]`}
                       >
                         <div className="flex items-center justify-center gap-2">
                           <Circle
