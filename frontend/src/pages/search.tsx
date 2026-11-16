@@ -17,6 +17,8 @@ function SearchPage() {
 
   const rawTab = params.get("tab");
   const tab: Tab = TAB_NAMES.includes(rawTab as Tab) ? (rawTab as Tab) : "places";
+  const rawPage = Number(params.get("page"))
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
 
   const rawStatus = params.get("status") ?? "";
   const initialStatus = STATUSES.includes(rawStatus) ? rawStatus : "";
@@ -26,7 +28,7 @@ function SearchPage() {
   const rawFilter = params.get("filter") ?? "";
   const filter = FILTERS.includes(rawFilter) ? rawFilter : FILTERS[0];
   const setFilter = (f: string) =>
-    setParams(
+  setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
         next.set("filter", f);
@@ -36,6 +38,17 @@ function SearchPage() {
     );
   const [draft, setDraft] = useState(initialQ);
   const [search, setSearch] = useState(initialQ);
+
+  const setPage = (p: number, opts?: { replace?: boolean }) =>
+  setParams(
+    (prev) => {
+      const next = new URLSearchParams(prev);
+      if (p <= 1) next.delete("page");
+      else next.set("page", String(p));
+      return next;
+    },
+    { replace: opts?.replace ?? false },
+  );
 
   return (
     <div className="p-3 lg:p-6">
@@ -50,6 +63,7 @@ function SearchPage() {
         onSubmit={(e) => {
           e.preventDefault()
           setSearch(draft.trim())
+          setPage(1);
         }}>
           <select
             className="rounded-full border bg-white px-2 py-1 text-sm text-gray-500"
@@ -77,6 +91,8 @@ function SearchPage() {
           search={search}
           initialStatus={initialStatus}
           initialCityIds={initialCityIds}
+          page={page}
+          onPageChange={setPage}
         />
       ) : (
         (() => {

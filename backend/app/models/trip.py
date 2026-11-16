@@ -109,6 +109,13 @@ class TripPublicListRead(TripSummary):
     member_avatars: list[str | None] = []
     created_by: str
 
+class TripPublicListPage(SQLModel):
+    items: list[TripPublicListRead]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
 class CityTravelerRead(SQLModel):
     user_id: str
     full_name: str

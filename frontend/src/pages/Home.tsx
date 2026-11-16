@@ -298,12 +298,11 @@ function Home() {
           label={completedCount === 1 ? "Trip completed" : "Trips completed"}
         />
         
-          <StatTile
-            icon={MapPin}
-            value={String(sameTotal)}
-            label="Trips to your destination"
-          />
-        
+        <StatTile
+          icon={MapPin}
+          value={String(sameTotal)}
+          label="Trips to your destination"
+        />
         <StatTile
           icon={Mail}
           value={String(pendingCount)}
