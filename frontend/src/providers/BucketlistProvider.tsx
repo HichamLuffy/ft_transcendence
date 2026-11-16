@@ -1,12 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { customFetch } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
-
-type Ids = { place: string[]; city: string[] };
-
-type Kind = "place" | "city"
-
-const BucketlistContext = createContext<{ ids: Ids; has: (kind: "place" | "city", id: string) => boolean; toggle: (kind: Kind, id: string) => Promise<void>; } | undefined>(undefined);
+import { BucketlistContext, type Ids } from "./BucketlistContext";
 
 export function BucketlistProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -36,9 +31,3 @@ export function BucketlistProvider({ children }: { children: ReactNode }) {
   return <BucketlistContext.Provider value={{ ids, has, toggle }}>{children}</BucketlistContext.Provider>;
 }
 
-export function useBucketlist() {
-  const ctx = useContext(BucketlistContext);
-  if (!ctx)
-    throw new Error("useBucketlist must be used inside BucketlistProvider");
-  return ctx;
-}
