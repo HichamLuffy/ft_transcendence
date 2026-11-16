@@ -1,9 +1,8 @@
 import { type ReactNode } from "react";
 import Loading from "@/components/Loading";
 import { EmptyState } from "../common/EmptyState";
-import {SearchX} from "lucide-react"
+import { SearchX } from "lucide-react"
 
-export const FILTERS = ["All", "A-Z", "Z-A", "Rating ↓", "Rating ↑", "Trending", "week", "month", "year"];
 
 type Props = {
   label: string;
