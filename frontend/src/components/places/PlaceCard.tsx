@@ -2,9 +2,9 @@
 import { Link } from "react-router";
 import { MapPin, Bookmark } from "lucide-react";
 import { useToast } from "@/providers/ToastProvider";
-import { useBucketlist } from "@/providers/BucketlistProvider";
+import { useBucketlist } from "@/providers/BucketlistContext";
 
-export interface PlaceImage {
+interface PlaceImage {
   url?: string | null;
   small_url?: string | null;
 }
@@ -25,7 +25,7 @@ export interface Place {
   visited_count?: number | null
 }
 
-export function getCover(place: Place, small = false): string | null {
+function getCover(place: Place, small = false): string | null {
   const img = place.images?.[0];
   return (small ? img?.small_url : null) ?? img?.url ?? null;
 }
