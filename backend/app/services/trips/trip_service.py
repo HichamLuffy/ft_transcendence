@@ -101,6 +101,15 @@ def assert_no_trip_overlap(
             f"({conflict.start_date} to {conflict.end_date})"
         )
 
+def has_trip_overlap(
+    session: Session,
+    user_id: str,
+    start_date: date,
+    end_date: date,
+    exclude_trip_id: str | None = None,
+) -> bool:
+    return find_overlapping_trip(session, user_id, start_date, end_date, exclude_trip_id) is not None
+
 def assert_no_member_overlap(
     session: Session,
     trip_id: str,
