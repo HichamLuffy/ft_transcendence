@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react"
 import { useToast } from "@/providers/ToastProvider"
-import { useBucketlist } from "@/providers/BucketlistProvider"
+import { useBucketlist } from "@/providers/BucketlistContext"
 import { customFetch } from "@/lib/utils"
 import PlaceCard, { type Place } from "@/components/places/PlaceCard"
 import { EmptyState } from "@/components/common/EmptyState"
 import { PinIcon } from "lucide-react"
-type Kind = "place" | "city"
+export type Kind = "place" | "city"
 
 function Section({ kind, title }: { kind: Kind; title: string }) {
     const { showToast } = useToast()
@@ -13,17 +13,20 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
     const [items, setItems] = useState<Place[]>([])
     const [total, setTotal] = useState(0)
     const [page, setPage] = useState(1)
-    const [loading, setLoading] = useState(true)
+    const [loadedKey, setLoadedKey] = useState<string | null>(null)
+    
+    const key = `${kind}|${page}`
+
+    const loading = key !== loadedKey
 
     useEffect(() => {
         let cancelled = false
-        setLoading(true)
         customFetch(`/bucketlist/${kind === "place" ? "places" : "cities"}?index=${page}`)
             .then((res) => {
                 if (cancelled) {
                     return
                 }
-                setItems((page === 1 ? res.data.places : [...items, ...res.data.places]))
+                setItems((prev) => (page === 1 ? res.data.places : [...prev, ...res.data.places]))
                 setTotal(res.data.total)
             })
             .catch((err) => {
@@ -34,11 +37,11 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
             })
             .finally(() => {
                 if (!cancelled) {
-                    setLoading(false)
+                    setLoadedKey(key)
                 }
             })
         return () => { cancelled = true }
-    }, [kind, page])
+    }, [kind, page, key])
 
     const visible = items.filter((p) => has(kind, p.id))
 
