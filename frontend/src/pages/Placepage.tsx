@@ -1,6 +1,6 @@
   import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from "react";
   import { Link, useParams, useSearchParams } from "react-router";
-  import { ArrowLeft, Users, Pin, Trash, MapPinOff, Bookmark, Star, MessageCircle, CalendarDays, ExternalLink, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
+  import { ArrowLeft, Users, Pin, MessageSquareOff, Trash, MapPinOff, Bookmark, Star, MessageCircle, CalendarDays, ExternalLink, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
   import { customFetch } from "@/lib/utils";
   import { useToast } from "@/providers/ToastProvider";
   import Loading from "@/components/Loading";
@@ -361,7 +361,7 @@
                 <div>
                   <div className="flex flex-wrap gap-2">
                     {place.tags.map((t) => (
-                        <Link key={t} to={`/search/?tag=${[t]}`}>
+                        <Link key={t} to={`/search/?tab=${place?.city ? "places" : "cities"}&tag=${[t]}`}>
                           <p className="text-[11px] font-medium hover:underline">#{t}</p>
                         </Link>
                     ))}
@@ -380,15 +380,37 @@
             </div>
             {(!place?.city) ? ((users_checked.length === 0) ? ("") : (
             <div className="pl-4">
-              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
-              <div className="flex gap-1">
-                {users_checked.map((t) => (
-                  <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
-                    <Link to={`/profile/${t.user_id}`}>
-                      <img src={t.image_url ?? undefined} alt="user image" className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
-                    </Link>
+              <div className="flex justify-between">
+                <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
+                <h2 className="pr-6 mb-2 text-sm font-semibold text-muted-foreground">{users_checked.length} Travelers active in this city</h2>
+              </div>
+              <div className="flex gap-4">
+                {users_checked.length < 3 ? users_checked.map((t) => (
+                  <div>
+                    <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
+                      <Link to={`/profile/${t.user_id}`}>
+                        <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
+                      </Link>
+                    </div>
+                    <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 3) + "..." : t.full_name}</p>
                   </div>
-                ))}
+                )) : [...(users_checked.slice(0, 3).map((t) => (
+                  <div>
+                    <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
+                      <Link to={`/profile/${t.user_id}`}>
+                        <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
+                      </Link>
+                    </div>
+                    <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 3) + "..." : t.full_name}</p>
+                  </div>
+                ))) , (
+                  <div>
+                    <div className="inline-flex rounded-full p-0.3 border">
+                        <button className="inline w-20 p-0.5 h-20 rounded-full object-cover text-3xl font-extralight">+{users_checked.length - 3}</button>
+                    </div>
+                    <p className="flex justify-center text-sm font-light">MORE</p>
+                  </div>
+                )]}
               </div>
             </div>
             )) : ("")}
@@ -407,9 +429,9 @@
                 ))}
             </div>
             <div className="space-y-4">
-              {comments_checked.length > 0 && <h3 className="mb-2 text-sm font-semibold text-muted-foreground pl-4">REVIEWS</h3>}
+              <h3 className="mb-2 pt-4 text-sm font-semibold text-muted-foreground pl-4">REVIEWS</h3>
               <div className="pl-6 pr-6 pb-6">
-                {comments_checked.map((c, i) => {
+                {comments_checked.length > 0 ? comments_checked.map((c, i) => {
                 const d = new Date(c.created_at).toLocaleDateString();
                 return (
                   <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-3xl border bg-white p-5 mb-2">
@@ -432,7 +454,7 @@
                       </div>}
                     </div>
                   </div>
-                )})}
+                )}) : <EmptyState title="No reviews yet" message="Be the first to share your experience!" icon={MessageSquareOff}/>}
                 {total_checked > page && (<div className="flex justify-center"><button type="button" className="rounded-full border px-4 py-2 text-sm font-medium text-gray-900 hover:bg-[var(--tint)]" onClick={() => {
                   setPage(page + 1)
                 }}>Show more</button></div>)}
@@ -484,7 +506,7 @@
   
 
             <div >
-              <button className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-95" onClick={() => {
+              <button className="rounded-full border min-w-full border-accent bg-transparent px-4 py-2 text-sm font-medium text-accent hover:bg-accent hover:text-white" onClick={() => {
                 setOpen(true)
               }}>Write a Review</button>
             </div>
@@ -516,7 +538,6 @@
                 </form>
               </div>
             </Modal>
-
           </aside>
         </div>
       </>
