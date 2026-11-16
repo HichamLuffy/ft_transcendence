@@ -27,6 +27,8 @@ from app.models.notifications.notifications_model import NotificationType
 import logging
 log = logging.getLogger(__name__)
 
+RECENT_DECLINE_DAYS = 1
+
 def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitationRead:
     require_permission(session, trip_id, inviter_id, "invitation:create")
     trip = get_trip_by_id(session, trip_id, inviter_id)
@@ -219,7 +221,7 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
 
 
 def get_sent_invitations(session: Session, user_id: str) -> list[SentInvitationRead]:
-    cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYSRECENT_DECLINE_DAYS)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=RECENT_DECLINE_DAYS)
     invitee_is_member = exists().where(
         TripMember.trip_id == TripInvitation.trip_id,
         TripMember.user_id == TripInvitation.invitee_id,

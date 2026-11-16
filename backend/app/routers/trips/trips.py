@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace, TripPublicListPage
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_service as crud
 import app.services.trips.trip_memebership_service as membership_crud
@@ -63,7 +63,7 @@ def check_trip_overlap(session: sessionDeps, user: CurrentUser, start_date: date
     )
 
 
-@router.get("/search", response_model=APIResponse[list[TripPublicListRead]], openapi_extra={"public": True}, description=(
+@router.get("/search", response_model=APIResponse[TripPublicListPage], openapi_extra={"public": True}, description=(
         "Search and browse public trips. Private trips are never returned. "
         "All filters are optional and can be combined. Results are paginated."
     ),)
