@@ -29,6 +29,14 @@ log = logging.getLogger(__name__)
 
 RECENT_DECLINE_DAYS = 1
 
+class AppError(ValueError):
+    status_code = 400
+class ConflictError(AppError):
+    status_code = 409
+class NotFoundError(AppError):
+    status_code = 404
+
+
 def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitationRead:
     require_permission(session, trip_id, inviter_id, "invitation:create")
     trip = get_trip_by_id(session, trip_id, inviter_id)
@@ -90,9 +98,10 @@ def get_trip_invitations(session: Session, trip_id: str, user_id: str) -> list[T
     if not is_user_in_trip(session, trip_id, user_id):
         raise ValueError("you are not a member of this trip")
 
-    query = select(TripInvitation).where(
+    query = select(TripInvitation).join(Trip, Trip.id == TripInvitation.trip_id).where(
         TripInvitation.trip_id == trip_id,
         TripInvitation.status == InvitationStatus.pending,
+        Trip.end_date >= date.today(),
     )
     invitations = session.exec(query).all()
     return [_invitation_to_read(i) for i in invitations]
@@ -167,11 +176,12 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
             raise ValueError("user is already a member of this trip")
         session.refresh(new_member)
         newly_joined = True
-        try:
-            add_new_member_to_group(new_member.user_id, trip.conversation_id, session)
-        except Exception:
-            session.rollback()
-            log.exception("could not add user to the trip conversation")
+        if trip.conversation_id:
+            try:
+                add_new_member_to_group(new_member.user_id, trip.conversation_id, session)
+            except Exception:
+                session.rollback()
+                log.exception("could not add user to the trip conversation")
 
     response = TripMemberRead(
         user_id=new_member.user_id,
@@ -200,14 +210,6 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
     return response
 
 def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
-    inviter_id = session.exec(
-        select(TripInvitation.inviter_id).where(
-            TripInvitation.trip_id == trip_id,
-            TripInvitation.invitee_id == invitee_id,
-            TripInvitation.status == InvitationStatus.pending,
-        )
-    ).first()
-
     result = session.exec(
         update(TripInvitation).where(
             TripInvitation.trip_id == trip_id,
@@ -216,7 +218,7 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
         ).values(status=InvitationStatus.declined, responded_at=datetime.now(timezone.utc))
     )
     if result.rowcount == 0:
-        raise ValueError("invitation not found or already responded to")
+        raise ConflictError("invitation not found or already responded to")
     session.commit()
 
 
@@ -303,7 +305,7 @@ def create_join_request(
             TripMember.user_id == requester_id,
         )
     ).first():
-        raise ValueError("you are already a member of this trip")
+        raise ConflictError("you are already a member of this trip")
 
     assert_no_trip_overlap(session, requester_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id)
     existing = session.exec(
@@ -315,7 +317,7 @@ def create_join_request(
     ).first()
 
     if existing:
-        raise ValueError("you already have a pending request for this trip")
+        raise ConflictError("you already have a pending request for this trip")
 
     request = TripJoinRequest(
         trip_id=trip_id,
@@ -341,22 +343,20 @@ def get_pending_join_requests(
     session: Session, user_id: str
 ) -> list[TripJoinRequestRead]:
 
-    memberships = session.exec(
-        select(TripMember).where(
-            TripMember.user_id == user_id,
-            TripMember.role.in_(APPROVER_ROLES),
-        )
-    ).all()
-
-    trip_ids = [membership.trip_id for membership in memberships]
-    if not trip_ids:
-        return []
-
     requests = session.exec(
         select(TripJoinRequest)
+        .join(Trip, Trip.id == TripJoinRequest.trip_id)
+        .join(
+            TripMember,
+            and_(
+                TripMember.trip_id == TripJoinRequest.trip_id,
+                TripMember.user_id == user_id,
+                TripMember.role.in_(APPROVER_ROLES),
+            ),
+        )
         .where(
-            TripJoinRequest.trip_id.in_(trip_ids),
             TripJoinRequest.status == JoinRequestStatus.pending,
+            Trip.end_date >= date.today(),
         )
         .order_by(TripJoinRequest.created_at.desc())
     ).all()
@@ -371,9 +371,11 @@ def get_trip_pending_join_requests(
 
     requests = session.exec(
         select(TripJoinRequest)
+        .join(Trip, Trip.id == TripJoinRequest.trip_id)
         .where(
             TripJoinRequest.trip_id == trip_id,
             TripJoinRequest.status == JoinRequestStatus.pending,
+            Trip.end_date >= date.today(),
         )
         .order_by(TripJoinRequest.created_at.desc())
     ).all()
@@ -390,6 +392,7 @@ def approve_join_request(
     trip = get_trip_by_id(session, trip_id, approver_id)
     require_permission(session, trip_id, approver_id, "invitation:approve")
     _require_active_trip(trip)
+    trip_name, conversation_id = trip.name, trip.conversation_id
 
     request = session.exec(
         select(TripJoinRequest).where(
@@ -398,73 +401,84 @@ def approve_join_request(
             TripJoinRequest.status == JoinRequestStatus.pending,
         )
     ).first()
-
     if request is None:
-        raise ValueError("pending join request not found")
+        raise NotFoundError("pending join request not found")
+    requester_id = request.requester_id          # defined BEFORE it is used below
 
-    assert_no_trip_overlap(
-        session, request.requester_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id)
+    now = datetime.now(timezone.utc)
 
-    request.status = JoinRequestStatus.accepted
-    request.responded_at = datetime.now(timezone.utc)
-    request.responded_by_id = approver_id
+    # requester got into another overlapping trip since sending the request
+    if has_trip_overlap(session, requester_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id):
+        session.exec(
+            update(TripJoinRequest).where(
+                TripJoinRequest.id == request_id,
+                TripJoinRequest.status == JoinRequestStatus.pending,
+            ).values(status=JoinRequestStatus.declined, responded_at=now, responded_by_id=approver_id)
+        )
+        session.commit()
+        raise ConflictError("this user is no longer available for these dates, the request was closed")
 
-    # the user is joining, so a pending invitation to them is no longer needed
+    # atomic claim: only one approver can flip pending -> accepted
+    claimed = session.exec(
+        update(TripJoinRequest).where(
+            TripJoinRequest.id == request_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        ).values(status=JoinRequestStatus.accepted, responded_at=now, responded_by_id=approver_id)
+    )
+    if claimed.rowcount == 0:
+        raise ConflictError("this request was already handled")
+
+    # a pending invitation to the same user is no longer needed
     session.exec(
         update(TripInvitation).where(
             TripInvitation.trip_id == trip_id,
-            TripInvitation.invitee_id == request.requester_id,
+            TripInvitation.invitee_id == requester_id,
             TripInvitation.status == InvitationStatus.pending,
-        ).values(status=InvitationStatus.accepted, responded_at=datetime.now(timezone.utc))
+        ).values(status=InvitationStatus.accepted, responded_at=now)
     )
 
     # already joined through an invitation: just close the stale request
-    if session.exec(
-        select(TripMember).where(
+    already_member = session.exec(
+        select(TripMember.user_id).where(
             TripMember.trip_id == trip_id,
-            TripMember.user_id == request.requester_id,
+            TripMember.user_id == requester_id,
         )
-    ).first():
-        session.add(request)
+    ).first()
+    if already_member:
         session.commit()
         return
 
-    session.add(TripMember(
-        trip_id=trip_id,
-        user_id=request.requester_id,
-    ))
+    session.add(TripMember(trip_id=trip_id, user_id=requester_id))
     try:
         session.commit()
     except IntegrityError:
         session.rollback()
-        raise ValueError("could not add user to the trip")
+        raise ConflictError("user is already a member of this trip")
 
-    requester_id = request.requester_id
-    approver_name = display_name(session, approver_id)
-
-    # side effects AFTER the commit: a failure here must never undo the approval
-    try:
-        notify_users(
-            session, [requester_id],
-            title="Join request approved",
-            body=f'{approver_name} approved your request to join "{trip.name}"',
-            type_enum=NotificationType.SYSTEM,
-            reference_id=trip_id,
-        )
-        notify_users(
-            session, member_ids(session, trip_id), exclude=[requester_id, approver_id],
-            title="New member",
-            body=f'{display_name(session, requester_id)} joined"{trip.name}"',
-            reference_id=trip_id,
-        )
-    except Exception:
-        session.rollback()  # only affects the notification attempt, approval is already committed
-
-    if trip.conversation_id:
+    # ---- everything below runs AFTER the commit: failures must never undo the approval ----
+    if conversation_id:
         try:
-            add_new_member_to_group(requester_id, trip.conversation_id, session)
+            add_new_member_to_group(requester_id, conversation_id, session)
         except Exception:
-            pass
+            session.rollback()
+            log.exception("could not add user to the trip conversation")
+
+    approver_name = display_name(session, approver_id)
+    requester_name = display_name(session, requester_id)
+
+    notify_users(
+        session, [requester_id],
+        title="Join request approved",
+        body=f'{approver_name} approved your request to join "{trip_name}"',
+        type_enum=NotificationType.SYSTEM,
+        reference_id=trip_id,
+    )
+    notify_users(
+        session, member_ids(session, trip_id), exclude=[requester_id, approver_id],
+        title="New member",
+        body=f'{requester_name} joined "{trip_name}"',
+        reference_id=trip_id,
+    )
     
 
 
@@ -492,6 +506,16 @@ def decline_join_request(
     request.responded_by_id = approver_id
     session.add(request)
     session.commit()
+    requester_id = request.requester_id
+    trip = session.get(Trip, trip_id)
+
+    notify_users(
+        session, [requester_id],
+        title="Join request declined",
+        body=f'Your request to join "{trip.name}" was declined',
+        type_enum=NotificationType.SYSTEM,
+        reference_id=trip_id,
+    )
 
 
 
@@ -550,17 +574,25 @@ def _my_invitation_to_read(inv: TripInvitation) -> MyInvitationRead:
 
 
 def get_my_invitations(session: Session, user_id: str) -> list[MyInvitationRead]:
-    invitations = session.exec(select(TripInvitation).where(
+    invitations = session.exec(
+        select(TripInvitation)
+        .join(Trip, Trip.id == TripInvitation.trip_id)
+        .where(
         TripInvitation.invitee_id == user_id,
         TripInvitation.status == InvitationStatus.pending,
-    )).all()
+        Trip.end_date >= date.today(),
+    ).order_by(TripInvitation.created_at.desc())).all()
     return [_my_invitation_to_read(i) for i in invitations]
 
 
 def get_my_trip_invitation(session: Session, trip_id: str, user_id: str) -> MyInvitationRead | None:
-    inv = session.exec(select(TripInvitation).where(
+    inv = session.exec(
+        select(TripInvitation)
+        .join(Trip, Trip.id == TripInvitation.trip_id)
+        .where(
         TripInvitation.trip_id == trip_id,
         TripInvitation.invitee_id == user_id,
         TripInvitation.status == InvitationStatus.pending,
+        Trip.end_date >= date.today(),
     )).first()
     return _my_invitation_to_read(inv) if inv else None
