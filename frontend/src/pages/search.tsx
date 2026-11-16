@@ -5,7 +5,7 @@ import PlacesResults from "@/components/search/PlacesResults";
 import CitiesResults from "@/components/search/CitiesResults";
 import UsersResults from "@/components/search/UsersResults";
 import TripsResults from "@/components/search/TripsResults";
-import { FILTERS } from "@/components/search/ResultsLayout";
+import { FILTERS } from "../components/search/Filters"
 
 const TABS = { places: PlacesResults, cities: CitiesResults, users: UsersResults, trips: TripsResults };
 type Tab = keyof typeof TABS;
