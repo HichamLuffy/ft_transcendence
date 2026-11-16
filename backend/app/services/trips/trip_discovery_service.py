@@ -13,7 +13,7 @@ Exposes operations for:
 
 from sqlmodel import Session, select
 from sqlmodel import col, func
-from app.models.trip import Trip, FriendTravelerRead, TripRead, TripPublicRead, TripPublicListRead, CityTravelerRead, SameDestinationTripsRead, BucketlistSaver, TripBucketlistPlace
+from app.models.trip import Trip, FriendTravelerRead, TripRead, TripPublicRead, TripPublicListRead, CityTravelerRead, SameDestinationTripsRead, BucketlistSaver, TripBucketlistPlace, TripPublicListPage
 from app.models.trip_member import TripMember, TripMemberRead
 from datetime import date
 from app.models.trip_activities import TripActivity
@@ -39,7 +39,7 @@ def search_public_trips(
     destination_city_ids: list[str] | None = None,
     status: str | None = None,
     sort: str = "newest",
-) -> list[TripPublicListRead]:
+) -> TripPublicListPage:
     if page < 1:
         raise ValueError("page must be at least 1")
     if page_size < 1 or page_size > 50:
@@ -73,12 +73,11 @@ def search_public_trips(
         else:  # past
             query = query.where(Trip.end_date < today)
 
+    total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if sort == "soonest":
         order = (col(Trip.start_date).asc(), col(Trip.id))
     else:
         order = (col(Trip.created_at).desc(), col(Trip.id))
-
-    
 
     query = (
         query
@@ -88,7 +87,13 @@ def search_public_trips(
         .limit(page_size)
     )
     trips = session.exec(query).all()
-    return [r for r in (_trip_to_public_list(t) for t in trips) if r is not None]
+    return TripPublicListPage(
+        items=[r for r in (_trip_to_public_list(t) for t in trips) if r is not None],
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=(total + page_size - 1) // page_size,  # integer ceil
+    )
 
 
 

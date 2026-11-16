@@ -594,7 +594,7 @@ function TripPage() {
                                     CREW MEMBERS · {crewMembers.length}
                                 </h2>
 
-                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id} limit={6}/>
+                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id} limit={10}/>
                                 </div>
                             )}
 
