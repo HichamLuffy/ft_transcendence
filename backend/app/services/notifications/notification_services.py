@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase,  UpdateNotification, NotificationResponse
+from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase, NotificationResponse
 import datetime as dt
 
 from sqlmodel import  Session, select
@@ -193,35 +193,35 @@ def get_range_notifications_in_group(
 	return (items)
 
 
-def update_notification(
-	notification_id: str,
-	notification_data: UpdateNotification,
-	session: Session,
-	user_id: str,
-) -> UpdateNotification:
-	notification_db:Notification = session.get(Notification, notification_id)
+# def update_notification(
+# 	notification_id: str,
+# 	notification_data: UpdateNotification,
+# 	session: Session,
+# 	user_id: str,
+# ) -> UpdateNotification:
+# 	notification_db:Notification = session.get(Notification, notification_id)
 
-	if (
-		notification_db is None
-		or notification_db.user_id != user_id
-):
-		raise ValueError("Notification not found")
+# 	if (
+# 		notification_db is None
+# 		or notification_db.user_id != user_id
+# ):
+# 		raise ValueError("Notification not found")
 
-	if (notification_data.is_read is True and notification_db.is_read == False):
-		notification_db.is_read = True
-		notification_db.updated_at =dt.datetime.now(dt.timezone.utc);
+# 	if (notification_data.is_read is True and notification_db.is_read == False):
+# 		notification_db.is_read = True
+# 		notification_db.updated_at =dt.datetime.now(dt.timezone.utc);
 
-	if notification_data.is_seen is True:
-		notification_db.is_seen = True
+# 	if notification_data.is_seen is True:
+# 		notification_db.is_seen = True
 
-	try:
-		session.add(notification_db)
-		session.commit()
-		session.refresh(notification_db)
-		return notification_db
-	except Exception:
-		session.rollback()
-		raise
+# 	try:
+# 		session.add(notification_db)
+# 		session.commit()
+# 		session.refresh(notification_db)
+# 		return notification_db
+# 	except Exception:
+# 		session.rollback()
+# 		raise
 #TODO the return of create boolean or what
 
 
