@@ -14,6 +14,9 @@ def create_city(input_city: PostCity, session: sessionDeps):
     images_collection = [img.model_dump() for img in input_city.images]
     if input_city.cover_photo_url:
         images_collection = [{"url": input_city.cover_photo_url}] + images_collection
+    existance_check = session.exec(select(City).where(func.lower(input_city.name) == func.lower(City.name))).first()
+    if existance_check:
+        raise ValueError("this city already exists")
     new_city = City(
         category=input_city.category,
         country=input_city.country,
@@ -33,11 +36,11 @@ def get_city_by_id(ident: str, session: sessionDeps):
     return city_got
 
 def get_all_cities(session: sessionDeps, offset: int = 0, limit: int = 10):
-    cities = list(session.exec(select(City).offset(offset).limit(limit)))
+    cities = list(session.exec(select(City).offset(offset).limit(limit).order_by(City.id)))
     return cities
 
 def get_query_city(session: sessionDeps, name: str | None = None, offset: int = 0, limit: int = 10, exclusive: bool | None = None):
-    q = select(City)
+    q = select(City).order_by(City.id)
     if name:
         q = q.where(col(City.name).ilike(f"%{name}%"))
     if name and exclusive:
@@ -52,7 +55,7 @@ def get_query_city(session: sessionDeps, name: str | None = None, offset: int = 
     return results, int(total)
 
 def get_page_city(session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None):
-    query = select(City)
+    query = select(City).order_by(City.id)
     if exclude:
         query = query.where(City.id != exclude)
     if tags:
@@ -105,16 +108,13 @@ def get_page_city_A_Z(user_id: str, session: Session, index: str, limit: int | N
         query = query.where(cast(City.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if not limit:
-        if not desc:
-            query = query.order_by(func.lower(City.name)).offset((index - 1) * 10).limit(10)
-        else:
-            query = query.order_by(func.lower(City.name).desc()).offset((index - 1) * 10).limit(10)
-
+        query = query.order_by(
+            func.lower(City.name).desc() if desc else func.lower(City.name), City.id
+            ).offset((index - 1) * 10).limit(10)
     else:
-        if not desc:
-            query = query.order_by(func.lower(City.name)).offset((index - 1) * limit).limit(limit)
-        else:
-            query = query.order_by(func.lower(City.name).desc()).offset((index - 1) * limit).limit(limit)
+        query = query.order_by(
+            func.lower(City.name).desc() if desc else func.lower(City.name), City.id
+            ).offset((index - 1) * limit).limit(limit)
     city = session.exec(query)
     return list(city), int(total)
 
@@ -126,15 +126,13 @@ def get_page_city_rating(session: Session, index: str, limit: int | None = None,
         query = query.where(cast(City.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     if not limit:
-        if desc:
-            query = query.order_by(City.avg_rating.desc()).offset((index - 1) * 10).limit(10)
-        else:
-            query = query.order_by(City.avg_rating).offset((index - 1) * 10).limit(10)
+        query = query.order_by(
+            City.avg_rating.desc() if desc else City.avg_rating, City.id
+            ).offset((index - 1) * 10).limit(10)
     else:
-        if desc:
-            query = query.order_by(City.avg_rating.desc()).offset((index - 1) * limit).limit(limit)
-        else:
-            query = query.order_by(City.avg_rating).offset((index - 1) * limit).limit(limit)
+        query = query.order_by(
+            City.avg_rating.desc() if desc else City.avg_rating, City.id
+            ).offset((index - 1) * limit).limit(limit)
     city = session.exec(query)
     return list(city), int(total)
 
@@ -168,8 +166,7 @@ def get_page_city_trending(session: Session, index: str, limit: int | None = Non
         .where(City.id != exclude)
         .order_by(
             visited_count.desc(),
-            # City.avg_rating.desc().nulls_last(),
-            City.name,
+            func.lower(City.name),
             City.id,
         )
     )
@@ -184,10 +181,12 @@ def get_page_city_trending(session: Session, index: str, limit: int | None = Non
     return city, int(total)
 
 def get_page_city_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None, desc: bool = False):
-    if not desc:
-        result = select(City).order_by(City.name)
-    else:
-        result = select(City).order_by(City.name.desc())
+    # if not desc:
+    #     result = select(City).order_by(City.name)
+    # else:
+    result = select(City).order_by(
+        func.lower(City.name).desc() if desc else func.lower(City.name), City.id
+        )
 
     if name:
         result = result.where(col(City.name).ilike(f"%{name}%"))
@@ -203,10 +202,9 @@ def get_page_city_A_Z_search(user_id: str, session: Session, name: str | None = 
     return result, int(total)
 
 def get_page_city_rating_search(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None, desc: bool = False):
-    if desc:
-        result = select(City).order_by(City.avg_rating.desc())
-    else:
-        result = select(City).order_by(City.avg_rating)
+    result = select(City).order_by(
+        City.avg_rating.desc() if desc else City.avg_rating, City.id
+        )
     if name:
         result = result.where(col(City.name).ilike(f"%{name}%"))
     if tags:
@@ -244,8 +242,7 @@ def get_page_city_trending_search(session: Session, name: str | None = None, off
         .outerjoin(visited, visited.c.place_id == City.id)
         .order_by(
             visited_count.desc(),
-            # City.avg_rating.desc().nulls_last(),
-            City.name,
+            func.lower(City.name),
             City.id,
         )
     )
@@ -255,9 +252,6 @@ def get_page_city_trending_search(session: Session, name: str | None = None, off
         query = query.where(cast(City.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     offset = offset or 1
-    if not limit:
-        rows = session.exec(query.offset((offset - 1) * 10).limit(10)).all()
-    else:
-        rows = session.exec(query.offset((offset - 1) * limit).limit(limit)).all()
+    rows = session.exec(query.offset((offset - 1) * limit or 10).limit(limit or 10)).all()
     place = [place for place, _count in rows]
     return place, int(total)
