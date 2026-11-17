@@ -8,10 +8,10 @@ from app.models.user import User
 def add_bl_place(session, user_id, place_id):
     if not user_id or not place_id:
         raise ValueError("Error")
-    test = session.get(User.id, user_id)
+    test = session.get(User, user_id)
     if not test:
         raise ValueError("User Not Found")
-    test = session.get(Places.id, place_id)
+    test = session.get(Places, place_id)
     if not test:
         raise ValueError("Place Not Found")
     test = session.get(BucketlistPlace, (user_id, place_id))
@@ -27,10 +27,10 @@ def add_bl_place(session, user_id, place_id):
 def add_bl_city(session, user_id, city_id):
     if not user_id or not city_id:
         raise ValueError("Error")
-    test = session.get(User.id, user_id)
+    test = session.get(User, user_id)
     if not test:
         raise ValueError("User Not Found")
-    test = session.get(City.id, city_id)
+    test = session.get(City, city_id)
     if not test:
         raise ValueError("City Not Found")
     test = session.get(BucketlistCity, (user_id, city_id))
