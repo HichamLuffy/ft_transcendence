@@ -25,26 +25,6 @@ def review_get(session: Session, index: int, id: str | None = None, city_id: str
     total = math.ceil(total / 10)
     return review_list, total
 
-# def review_create(session: Session, rating: int, comment: str, user_id: str, place_id: str = None, city_id: str = None):
-#     new_review = reviews(rating=rating, comment=comment, user_id=user_id, place_id=place_id, city_id=city_id)
-
-#     if place_id:
-#         target = session.get(Places, place_id)
-#         condition = place_id == reviews.place_id
-#     if city_id:
-#         target = session.get(City, city_id)
-#         condition = city_id == reviews.city_id
-
-#     session.add(new_review)
-#     avg, count = session.exec(select(func.avg(reviews.rating), func.count()).where(condition)).one()
-#     target.avg_rating = round(float(avg), 1)
-#     target.review_count = count
-#     session.add(target)
-#     session.commit()
-#     session.refresh(new_review)
-#     return new_review
-
-
 def review_create(session: Session, rating: int, comment: str, user_id: str, place_id: str = None, city_id: str = None):
     if not place_id and not city_id:
         raise ValueError("Error")

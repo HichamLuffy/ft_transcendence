@@ -23,7 +23,6 @@ def seed() -> None:
                     name=c["name"],
                     country=c["country"],
                     latitude=c["latitude"],
-                    category=c["category"],
                     longitude=c["longitude"],
                     tags=c["tags"],
                     images=c["images"],

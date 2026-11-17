@@ -14,7 +14,6 @@ interface TrendingCity {
     id: string
     name: string
     country: string
-    category: string
     tags: string[]
     images: ImageUrls[]
     avg_rating: number
