@@ -93,6 +93,7 @@
     const [open, setOpen] = useState<boolean>(false)
     const [duplicate, setDuplicate] = useState<boolean>(false)
     const [revcommit, setRevCommit] = useState(0)
+    const [openUsers, setOpenUsers] = useState<boolean>(false)
     const auth = useAuth()
 
     const resetKey = `${id}|${kind}`
@@ -305,7 +306,6 @@
     }
 
     const hero = gallery[selected]?.url ?? getCover1(place);
-    // const subtitle = [place.city, place.country].filter(Boolean).join(", ");
     const hasCoords = place.latitude != null && place.longitude != null;
 
     return (
@@ -384,31 +384,49 @@
                 <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
                 <h2 className="pr-6 mb-2 text-sm font-semibold text-muted-foreground">{users_checked.length} Travelers active in this city</h2>
               </div>
-              <div className="flex gap-4">
-                {users_checked.length < 3 ? users_checked.map((t) => (
+              <div className="flex flex-wrap gap-4">
+                {users_checked.length < 7 ? users_checked.map((t) => (
                   <div>
                     <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
                       <Link to={`/profile/${t.user_id}`}>
                         <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
                       </Link>
                     </div>
-                    <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 3) + "..." : t.full_name}</p>
+                    <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 7) + "..." : t.full_name}</p>
                   </div>
-                )) : [...(users_checked.slice(0, 3).map((t) => (
+                )) : [...(users_checked.slice(0, 7).map((t) => (
                   <div>
                     <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
                       <Link to={`/profile/${t.user_id}`}>
                         <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
                       </Link>
                     </div>
-                    <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 3) + "..." : t.full_name}</p>
+                    <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 7) + "..." : t.full_name}</p>
                   </div>
                 ))) , (
                   <div>
                     <div className="inline-flex rounded-full p-0.3 border">
-                        <button className="inline w-20 p-0.5 h-20 rounded-full object-cover text-3xl font-extralight">+{users_checked.length - 3}</button>
+                        <button onClick={() => setOpenUsers(true)} className="inline w-20 p-0.5 h-20 rounded-full object-cover text-3xl font-extralight">+{users_checked.length - 3}</button>
                     </div>
                     <p className="flex justify-center text-sm font-light">MORE</p>
+                    <Modal open={openUsers} onClose={() => setOpenUsers(false)} className="w-150">
+                      <div className="p-4">
+                        <h3 className="flex justify-center text-base font-bold text-gray-900 mb-3">list of all users</h3>
+                        <div className="flex flex-wrap justify-center gap-4">
+                          {users_checked.map((t) => 
+                            <div>
+                              <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
+                                <Link to={`/profile/${t.user_id}`}>
+                                  <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
+                                </Link>
+                              </div>
+                              <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 7) + "..." : t.full_name}</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </Modal>
+
                   </div>
                 )]}
               </div>

@@ -4,7 +4,7 @@ from app.models.city import City, PostCity
 from app.dependencies import sessionDeps
 from typing import Literal
 import math
-from sqlalchemy import and_, cast
+from sqlalchemy import or_, cast
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
 from sqlalchemy.dialects.postgresql import JSONB
@@ -39,20 +39,19 @@ def get_all_cities(session: sessionDeps, offset: int = 0, limit: int = 10):
     cities = list(session.exec(select(City).offset(offset).limit(limit).order_by(City.id)))
     return cities
 
-def get_query_city(session: sessionDeps, name: str | None = None, offset: int = 0, limit: int = 10, exclusive: bool | None = None):
-    q = select(City).order_by(City.id)
+def get_query_city(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None):
+    result = select(City).order_by(City.id)
     if name:
-        q = q.where(col(City.name).ilike(f"%{name}%"))
-    if name and exclusive:
-        q = q.where(func.lower(City.name) == name.strip().lower())
-    total = session.exec(select(func.count()).select_from(q.subquery())).one()
+        result = result.where(or_(col(City.name).ilike(f"%{name}%"), cast(City.tags, JSONB).contains([name])))
+    if tags:
+        result = result.where(cast(City.tags, JSONB).contains(tags))
+    total = session.exec(select(func.count()).select_from(result.subquery())).one()
     if offset:
-        q = q.offset(offset)
+        result = result.offset(offset)
     if limit:
-        q = q.limit(limit)
-    results = session.exec(q)
-    results = list(results)
-    return results, int(total)
+        result = result.limit(limit)
+    result = session.exec(result).all()
+    return result, int(total)
 
 def get_page_city(session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None):
     query = select(City).order_by(City.id)
@@ -65,8 +64,8 @@ def get_page_city(session: Session, index: str, limit: int | None = None, exclud
         query = query.offset((index - 1) * 10).limit(10)
     else:
         query = query.offset((index - 1) * limit).limit(limit)
-    places = session.exec(query)
-    return list(places), int(total)
+    cities = session.exec(query)
+    return list(cities), int(total)
 
 
 class NearbyPLace(SQLModel):
@@ -181,9 +180,6 @@ def get_page_city_trending(session: Session, index: str, limit: int | None = Non
     return city, int(total)
 
 def get_page_city_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None, desc: bool = False):
-    # if not desc:
-    #     result = select(City).order_by(City.name)
-    # else:
     result = select(City).order_by(
         func.lower(City.name).desc() if desc else func.lower(City.name), City.id
         )
@@ -251,7 +247,7 @@ def get_page_city_trending_search(session: Session, name: str | None = None, off
     if tags:
         query = query.where(cast(City.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-    offset = offset or 1
-    rows = session.exec(query.offset((offset - 1) * limit or 10).limit(limit or 10)).all()
+    offset = max(offset or 1, 1)
+    rows = session.exec(query.offset((offset - 1) * (limit or 10)).limit((limit or 10))).all()
     place = [place for place, _count in rows]
     return place, int(total)
