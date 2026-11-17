@@ -22,7 +22,6 @@ def seed() -> None:
                 city = City(
                     name=c["name"],
                     country=c["country"],
-                    category=c["category"],
                     latitude=c["latitude"],
                     longitude=c["longitude"],
                     tags=c["tags"],
@@ -47,8 +46,6 @@ def seed() -> None:
                         longitude=p["longitude"],
                         tags=p["tags"],
                         images=p["images"],
-                        category_scores={p["category"]: 1},
-                        top_category=p["category"],
                     )
                 )
 
