@@ -22,7 +22,7 @@ def create_place(session: Session, input_place: PlacePost):
     if not city_selected:
         raise ValueError('couldnt fill city_id')
     else:
-        new_place = Places(name=input_place.name, top_category=input_place.category, country=input_place.country, latitude=input_place.latitude, longitude=input_place.longitude, tags=input_place.tags, city=input_place.city, images=images_collection, city_id=city_selected.id)
+        new_place = Places(name=input_place.name, country=input_place.country, latitude=input_place.latitude, longitude=input_place.longitude, tags=input_place.tags, city=input_place.city, images=images_collection, city_id=city_selected.id)
     session.add(new_place)
     session.commit()
     session.refresh(new_place)
