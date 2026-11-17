@@ -219,8 +219,6 @@
 
     useEffect(() => {
       if (!place?.id){
-        // setComments([])
-        // setTotal(0)
         return ;
       }
       let cancelled = false
