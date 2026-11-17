@@ -49,7 +49,7 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
         <section className="mt-6">
             <h2 className="text-lg font-semibold">{title}</h2>
             {!loading && total === 0 ? (
-                <EmptyState title="nothing saved yet" icon={PinIcon} />
+                <EmptyState title="nothing saved yet" message="Tap the bookmark on any place or city to save it here for later." icon={PinIcon} />
             ) : (
                 visible.length > 0 ?
                 (<div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -57,7 +57,7 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
                         <PlaceCard key={p.id} place={p} />
                     ))}
                 </div>) :
-                (<EmptyState title="nothing saved yet" icon={PinIcon} />)
+                (<EmptyState title="nothing saved yet" message="Tap the bookmark on any place or city to save it here for later." icon={PinIcon} />)
             )}
             {loading && <p className="mt-2 text-sm text-muted-foreground">Loading...</p>}
             {items.length < total && !loading && (

@@ -105,7 +105,7 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/A-Z/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False, city: Annotated[str | None, Query()] = None):
+def get_place_page_A_Z(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False, city: Annotated[str | None, Query()] = None):
     try:
         places, total = crud.get_page_place_A_Z(user.id, session, index, limit, exclude, tags, desc, city)
     except ValueError as e:
@@ -127,7 +127,7 @@ def place_page_A_Z_search(user: CurrentUser, session: sessionDeps, name: Annotat
     )
 
 @router.get("/rating/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
+def get_place_page_rating(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
     try:
         places, total = crud.get_page_place_rating(user.id, session, index, limit, exclude, tags, desc)
     except ValueError as e:
@@ -149,7 +149,7 @@ def place_page_rating_search(user: CurrentUser, session: sessionDeps, name: Anno
     )
 
 @router.get("/trending/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, city: Annotated[str | None, Query()] = None):
+def get_place_page_trending(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, city: Annotated[str | None, Query()] = None):
     try:
         places, total = crud.get_page_place_trending(user.id, session, index, limit, exclude, period, tags, city)
     except ValueError as e:
