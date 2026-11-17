@@ -29,6 +29,10 @@ export default function MobileSidebar() {
   const { total_unread_messages } = useChatNotif()
   const [open, setOpen] = useState(false)
 
+  const handleNavigation = () => {
+    setOpen(false);
+  }
+
   useEffect(() => {
     const fetchOnline = async () => {
       customFetch("/friends/online").then((res) => setOnlineFriends(res.data))
@@ -92,6 +96,7 @@ export default function MobileSidebar() {
               <Link
                 to={`/profile/${f.friend_id}`}
                 key={f.friend_id}
+                onClick={handleNavigation}
                 className="relative w-10 h-10 shrink-0"
               >
                 <div className="bg-accent overflow-hidden w-full h-full flex items-center justify-center rounded-full text-sm font-medium">
@@ -113,6 +118,7 @@ export default function MobileSidebar() {
           <div className="mt-2 space-y-1">
             <Link
               to="/home"
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/home")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
@@ -130,6 +136,7 @@ export default function MobileSidebar() {
             </Link>
             <Link
               to="/calendar"
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/calendar")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
@@ -147,6 +154,7 @@ export default function MobileSidebar() {
             </Link>
             <Link
               to="/search"
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/search")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
@@ -164,6 +172,7 @@ export default function MobileSidebar() {
             </Link>
             <Link
               to={"/notifications"}
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/notifications")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
@@ -184,6 +193,7 @@ export default function MobileSidebar() {
             </Link>
             <Link
               to={"/messages"}
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/messages")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
@@ -206,6 +216,7 @@ export default function MobileSidebar() {
             </Link>
             <Link
               to={"/friends"}
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/friends")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
@@ -227,6 +238,7 @@ export default function MobileSidebar() {
 
             <Link
               to={"/bucket_list"}
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink("/bucket_list")
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
@@ -247,6 +259,7 @@ export default function MobileSidebar() {
             </Link>
             <Link
               to={`/profile/${user?.user_id}`}
+              onClick={handleNavigation}
               className={`group flex items-center gap-2 justify-between px-4 py-3 rounded-full transition-colors ${isActiveLink(`/profile/${user?.user_id}`)
                 ? "bg-[var(--tint)] text-foreground font-medium"
                 : "text-muted-black hover:bg-[var(--tint)] hover:text-foreground"
