@@ -61,7 +61,6 @@ class TripCityRead(SQLModel):
     id: str
     name: str | None = None
     country: str | None = None
-    category: str | None = None
     images: list[str] = []
 
     @field_validator("images", mode="before")

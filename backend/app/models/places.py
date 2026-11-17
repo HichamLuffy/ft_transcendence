@@ -46,7 +46,6 @@ class PlacesRead(PlacesBase):
 
 class PlacePost(SQLModel):
     name: str
-    category: str
     country: str
     latitude: float
     longitude: float
@@ -59,7 +58,6 @@ class PlacePost(SQLModel):
 
 class PlaceGet(SQLModel):
     name: str
-    category: None
     country: None
     longitude: float
     latitude: float
