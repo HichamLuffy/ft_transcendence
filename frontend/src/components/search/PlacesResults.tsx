@@ -1,5 +1,6 @@
 import PlaceCard, { type Place } from "@/components/places/PlaceCard";
-import ResultsLayout, { FILTERS } from "./ResultsLayout";
+import ResultsLayout from "./ResultsLayout";
+import { FILTERS } from "./Filters"
 import { usePaginated, LIMIT } from "./usePaginated";
 
 const buildPath = (page: number, search: string, _filter: string, tags: string[] = []) => {
@@ -36,10 +37,16 @@ const buildPath = (page: number, search: string, _filter: string, tags: string[]
 }
 
 
-const parse = (data: any) => ({
-  items: (data.places ?? []) as Place[],
-  total: (data.total ?? 0) as number,
-});
+const parse = (data: unknown) => {
+  const result = data as {
+    places?: Place[],
+    total?: number,
+  };
+  return {
+    items: (result.places ?? []) as Place[],
+    total: (result.total ?? 0) as number,
+  }
+};
 
 export default function PlacesResults({ search, tags = [], filter, onFilter }: { search: string , tags?: string[], filter: string, onFilter: (f: string) => void }) {
   const { items, page, setPage, maxPages, loading } = usePaginated<Place>({buildPath, parse, search, filter, tags});
