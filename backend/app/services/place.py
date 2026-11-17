@@ -41,8 +41,7 @@ def get_data_query(user_id: str, session: Session, name: str | None = None, offs
     if name:
         result = result.where(or_(col(Places.name).ilike(f"%{name}%"), cast(Places.tags, JSONB).contains([name])))
     if tags:
-        result = result.where(cast(
-            Places.tags, JSONB).contains(tags))
+        result = result.where(cast(Places.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(result.subquery())).one()
     if offset:
         result = result.offset(offset)
