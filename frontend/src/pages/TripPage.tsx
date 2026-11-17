@@ -32,7 +32,6 @@ interface CityRead {
     id: string
     name: string | null
     country: string | null
-    category: string | null
     images: string[]
 }
 
