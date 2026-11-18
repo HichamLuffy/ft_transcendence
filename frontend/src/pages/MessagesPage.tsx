@@ -9,7 +9,7 @@ import { useWebSocket } from "@/providers/WebSocketProvider";
 import { EmptyState } from "@/components/common/EmptyState";
 
 import { GlobeOff, MessageCircleDashedIcon } from "lucide-react";
-import Loading from "@/components/Loading";
+import Loading from "@/components/common/Loading";
 
 
 

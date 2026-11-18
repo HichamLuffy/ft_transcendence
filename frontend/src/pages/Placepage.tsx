@@ -3,7 +3,7 @@
   import { ArrowLeft, Users, Pin, MessageSquareOff, Trash, MapPinOff, Bookmark, Star, MessageCircle, CalendarDays, ExternalLink, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
   import { customFetch } from "@/lib/utils";
   import { useToast } from "@/providers/ToastProvider";
-  import Loading from "@/components/Loading";
+  import Loading from "@/components/common/Loading";
   import PlaceCard from "@/components/places/PlaceCard";
   import { useBucketlist } from "@/providers/BucketlistContext";
   import Modal from "@/components/common/Modal";
