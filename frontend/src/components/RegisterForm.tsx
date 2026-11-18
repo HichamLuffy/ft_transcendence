@@ -55,7 +55,6 @@ function RegisterForm() {
 
         }
         catch(err){
-            console.log(err);
             
             showToast(err instanceof Error ? err.message : "Something went wrong", "error")
         }

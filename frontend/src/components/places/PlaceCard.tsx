@@ -17,7 +17,6 @@ export interface Place {
   images?: PlaceImage[];
   city?: string | null;
   tags?: string[];
-  top_category?: string | null;
   avg_rating?: number | null;
   review_count?: string | null;
   latitude?: number | null;
