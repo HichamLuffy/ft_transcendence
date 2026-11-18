@@ -4,7 +4,7 @@ import Card from './common/Card'
 import { useState } from 'react'
 import { useToast } from '@/providers/ToastProvider'
 import { useAuth } from '@/providers/AuthProvider'
-import Loading from './Loading'
+import Loading from './common/Loading'
 
 
 interface RegisterForm {
@@ -55,7 +55,6 @@ function RegisterForm() {
 
         }
         catch(err){
-            console.log(err);
             
             showToast(err instanceof Error ? err.message : "Something went wrong", "error")
         }

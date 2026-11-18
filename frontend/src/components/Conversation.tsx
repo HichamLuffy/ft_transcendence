@@ -1,5 +1,4 @@
 
-import { MapPin } from "lucide-react";
 import { useParams } from "react-router";
 
 
@@ -26,11 +25,8 @@ function Conversation({onSelect, conversation}: {onSelect:(id: string) => void, 
             onClick={() => onSelect(conversation.id) }  
             className={`flex -b w-full items-center gap-6 px-4 py-4 text-left ${id === conversation.id && 'bg-[var(--tint)] border-r-4 border-[var(--accent-deep)]'} hover:bg-[var(--tint)] cursor-pointer`}
         >
-            {conversation?.type === 'pair' ?
+            {
                 <img referrerPolicy="no-referrer" src={conversation?.image || "/default.png"} className="size-12 rounded-full object-cover"></img>
-                : <span className="size-12 flex bg-[var(--tint)] rounded-full p-2 ">
-                    <MapPin className=" m-auto  text-[var(--accent)] " size={26} />
-                   </span>
             }
             <div>
                 <h1 className="font-semibold" >{conversation.name} </h1>

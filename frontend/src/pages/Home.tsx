@@ -13,7 +13,7 @@ import {
 import { useAuth } from "@/providers/AuthProvider"
 import { useToast } from "@/providers/ToastProvider"
 import { customFetch } from "@/lib/utils"
-import Loading from "@/components/Loading"
+import Loading from "@/components/common/Loading"
 import TripCard, { type Trip } from "@/components/trips/TripCard"
 import CurrentTripCard, {
   type CurrentTripData,
