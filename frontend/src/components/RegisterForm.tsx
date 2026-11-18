@@ -4,7 +4,7 @@ import Card from './common/Card'
 import { useState } from 'react'
 import { useToast } from '@/providers/ToastProvider'
 import { useAuth } from '@/providers/AuthProvider'
-import Loading from './Loading'
+import Loading from './common/Loading'
 
 
 interface RegisterForm {

@@ -10,7 +10,7 @@ import { useToast } from "@/providers/ToastProvider"
 import { useWebSocket } from "@/providers/WebSocketProvider"
 import { useChatNotif } from "@/providers/ChatNotifiProvider"
 import { EmptyState } from "./common/EmptyState"
-import Loading from "./Loading"
+import Loading from "./common/Loading"
 
 // Set this to your backend page size to stop one request earlier
 // (when a page comes back with fewer messages than this, there is nothing older).
