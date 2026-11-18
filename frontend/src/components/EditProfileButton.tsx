@@ -70,9 +70,6 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
             const form_data = new FormData(e.currentTarget)
             const image_file = form_data.get("image") as File | null
 
-            console.log(Object.fromEntries(form_data.entries()));
-
-
             if (image_file && image_file.size == 0)
                 form_data.delete("image")
             else if (image_file && image_file.size > 3 * 1024 * 1024)
@@ -88,8 +85,6 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
             showToast(res.message, "success")
 
             reload()
-
-            console.log(Object.fromEntries(form_data.entries()));
         } catch (err) {
             showToast(err instanceof Error ? err.message : "Could not update profile")
         }
