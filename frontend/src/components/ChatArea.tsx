@@ -1,5 +1,5 @@
-import { ChevronsLeft, MessageCircleOff, SendHorizontal, MapPin } from "lucide-react"
-import { useState, useEffect, useRef } from "react"
+import { ChevronsLeft, MessageCircleOff, SendHorizontal } from "lucide-react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import type { FormEvent, UIEvent } from "react"
 import type { ConversationInfo } from "@/components/Conversation"
 import Message, { type ChatMessage } from "@/components/messge"
@@ -10,14 +10,11 @@ import { useToast } from "@/providers/ToastProvider"
 import { useWebSocket } from "@/providers/WebSocketProvider"
 import { useChatNotif } from "@/providers/ChatNotifiProvider"
 import { EmptyState } from "./common/EmptyState"
-import Loading from "./Loading"
+import Loading from "./common/Loading"
 
-// Set this to your backend page size to stop one request earlier
-// (when a page comes back with fewer messages than this, there is nothing older).
-// Leave at 0 to rely only on an empty page.
 const PAGE_SIZE = 0
 
-function ChatArea({update_conversations, conversation_id}: { update_conversations: (conversation_id: string, content: string) => void,  conversation_id: string}) {
+function ChatArea({ update_conversations, conversation_id }: { update_conversations: (conversation_id: string, content: string) => void, conversation_id: string }) {
     const user_id: string = useAuth().user?.user_id || ""
 
     const [conv, setConv] = useState<ConversationInfo | null>(null)
@@ -29,32 +26,37 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
     const messageRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
 
-    // initialLoading: full-screen spinner (first load of a conversation only)
-    // loadingMore:    small spinner at the top of the list (older pages)
+
     const [initialLoading, setInitialLoading] = useState(true)
     const [loadingMore, setLoadingMore] = useState(false)
     const [hasMore, setHasMore] = useState(true)
-    const loadingRef = useRef(false) // synchronous guard, state updates are async
-    const activeConvRef = useRef(conversation_id) // ignore responses from an old conversation
+    const loadingRef = useRef(false) 
 
     //----------custom ctx-----------
     const { showToast } = useToast()
     const { sendMessage, lastMessage } = useWebSocket()
-    const chatNotif = useChatNotif()
+    
+    const { update: markRead } = useChatNotif()
 
-    async function load_messages(page: number) {
-        if (loadingRef.current) return ;
-        loadingRef.current = true ;
-        if (page > 1) setLoadingMore(true);
 
-        const requestedConv = conversation_id;
+    const showToastRef = useRef(showToast)
+    useEffect(() => {
+        showToastRef.current = showToast
+    })
+
+   
+    const load_messages = useCallback(async (page: number) => {
+        
+        if (page > 1) {
+            if (loadingRef.current) return
+            loadingRef.current = true
+            setLoadingMore(true)
+        }
 
         try {
             const res = await customFetch(
-                `/chat/messages?conversation_id=${requestedConv}&index=${page}`
+                `/chat/messages?conversation_id=${conversation_id}&index=${page}`
             )
-            // user switched conversation while this was in flight
-            if (activeConvRef.current !== requestedConv) return
 
             const loaded: ChatMessage[] = [...res.data]
             if (loaded.length === 0 || (PAGE_SIZE > 0 && loaded.length < PAGE_SIZE)) {
@@ -63,54 +65,89 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
 
             setMessages((current) => {
                 if (page === 1) return loaded
-                // dedupe by id in case offset pagination shifted while new messages arrived
+                
                 const existing = new Set(current.map((m) => m.id))
                 return [...loaded.filter((m) => !existing.has(m.id)), ...current]
             })
             setIndex(page)
         } catch {
-            if (activeConvRef.current === requestedConv) {
-                showToast("failed to load messages", "error")
-            }
+            showToastRef.current("failed to load messages", "error")
         } finally {
-            if (activeConvRef.current === requestedConv) {
+            if (page > 1) {
                 loadingRef.current = false
                 setLoadingMore(false)
             }
         }
-    }
+    }, [conversation_id])
 
-    async function fetchConversation() {
-        const requestedConv = conversation_id
-        setInitialLoading(true)
-        try {
-            const res = await customFetch(`chat/conversation?id=${requestedConv}`)
-            if (activeConvRef.current !== requestedConv) return
-            let data: ConversationInfo = res.data;
-            if (data.type === 'group') 
-                data.target_id = `/trips/${data.target_id}`
-            else if (data.type === 'pair') 
-                data.target_id = `/profile/${data.target_id}`
+    
+    useEffect(() => {
+        let cancelled = false
 
-            setConv(data)
-            setConvFound(true)
-            await load_messages(1)
-        } catch {
-            if (activeConvRef.current === requestedConv) setConvFound(false)
-        } finally {
-            if (activeConvRef.current === requestedConv) setInitialLoading(false)
+        const fetchConversation = async () => {
+            try {
+                const res = await customFetch(`chat/conversation?id=${conversation_id}`)
+                if (cancelled) return
+
+                
+                const data: ConversationInfo = { ...res.data }
+                if (data.type === 'group')
+                    data.target_id = `/trips/${data.target_id}`
+                else if (data.type === 'pair')
+                    data.target_id = `/profile/${data.target_id}`
+
+                setConv(data)
+                setConvFound(true)
+                await load_messages(1)
+            } catch {
+                if (!cancelled) setConvFound(false)
+            } finally {
+                if (!cancelled) setInitialLoading(false)
+            }
+        }
+
+        fetchConversation()
+        return () => { cancelled = true }
+    }, [conversation_id, load_messages])
+
+    
+    useEffect(() => {
+        markRead(conversation_id)
+    }, [conversation_id, markRead])
+
+   
+    const [prevLastMessage, setPrevLastMessage] = useState(lastMessage)
+    if (lastMessage !== prevLastMessage) {
+        setPrevLastMessage(lastMessage)
+
+        if (
+            lastMessage &&
+            lastMessage.Conversation_id === conversation_id &&
+            lastMessage.User_id !== user_id 
+        ) {
+            const serverId = (lastMessage as { id?: string }).id
+            setMessages((current) => {
+                
+                if (serverId && current.some((m) => m.id === serverId)) return current
+                const socket_msg: ChatMessage = {
+                    id: serverId ?? crypto.randomUUID(),
+                    content: lastMessage.content,
+                    sender_id: lastMessage.User_id,
+                    created_at: "now",
+                    img: "none",
+                    full_name: "me",
+                }
+                return [...current, socket_msg]
+            })
         }
     }
 
+    
     useEffect(() => {
-        activeConvRef.current = conversation_id
-        loadingRef.current = false
-        setMessages([])
-        setIndex(1)
-        setHasMore(true)
-        setLoadingMore(false)
-        fetchConversation()
-    }, [conversation_id])
+        if (lastMessage && lastMessage.Conversation_id === conversation_id) {
+            markRead(conversation_id)
+        }
+    }, [lastMessage, conversation_id, markRead])
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -134,66 +171,46 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
 
         await customFetch("/chat/message", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 content: text,
                 conversation_id: conversation_id,
             }),
         })
-        .then((res) => {
-            const server_id = res.data
-            update_conversations(conversation_id, newMsg.content)
-            setMessages((current) =>
-                current.map((msg) => (msg.id === tmp_id ? { ...msg, id: server_id } : msg))
-            )
-            if ((conv?.members.length ?? 0) > 1)
-                sendMessage({
-                    Type: "Chat_message",
-                    data: {
-                        User_id: user_id,
-                        Conversation_id: conversation_id,
-                        Recipient_id: conv?.members.map((m) => m.id),
-                        content: text,
-                    },
-                })
-        })
-        .catch(() => {
-            showToast("failed to send msg", "error")
-        })
+            .then((res) => {
+                const server_id = res.data
+                update_conversations(conversation_id, newMsg.content)
+                setMessages((current) =>
+                    current.map((msg) => (msg.id === tmp_id ? { ...msg, id: server_id } : msg))
+                )
+                if ((conv?.members.length ?? 0) > 1)
+                    sendMessage({
+                        Type: "Chat_message",
+                        data: {
+                            User_id: user_id,
+                            Conversation_id: conversation_id,
+                            Recipient_id: conv?.members.map((m) => m.id),
+                            content: text,
+                        },
+                    })
+            })
+            .catch(() => {
+                showToast("failed to send msg", "error")
+            })
     }
 
     function handleScroll(event: UIEvent<HTMLDivElement>) {
-        const container = event.currentTarget;
-        // flex-col-reverse: scrollTop is 0 at the bottom and negative going up
-        const atTop = container.scrollHeight + container.scrollTop - container.clientHeight < 5 ;
+        const container = event.currentTarget
+        const atTop = container.scrollHeight + container.scrollTop - container.clientHeight < 5
         if (atTop && hasMore && !initialLoading) {
             load_messages(index + 1)
         }
     }
 
-    useEffect(() => {
-        if (lastMessage && lastMessage.Conversation_id == conversation_id) {
-            const socket_msg: ChatMessage = {
-                // use the server id if the socket payload has one, otherwise a unique one
-                id: (lastMessage as { id?: string }).id ?? crypto.randomUUID(),
-                content: lastMessage.content,
-                sender_id: lastMessage.User_id,
-                created_at: "now",
-                img: "none",
-                full_name: "me",
-            }
-            setMessages((current) => [...current, socket_msg])
-        }
-
-        chatNotif.update(conversation_id)
-    }, [lastMessage])
-
-
     const navigateToTarget = () => {
-        if (conv?.target_id) 
+        if (conv?.target_id)
             navigate(conv.target_id)
     }
-
 
     return (
         <section className="flex h-screen min-h-0 min-w-0 w-full flex-col overflow-hidden bg-background border-r-2">
@@ -208,23 +225,20 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                         >
                             <ChevronsLeft size={20}></ChevronsLeft>
                         </button>
-                        
-                        {conv?.type === 'pair' ? <img
+
+                        {<img
                             referrerPolicy="no-referrer"
                             src={(conv && conv?.image) || "/default.png"}
                             alt=""
-                            className="size-10 rounded-full object-cover cursor-pointer " 
+                            className="size-10 rounded-full object-cover cursor-pointer"
                             onClick={navigateToTarget}
-                        /> : 
-                        <span className="size-12 flex bg-[var(--tint)] rounded-full">
-                            <MapPin className="m-auto text-[var(--accent)]" />
-                        </span>
+                        />
                         }
-                        <div 
-                            className="min-w-0" 
+                        <div
+                            className="min-w-0"
                             onClick={navigateToTarget}
                         >
-                            <h1  className="truncate font-semibold text-foreground select-none cursor-pointer">
+                            <h1 className="truncate font-semibold text-foreground select-none cursor-pointer">
                                 {conv ? conv.name : "none"}
                             </h1>
                         </div>
@@ -247,9 +261,8 @@ function ChatArea({update_conversations, conversation_id}: { update_conversation
                                     const member = conv?.members.find(
                                         (m) => m.id === message.sender_id
                                     )
-                                    // a "head" is the first message of a run from the same sender
+                                    
                                     const isHead = messages[i - 1]?.sender_id !== message.sender_id
-                                    console.log(message, isHead, member?.full_name, member?.id)
 
                                     return (
                                         <Message
