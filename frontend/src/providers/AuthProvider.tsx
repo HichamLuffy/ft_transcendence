@@ -34,14 +34,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [loading, setLoading] = useState<boolean>(true)
 
 
-    // useEffect(() => {
-    //     const handler = () => {
-    //         console.log("AuthProvider heard 401! Setting user to null...");
-    //         setUser(null);
-    //     }
-    //     window.addEventListener("auth:unauthorized", handler)
-    //     return () => window.removeEventListener("auth:unauthorized", handler)
-    // }, [])
 
     const fetchCurrUser = async () => {
         try {
@@ -49,8 +41,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const data = await customFetch("/users/me")
             setUser(data.data)   
         }
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         catch (err) {
-            console.log(err);
             setUser(null)
         }
         finally {
