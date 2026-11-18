@@ -59,11 +59,11 @@ function UserSearchCard({ user, onChange }: { user: User, onChange: (user: User)
       {/* Main Info */}
       <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <Link to={`/profile/${user.id}`} className="truncate text-sm font-semibold text-gray-900 sm:text-base dark:text-white hover:underline">
+          <Link to={`/profile/${user.id}`} className="truncate text-sm font-semibold text-gray-900 sm:text-base  hover:underline">
             {user.profile.full_name}
           </Link>
-          <span className="text-xs text-gray-300 dark:text-gray-700">|</span>
-          <h4 className="shrink-0 text-xs font-medium text-gray-500 sm:text-sm dark:text-gray-400">
+          <span className="text-xs text-gray-300 ">|</span>
+          <h4 className="shrink-0 text-xs font-medium text-gray-500 sm:text-sm">
             <span>{user.profile.country}</span>
           </h4>
         </div>
@@ -198,7 +198,7 @@ export default function UsersResults({ search }: { search: string }) {
 
         <div>
           <label htmlFor="country" className='block text-sm text-muted-foreground'>
-            Include Friends
+            Include Friends*
           </label>
           <select
             onChange={(e) => handleFilterChange({ exclude_friends: e.target.value !== "yes" ? true : false })}
@@ -213,6 +213,8 @@ export default function UsersResults({ search }: { search: string }) {
         </div>
       </div>
 
+      <p className="text-muted-foreground text-xs">* pending friend requets also count</p>
+
       {
         users.length !== 0 ? (
           <>
@@ -222,23 +224,23 @@ export default function UsersResults({ search }: { search: string }) {
               ))}
             </div>
 
-            <div className="mt-10 flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-1.5  dark:border-gray-800 dark:bg-gray-900 mx-auto w-fit">
+            <div className="mt-10 flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-1.5  mx-auto w-fit">
               <button
                 disabled={page === 1}
                 onClick={()=> setPage(prev => prev - 1)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 "
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
 
-              <span className="px-2 text-sm font-medium text-gray-700 select-none dark:text-gray-300">
-                {page} <span className="text-gray-400 dark:text-gray-600">/</span> {total_pages}
+              <span className="px-2 text-sm font-medium text-gray-700 select-none ">
+                {page} <span className="text-gray-400 ">/</span> {total_pages}
               </span>
 
               <button
                 disabled={page === total_pages}
                 onClick={()=> setPage(prev => prev + 1)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 "
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
