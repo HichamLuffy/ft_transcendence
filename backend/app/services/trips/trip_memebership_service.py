@@ -132,6 +132,7 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
     assert_no_trip_overlap(
         session, invitee_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id
     )
+    assert_trip_not_full(session, trip_id)
 
     inviter_id = session.exec(
         select(TripInvitation.inviter_id).where(
@@ -388,10 +389,11 @@ def approve_join_request(
     trip_id: str,
     request_id: str,
     approver_id: str,
-) -> None:
+) -> TripMemberRead:
     trip = get_trip_by_id(session, trip_id, approver_id)
     require_permission(session, trip_id, approver_id, "invitation:approve")
     _require_active_trip(trip)
+    assert_trip_not_full(session, trip_id)
     trip_name, conversation_id = trip.name, trip.conversation_id
 
     request = session.exec(
@@ -444,16 +446,25 @@ def approve_join_request(
             TripMember.user_id == requester_id,
         )
     ).first()
+
     if already_member:
         session.commit()
-        return
+        existing_member = session.exec(
+            select(TripMember).where(
+                TripMember.trip_id == trip_id,
+                TripMember.user_id == requester_id,
+            )
+        ).one()
+        return member_to_read(existing_member)
 
-    session.add(TripMember(trip_id=trip_id, user_id=requester_id))
+    new_member = TripMember(trip_id=trip_id, user_id=requester_id)
+    session.add(new_member)
     try:
         session.commit()
     except IntegrityError:
         session.rollback()
         raise ConflictError("user is already a member of this trip")
+    session.refresh(new_member)
 
     # ---- everything below runs AFTER the commit: failures must never undo the approval ----
     if conversation_id:
@@ -479,6 +490,8 @@ def approve_join_request(
         body=f'{requester_name} joined "{trip_name}"',
         reference_id=trip_id,
     )
+
+    return member_to_read(new_member)
     
 
 
