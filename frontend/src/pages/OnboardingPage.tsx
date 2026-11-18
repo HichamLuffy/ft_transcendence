@@ -56,7 +56,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
     setLoading(true);
     const form_data = new FormData(e.currentTarget);
     if (form_data.get("country") === "none") form_data.delete("country");
-    // console.log(Object.fromEntries(form_data));
+
 
     try {
       const res = await fetch("/api/users/me", {
@@ -71,7 +71,6 @@ function ProfileStep({ onNext }: ProfileStepProps) {
         throw new Error(json.message || "Could not update profile");
       }
 
-      // showToast(json.message, "success");
 
       onNext();
     } catch (err) {
@@ -209,7 +208,6 @@ function UserStyle({ onNext }: ProfileStepProps) {
     
     try{
       const joined = selected.join(", ")
-      console.log(joined);
 
       const form_data = new FormData()
 

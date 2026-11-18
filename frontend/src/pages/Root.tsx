@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { ArrowRight, CalendarCheck, MapPinned, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarCheck, MapPinned, Users } from "lucide-react";
 import { Link } from "react-router";
 
 const features = [
