@@ -13,7 +13,6 @@ interface CalTrip {
   start_date: string
   end_date: string
 }
-
 interface CalActivity {
   id: string
   trip_id: string
@@ -26,13 +25,11 @@ interface CalActivity {
 
 const COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"]
 
-// "2026-10-12" + n days -> "2026-10-13" (local time, no timezone shift)
 function addDays(date: string, n: number) {
   const d = new Date(`${date.slice(0, 10)}T00:00:00`)
   d.setDate(d.getDate() + n)
   return d.toLocaleDateString("sv-SE")
 }
- 
 
 export default function CalendarPage() {
   const navigate = useNavigate()
@@ -53,18 +50,16 @@ export default function CalendarPage() {
     const colorOf = new Map(trips.map((t, i) => [t.id, COLORS[i % COLORS.length]]))
     const tripById = new Map(trips.map((t) => [t.id, t]))
 
-    // trips: all-day bars across their dates
     const tripEvents: EventInput[] = trips.map((t) => ({
       id: `trip-${t.id}`,
       title: t.name,
       start: t.start_date.slice(0, 10),
-      end: addDays(t.end_date, 1), // FullCalendar's end date is EXCLUSIVE
+      end: addDays(t.end_date, 1),
       allDay: true,
       color: colorOf.get(t.id),
       extendedProps: { tripId: t.id },
     }))
 
-    // activities: small dots on trip.start_date + (day_number - 1)
     const activityEvents: EventInput[] = activities.flatMap((a) => {
       const trip = tripById.get(a.trip_id)
       if (!trip) return []

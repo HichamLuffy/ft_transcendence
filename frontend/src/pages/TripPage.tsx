@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useParams, Navigate, useNavigate } from "react-router"
 import { UserPlus, MessageCircle, Calendar, MapPin, Settings, Check } from "lucide-react"
 import { customFetch } from "@/lib/utils"
@@ -15,7 +15,6 @@ import TripMemories from "@/components/trips/memories/TripMemories"
 import PendingRequests from "@/components/trips/PendingRequests"
 import CloneTripForm from "@/components/trips/CloneTripForm"
 import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
-// import { TripThemeCard, PlanningProgressCard } from "@/components/trips/TripOverviewCards"
 import { TripThemeCard, PlanningProgressCard, MobileTripSummary } from "@/components/trips/TripOverviewCards"
 
 interface TripMember {
@@ -117,7 +116,6 @@ const MemberList = ({
     return (
         <div className="space-y-2">
             {visible.map((m) => {
-                // You are obviously online while viewing this page.
                 const online = m.user_id === currentUserId || isOnline(m.last_seen, Date.now())
 
                 return (
@@ -185,6 +183,8 @@ function TripPage() {
         percent: 0,
     })
     const { showToast } = useToast()
+    const showToastRef = useRef(showToast)
+    showToastRef.current = showToast
     const navigate = useNavigate()
     const [requestingJoin, setRequestingJoin] = useState(false)
     const [hasRequestedJoin, setHasRequestedJoin] = useState(false)
