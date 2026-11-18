@@ -39,6 +39,7 @@ The goal of this project is to create an environment where travelers with shared
    Create a `.env` file at the root of the repository containing the following keys:
 
    ```env
+   FRONTEND_URL=https://example.com
    # Database
    DB_USER=your_db_user
    DB_PASS=your_db_password
@@ -369,9 +370,32 @@ The entire application is containerized using **Docker**. Each service (backend,
 - Saved items persist between logins and are available in one centralized place
 
 
-### Calendar System & Isnight dashboard
+### Calendar and Insights Dashboard
 
+**Done by:** Hicham Fhad
 
+- A calendar that gives users one centralized view of their upcoming trips and events
+- An insights dashboard with analytics about user activity, such as trips, invitations, and calendar events
 
+# Modules
 
+| # | Module | Type | Points | Justification | Implementation | Team member(s) |
+| --- | --- | :---: | :---: | --- | --- | --- |
+| 1 | Web framework (frontend and backend) | Major | 2 | Needed a modern, well-supported stack that the team could learn quickly | React frontend, FastAPI backend, Nginx reverse proxy, all containerized with Docker | Everyone |
+| 2 | Real-time features with WebSockets | Major | 2 | Chat and notifications need instant updates | Separate FastAPI live service using Redis pub/sub to broadcast to connected clients | Younes Bassour |
+| 3 | User interaction (chat, profiles, friends) | Major | 2 | Core of the platform: travelers meet, connect, and plan together | One-to-one and group chat, public profiles, friend requests (send, accept, decline) | Ayoub Alahyane, Mohamed Assraybil |
+| 4 | Public API with API key and rate limiting | Major | 2 | Lets users access read-only data programmatically | API key generation, SlowAPI rate limiting, clear documentation | Mohamed Assraybil |
+| 5 | Standard user management and authentication | Major | 2 | Only authorized users can access the platform | JWT in an HttpOnly cookie, email/password, password reset, editable profile | Ayoub Alahyane |
+| 6 | Trip organization system | Major | 2 | Central feature: users plan trips together with role-based access | Trip creation, invitations, member roles, shared dashboard with activities and memories | Hicham Fhad |
+| 7 | Object-Relational Mapping (ORM) | Minor | 1 | Cleaner database code with one model for tables and validation | SQLModel on PostgreSQL, Alembic for migrations | Ayoub Alahyane |
+| 8 | Notification system | Minor | 1 | Members must know instantly about changes in their trips | Notifications page fed in real time through the live service | Younes Bassour |
+| 9 | Two-factor authentication (2FA) | Minor | 1 | Extra layer of account security | Simple OTP (one-time password) flow added on top of the login system | Ayoub Alahyane |
+| 10 | OAuth 2.0 remote authentication | Minor | 1 | Faster sign-up and login for users | Google OAuth integrated with the existing JWT session | Ayoub Alahyane |
+| 11 | Advanced search | Minor | 1 | Users need to find places, cities, trips, and people easily | One search center across all resources, with filters per resource | Mohamed Amine Akkach, Hicham Fhad, Ayoub Alahyane |
+| 12 | User activity analytics and insights dashboard | Minor | 1 | Gives users a clear overview of their activity and upcoming plans | Insights dashboard with analytics on trips, invitations, and calendar events | Hicham Fhad |
+| 13 | Support for multiple browsers | Minor | 1 | Travelers use different browsers and devices, so the app must work for everyone | Tested and fixed compatibility across the major browsers (e.g. Chrome, Firefox, Safari, Edge) | Everyone |
+| 14 | Design system | Minor | 1 | Keeps the interface consistent and speeds up UI development | Reusable components built on shared colors, logo, border radius, and styles, based on the Figma design | Everyone |
 
+**Total points: 20**
+
+# Individual Contributions
