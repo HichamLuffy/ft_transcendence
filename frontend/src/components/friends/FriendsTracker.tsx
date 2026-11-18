@@ -5,7 +5,7 @@ import Tabs from "../common/Tabs";
 import { sendFriendRequest, deleteFriendship } from "@/lib/friend-crud";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
-import Loading from "../Loading";
+import Loading from "../common/Loading";
 import ButtonAreYouSure from "../common/ButtonAreYouSure";
 import type { FriendshipItem } from "@/lib/dtos";
 import { EmptyState } from "../common/EmptyState";
