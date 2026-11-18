@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { User } from "../friends/MiniSearchFunctionality";
 import { customFetch } from "@/lib/utils";
 import { useToast } from "@/providers/ToastProvider";
-import Loading from "../Loading";
+import Loading from "../common/Loading";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { COUNTRIES } from "@/lib/statics";
 import { FriendshipButton } from "@/pages/ProfilePage";

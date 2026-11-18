@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { X, SearchX, ChevronLeft, ChevronRight } from "lucide-react";
 import TripCard, { type Trip } from "@/components/trips/TripCard";
 import { customFetch } from "@/lib/utils";
-import Loading from "../Loading";
+import Loading from "../common/Loading";
 import { EmptyState } from "../common/EmptyState";
 
 type City = { id: string; name: string; country?: string };
