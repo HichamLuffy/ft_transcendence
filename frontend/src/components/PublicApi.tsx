@@ -1,5 +1,4 @@
 import { customFetch } from "@/lib/utils";
-import { useAuth } from "@/providers/AuthProvider";
 import { useEffect, useState } from "react";
 import { useToast } from "@/providers/ToastProvider";
 import { ClipboardCopy, ExternalLink, Trash2 } from "lucide-react";
@@ -22,29 +21,26 @@ function PublicApi() {
     const [ready, setReady] = useState(false)
 
 
-    async function get_key() {
-        setIsLoading(true)
-        await customFetch('/users/me/api_key')
-            .then((res) => {
-                const data: publicApiRead = res.data;
-                if (data.exist) setExist(true);
-                setError(false)
-            }
-            ).catch(() => {
-                setError(true);
-                setExist(false);
-                setApiKey('');
-            })
-            .finally(() => setIsLoading(false))
-    }
+    
 
     useEffect(() => {
+        async function get_key() {
+          setIsLoading(true)
+          await customFetch('/users/me/api_key')
+              .then((res) => {
+                  const data: publicApiRead = res.data;
+                  if (data.exist) setExist(true);
+                  setError(false)
+              }
+              ).catch(() => {
+                  setError(true);
+                  setExist(false);
+                  setApiKey('');
+              })
+              .finally(() => setIsLoading(false))
+        }
         get_key();
     }, [])
-
-    // if (error)
-    //     return <p>failed to load the key</p>
-
 
     async function generateKey() {
         setIsLoading(true);
