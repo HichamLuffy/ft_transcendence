@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { Building2 } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
-import Loading from "@/components/Loading"
+import Loading from "@/components/common/Loading"
 import PlaceCard, { type Place } from "@/components/places/PlaceCard"
 import { EmptyState } from "../common/EmptyState"
 
