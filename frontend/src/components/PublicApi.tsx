@@ -2,7 +2,7 @@ import { customFetch } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { useToast } from "@/providers/ToastProvider";
 import { ClipboardCopy, ExternalLink, Trash2 } from "lucide-react";
-import Loading from "./Loading";
+import Loading from "./common/Loading";
 import Button from "./common/Button";
 
 type publicApiRead = {
