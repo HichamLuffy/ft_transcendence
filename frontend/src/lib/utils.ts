@@ -27,7 +27,6 @@ export async function customFetch(path: string, options: RequestInit = {}) {
     
     
     const json = await res.json()
-    console.log("log from custom fetch", json);
 
     throw new Error(json.message || "Request failed from customFetch")
   }

@@ -24,7 +24,6 @@
     images?: PlaceImage[];
     city?: string | null;
     tags?: string[];
-    top_category?: string | null;
     avg_rating?: number | null;
     review_count?: string | null;
     latitude?: number | null;
@@ -40,7 +39,6 @@
     images?: PlaceImage[];
     city?: string;
     tags?: string[];
-    top_category?: string;
     avg_rating?: number;
     review_count?: string;
     latitude?: number;
@@ -219,8 +217,6 @@
 
     useEffect(() => {
       if (!place?.id){
-        // setComments([])
-        // setTotal(0)
         return ;
       }
       let cancelled = false

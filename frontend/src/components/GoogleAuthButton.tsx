@@ -26,7 +26,6 @@ function initGsiOnce(): boolean {
       callback: (response: GoogleCredentialResponse) =>
         currentCallback?.(response),
       auto_select: false,
-      use_fedcm_for_button: true,
     });
     gsiInitialized = true;
   }
@@ -61,6 +60,7 @@ export function GoogleAuthButton() {
   };
 
   const handlerRef = useRef(handleCredentialResponse);
+  // eslint-disable-next-line react-hooks/refs
   handlerRef.current = handleCredentialResponse;
 
   useEffect(() => {

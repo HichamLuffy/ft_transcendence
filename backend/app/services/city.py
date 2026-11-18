@@ -18,7 +18,6 @@ def create_city(input_city: PostCity, session: sessionDeps):
     if existance_check:
         raise ValueError("this city already exists")
     new_city = City(
-        category=input_city.category,
         country=input_city.country,
         images=images_collection,
         name=input_city.name,

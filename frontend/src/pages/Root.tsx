@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { ArrowRight, CalendarCheck, MapPinned, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarCheck, MapPinned, Users } from "lucide-react";
 import { Link } from "react-router";
 
 const features = [
@@ -37,10 +37,11 @@ const steps = [
 
 // TODO: replace the placeholder entries with the real teammates
 const team = [
+  { name: "Hicham Fhad", role: "Product Designer", img_url: "https://avatars.githubusercontent.com/u/115474422?v=4" },
   { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
-  { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
-  { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
-  { name: "Ayoub Alahyane", role: "Tech Lead", img_url: "https://avatars.githubusercontent.com/u/145575343?v=4" },
+  { name: "Younes Bassour", role: "Project Manager", img_url: "https://avatars.githubusercontent.com/u/114539362?v=4" },
+  { name: "Mohammed Amine Akkach", role: "Developer", img_url: "https://avatars.githubusercontent.com/u/189625447?v=4" },
+  { name: "Mohamed Assraybil", role: "Developer", img_url: "https://avatars.githubusercontent.com/u/130464178?v=4" },
 ];
 
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
