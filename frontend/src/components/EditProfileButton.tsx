@@ -20,7 +20,8 @@ const countries: string[] = [
 
 
 
-
+const ALLOWED_TYPES = ['image/png', 'image/jpeg'];
+const MAX_SIZE = 3 * 1024 * 1024; // 3MB
 
 
 export function EditProfileButton({ profile, onChange }: { profile: UserProfile, onChange: (p: UserProfile) => void }) {
@@ -35,10 +36,21 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
 
-        if (file) {
-            if (imagePreview) URL.revokeObjectURL(imagePreview)
-            setImagePreview(URL.createObjectURL(file))
+        if (!file) return;
+
+        if(!ALLOWED_TYPES.includes(file.type)) {
+            showToast('Only PNG or JPG images are allowed', "error");
+            e.target.value = '';
+            return;
         }
+
+        if (file.size > MAX_SIZE) {
+            showToast('Image must be 3MB or smaller', "error");
+            e.target.value = '';
+            return;
+        }
+
+        setImagePreview(URL.createObjectURL(file));
     }
 
     useEffect(() => {
@@ -308,11 +320,11 @@ export function EditProfileButton({ profile, onChange }: { profile: UserProfile,
                         </div>
                     </div>
 
-                    <div className="border-b-4 pb-2"  hidden={user?.is_google_user}>
+                    <div className="border-b-4 pb-2" hidden={user?.is_google_user}>
                         <h2 className='font-bold text-secondary-foreground text-lg flex justify-between uppercase'>2 Steps verification</h2>
                         <div className="flex items-center justify-between">
                             <div className="space-y-1">
-                                
+
                                 <p className="text-sm text-slate-500">
                                     On every login verify your identity using your email.
                                 </p>
