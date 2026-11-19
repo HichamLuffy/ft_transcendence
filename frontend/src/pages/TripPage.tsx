@@ -23,8 +23,8 @@ interface TripMember {
     joined_at: string
     full_name: string
     image_url: string | null
-    conversation_id: string | null
-    last_seen: string | null
+    conversation_id?: string | null
+    last_seen?: string | null
 }
 
 interface CityRead {
