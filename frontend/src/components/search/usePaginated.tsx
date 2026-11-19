@@ -32,8 +32,14 @@ export function usePaginated<T>({ buildPath, parse, search, filter, tags }: Opti
 
   const path = buildPath(page, search, filter, tags)
   const loading = path !==  loadingkey
-
+  
+  
   useEffect(() => {
+    if (path === ""){
+      setItems([])
+      setLoadingKey(path)
+      return ;
+    }
     let cancelled = false;
 
     fetchList(path)
