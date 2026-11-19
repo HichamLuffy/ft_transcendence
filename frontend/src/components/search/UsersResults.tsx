@@ -213,7 +213,7 @@ export default function UsersResults({ search }: { search: string }) {
         </div>
       </div>
 
-      <p className="text-muted-foreground text-xs">* pending friend requets also count</p>
+      <p className="text-muted-foreground text-xs">* pending friend requests also count</p>
 
       {
         users.length !== 0 ? (
