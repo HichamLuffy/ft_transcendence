@@ -4,12 +4,20 @@ import Button from "../common/Button";
 
 import { Link, useNavigate, type NavigateFunction } from "react-router";
 
-function handleRedirect (path:string, navigate: NavigateFunction)
+function handleRedirect (notify : NotificationItem)
 {
-	// markNotificationAsRead(notify, true, true);
-	// todo: The person handle invitation of trip has to tell me when the notification is accept
-		navigate(path);
-	};
+
+  if (notify.type_enum === "TRIP_INVITATIONS")
+  {
+    return <Link to={`/trips/${notify.reference_id}`}>view</Link>
+  }
+  else if (notify.type_enum === "FRIEND")
+  {
+    return <Link to={`/profile/${notify.reference_id}`}>view</Link>
+  }
+  else
+    return <></>
+};
 
 
 export function getTimeAgo (dateString: string){
@@ -28,10 +36,11 @@ export function getTimeAgo (dateString: string){
   return `${weeks}w`;
 };
 
+
 function renderNotificationActions  (notify : NotificationItem, navigate: NavigateFunction)
 {
 	return(
-		<Link to={notify.type_enum.includes("TRIP") ? `/trips/${notify.reference_id}` : `/profile/${notify.reference_id}`}>view</Link>
+    handleRedirect(notify)
 	)
 }
 
