@@ -3,7 +3,7 @@ import { useParams, Navigate, useNavigate } from "react-router"
 import { UserPlus, MessageCircle, Calendar, MapPin, Settings, Check } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
-import Loading from "@/components/Loading"
+import Loading from "@/components/common/Loading"
 import Button from "@/components/common/Button"
 import { formatDateRange } from "@/lib/utils"
 import { Link } from "react-router"
@@ -32,7 +32,6 @@ interface CityRead {
     id: string
     name: string | null
     country: string | null
-    category: string | null
     images: string[]
 }
 
@@ -257,7 +256,7 @@ function TripPage() {
     }
     const coverImage =
         trip.city?.images?.[0] ||
-        "https://images.unsplash.com/photo-1528360983277-13d401cdc186";    // member-only derived data — only valid when isMember is true
+        "/tripDefault.png";    // member-only derived data — only valid when isMember is true
     const today = new Date();
     const todayString = [
         today.getFullYear(),
@@ -594,7 +593,7 @@ function TripPage() {
                                     CREW MEMBERS · {crewMembers.length}
                                 </h2>
 
-                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id} limit={6}/>
+                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id} limit={10}/>
                                 </div>
                             )}
 

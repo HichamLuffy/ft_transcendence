@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react"
 import { useToast } from "@/providers/ToastProvider"
-import { useBucketlist } from "@/providers/BucketlistProvider"
+import { useBucketlist } from "@/providers/BucketlistContext"
 import { customFetch } from "@/lib/utils"
 import PlaceCard, { type Place } from "@/components/places/PlaceCard"
 import { EmptyState } from "@/components/common/EmptyState"
 import { PinIcon } from "lucide-react"
-type Kind = "place" | "city"
+export type Kind = "place" | "city"
 
 function Section({ kind, title }: { kind: Kind; title: string }) {
     const { showToast } = useToast()
@@ -13,17 +13,20 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
     const [items, setItems] = useState<Place[]>([])
     const [total, setTotal] = useState(0)
     const [page, setPage] = useState(1)
-    const [loading, setLoading] = useState(true)
+    const [loadedKey, setLoadedKey] = useState<string | null>(null)
+    
+    const key = `${kind}|${page}`
+
+    const loading = key !== loadedKey
 
     useEffect(() => {
         let cancelled = false
-        setLoading(true)
         customFetch(`/bucketlist/${kind === "place" ? "places" : "cities"}?index=${page}`)
             .then((res) => {
                 if (cancelled) {
                     return
                 }
-                setItems((page === 1 ? res.data.places : [...items, ...res.data.places]))
+                setItems((prev) => (page === 1 ? res.data.places : [...prev, ...res.data.places]))
                 setTotal(res.data.total)
             })
             .catch((err) => {
@@ -34,11 +37,11 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
             })
             .finally(() => {
                 if (!cancelled) {
-                    setLoading(false)
+                    setLoadedKey(key)
                 }
             })
         return () => { cancelled = true }
-    }, [kind, page])
+    }, [kind, page, key])
 
     const visible = items.filter((p) => has(kind, p.id))
 
@@ -46,13 +49,15 @@ function Section({ kind, title }: { kind: Kind; title: string }) {
         <section className="mt-6">
             <h2 className="text-lg font-semibold">{title}</h2>
             {!loading && total === 0 ? (
-                <EmptyState title="nothing saved yet" icon={PinIcon} />
+                <EmptyState title="nothing saved yet" message="Tap the bookmark on any place or city to save it here for later." icon={PinIcon} />
             ) : (
-                <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                visible.length > 0 ?
+                (<div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     {visible.map((p) => (
                         <PlaceCard key={p.id} place={p} />
                     ))}
-                </div>
+                </div>) :
+                (<EmptyState title="nothing saved yet" message="Tap the bookmark on any place or city to save it here for later." icon={PinIcon} />)
             )}
             {loading && <p className="mt-2 text-sm text-muted-foreground">Loading...</p>}
             {items.length < total && !loading && (

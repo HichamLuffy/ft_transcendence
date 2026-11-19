@@ -17,7 +17,7 @@ import { Circle } from "lucide-react";
 import { useWebSocket } from "@/providers/WebSocketProvider";
 import Button from "@/components/common/Button";
 import {EmptyState} from "@/components/common/EmptyState";
-import Loading from "@/components/Loading";
+import Loading from "@/components/common/Loading";
 import renderNotificationActions, { getTimeAgo } from "@/components/notifications/NotificationButton";
 
 export interface NotificationItem {

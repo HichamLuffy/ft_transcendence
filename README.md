@@ -39,6 +39,7 @@ The goal of this project is to create an environment where travelers with shared
    Create a `.env` file at the root of the repository containing the following keys:
 
    ```env
+   FRONTEND_URL=https://example.com
    # Database
    DB_USER=your_db_user
    DB_PASS=your_db_password
@@ -196,3 +197,205 @@ Waypoint uses **PostgreSQL** as its primary database. It runs locally as a Docke
 - **Industry standard**: it is one of the most widely used and trusted relational databases, with strong community and tooling support.
 - **Reliability**: full ACID compliance keeps data consistent, which matters for users, trips, and memberships.
 - **Relational model**: it fits our data well, such as users, trips, friendships, reviews, and saved places that reference each other.
+
+### ORM: SQLModel
+
+**SQLModel** is a library that combines SQLAlchemy and Pydantic. It is the ORM created by the author of FastAPI and the natural fit for it. It lets us define each model once and use it both as a database table and as a data validation schema, so we write less code and avoid duplication.
+
+#### Why we chose it
+
+- **Single model definition**: one class serves as the database table and the request/response schema, which removes duplicated code.
+- **Built for FastAPI**: it integrates smoothly with FastAPI's type hints, validation, and automatic docs.
+- **Powered by SQLAlchemy**: we get a mature, battle-tested ORM underneath, and can drop down to raw SQLAlchemy when needed.
+- **Type safety**: Python type hints give better editor autocompletion and catch errors early.
+- **Easy to learn**: the syntax is simple and close to plain Python classes.
+- **Migration support**: it works with Alembic for managing database schema changes.
+
+### Real-time: Redis
+
+We use **Redis**, an in-memory data store, to power real-time communication, such as chat and notifications, through its pub/sub messaging.
+
+#### Why we chose it
+
+- **Pub/Sub messaging**: it lets multiple backend instances broadcast messages (chat, notifications) to connected WebSocket clients.
+- **Very fast**: data lives in memory, so latency is extremely low, which is ideal for real-time features.
+- **Simple to use**: it has a small, easy-to-learn API.
+- **Versatile**: besides messaging, it can handle caching and rate limiting, which suits our public API.
+- **Easy to run with Docker**: it runs as a lightweight container next to the rest of the stack.
+
+### Calendar: FullCalendar
+
+**FullCalendar** is a popular JavaScript library, with an official React integration, for rendering interactive calendars. It supports month, week, day, and list views, event display, drag-and-drop, and event clicking and customization.
+
+#### Why we chose it
+
+- **Centralized view of plans**: we want one place where users can see all their plans, including upcoming trips and events.
+- **Ready-made views**: month, week, day, and list layouts save us from building a calendar from scratch.
+- **React support**: it integrates cleanly with our React frontend.
+- **Customizable**: events can be styled to match the Waypoint design system.
+- **Interactive**: click and drag interactions make it easy to view and manage trip dates.
+
+### Migrations: Alembic
+
+**Alembic** is a database migration tool for Python that works seamlessly with SQLAlchemy (and therefore SQLModel). We use it to keep track of database versions and apply schema changes in a controlled way.
+
+#### Why we chose it
+
+- **Version-controlled schema**: every database change is stored as a migration file in the repository, so the history of the schema is tracked like code.
+- **Works with SQLModel**: it is the standard migration tool for SQLAlchemy-based projects.
+- **Auto-generation**: it can detect model changes and generate migration scripts automatically.
+- **Reversible changes**: migrations can be upgraded or rolled back when something goes wrong.
+- **Team consistency**: everyone applies the same migrations, so all developers and environments share the same database structure.
+
+### Rate Limiting: SlowAPI
+
+For the public API, we use **SlowAPI** to limit the number of requests a single API key can make within a given time window.
+
+#### Why we chose it
+
+- **Built for FastAPI**: it integrates easily as a decorator or middleware.
+- **Per-key limits**: limits can be applied per API key, so one user can't overload the service.
+- **Flexible policies**: different rates (for example per minute or per hour) can be set per endpoint.
+- **Redis support**: it can store counters in Redis, which we already use.
+- **Simple to configure**: it requires very little code to set up.
+
+### Reverse Proxy: Nginx
+
+We use **Nginx** as a reverse proxy server. It handles HTTPS connections and routes each request to the right service depending on the requested URL.
+
+#### Why we chose it
+
+- **HTTPS termination**: it manages SSL/TLS certificates, so the application services don't have to.
+- **Request routing**: it maps URLs to the right resource, for example frontend pages, API endpoints, and WebSocket connections.
+- **High performance**: it is lightweight and handles many concurrent connections efficiently.
+- **Industry standard**: it is widely used and well documented.
+- **Security layer**: it hides internal services from direct public access.
+- **Docker-friendly**: it runs easily as a container alongside the rest of the stack.
+
+### Containerization: Docker
+
+The entire application is containerized using **Docker**. Each service (backend, frontend, database, Redis, and Nginx) runs in its own container, and Docker Compose ties them together so the whole stack can be started with a single command.
+
+#### Why we chose it
+
+- **Consistent environments**: the app runs the same way on every developer's machine and in deployment, which removes "it works on my machine" problems.
+- **Easy onboarding**: new team members can run the full project with one command instead of installing each dependency manually.
+- **Isolated services**: each component runs separately, so changes or failures in one don't affect the others.
+- **Data persistence**: volumes keep database data safe between container restarts.
+- **Simple deployment**: the same images used in development can be used in production.
+- **Industry standard**: Docker is widely used and well documented, and it is a valuable skill for our future careers.
+
+###  
+
+# Database Schema
+
+# For Hicham to add it
+
+## Features
+
+### User Management and Secure Browsing
+
+**Done by:** Ayoub Alahyane
+
+- JWT-based authentication stored in an HttpOnly cookie for better protection
+- Email/password login, with Google OAuth also supported
+- Password reset in case of a forgotten password
+- Simple two-factor authentication (2FA) for extra security
+- A clean API for the client side, so other team members can easily track the currently logged-in user
+
+### Friends and Profile System
+
+**Done by:** Ayoub Alahyane
+
+- Users can send friend requests, and the recipient can accept or decline them
+- Friendships are central to future interactions such as chatting and trip invitations
+- Profiles are public: any user can view another user's basic info (name, bio, country, image, etc.), along with their trips and visited places
+
+### Live Service
+
+**Done by:** Younes Bassour
+
+- A separate FastAPI application responsible for WebSockets and seamless real-time communication
+- Used by other team members' features so users receive real-time updates such as notifications and messages
+
+### Chat
+
+**Done by:** Mohamed Assraybil
+
+- A responsive, user-friendly messaging interface
+- Friends and trip members can chat in real time through the live service
+
+### Trip Organization
+
+**Done by:** Hicham Fhad
+
+- A centralized dashboard and organization system for the trip crew
+- Users can create a trip to a destination and invite others
+- Members can view the trip's activities and memories
+
+### Notifications
+
+**Done by:** Younes Bassour
+
+- A dedicated place where users can view all notifications in real time
+- Covers events in joined trips and interactions with other users, such as friend requests
+
+### Places and Cities
+
+**Done by:** Mohamed Amine Akkach
+
+- A seeded dataset of cities and places, available from the first launch
+- Each place and city has a profile with details such as ratings, reviews, trip counts, and images when available
+
+### Public API
+
+**Done by:** Mohamed Assraybil
+
+- Users can generate an API key to interact with our backend without being logged in to the platform
+- Mainly read-only data access
+- Predefined rate-limiting policies and clear documentation
+
+### Advanced Search
+
+**Done by:** Mohamed Amine Akkach, Hicham Fhad, and Ayoub Alahyane
+
+- Every resource (places, cities, trips, and users) is searchable
+- All resources are combined in one search center, with filters available for each resource type
+
+### Bucket List
+
+**Done by:** Mohamed Amine Akkach
+
+- Users can save places and cities to browse later
+- Saved items persist between logins and are available in one centralized place
+
+
+### Calendar and Insights Dashboard
+
+**Done by:** Hicham Fhad
+
+- A calendar that gives users one centralized view of their upcoming trips and events
+- An insights dashboard with analytics about user activity, such as trips, invitations, and calendar events
+
+# Modules
+
+| # | Module | Type | Points | Justification | Implementation | Team member(s) |
+| --- | --- | :---: | :---: | --- | --- | --- |
+| 1 | Web framework (frontend and backend) | Major | 2 | Needed a modern, well-supported stack that the team could learn quickly | React frontend, FastAPI backend, Nginx reverse proxy, all containerized with Docker | Everyone |
+| 2 | Real-time features with WebSockets | Major | 2 | Chat and notifications need instant updates | Separate FastAPI live service using Redis pub/sub to broadcast to connected clients | Younes Bassour |
+| 3 | User interaction (chat, profiles, friends) | Major | 2 | Core of the platform: travelers meet, connect, and plan together | One-to-one and group chat, public profiles, friend requests (send, accept, decline) | Ayoub Alahyane, Mohamed Assraybil |
+| 4 | Public API with API key and rate limiting | Major | 2 | Lets users access read-only data programmatically | API key generation, SlowAPI rate limiting, clear documentation | Mohamed Assraybil |
+| 5 | Standard user management and authentication | Major | 2 | Only authorized users can access the platform | JWT in an HttpOnly cookie, email/password, password reset, editable profile | Ayoub Alahyane |
+| 6 | Trip organization system | Major | 2 | Central feature: users plan trips together with role-based access | Trip creation, invitations, member roles, shared dashboard with activities and memories | Hicham Fhad |
+| 7 | Object-Relational Mapping (ORM) | Minor | 1 | Cleaner database code with one model for tables and validation | SQLModel on PostgreSQL, Alembic for migrations | Ayoub Alahyane |
+| 8 | Notification system | Minor | 1 | Members must know instantly about changes in their trips | Notifications page fed in real time through the live service | Younes Bassour |
+| 9 | Two-factor authentication (2FA) | Minor | 1 | Extra layer of account security | Simple OTP (one-time password) flow added on top of the login system | Ayoub Alahyane |
+| 10 | OAuth 2.0 remote authentication | Minor | 1 | Faster sign-up and login for users | Google OAuth integrated with the existing JWT session | Ayoub Alahyane |
+| 11 | Advanced search | Minor | 1 | Users need to find places, cities, trips, and people easily | One search center across all resources, with filters per resource | Mohamed Amine Akkach, Hicham Fhad, Ayoub Alahyane |
+| 12 | User activity analytics and insights dashboard | Minor | 1 | Gives users a clear overview of their activity and upcoming plans | Insights dashboard with analytics on trips, invitations, and calendar events | Hicham Fhad |
+| 13 | Support for multiple browsers | Minor | 1 | Travelers use different browsers and devices, so the app must work for everyone | Tested and fixed compatibility across the major browsers (e.g. Chrome, Firefox, Safari, Edge) | Everyone |
+| 14 | Design system | Minor | 1 | Keeps the interface consistent and speeds up UI development | Reusable components built on shared colors, logo, border radius, and styles, based on the Figma design | Everyone |
+
+**Total points: 20**
+
+# Individual Contributions

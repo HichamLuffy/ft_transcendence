@@ -13,7 +13,7 @@ import {
 import { useAuth } from "@/providers/AuthProvider"
 import { useToast } from "@/providers/ToastProvider"
 import { customFetch } from "@/lib/utils"
-import Loading from "@/components/Loading"
+import Loading from "@/components/common/Loading"
 import TripCard, { type Trip } from "@/components/trips/TripCard"
 import CurrentTripCard, {
   type CurrentTripData,
@@ -298,12 +298,11 @@ function Home() {
           label={completedCount === 1 ? "Trip completed" : "Trips completed"}
         />
         
-          <StatTile
-            icon={MapPin}
-            value={String(sameTotal)}
-            label="Trips to your destination"
-          />
-        
+        <StatTile
+          icon={MapPin}
+          value={String(sameTotal)}
+          label="Trips to your destination"
+        />
         <StatTile
           icon={Mail}
           value={String(pendingCount)}

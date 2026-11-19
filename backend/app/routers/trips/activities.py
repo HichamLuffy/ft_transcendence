@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from app.dependencies import sessionDeps, CurrentUser,  CurrentUserAllowAPI
 import app.services.trips.trip_activity_service as crud
 from app.utils.api_response import APIResponse
 from app.models.trip_activities import TripActivityRead, TripActivityCreate, TripActivityUpdate, ActivityDoneUpdate
+from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -14,7 +15,8 @@ router = APIRouter(prefix="/trips", tags=["Trips"])
         "it is optional. Returns 400 if validation fails or the caller isn't "
         "allowed to edit this trip's itinerary."
     ),)
-def create_trip_activity(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str, playload: TripActivityCreate):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def create_trip_activity(request:Request, response: Response, session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str, playload: TripActivityCreate):
     try:
         activity = crud.create_trip_activity(session, user.id, trip_id, playload)
     except ValueError as e:
@@ -28,7 +30,8 @@ def create_trip_activity(session: sessionDeps, user: CurrentUserAllowAPI, trip_i
         "List the activities of a trip's itinerary, optionally for a single day. "
         "Each activity includes its category, tags, place and completion status."
     ),)
-def get_trip_activities(session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str,
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def get_trip_activities(request:Request, response: Response, session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str,
                             day: int | None = Query(default=None, description="Only return activities of this trip day (1 = first day). Omit for the whole itinerary."),
         ):
     try:

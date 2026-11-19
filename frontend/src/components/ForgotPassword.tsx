@@ -10,7 +10,6 @@ function ForgotPassword() {
     const [loading, setLoading] = useState(false)
 
     const handleSubmit = async () => {
-        console.log("requested");
 
         if (loading) return;
         setLoading(true)
