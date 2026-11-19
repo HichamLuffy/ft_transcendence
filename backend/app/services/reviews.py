@@ -3,8 +3,8 @@ from app.models.reviews import reviews, reviewsRead
 from app.models.places import Places
 from app.models.city import City
 from app.services import users as crud2
-# from app.routers.users import ProfileOut
 from sqlalchemy import and_
+from sqlalchemy.exc import IntegrityError
 import math
 
 def review_get(session: Session, index: int, id: str | None = None, city_id: str | None = None):
@@ -26,7 +26,7 @@ def review_get(session: Session, index: int, id: str | None = None, city_id: str
     return review_list, total
 
 def review_create(session: Session, rating: int, comment: str, user_id: str, place_id: str = None, city_id: str = None):
-    if not place_id and not city_id:
+    if  bool(place_id) == bool(city_id):
         raise ValueError("Error")
     
     if place_id:
@@ -38,18 +38,25 @@ def review_create(session: Session, rating: int, comment: str, user_id: str, pla
         target_col = reviews.city_id
         target_id = city_id
 
+    if not target:
+        raise ValueError("target not found")
+
     already = session.exec(select(reviews).where(reviews.user_id == user_id, target_col == target_id)).first()
     if already:
         raise ValueError("duplicate detected")
 
     new_review = reviews(rating=rating, comment=comment, user_id=user_id, place_id=place_id, city_id=city_id)
-    session.add(new_review)
-    session.flush()
-    avg, count = session.exec(select(func.avg(reviews.rating), func.count()).where(target_col == target_id)).one()
-    target.avg_rating = round(float(avg), 1)
-    target.review_count = count
-    session.add(target)
-    session.commit()
+    try:
+        session.add(new_review)
+        session.flush()
+        avg, count = session.exec(select(func.avg(reviews.rating), func.count()).where(target_col == target_id)).one()
+        target.avg_rating = round(float(avg), 1)
+        target.review_count = count
+        session.add(target)
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise ValueError("duplicate detected")
     session.refresh(new_review)
     return reviewsRead(user_id=crud2.get_user_by_id(session, new_review.user_id), rating=new_review.rating, comment=new_review.comment, created_at=new_review.created_at)
 
