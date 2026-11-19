@@ -1,22 +1,25 @@
 import type {NotificationItem}  from '@/pages/Notification';
 
-import Button from "../common/Button";
 
-import { Link, useNavigate, type NavigateFunction } from "react-router";
+import { Link, type NavigateFunction } from "react-router";
 
 function handleRedirect (notify : NotificationItem)
 {
 
   if (notify.type_enum === "TRIP_INVITATIONS")
   {
-    return <Link to={`/trips/${notify.reference_id}`}>view</Link>
+    return <Link to={`/trips/${notify.reference_id}`} className='hover:underline'>view</Link>
   }
   else if (notify.type_enum === "FRIEND")
   {
-    return <Link to={`/profile/${notify.reference_id}`}>view</Link>
+    return <Link to={`/profile/${notify.reference_id}`} className='hover:underline'>view</Link>
+  }
+  else if (notify.type_enum === "CITY_RATE")
+  {
+    return <Link to={`/places/id/${notify.reference_id}/?kind=city`} className='hover:underline'>view</Link>
   }
   else
-    return <></>
+    null
 };
 
 
