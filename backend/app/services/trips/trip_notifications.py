@@ -97,8 +97,8 @@ def notify_finished_trips(session: Session) -> int:
                 member_ids(session, trip_id),
                 title=f"Rate {city_name}",
                 body=body,
-                type_enum=NotificationType.TRIP,  # use SYSTEM until the enum exists
-                reference_id=city_id,                    # the CITY id, so the app opens the city page
+                type_enum=NotificationType.CITY_RATE,
+                reference_id=city_id,           
             )
             sent += 1
         except Exception:
