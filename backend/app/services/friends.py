@@ -74,7 +74,7 @@ def send_request(session: Session, user: User, addresse: str):
 
     from app.services.notifications.notification_services import create_new_notification, NotificationBase, NotificationType
     if new:
-        create_new_notification(NotificationBase(title="new Friend request", body=f"{user.profile.full_name} want's to be your friend", reference_id=user.id, type_enum=NotificationType.FRIEND), session, addresse)
+        create_new_notification(NotificationBase(title="New friend request", body=f"{user.profile.full_name} want's to be your friend", reference_id=user.id, type_enum=NotificationType.FRIEND), session, addresse)
     else:
         create_new_notification(NotificationBase(title="You are now friends", body=f"{user.profile.full_name} is now your friend", reference_id=user.id, type_enum=NotificationType.SYSTEM), session, addresse)
         create_new_notification(NotificationBase(title="You are now friends", body=f"{relation.addresse.profile.full_name} is now your friend", reference_id=addresse, type_enum=NotificationType.SYSTEM), session, user.id)
