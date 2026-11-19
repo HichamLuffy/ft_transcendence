@@ -61,7 +61,6 @@ class TripCityRead(SQLModel):
     id: str
     name: str | None = None
     country: str | None = None
-    category: str | None = None
     images: list[str] = []
 
     @field_validator("images", mode="before")
@@ -96,7 +95,7 @@ class TripDetail(TripRead):
     members: list[TripMemberRead] = []
 
 
-# ---------- public views (no conversation_id, no created_by) ----------
+# ---------- public views (no conversation_id) ----------
 class TripPublicRead(TripSummary):
     member_count: int
     members: list[TripMemberRead] = []
@@ -108,6 +107,13 @@ class TripPublicListRead(TripSummary):
     creator_image_url: str | None
     member_avatars: list[str | None] = []
     created_by: str
+
+class TripPublicListPage(SQLModel):
+    items: list[TripPublicListRead]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
 
 class CityTravelerRead(SQLModel):
     user_id: str

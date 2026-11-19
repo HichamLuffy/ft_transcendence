@@ -2,9 +2,9 @@
 import { Link } from "react-router";
 import { MapPin, Bookmark } from "lucide-react";
 import { useToast } from "@/providers/ToastProvider";
-import { useBucketlist } from "@/providers/BucketlistProvider";
+import { useBucketlist } from "@/providers/BucketlistContext";
 
-export interface PlaceImage {
+interface PlaceImage {
   url?: string | null;
   small_url?: string | null;
 }
@@ -17,7 +17,6 @@ export interface Place {
   images?: PlaceImage[];
   city?: string | null;
   tags?: string[];
-  top_category?: string | null;
   avg_rating?: number | null;
   review_count?: string | null;
   latitude?: number | null;
@@ -25,7 +24,7 @@ export interface Place {
   visited_count?: number | null
 }
 
-export function getCover(place: Place, small = false): string | null {
+function getCover(place: Place, small = false): string | null {
   const img = place.images?.[0];
   return (small ? img?.small_url : null) ?? img?.url ?? null;
 }
@@ -40,10 +39,10 @@ function PlaceCard({ place }: { place: Place }) {
   return (
   <Link
     to={`/places/id/${place.id}/?${place?.city ? "kind=place" : "kind=city"}`}
-    className="group block w-full cursor-pointer shadow-2xs p-2 rounded-4xl"
+    className="group block w-full cursor-pointer shadow-2xs p-2 rounded-3xl"
   >
     {/* Image only */}
-    <div className="relative aspect-9/5 w-full overflow-hidden rounded-3xl bg-muted">
+    <div className="relative aspect-9/5 w-full overflow-hidden rounded-2xl bg-muted">
       {cover ? (
         <img
           src={cover}
@@ -59,11 +58,11 @@ function PlaceCard({ place }: { place: Place }) {
     {/* Text below the image */}
     <div className="mt-2 flex items-start justify-between gap-2">
       <div className="min-w-0 pl-3 pb-2">
-        <h3 className="truncate text-base font-semibold leading-tight">{place.name}</h3>
+        <h3 className="text-base font-bold text-gray-900">{place.name}</h3>
         {place.city && (
           <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin size={12} />
-            <span className="truncate">{place.city}</span>
+            <span>{place.city}</span>
           </div>
         )}
         {place.avg_rating != undefined && place.avg_rating >= 0 && (

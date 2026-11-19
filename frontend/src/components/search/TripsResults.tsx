@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { X, SearchX, ChevronLeft, ChevronRight } from "lucide-react";
 import TripCard, { type Trip } from "@/components/trips/TripCard";
 import { customFetch } from "@/lib/utils";
-import Loading from "../Loading";
+import Loading from "../common/Loading";
+import { EmptyState } from "../common/EmptyState";
 
 type City = { id: string; name: string; country?: string };
 type Status = "" | "upcoming" | "ongoing" | "past";
@@ -12,6 +13,15 @@ type Filters = {
   status: Status;
   sort: "newest" | "soonest";
   cities: City[];
+};
+
+// shape of `res.data` returned by GET /trips/search
+type TripsPage = {
+  items: Trip[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
 };
 
 const EMPTY: Filters = { dateFrom: "", dateTo: "", status: "", sort: "newest", cities: [] };
@@ -27,10 +37,14 @@ export default function TripsResults({
   search,
   initialStatus = "",
   initialCityIds = [],
+  page,
+  onPageChange,
 }: {
   search: string;
   initialStatus?: string;
   initialCityIds?: string[];
+  page: number; // comes from the URL (?page=3), owned by SearchPage
+  onPageChange: (p: number, opts?: { replace?: boolean }) => void;
 }) {
   // starting filters come from the URL (see SearchPage)
   const [filters, setFilters] = useState<Filters>(() => ({
@@ -40,14 +54,13 @@ export default function TripsResults({
     cities: initialCityIds.map((id) => ({ id, name: "Loading…" })),
   }));
   const [trips, setTrips] = useState<Trip[]>([]);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
 
   // changing any filter goes back to page 1
   const update = (patch: Partial<Filters>) => {
     setFilters((f) => ({ ...f, ...patch }));
-    setPage(1);
+    onPageChange(1);
   };
   const hasFilters = !!(filters.dateFrom || filters.dateTo || filters.status || filters.cities.length);
 
@@ -81,11 +94,6 @@ export default function TripsResults({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // changing the search text also goes back to page 1
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
-
   // only the city ids matter for the request, so resolving the names does not refetch
   const cityKey = filters.cities.map((c) => c.id).join(",");
 
@@ -104,13 +112,14 @@ export default function TripsResults({
 
         const res = await customFetch(`/trips/search?${params.toString()}`);
         if (cancelled) return;
-        const rows: Trip[] = res.data || [];
-        setTrips((prev) => (page === 1 ? rows : [...prev, ...rows]));
-        setHasMore(rows.length === PAGE_SIZE);
+        const data = res.data as TripsPage;
+        // each page REPLACES the previous one (no more appending)
+        setTrips(data.items ?? []);
+        setTotalPages(data.total_pages ?? 0);
       } catch {
         if (cancelled) return;
-        if (page === 1) setTrips([]);
-        setHasMore(false);
+        setTrips([]);
+        setTotalPages(0);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -121,6 +130,15 @@ export default function TripsResults({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, filters.dateFrom, filters.dateTo, filters.status, filters.sort, cityKey, page]);
+
+  // someone typed ?page=999: send them to the last real page
+  const pageOutOfRange = !loading && totalPages > 0 && page > totalPages;
+  useEffect(() => {
+    if (pageOutOfRange) {
+      onPageChange(totalPages, { replace: true }); // replace: don't pollute history
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageOutOfRange, totalPages]);
 
   return (
     <div>
@@ -191,13 +209,25 @@ export default function TripsResults({
 
       {/* ---------- results ---------- */}
       <div className="mt-5">
-        {loading && trips.length === 0 ? (
+        {(loading && trips.length === 0) || pageOutOfRange ? (
           <Loading message="Loading trips" />
         ) : trips.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm text-muted-foreground">
-              {hasFilters || search.trim() ? "No trips match these filters." : "No public trips found."}
-            </p>
+            <div>
+              {hasFilters || search.trim() ? (
+                <EmptyState
+                  title="No Matching Trips"
+                  message="We couldn't find what you're looking for. Try changing your search or filters."
+                  icon={SearchX}
+                />
+              ) : (
+                <EmptyState
+                  title="No Trips Yet"
+                  message="Looks like there aren't any trips to show yet."
+                  icon={SearchX}
+                />
+              )}
+            </div>
             {hasFilters && (
               <button onClick={() => update(EMPTY)} className="mt-2 text-sm text-primary underline">
                 Clear filters
@@ -206,31 +236,103 @@ export default function TripsResults({
           </div>
         ) : (
           <>
-            {/* old results stay visible (dimmed) while new ones load */}
+            {/* old results stay visible (dimmed) while the next page loads */}
             <div
-              className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
-                loading && page === 1 ? "opacity-50" : ""
-              }`}
+              className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${loading ? "opacity-50" : ""}`}
             >
               {trips.map((trip) => (
                 <TripCard key={trip.id} trip={trip} />
               ))}
             </div>
-            {hasMore && (
-              <div className="mt-6 text-center">
-                <button
-                  onClick={() => setPage((p) => p + 1)}
-                  disabled={loading}
-                  className="rounded-full border px-5 py-2 text-sm hover:bg-muted disabled:opacity-50"
-                >
-                  {loading ? "Loading…" : "Load more"}
-                </button>
-              </div>
+
+            {totalPages > 1 && (
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                disabled={loading}
+                onChange={(p) => {
+                  onPageChange(p);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              />
             )}
           </>
         )}
       </div>
     </div>
+  );
+}
+
+/* ---------- pagination: which buttons to show ----------
+   Always first, last, and current ± 1, with "…" in the gaps.
+   e.g. page 5 of 20 → 1 … 4 5 6 … 20 */
+function pageList(page: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+  const wanted = [...new Set([1, page - 1, page, page + 1, total])]
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+
+  const out: (number | "…")[] = [];
+  wanted.forEach((p, i) => {
+    if (i > 0 && p - wanted[i - 1] > 1) out.push("…");
+    out.push(p);
+  });
+  return out;
+}
+
+/* ---------- pagination bar: Previous, page numbers, Next ---------- */
+function Pagination({
+  page,
+  totalPages,
+  disabled,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  disabled?: boolean;
+  onChange: (p: number) => void;
+}) {
+  const btn = "rounded-full border px-3 py-1 text-sm disabled:opacity-50";
+  
+  return (
+    <nav aria-label="Pagination" className="mt-10 flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-1.5  dark:border-gray-800 dark:bg-gray-900 mx-auto w-fit">
+      <button
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+        disabled={disabled || page <= 1}
+        onClick={() => onChange(page - 1)}
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </button>
+
+      {pageList(page, totalPages).map((p, i) =>
+        p === "…" ? (
+          <span key={`gap-${i}`} className="px-1 text-muted-foreground">
+            …
+          </span>
+        ) : (
+          <button
+            key={p}
+            disabled={disabled}
+            aria-current={p === page ? "page" : undefined}
+            onClick={() => onChange(p)}
+            className={`${btn} ${
+              p === page ? "border-primary bg-[var(--accent)] text-primary-foreground" : "hover:bg-muted"
+            }`}
+          >
+            {p}
+          </button>
+        ),
+      )}
+
+      <button
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+        disabled={disabled || page >= totalPages}
+        onClick={() => onChange(page + 1)}
+      >
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </nav>
   );
 }
 

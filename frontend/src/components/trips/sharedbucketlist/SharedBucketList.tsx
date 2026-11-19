@@ -30,7 +30,6 @@ interface BucketlistPlace {
         name: string
         city: string | null
         country: string | null
-        top_category: string | null
         tags: string[] | null
         images: PlaceImage[]
         avg_rating: number

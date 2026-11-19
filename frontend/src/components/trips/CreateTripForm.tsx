@@ -18,7 +18,6 @@ interface City {
   id: string
   name: string
   country: string
-  category?: string
   latitude?: number
   longitude?: number
   tags?: string[]
