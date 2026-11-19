@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react"
-import { type Kind } from "@/pages/bucketlist"
+
+export type Kind = "place" | "city"
 
 export type Ids = { place: string[]; city: string[] };
 

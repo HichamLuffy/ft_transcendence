@@ -5,7 +5,7 @@ import { customFetch } from "@/lib/utils"
 import PlaceCard, { type Place } from "@/components/places/PlaceCard"
 import { EmptyState } from "@/components/common/EmptyState"
 import { PinIcon } from "lucide-react"
-export type Kind = "place" | "city"
+import { type Kind } from "@/providers/BucketlistContext"
 
 function Section({ kind, title }: { kind: Kind; title: string }) {
     const { showToast } = useToast()

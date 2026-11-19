@@ -9,8 +9,8 @@
   import Modal from "@/components/common/Modal";
   import { EmptyState } from "@/components/common/EmptyState";
   import { useAuth } from "@/providers/AuthProvider";
-  import { type Kind } from "@/pages/bucketlist"
-
+  // import { type Kind } from "@/providers/BucketlistContext"
+  
   interface PlaceImage {
     url?: string | null;
     small_url?: string | null;
@@ -63,10 +63,17 @@
     created_at: string
   }
 
-  function getCover1(place: Place, small = false): string | null {
+  function getCover(place: Place, small = false): string | null {
     const img = place.images?.[0];
     return (small ? img?.small_url : null) ?? img?.url ?? null;
   }
+
+  const useFallback = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (img.dataset.fb) return;      // already retried once, stop
+    img.dataset.fb = "1";
+    img.src = "/defaultpage.png";
+  };
 
   function PlacePage() {
     const { id } = useParams<{ id: string }>();
@@ -87,6 +94,7 @@
     const [recommended, setRecom] = useState<PlaceDetail[]>([])
     const [searchParams] = useSearchParams()
     const kind = searchParams.get("kind")
+    const isplace = kind === "place"
     const { has, toggle } = useBucketlist()
     const [open, setOpen] = useState<boolean>(false)
     const [duplicate, setDuplicate] = useState<boolean>(false)
@@ -110,7 +118,7 @@
       setComments([])
     }
     
-    const saved = place ? has(place.city ? "place" : "city", place.id) : false
+    const saved = place ? has(isplace ? "place" : "city", place.id) : false
     const nearbyShown = place?.latitude != null && place?.longitude != null ? nearby : []
 
 
@@ -118,7 +126,7 @@
       if (!place?.id || place.latitude == null || place.longitude == null)
         return
       let cancelled = false
-      const endpoint = place.city ? "/places/nearby/" : "/city/nearby/"
+      const endpoint = isplace ? "/places/nearby/" : "/city/nearby/"
       customFetch(`${endpoint}?lat=${place.latitude}&long=${place.longitude}&exclude=${place.id}`)
         .then((res) => {
           if (!cancelled)
@@ -129,14 +137,14 @@
             setNearby([])
           })
       return () => { cancelled = true }
-    }, [place?.id, place?.city, place?.latitude, place?.longitude])
+    }, [place?.id, isplace, place?.latitude, place?.longitude])
 
 
     useEffect(() => {
       if (!place?.id || !place.latitude || !place.longitude)
         return
       let cancelled = false
-      const path = `/places/${filter2 === "All" ? (`page/?index=1&limit=4&exclude=${place.id}&${place?.city ? ("") : (`city=${place?.id}`)}`) : (filter2 === "A-Z" ? (`A-Z/?index=1&limit=4&exclude=${place.id}&${place?.city ? ("") : (`city=${place?.id}`)}`) : (`trending/?index=1&limit=4&exclude=${place.id}&${place?.city ? ("") : (`city=${place?.id}`)}`))}`
+      const path = `/places/${filter2 === "All" ? (`page/?index=1&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (filter2 === "A-Z" ? (`A-Z/?index=1&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (`trending/?index=1&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`))}`
       customFetch(path)
         .then((res) => {
           if (!cancelled)
@@ -147,7 +155,7 @@
             setRecom([])
           })
       return () => { cancelled = true }
-    }, [place?.id, place?.city, place?.latitude, place?.longitude, filter2])
+    }, [place?.id, isplace, place?.latitude, place?.longitude, filter2])
 
   
     async function loadPlace(id: string, kind: string | null) {
@@ -192,7 +200,7 @@
       return () => { cancelled = true }
     }, [id, kind])
 
-    const cityId = place ? (place.city ? place.city_id : place.id) : null
+    const cityId = place ? (isplace ? place.city_id : place.id) : null
     const users_checked = cityId ? trips : []
 
     useEffect(() => {
@@ -220,7 +228,7 @@
         return ;
       }
       let cancelled = false
-      const path = `/reviews/page/?index=${page}&` + (place.city ? `place_id=${place.id}` : `city_id=${place.id}`)
+      const path = `/reviews/page/?index=${page}&` + (isplace ? `place_id=${place.id}` : `city_id=${place.id}`)
       customFetch(path)
       .then((res) => {
         if (!cancelled) {
@@ -235,7 +243,7 @@
         }
       })
       return () => { cancelled = true }
-    }, [place?.id, place?.city, page, revcommit])
+    }, [place?.id, isplace, page, revcommit])
 
     async function handlesubmit(e: FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement>, method: string) {
       e.preventDefault()
@@ -301,7 +309,7 @@
       );
     }
 
-    const hero = gallery[selected]?.url ?? getCover1(place);
+    const hero = gallery[selected]?.url ?? getCover(place);
     const hasCoords = place.latitude != null && place.longitude != null;
 
     return (
@@ -340,7 +348,7 @@
                         e.preventDefault()
                         try {
                           console.log(kind)
-                          await toggle(kind as Kind ?? (place.city? "place" : "city") as Kind, place.id)
+                          await toggle(kind ?? (place.city? "place" : "city") as Kind, place.id)
                           showToast(!saved ? "Review added" : "Review deleted", "success")
                           // setSaved(!saved)
                         }
@@ -357,7 +365,7 @@
                 <div>
                   <div className="flex flex-wrap gap-2">
                     {place.tags.map((t) => (
-                        <Link key={t} to={`/search/?tab=${place?.city ? "places" : "cities"}&tag=${[t]}`}>
+                        <Link key={t} to={`/search/?tab=${isplace ? "places" : "cities"}&tag=${[t]}`}>
                           <p className="text-[11px] font-medium hover:underline">#{t}</p>
                         </Link>
                     ))}
@@ -374,7 +382,7 @@
               <Stat icon={<MessageCircle size={19} className="text-[#ba1efe] fill-[#ba1efe]"/>} label="reviews" value={String(place.review_count ?? 0)} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-[#f3e6fe]"/>
               <Stat icon={<CalendarDays size={19} className="text-green-500"/>} label="best time" value={place.best_time ? String(place.best_time) : "—"} classname="pr-2 pl-2 pt-1 pb-1 rounded-sm bg-green-100"/>
             </div>
-            {(!place?.city) ? ((users_checked.length === 0) ? ("") : (
+            {(!isplace) ? ((users_checked.length === 0) ? ("") : (
             <div className="pl-4">
               <div className="flex justify-between">
                 <h2 className="mb-2 text-sm font-semibold text-muted-foreground">TRAVELERS HERE NOW</h2>
@@ -382,7 +390,7 @@
               </div>
               <div className="flex flex-wrap gap-4">
                 {users_checked.length < 7 ? users_checked.map((t) => (
-                  <div>
+                  <div key={t.user_id}>
                     <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
                       <Link to={`/profile/${t.user_id}`}>
                         <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
@@ -391,7 +399,7 @@
                     <p className="flex justify-center text-sm font-light">{t.full_name.length > 10 ? t.full_name.substring(0, 7) + "..." : t.full_name}</p>
                   </div>
                 )) : [...(users_checked.slice(0, 7).map((t) => (
-                  <div>
+                  <div key={t.user_id}>
                     <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
                       <Link to={`/profile/${t.user_id}`}>
                         <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
@@ -402,7 +410,7 @@
                 ))) , (
                   <div>
                     <div className="inline-flex rounded-full p-0.3 border">
-                        <button onClick={() => setOpenUsers(true)} className="inline w-20 p-0.5 h-20 rounded-full object-cover text-3xl font-extralight">+{users_checked.length - 3}</button>
+                        <button onClick={() => setOpenUsers(true)} className="inline w-20 p-0.5 h-20 rounded-full object-cover text-3xl font-extralight">+{users_checked.length - 7}</button>
                     </div>
                     <p className="flex justify-center text-sm font-light">MORE</p>
                     <Modal open={openUsers} onClose={() => setOpenUsers(false)} className="w-150">
@@ -410,7 +418,7 @@
                         <h3 className="flex justify-center text-base font-bold text-gray-900 mb-3">list of all users</h3>
                         <div className="flex flex-wrap justify-center gap-4">
                           {users_checked.map((t) => 
-                            <div>
+                            <div key={t.user_id}>
                               <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
                                 <Link to={`/profile/${t.user_id}`}>
                                   <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
@@ -434,7 +442,7 @@
                 {...(filters)}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 pl-6 pr-6 md:grid-cols-0">
+            <div className="grid grid-cols-2 gap-3 pl-6 pr-6 md:grid-cols-2">
               {recommended.map((i) => (
                 <PlaceCard
                 key={i.id}
@@ -450,7 +458,7 @@
                 return (
                   <div key={`${c.created_at}-${i}`} className="flex gap-3 rounded-3xl border bg-white p-5 mb-2">
                     <img
-                      src={c.user_id.profile?.image_url ?? undefined}
+                      src={c.user_id.profile?.image_url ?? "/default.png"}
                       alt="profile"
                       className="h-10 w-10 rounded-full object-cover"
                     />
@@ -501,11 +509,11 @@
 
                 <div className="mt-3 space-y-3">
                   {nearbyShown.map(({ target: p, distance }) => {
-                    const cover = getCover1(p, true)
+                    const cover = getCover(p, true)
                     return (
-                      <Link key={p.id} to={`/places/id/${p.id}?kind=${place.city ? "place" : "city"}`} className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
+                      <Link key={p.id} to={`/places/id/${p.id}?kind=${isplace ? "place" : "city"}`} className="flex items-center gap-3 rounded-lg hover:bg-muted/50">
                         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-muted">
-                          {cover && <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                          {<img src={cover || "/placedefault.png"} onError={(e) => { e.currentTarget.src = "/placedefault.png" }} loading="lazy" className="h-full w-full object-cover" />}
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{p.name}</p>

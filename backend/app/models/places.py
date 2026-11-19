@@ -8,13 +8,13 @@ from sqlalchemy import Column, JSON
 class PlacesBase(SQLModel):
     country: Optional[str] = None
     images: list[str] = Field(default_factory=list, sa_column=Column(JSON))
-    city: Optional[str] = None
+    city: str
     tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))    
 
 class Places(PlacesBase, table=True):
     __tablename__='places'
     id: Optional[str] = Field(default_factory=generate_id, primary_key=True)
-    city_id: Optional[str] = Field(default=None, foreign_key="city.id")
+    city_id: str = Field(foreign_key="city.id")
     name: Optional[str] =  Field(default=None, max_length=72, min_length=3)
     latitude: Optional[float] = None
     longitude: Optional[float] = None
