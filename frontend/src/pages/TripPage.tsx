@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useParams, Navigate, useNavigate } from "react-router"
 import { UserPlus, MessageCircle, Calendar, MapPin, Settings, Check } from "lucide-react"
 import { customFetch } from "@/lib/utils"
@@ -116,6 +116,7 @@ const MemberList = ({
     return (
         <div className="space-y-2">
             {visible.map((m) => {
+                // You are obviously online while viewing this page.
                 const online = m.user_id === currentUserId || isOnline(m.last_seen, Date.now())
 
                 return (
@@ -183,8 +184,6 @@ function TripPage() {
         percent: 0,
     })
     const { showToast } = useToast()
-    const showToastRef = useRef(showToast)
-    showToastRef.current = showToast
     const navigate = useNavigate()
     const [requestingJoin, setRequestingJoin] = useState(false)
     const [hasRequestedJoin, setHasRequestedJoin] = useState(false)

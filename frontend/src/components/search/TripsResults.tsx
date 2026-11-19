@@ -263,9 +263,6 @@ export default function TripsResults({
   );
 }
 
-/* ---------- pagination: which buttons to show ----------
-   Always first, last, and current ± 1, with "…" in the gaps.
-   e.g. page 5 of 20 → 1 … 4 5 6 … 20 */
 function pageList(page: number, total: number): (number | "…")[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
 
@@ -281,7 +278,6 @@ function pageList(page: number, total: number): (number | "…")[] {
   return out;
 }
 
-/* ---------- pagination bar: Previous, page numbers, Next ---------- */
 function Pagination({
   page,
   totalPages,
