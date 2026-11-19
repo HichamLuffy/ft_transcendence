@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request, Response
 from app.models.trip import FriendTravelerRead,  CityTravelerRead
 from app.dependencies import sessionDeps, CurrentUser
 import app.services.trips.trip_discovery_service as crud
 from app.utils.api_response import APIResponse
+from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -26,7 +27,8 @@ def get_city_travelers(city_id: str, session: sessionDeps, user: CurrentUser):
         "Number of times a city has been visited, counting trips to this city "
         "whose start date has arrived. Returns 404 if the city doesn't exist."
     ),)
-def get_all_city_visited(city_id: str, session: sessionDeps, user: CurrentUser):
+@limiter.limit("60/minute", exempt_when=no_api_key)
+def get_all_city_visited(request:Request, response: Response, city_id: str, session: sessionDeps, user: CurrentUser):
     try:
         visited_Count = crud.get_all_city_visited(session, city_id)
     except ValueError as e:

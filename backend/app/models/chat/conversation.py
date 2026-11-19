@@ -35,6 +35,7 @@ class Conversation(SQLModel, table=True):
     members: list["ConversationMember"] = Relationship(back_populates="conversation")
 
 
+
 class ConversationPairCreate(SQLModel):
     receiver: str
     init_msg: str
@@ -60,7 +61,7 @@ class t_conversation(SQLModel):
     updated_at: datetime
     lastMessage:str | None
     unreadCount:int | None = 0
-    target_url: str | None
+    target_id: str | None
     members: list[t_messageMember]
 
 class ConversationShare(SQLModel):

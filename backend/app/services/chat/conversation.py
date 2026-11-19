@@ -122,17 +122,21 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
         raise HTTPException(status_code=500, detail="Failed to get Conversation")
 
     image_url: str = ""
-    target_url: str = None
+    target_id: str = None
 
-    if conv.type == ConversationType.pair:
+    if conv.type == ConversationType.pair :
         other = session.get(User, get_other_pair_conv_member(conversation_id, user, session).user_id)
         image_url = other.profile.image_url
         conv.name = other.profile.full_name
-        target_url = other.id
+        target_id = other.id
     else :
         trip = session.exec(select(Trip).where(Trip.conversation_id == conversation_id)).first()
         if (trip):
-            target_url = trip.city.id
+            target_id = trip.id
+            if (trip.city.images):
+                image_url = trip.city.images[0]
+                image_url = image_url["url"]
+
 
     return_conversation: t_conversation  = t_conversation  (id=conv.id,
                             name=conv.name,
@@ -141,11 +145,10 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
                             updated_at=conv.updated_at,
                             lastMessage=last_message,
                             unreadCount=unreadCount,
-                            target_url=target_url,
+                            target_id=target_id,
                             members = [])
 
     for member in conv.members:
-
         other_user : User = get_user_by_id(session, member.user_id)
         member_info: t_messageMember = t_messageMember(id=member.user_id, full_name=other_user.profile.full_name, img=other_user.profile.image_url)        
         return_conversation.members.append(member_info)

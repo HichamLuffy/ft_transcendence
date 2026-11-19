@@ -1,4 +1,4 @@
-import Loading from "@/components/Loading";
+import Loading from "@/components/common/Loading";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import { cn, customFetch } from "@/lib/utils";

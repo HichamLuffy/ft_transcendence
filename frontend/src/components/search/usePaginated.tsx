@@ -5,7 +5,7 @@ import { useToast } from "@/providers/ToastProvider";
 export const LIMIT = 10;
 const EMPTY_LIST_MESSAGE = "database is empty";
 
-async function fetchList(path: string): Promise<any> {
+async function fetchList(path: string): Promise<unknown> {
   try {
     const res = await customFetch(path);
     return res?.data ?? [];
@@ -17,7 +17,7 @@ async function fetchList(path: string): Promise<any> {
 
 type Options<T> = {
   buildPath: (page: number, search: string, filter: string, tags?: string[]) => string;
-  parse: (data: any, page: number) => { items: T[]; total: number };
+  parse: (data: unknown) => { items: T[]; total: number };
   search: string;
   filter: string;
   tags?: string[]
@@ -28,17 +28,19 @@ export function usePaginated<T>({ buildPath, parse, search, filter, tags }: Opti
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<T[]>([]);
   const [maxPages, setMaxPages] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loadingkey, setLoadingKey] = useState<string | null>(null);
+
+  const path = buildPath(page, search, filter, tags)
+  const loading = path !==  loadingkey
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
 
-    fetchList(buildPath(page, search, filter, tags))
+    fetchList(path)
       .then((data) => {
         if (cancelled)
           return;
-        const parsed = parse(data, page);
+        const parsed = parse(data);
         setItems(parsed.items);
         setMaxPages(Math.ceil(parsed.total / LIMIT));
       })
@@ -48,12 +50,12 @@ export function usePaginated<T>({ buildPath, parse, search, filter, tags }: Opti
       })
       .finally(() => {
         if (!cancelled)
-          setLoading(false);
+          setLoadingKey(path);
       });
     return () => {
       cancelled = true;
     };
-  }, [page, search, filter, buildPath, parse]);
+  }, [path, page, parse]);
 
   return { items, page, setPage, maxPages, loading };
 }
