@@ -98,6 +98,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
               src={preview}
               alt="Selected profile"
               className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-muted/30" />
