@@ -10,9 +10,9 @@ from sqlmodel import SQLModel
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
 @router.get("/page/", response_model=APIResponse[paginatedReview])
-def get_review(session: sessionDeps, user: CurrentUser, index: Annotated[int, Query()] = 1, place_id: Annotated[str | None, Query()] = None, city_id: Annotated[str | None, Query()] = None):
+def get_review(session: sessionDeps, user: CurrentUser, index: Annotated[int, Query(ge=1, le=100)] = 1, place_id: Annotated[str | None, Query()] = None, city_id: Annotated[str | None, Query()] = None):
     try:
-        results, total = crud.review_get(session=session, index=index, id=place_id, city_id=city_id)
+        results, total = crud.review_get(session, index, place_id, city_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -20,13 +20,13 @@ def get_review(session: sessionDeps, user: CurrentUser, index: Annotated[int, Qu
         message="review got"
     )
 
-# @router.get("/")
-
 @router.post("/post/", response_model=APIResponse[reviewsRead])
 def create_review(session: sessionDeps, user: CurrentUser, rating: Annotated[int, Body(ge=1, le=5)], comment: Annotated[str | None, Body(max_length=500)] = None, place_id: Annotated[str, Body()] = None, city_id: Annotated[str, Body()] = None):
     try:
         results = crud.review_create(session, rating, comment, user.id, place_id, city_id)
     except ValueError as e:
+        if str(e) == "target not found":
+            raise HTTPException(status_code=404, detail=str(e))
         if str(e) == "duplicate detected":
             raise HTTPException(status_code=409, detail=str(e))
         raise HTTPException(status_code=400, detail=str(e))
