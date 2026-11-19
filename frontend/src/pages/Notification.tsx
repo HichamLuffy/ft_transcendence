@@ -1,307 +1,180 @@
-
-
-import React, {
+import {
   useEffect,
-  useRef,
   useState,
-  useCallback,
-  useMemo,
 } from "react";
 
 import { useNavigate } from "react-router";
-import NotificationHeader, {
-  ProfileAvatar,
-} from "@/components/notifications/Notification";
 import { customFetch } from "@/lib/utils";
-import { Circle } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Circle} from "lucide-react";
 import { useWebSocket } from "@/providers/WebSocketProvider";
 import Button from "@/components/common/Button";
-import {EmptyState} from "@/components/common/EmptyState";
+import { EmptyState } from "@/components/common/EmptyState";
 import Loading from "@/components/common/Loading";
-import renderNotificationActions, { getTimeAgo } from "@/components/notifications/NotificationButton";
+import renderNotificationActions, {
+  getTimeAgo,
+} from "@/components/notifications/NotificationButton";
+import { NotificationIcon } from "@/components/notifications/NotificationIcon";
+
+export type NotificationType =
+  | "FRIEND"
+  | "TRIP"
+  | "TRIP_INVITATIONS"
+  | "TRIP_JOIN_REQUEST"
+  | "TRIP_JOINED"
+  | "TRIP_LEFT"
+  | "TRIP_MEMBER_JOINED"
+  | "TRIP_MEMBER_LEFT"
+  | "CITY_RATE"
+  | "SYSTEM";
 
 export interface NotificationItem {
-  Today: any;
   title: string;
   user_id: string;
-  is_seen: boolean;
   reference_id: string;
-  updated_at: string;
-  is_read: boolean;
+  updated_at: string | null;
   id: string;
   body: string;
-  type_enum: string;
+  type_enum: NotificationType;
   created_at: string;
 }
 
-
-
-
-function countUnreadNotification(notifications: NotificationItem[]) {
-  return notifications.filter((notify) => !notify.is_read).length;
-}
-
 export const Notification = () => {
-  // const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [groups, setGroups] = useState<NotificationItem>({
-  Today: [],
-  Yesterday: [],
-  "This Week": [],
-  Earlier: [],
-});
+  const [notifications, setNotifications] = useState<{
+    notifications: NotificationItem[];
+    total: number;
+  }>({ total: 0, notifications: [] });
 
-const allNotifications = useMemo(
-  () => Object.values(groups).flat(),
-  [groups]
-);
-
-const unreadCount = countUnreadNotification(allNotifications);
-
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   const { lastNotification } = useWebSocket();
   const navigate = useNavigate();
 
-  
+  const [hasNew, sethasNew] = useState(false);
 
-  const notificationRefs = useRef(
-    new Map<string, HTMLLIElement>()
-  );
+  useEffect(() => {
+    setLoading(true);
+    customFetch(`notifications/notifications?page=${page}`)
+      .then((response) => {
+        if (!response.success) {
+          throw new Error("Failed to fetch notifications");
+        }
 
-  const pendingReadIds = useRef(new Set<string>());
+        setNotifications(response.data);
+      })
+      .catch((error) => {
+        console.error("Fetch error:", error);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [page]);
 
-  const markNotificationAsRead = useCallback(
-  async (notify: NotificationItem, read: boolean, seen: boolean) => {
-    if (
-      (notify.is_read || !read) &&
-      (notify.is_seen || !seen)
-    ) {
-      console.log("=============================================\n");
-      console.log("=[TEST IF TYPE IS VALID]=\n");
-      console.log("=============================================\n");
+  useEffect(() => {
+    if (!lastNotification) return;
 
+    if (page > 1) {
+      sethasNew(true);
       return;
     }
 
-    if (pendingReadIds.current.has(notify.id)) return;
-
-    pendingReadIds.current.add(notify.id);
-
-    try {
-      const response = await customFetch(
-        `notifications/${notify.id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...(read && { is_read: true }),
-            ...(seen && { is_seen: true }),
-          }),
-        }
-      );
-
-      if (!response.success) {
-        throw new Error("Failed to update notification");
-      }
-
-      setGroups((prev) => {
-        const updated = { ...prev };
-
-        for (const key of Object.keys(updated)) {
-          updated[key] = updated[key].map((n: { id: string; is_read: any; is_seen: any; }) =>
-            n.id === notify.id
-              ? {
-                  ...n,
-                  is_read: n.is_read || read,
-                  is_seen: n.is_seen || seen,
-                }
-              : n
-          );
-        }
-
-        return updated;
-      });
-    } catch (error) {
-      console.error("Failed to update notification:", error);
-    } finally {
-      pendingReadIds.current.delete(notify.id);
-    }
-  },
-  []
-);
- 
-
-  // Redirect to trip
-  const handleRedirect = (notify: NotificationItem, path:string) => {
-    markNotificationAsRead(notify, true, true);
-    // todo: The person handle invitation of trip has to tell me when the notification is accept
-    navigate(path);
-  };
-
-/**
- * I found new idea about the seen flags make dismiss when user click dismiss
- */
-
-  
-
-  useEffect(() => {
-  customFetch("notifications/notifications?offset=0&limit=100")
-    .then((response) => {
-      if (!response.success) {
-        throw new Error("Failed to fetch notifications");
-      }
-
-      setGroups(response.data);
-    })
-    .catch((error) => {
-      console.error("Fetch error:", error);
-    })
-    .finally(() => {
-      setLoading(false);
-    });
-}, []);
-
-    useEffect(() => {
-    if (!lastNotification) return;
-
-    setGroups((prev) => {
-      const exists = Object.values(prev)
-        .flat()
-        .some((notify) => notify.id === lastNotification.id);
-
-      if (exists) return prev;
-
-      return {
-        ...prev,
-        Today: [lastNotification, ...prev.Today],
-      };
-    });
+    setNotifications((prev) => ({
+      ...prev,
+      notifications: [lastNotification, ...prev.notifications],
+    }));
   }, [lastNotification]);
 
+  if (loading) {
+    return <Loading message="Loading notifications..." />;
+  }
 
-  useEffect(() => {
-  if (loading) return;
+  if (notifications.notifications.length == 0) {
+    return (
+      <EmptyState
+        title="No notifications"
+        message="You don't have any notifications yet."
+        icon={Circle}
+      />
+    );
+  }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
+  return (
+    <div className="p-5 ">
+      <h1 className="text-2xl mb-6 font-bold">Notifications</h1>
 
-        const notifyId = (
-          entry.target as HTMLLIElement
-        ).dataset.notificationId;
+      {hasNew && (
+        <div className="flex items-center justify-between gap-3 p-3 mb-3 bg-blue-50 border border-blue-200 rounded-xl">
+          <div className="flex items-center gap-2 text-blue-800">
+            <Bell className="w-5 h-5 text-blue-600 shrink-0" />
+            <span className="text-sm font-medium">
+              You have new notifications!
+            </span>
+          </div>
 
-        if (!notifyId) return;
+          <button
+            className="px-3 py-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shrink-0"
+            onClick={() => {
+              setPage(1);
+              sethasNew(false);
+            }}
+          >
+            See them
+          </button>
+        </div>
+      )}
+      <ul className="list-none p-0 space-y-1">
+        {notifications.notifications.map((notify) => {
+          return (
+            <li
+              key={notify.id}
+              className="hover:bg-muted/30 transition-all ease-in duration-200"
+            >
+              {/* Notifications */}
 
-        const notify = allNotifications.find(
-          (n) => n.id === notifyId
-        );
+              <div className="flex items-center justify-center gap-1 p-3 border rounded border-border/50 ">
+                <span>
+                  <NotificationIcon avatarType={notify.type_enum} />
+                </span>
 
-        if (!notify || notify.is_seen) return;
+                <div className="flex-1 flex flex-col gap-0">
+                  <h5 className="font-bold capitalize">{notify.title}</h5>
+                  <span className=" text-sm">
+                    {notify.body}
+                  </span>
+                </div>
 
-        if (notify.type_enum === "SYSTEM" 
-         || notify.type_enum === "TRIP_INVITATIONS" 
-        ) 
-        {
-          console.log("=============================================\n");
-          console.log("=[TEST IF TYPE IS VALID]=\n");
-          console.log("=============================================\n");
-          observer.unobserve(entry.target);
-          markNotificationAsRead(notify, true, true);
-        }
-      });
-    },
-    { threshold: 0.5 }
+                {renderNotificationActions(notify, navigate)}
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="text-xs text-gray-500">
+                    {getTimeAgo(notify.created_at)}
+                  </span>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="flex items-center justify-center gap-5 mt-4" hidden={notifications.total <= 100}>
+        <Button
+          variant={"outline"}
+          disabled={page == 1}
+          onClick={() => setPage((prev) => prev - 1)}
+        >
+          <ChevronLeft />
+        </Button>
+        <span>{page}</span>
+        <Button
+          variant={"outline"}
+          disabled={page * 100 >= notifications.total}
+          onClick={() => setPage((prev) => prev + 1)}
+        >
+          <ChevronRight />
+        </Button>
+      </div>
+    </div>
   );
-
-  notificationRefs.current.forEach((element) => {
-    observer.observe(element);
-  });
-
-  return () => observer.disconnect();
-}, [allNotifications, loading, markNotificationAsRead]);
- 
-
-return (
-  <div className="p-5 ">
-    <NotificationHeader length={unreadCount} /> 
-   
-    {loading ? (
-      <Loading message="Loading notifications..."  />
-    ) : allNotifications.length  === 0 ? (
-      <EmptyState title="No notifications" message="You don't have any notifications yet."  icon={Circle} />
-    ) : (
-
-        <ul className="list-none p-0">
-          {Object.entries(groups).map(([title, notifications]) => {
-            if (notifications.length === 0) return null;
-
-            return (
-              <li key={title} className="mb-5">
-                {/* Group title */}
-                <h3 className="mb-3 text-sm font-semibold text-gray-500">
-                  {title}
-                </h3>
-
-                {/* Notifications */}
-                <ul className="list-none p-0">
-                  {notifications.map((notify: NotificationItem) => {
-                    const isUnread = !notify.is_read;
-
-                    return (
-                      <li
-                        key={notify.id}
-                        data-notification-id={notify.id}
-                        ref={(element) => {
-                          if (element) {
-                            notificationRefs.current.set(notify.id, element);
-                          } else {
-                            notificationRefs.current.delete(notify.id);
-                          }
-                        }}
-                        className={`my-1 gap-3 rounded-md border-b border-gray-200 p-1 transition-colors ${
-                          isUnread
-                            ? "border-l-3 border-l-blue-500 bg-[var(--tint)] hover:bg-blue-50"
-                            : "bg-white hover:bg-[var(--tint)]"
-                        }`}
-                      >
-                        <div className="flex items-center justify-center gap-2">
-                          <Circle
-                            className={`${
-                              isUnread ? "" : "hidden"
-                            } size-2 fill-[var(--accent-deep)] text-[var(--accent-deep)]`}
-                          />
-
-                          <span>
-                            {ProfileAvatar(notify.type_enum)}
-                          </span>
-
-                          <span className="min-w-auto flex-1 text-sm text-gray-700">
-                            {notify.body}
-                          </span>
-
-                          {renderNotificationActions(notify, navigate)}
-
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span className="text-xs text-gray-500">
-                              {getTimeAgo(notify.created_at)}
-                            </span>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
-            );
-          })}
-        </ul>
-
-    )}
-  </div>
-);
 };
 
 export default Notification;

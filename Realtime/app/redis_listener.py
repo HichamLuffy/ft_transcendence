@@ -6,22 +6,13 @@ import asyncio
 from app.manager import manager
 
 def connect_to_redis():
-    r = redis.Redis(
+    redis_server = redis.Redis(
         host=os.getenv("REDIS_HOST", "redis"),
         port=6379,
         password=os.getenv("REDIS_PASSWORD"),
         decode_responses=True
     )
-
-    # try:
-    #     print("Redis connection:", r.ping())
-
-    #     r.set("foo", "bar")
-    #     print("Redis value:", r.get("foo"))
-
-    # finally:
-    #     r.close()
-    return r
+    return (redis_server)
 async def redis_notification_listener():
 
     r = connect_to_redis()

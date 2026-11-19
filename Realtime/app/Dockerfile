@@ -37,10 +37,3 @@ ENV PYTHONUNBUFFERED=1
 ENV PORT=8000
 
 CMD ["/bin/sh", "-c", "exec fastapi run --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"]
-# CMD ["fastapi", "run", "main.py", "--host", "0.0.0.0", "--port", "8000"]
-# CMD ["fastapi", "run", "main.py", "--port", "8000", "--host", "0.0.0.0"]
-# exec replaces shell so fastapi receives SIGTERM for clean shutdown
-# CMD ["fastapi", "run", "main.py", "--port", "9000", "--host", "0.0.0.0"]
-
-# CMD ["fastapi", "run", "main.py", "--port", "9000"]
-# CMD ["fastapi", "run", "main.py", "--port", "9000", "--host", "0.0.0.0"]

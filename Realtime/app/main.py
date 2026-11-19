@@ -4,20 +4,11 @@ import asyncio
 
 
 from app.redis_listener import redis_notification_listener
-
-
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 import json
 from app.manager import manager
-from app.schemas import ChatMessageEvent, NotificationRequest, MessageEvent
 
-from app.services import (
-    create_chat_message,
-    create_notification,
-    messages,
-    notifications,
-)
 from app.security import verify_token
 
 app = FastAPI(title="Trip Real-Time API")
@@ -79,17 +70,6 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 
-
-# @app.post("/notifications", status_code=201)
-# async def post_notification(body):
-#     notification = await create_notification(
-#         receiver_id=payload.receiver_id,
-#         title=payload.title,
-#         body=payload.body,
-#         manager=manager,
-#     )
-
-#     return {"success": body}
 
 # @app.on_event("shutdown")
 # async def shutdown_event():
