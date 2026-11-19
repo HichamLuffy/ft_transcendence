@@ -3,9 +3,7 @@ import { useEffect, useState } from "react"
 import { Compass } from "lucide-react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
-import { useAuth } from "@/providers/AuthProvider"
 import Loading from "@/components/common/Loading"
-import { useNavigate } from "react-router"
 import PlaceCard, { type Place } from "./PlaceCard"
 import { EmptyState } from "../common/EmptyState"
 
@@ -26,14 +24,10 @@ interface VisitedPlace {
 }
 
 function PlacesTabs({ profileUserId }: PlacesTabsProps) {
-  const { user: currentUser } = useAuth()
-  const isOwnProfile = currentUser?.user_id === profileUserId
-
   const [places, setPlaces] = useState<VisitedPlace[]>([])
   const [loading, setLoading] = useState(true)
   const { showToast } = useToast()
   const [total, setTotal] = useState(0)
-  const navigate = useNavigate()
 
   useEffect(() => {
     let cancelled = false

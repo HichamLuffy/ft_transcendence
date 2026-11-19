@@ -81,7 +81,6 @@ interface FriendTraveler {
 const shortDate = (s: string) =>
   toDate(s).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
-/* ---------- small pieces ---------- */
 function StatTile({ icon: Icon, value, label }: { icon: ElementType; value: string; label: string }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border bg-white p-4">
@@ -96,7 +95,6 @@ function StatTile({ icon: Icon, value, label }: { icon: ElementType; value: stri
   )
 }
 
-// no count badge here: the count lives in the tiles at the top
 function SectionCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="rounded-3xl border bg-white p-5">
@@ -171,7 +169,7 @@ function SentRow({
   )
 }
 
-/* ---------- page ---------- */
+
 function Home() {
   const { user } = useAuth()
   const { showToast } = useToast()
@@ -190,7 +188,6 @@ function Home() {
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
   const loadAll = useCallback(async () => {
-    // allSettled: if one request fails, the others still show
     const [current, upcoming, invites, joinReqs, friends, sentInv, sentReq, completed, same] =
       await Promise.allSettled([
         customFetch("/trips/current"),
@@ -233,9 +230,8 @@ function Home() {
     try {
       await customFetch(path, { method })
       showToast(okMessage, "success")
-      await loadAll() // accepting can change current/upcoming trip too
+      await loadAll()
     } catch (err) {
-      // e.g. "these dates overlap with your trip ..."
       showToast(err instanceof Error ? err.message : "Something went wrong", "error")
     } finally {
       setBusyKey(null)
@@ -246,14 +242,12 @@ function Home() {
     return <Loading className="h-40" message="Loading your home" />
   }
 
-  const pendingCount = invitations.length + requests.length // needs MY reply
+  const pendingCount = invitations.length + requests.length
   const sentCount = sentInvitations.length + sentRequests.length
   const bothGroups = pendingCount > 0 && sentCount > 0
 
-  // a trip starting today is both current and upcoming: show it once
   const showUpcoming = upcomingTrip && upcomingTrip.id !== currentTrip?.id
 
-  // friends who are on MY trip go last, with a badge
   const friends = [...friendsTraveling].sort(
     (a, b) => Number(a.trip_id === currentTrip?.id) - Number(b.trip_id === currentTrip?.id),
   )
@@ -275,7 +269,6 @@ function Home() {
     ? sameDestination.ongoing_count + sameDestination.upcoming_count
     : 0
 
-  // contextual subtitle
   let subtitle = "Where to next?"
   if (dayInfo && currentTrip) {
     subtitle = `You're on day ${dayInfo.dayNumber} of ${dayInfo.totalDays} in ${currentTrip.name}.`
@@ -332,9 +325,8 @@ function Home() {
               <p className="max-w-sm text-sm text-gray-500">
                 Plan a new trip, or browse public trips and ask to join one.
               </p>
-              {/* TODO: change to your real route */}
               <Link
-                to="/search"
+                to="/search?tab=trips"
                 className="mt-1 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
               >
                 Explore trips
@@ -344,7 +336,6 @@ function Home() {
 
           <TrendingCities />
 
-          {/* hidden completely when there is nothing to show */}
           {sameDestination && sameTotal > 0 && <TripsToYourDestination data={sameDestination} />}
         </div>
 
