@@ -5,6 +5,8 @@ import { usePaginated, LIMIT } from "./usePaginated";
 
 const buildPath = (page: number, search: string, _filter: string, tags: string[] = []) => {
   let path = "";
+  if (page > 100)
+    return path
   const tagQuery = tags.map((t) => `&tags=${encodeURIComponent(t)}`).join("");
     if (_filter == "All") {
       path = search ? `/places/search/?name=${encodeURIComponent(search)}&offset=${(page - 1) * LIMIT}&limit=${LIMIT}${tagQuery}` : `/places/page/?index=${page}${tagQuery}`;

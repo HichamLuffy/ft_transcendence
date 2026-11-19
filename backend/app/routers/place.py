@@ -40,7 +40,7 @@ def get_place(request:Request, response: Response, place_id: str, session: sessi
 
 @router.get("/all/", response_model=APIResponse[list], openapi_extra={"public": True}, description="this route gets every place we have in the database")
 @limiter.limit("60/minute", exempt_when=no_api_key)
-def get_all(request:Request, response: Response, user: CurrentUserAllowAPI, session: sessionDeps, offset: int = 0, limit: int = 10):
+def get_all(request:Request, response: Response, user: CurrentUserAllowAPI, session: sessionDeps, offset: Annotated[int, Query(ge=0, le=100)] = 0, limit: Annotated[int, Query(ge=0, le=100)] = 10):
     try:
         places_list = crud.get_places(session, offset, limit)
     except ValueError as e:
@@ -57,7 +57,7 @@ class paginated_places(SQLModel):
     total: int
 
 @router.get("/search/", response_model=APIResponse[paginated_places])
-def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
         results, total = crud.get_data_query(user.id, session, name, offset, limit, tags)
     except ValueError as e:
@@ -68,7 +68,7 @@ def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | Non
     )
 
 @router.get("/search/{city_id}", response_model=APIResponse[paginated_places])
-def get_places_city(user: CurrentUser, session: sessionDeps, city_id: Annotated[str, Path()], tags: Annotated[list[str] | None, Query()] = None, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int, Query(ge=1)] = 1):
+def get_places_city(user: CurrentUser, session: sessionDeps, city_id: Annotated[str, Path(max_length=50)], tags: Annotated[list[str] | None, Query()] = None, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int, Query(ge=1, le=100)] = 1):
     try:
         results, total = crud.get_city_places(session, city_id, name, offset, tags)
     except ValueError as e:
@@ -94,7 +94,7 @@ def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | No
     )
 
 @router.get("/page/", response_model=APIResponse[paginated_places])
-def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, city: Annotated[str | None, Query()] = None):
+def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1, le=100)] = 1, limit: Annotated[int | None, Query(ge=0, le=100)] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, city: Annotated[str | None, Query()] = None):
     try:
         places, total = crud.get_page_place(user.id, session, index, limit, exclude, tags, city)
     except ValueError as e:
@@ -105,7 +105,7 @@ def get_place_page(user: CurrentUser, session: sessionDeps, index: Annotated[int
     )
 
 @router.get("/A-Z/", response_model=APIResponse[paginated_places])
-def get_place_page_A_Z(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False, city: Annotated[str | None, Query()] = None):
+def get_place_page_A_Z(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1, le=100)] = 1, limit: Annotated[int | None, Query(ge=0, le=100)] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False, city: Annotated[str | None, Query()] = None):
     try:
         places, total = crud.get_page_place_A_Z(user.id, session, index, limit, exclude, tags, desc, city)
     except ValueError as e:
@@ -116,7 +116,7 @@ def get_place_page_A_Z(user: CurrentUser, session: sessionDeps, index: Annotated
     )
 
 @router.get("/A-Z/search/", response_model=APIResponse[paginated_places])
-def place_page_A_Z_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
+def place_page_A_Z_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
     try:
         results, total = crud.get_page_place_A_Z_search(user.id, session, name, offset, limit, tags, desc)
     except ValueError as e:
@@ -127,7 +127,7 @@ def place_page_A_Z_search(user: CurrentUser, session: sessionDeps, name: Annotat
     )
 
 @router.get("/rating/", response_model=APIResponse[paginated_places])
-def get_place_page_rating(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
+def get_place_page_rating(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1, le=100)] = 1, limit: Annotated[int | None, Query(ge=0, le=100)] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
     try:
         places, total = crud.get_page_place_rating(user.id, session, index, limit, exclude, tags, desc)
     except ValueError as e:
@@ -138,7 +138,7 @@ def get_place_page_rating(user: CurrentUser, session: sessionDeps, index: Annota
     )
 
 @router.get("/rating/search/", response_model=APIResponse[paginated_places])
-def place_page_rating_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
+def place_page_rating_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
     try:
         results, total = crud.get_page_place_rating_search(user.id, session, name, offset, limit, tags, desc)
     except ValueError as e:
@@ -149,7 +149,7 @@ def place_page_rating_search(user: CurrentUser, session: sessionDeps, name: Anno
     )
 
 @router.get("/trending/", response_model=APIResponse[paginated_places])
-def get_place_page_trending(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, city: Annotated[str | None, Query()] = None):
+def get_place_page_trending(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1, le=100)] = 1, limit: Annotated[int | None, Query(ge=0, le=100)] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query(max_length=5, min_length=4)] = None, tags: Annotated[list[str] | None, Query()] = None, city: Annotated[str | None, Query()] = None):
     try:
         places, total = crud.get_page_place_trending(user.id, session, index, limit, exclude, period, tags, city)
     except ValueError as e:
@@ -160,7 +160,7 @@ def get_place_page_trending(user: CurrentUser, session: sessionDeps, index: Anno
     )
 
 @router.get("/trending/search/", response_model=APIResponse[paginated_places])
-def place_page_trending_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+def place_page_trending_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, period: Annotated[Literal["week", "month", "year"] | None, Query(max_length=5, min_length=4)] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
         results, total = crud.get_page_place_trending_search(user.id, session, name, offset, limit, period, tags)
     except ValueError as e:
