@@ -9,7 +9,7 @@
   import Modal from "@/components/common/Modal";
   import { EmptyState } from "@/components/common/EmptyState";
   import { useAuth } from "@/providers/AuthProvider";
-  // import { type Kind } from "@/providers/BucketlistContext"
+  import { type Kind } from "@/providers/BucketlistContext"
   
   interface PlaceImage {
     url?: string | null;
@@ -67,13 +67,6 @@
     const img = place.images?.[0];
     return (small ? img?.small_url : null) ?? img?.url ?? null;
   }
-
-  const useFallback = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget;
-    if (img.dataset.fb) return;      // already retried once, stop
-    img.dataset.fb = "1";
-    img.src = "/defaultpage.png";
-  };
 
   function PlacePage() {
     const { id } = useParams<{ id: string }>();
@@ -348,7 +341,7 @@
                         e.preventDefault()
                         try {
                           console.log(kind)
-                          await toggle(kind ?? (place.city? "place" : "city") as Kind, place.id)
+                          await toggle(kind as Kind ?? (place.city? "place" : "city") as Kind, place.id)
                           showToast(!saved ? "Review added" : "Review deleted", "success")
                           // setSaved(!saved)
                         }
