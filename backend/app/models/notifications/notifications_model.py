@@ -19,14 +19,6 @@ class NotificationType(Enum):
     CITY_RATE = "CITY_RATE"
     SYSTEM = "SYSTEM"
 
-class NotificationStatus(Enum):
-    PENDING = "PENDING"
-    ACCEPTED = "ACCEPTED"
-    DECLINED = "DECLINED"
-    REVOKED = "REVOKED"
-    EXPIRED = "EXPIRED"
-    READ = "READ"
-    UNREAD = "UNREAD"
 
 
 class NotificationBase(SQLModel):
@@ -45,37 +37,14 @@ class Notification(NotificationBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc)
     )
     updated_at: datetime | None = Field(default=None)
-
-    is_read: bool = Field(default=False)
-    is_seen: bool = Field(default=False)
-    
-    # recipient: Optional["User"] = Relationship(
-    #     back_populates="notifications_received", 
-    #     sa_relationship_kwargs={"foreign_keys": "Notification.user_id"}
-    # )
-    # sender: Optional["User"] = Relationship(
-    #     back_populates="notifications_sent", 
-    #     sa_relationship_kwargs={"foreign_keys": "Notification.sender_id"}
-    # )
-
+    # has_more: str = Field(default=False)
+    # is_read: bool = Field(default=False)
+    # is_seen: bool = Field(default=False)
     def __repr__(self):
         return f"<Notification(Id={self.id}, Title={self.title}, Body={self.body}, User_id={self.user_id}, IsRead={self.is_read}, IsSeen={self.is_seen}, CreateAt={self.create_at} )>"
-
-
-
-   
-
-class UpdateNotification(SQLModel):
     
-    is_read :bool | None = None
-    is_seen :bool | None = None
-    update_at :str | None = None
-
-
 class NotificationResponse(NotificationBase):
     id: str
     user_id: str
     created_at: datetime
     updated_at: datetime | None
-    is_read: bool
-    is_seen: bool
