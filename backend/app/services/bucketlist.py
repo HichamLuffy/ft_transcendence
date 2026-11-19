@@ -4,6 +4,7 @@ from app.models.bucketlist import BucketlistPlace, BucketlistCity, BucketlistIds
 from app.models.places import Places
 from app.models.city import City
 from app.models.user import User
+from datetime import datetime, timezone
 
 def add_bl_place(session, user_id, place_id):
     if not user_id or not place_id:
@@ -19,7 +20,11 @@ def add_bl_place(session, user_id, place_id):
         return BucketlistRead(place_id=place_id, created_at=test.created_at)
     results = BucketlistPlace(user_id=user_id, place_id=place_id)
     session.add(results)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        return BucketlistRead(place_id=place_id, created_at=datetime.now(timezone.utc))
     session.refresh(results)
     return BucketlistRead(place_id=place_id, created_at=results.created_at)
 
@@ -38,7 +43,11 @@ def add_bl_city(session, user_id, city_id):
         return BucketlistRead(city_id=city_id, created_at=test.created_at)
     results = BucketlistCity(user_id=user_id, city_id=city_id)
     session.add(results)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        return BucketlistRead(city_id=city_id, created_at=datetime.now(timezone.utc))
     session.refresh(results)
     return BucketlistRead(city_id=city_id, created_at=results.created_at)
 
@@ -47,20 +56,22 @@ def add_bl_city(session, user_id, city_id):
 def remove_bl_place(session, user_id, place_id):
     place = session.get(BucketlistPlace, (user_id, place_id))
     if not place:
-        raise ValueError("Error")
+        raise BucketlistRead(place_id=place_id, created_at=datetime.now(timezone.utc))
+    created_at = place.created_at
     session.delete(place)
     session.commit()
-    return BucketlistRead(place_id=place_id, created_at=place.created_at)
+    return BucketlistRead(place_id=place_id, created_at=created_at)
 
 
 
 def remove_bl_city(session, user_id, city_id):
     city = session.get(BucketlistCity, (user_id, city_id))
     if not city:
-        raise ValueError("Error")
+        raise BucketlistRead(city_id=city_id, created_at=datetime.now(timezone.utc))
+    created_at = city.created_at
     session.delete(city)
     session.commit()
-    return BucketlistRead(city_id=city_id, created_at=city.created_at)
+    return BucketlistRead(city_id=city_id, created_at=created_at)
 
 def get_bl_entries_ids(session: Session, user_id: str):
     places = session.exec(select(BucketlistPlace.place_id).where(BucketlistPlace.user_id == user_id)).all()

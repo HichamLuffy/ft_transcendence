@@ -78,6 +78,7 @@ function SearchPage() {
           <input
             aria-label="Search"
             value={draft}
+            maxLength={100}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Search cities, places, trips..."
             className="w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
