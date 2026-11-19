@@ -7,16 +7,8 @@ import {
   useState,
 } from "react";
 import { useAuth } from "./AuthProvider";
+import type { NotificationItem } from "@/pages/Notification";
 
-//  socket.send(JSON.stringify({
-//         Type: "Join",
-//         data: {
-//             User_id: user?.user_id,
-//             Conversation_id: conversation_id,
-//             Recipient_id: Recipient_id,
-//             content: "",
-//         }
-//     }))
 type socketStatus = "connected" |"disconnected" | "error" | "loading"
 
 export type socketMessage = {
@@ -66,7 +58,7 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
 
   const [status, setStatus] = useState<socketStatus>("loading");
   const [lastMessage, setLastMessage] = useState<socketMessage | null>(null);
-  const [lastNotification, setLastNotification] = useState(null);
+  const [lastNotification, setLastNotification] = useState<NotificationItem | null>(null);
   const [token, setToken] = useState<string| null>(null)
 
   const { user} = useAuth() 
@@ -93,9 +85,6 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
   // const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
   const protocol = "wss:";
   const socket = new WebSocket(`${protocol}//${window.location.host}/realTime/ws?token=${encodeURIComponent(token)}`);
-//     const socket = new WebSocket(
-//     `wss://localhost:8443/realTime/ws?token=${encodeURIComponent(token)}`
-// );
     
     socketRef.current = socket;
 
