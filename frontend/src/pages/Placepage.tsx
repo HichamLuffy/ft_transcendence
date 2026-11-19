@@ -319,7 +319,7 @@
           <div className="min-w-0 flex-1 space-y-6 border-r">
             {/* Hero */}
             <div className="relative h-72 w-full overflow-hidden  bg-muted md:h-96">
-              {hero && <img src={hero} alt={place.name} className="h-full w-full object-cover" />}
+              {<img src={hero || "/placedefault.png"} alt={place.name} onError={(e) => { e.currentTarget.src = "/placedefault.png" }} className="h-full w-full object-cover" />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
                 {gallery.length > 1 && (
                   <div>
