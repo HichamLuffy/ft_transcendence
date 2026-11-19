@@ -29,6 +29,10 @@ MIN_ACTIVITY_GAP_MINUTES = 60
 def _to_minutes(t: time) -> int:
     return t.hour * 60 + t.minute
 
+def ensure_day_in_range(trip: Trip, day_number: int) -> None:
+    length = (trip.end_date - trip.start_date).days + 1
+    if not 1 <= day_number <= length:
+        raise ValueError(f"day must be between 1 and {length}")
 
 def ensure_no_time_conflict(
     session: Session,
@@ -53,8 +57,8 @@ def ensure_no_time_conflict(
 
 def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:
     member = require_permission(session, trip_id, user_id, "activity:managment")
-    # if activity.place_id and activity.place_name:
-    #     raise ValueError("provide either place_id or place_name, not both")
+    trip = session.get(Trip, trip_id)
+    ensure_day_in_range(trip, activity.day_number)
     if activity.place_id:
         place = session.get(Places, activity.place_id)
         if place is None:
@@ -102,44 +106,24 @@ def get_trip_activities(session: Session, user_id: str, trip_id: str, day: int |
         select(TripActivity, UserProfile)
         .join(
             UserProfile,
-            UserProfile.user_id == TripActivity.suggested_by_id
+            UserProfile.user_id == TripActivity.suggested_by_id,
+            isouter=True,
         )
-        .where(
-            TripActivity.trip_id == trip_id
-        )
+        .where(TripActivity.trip_id == trip_id)
+        .order_by(TripActivity.day_number, TripActivity.time)
     )
 
     if day is not None:
-        query = query.where(
-            TripActivity.day_number == day
+        query = query.where(TripActivity.day_number == day)
+
+    return [
+        TripActivityRead(
+            **a.model_dump(),
+            suggested_by_full_name=p.full_name if p else "Deleted user",
+            suggested_by_image_url=p.image_url if p else None,
         )
-
-    rows = session.exec(query).all()
-
-    result = []
-
-    for activity, profile in rows:
-        result.append(
-            TripActivityRead(
-                id=activity.id,
-                trip_id=activity.trip_id,
-                day_number=activity.day_number,
-                time=activity.time,
-                title=activity.title,
-                description=activity.description,
-                category=activity.category,
-                tags=activity.tags,
-                place_id=activity.place_id,
-                place_name=activity.place_name,
-                created_at=activity.created_at,
-                suggested_by_id=activity.suggested_by_id,
-                suggested_by_full_name=profile.full_name,
-                suggested_by_image_url=profile.image_url,
-                is_done=activity.is_done,
-            )
-        )
-
-    return result
+        for a, p in session.exec(query).all()
+    ]
 
 def get_activity_by_id(session: Session, trip_id: str, activitie_id: str) -> TripActivity:
     query = select(TripActivity).where(
@@ -162,6 +146,11 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     current_activity = get_activity_by_id(session, trip_id, activity_id)
 
     update_data = activity.model_dump(exclude_unset=True)
+    for key in ("day_number", "time", "title"):
+        if key in update_data and update_data[key] is None:
+            raise ValueError(f"{key} cannot be empty")
+    if "day_number" in update_data:
+        ensure_day_in_range(session.get(Trip, trip_id), update_data["day_number"])
     if "day_number" in update_data or "time" in update_data:
         ensure_no_time_conflict(
             session,

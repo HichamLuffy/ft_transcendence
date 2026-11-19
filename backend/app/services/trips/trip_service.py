@@ -274,6 +274,16 @@ def get_TripMember_by_id(session: Session, trip_id: str, user_id: str) -> TripMe
         raise ValueError("user is not found in this trip")
     return membership
 
+def member_to_read(m: TripMember) -> TripMemberRead:
+    p = m.user.profile
+    return TripMemberRead(
+        user_id=m.user_id,
+        role=m.role,
+        joined_at=m.joined_at,
+        full_name=p.full_name,
+        image_url=p.image_url,
+        last_seen=p.last_seen,
+    )
 
 def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
     if not is_user_in_trip(session, trip_id, user_id):
@@ -287,17 +297,7 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
         .options(*_public_trips_options())
     ).one()
     
-    members = [
-        TripMemberRead(
-            user_id=m.user_id,
-            role=m.role,
-            joined_at=m.joined_at,
-            full_name=m.user.profile.full_name,
-            image_url=m.user.profile.image_url,
-            last_seen=m.user.profile.last_seen,
-        )
-        for m in trip.members
-    ]
+    members = [member_to_read(m) for m in trip.members]
     return TripDetail(
         **TripRead.model_validate(trip).model_dump(),
         members=members,
@@ -417,7 +417,8 @@ def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
         select(TripImage.storage_key).where(TripImage.trip_id == trip_id)
     ).all())
 
-    delete_conversation(trip.conversation_id, session)
+    if trip.conversation_id:
+        delete_conversation(trip.conversation_id, session)
     session.delete(trip)
     session.commit()
 
@@ -436,7 +437,7 @@ def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
 def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target_user_id: str):
     user: TripMember = require_permission(session, trip_id, user_id, "member:remove")
     if (user.user_id == target_user_id):
-        raise ValueError("You can't remove yourself dumpass")
+        raise ValueError("You can't remove yourself")
     member_to_remove = get_TripMember_by_id(session, trip_id, target_user_id)
     if (member_to_remove.role == TripRole.creator):
         raise ValueError("You can't remove the trip creator")
@@ -448,7 +449,8 @@ def remove_member_from_trip(session: Session, trip_id: str, user_id: str, target
     actor_name = display_name(session, user_id)
     target_name = display_name(session, target_user_id)
 
-    remove_user_from_conversation(get_trip_by_id(session, trip_id, target_user_id).conversation_id, target_user_id, session)
+    if trip.conversation_id:
+        remove_user_from_conversation(trip.conversation_id, target_user_id, session)
 
     session.delete(member_to_remove)
     session.commit()
@@ -491,14 +493,7 @@ def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_use
     session.commit()
     session.refresh(target)
 
-    result = TripMemberRead(
-        user_id=target.user_id,
-        role=target.role,
-        joined_at=target.joined_at,
-        full_name=target.user.profile.full_name,
-        image_url=target.user.profile.image_url,
-        last_seen=target.user.profile.last_seen,
-    )
+    result = member_to_read(target)
 
     if new_role != old_role:
         if new_role == TripRole.organizer:
@@ -516,7 +511,8 @@ def set_Tripmember_role(session: Session, trip_id: str, user_id: str, target_use
 
 def leave_trip(session: Session, trip_id: str, user_id: str):
     tripMember = require_permission(session, trip_id, user_id,"trip:leave")
-    remove_user_from_conversation(tripMember.trip.conversation_id, user_id, session)
+    if tripMember.trip.conversation_id:
+        remove_user_from_conversation(tripMember.trip.conversation_id, user_id, session)
     trip = get_trip_by_id(session, trip_id, user_id)
     trip_name = trip.name
     session.delete(tripMember)

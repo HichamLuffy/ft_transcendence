@@ -15,7 +15,6 @@ import TripMemories from "@/components/trips/memories/TripMemories"
 import PendingRequests from "@/components/trips/PendingRequests"
 import CloneTripForm from "@/components/trips/CloneTripForm"
 import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
-// import { TripThemeCard, PlanningProgressCard } from "@/components/trips/TripOverviewCards"
 import { TripThemeCard, PlanningProgressCard, MobileTripSummary } from "@/components/trips/TripOverviewCards"
 
 interface TripMember {
@@ -24,8 +23,8 @@ interface TripMember {
     joined_at: string
     full_name: string
     image_url: string | null
-    conversation_id: string | null
-    last_seen: string | null
+    conversation_id?: string | null
+    last_seen?: string | null
 }
 
 interface CityRead {

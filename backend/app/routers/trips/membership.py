@@ -118,7 +118,7 @@ def create_join_request(
         message="join request sent",
     )
 
-@router.post("/{trip_id}/join-requests/{request_id}/approve")
+@router.post("/{trip_id}/join-requests/{request_id}/approve", response_model=APIResponse[TripMemberRead])
 def approve_join_request(
     session: sessionDeps,
     user: CurrentUser,
@@ -126,14 +126,14 @@ def approve_join_request(
     request_id: str,
 ):
     try:
-        crud.approve_join_request(
+        member = crud.approve_join_request(
             session, trip_id, request_id, user.id
         )
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
     return APIResponse(
-        data=None,
+        data=member,
         message="join request approved",
     )
 
