@@ -257,8 +257,8 @@ def get_page_place_trending_search(user_id: str, session: Session, name: str | N
     if tags:
         query = query.where(cast(Places.tags, JSONB).contains(tags))
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
-    offset = offset or 1
-    rows = session.exec(query.offset((offset - 1) * limit or 10).limit(limit or 10)).all()
+    offset = max(offset or 1, 1)
+    rows = session.exec(query.offset((offset - 1) * (limit or 10)).limit((limit or 10))).all()
     place = [place for place, _count in rows]
     return place, int(total)
 

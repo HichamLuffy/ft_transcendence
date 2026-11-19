@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase,  UpdateNotification, NotificationResponse
+from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase, NotificationResponse
 import datetime as dt
 
 from sqlmodel import  Session, select
@@ -16,7 +16,7 @@ from app.services.notifications.notification_publisher import send_publisher_not
 import datetime as dt
 from collections import defaultdict
 import datetime as dt
-
+from sqlmodel import func
 
 def generate_notification(
 	notification: NotificationBase,
@@ -67,9 +67,9 @@ def create_new_notification(
 		
 		send_publisher_notification(generate_event(notification_data.model_dump(mode="json")))
 		return to_add
-	except Exception:
+	except Exception as e:
 		session.rollback()
-		raise ValueError("Error creating a notification")
+		raise ValueError(str(e))
 	
 
 #TODO the return of create boolean or what
@@ -108,14 +108,24 @@ def get_range_notifications(
 	if (limit < 1 or limit > 100):
 		raise ValueError("Limit must be between 1 and 100.")
 
+	cnt_statment = (
+		select(func.count())
+		.select_from(Notification)
+		.where(Notification.user_id == user.id)
+	)
+
+
+	
 	statement = (
 		select(Notification)
 		.where(Notification.user_id == user.id)
 		.offset(offset)
 		.limit(limit)
+		.order_by(Notification.created_at.desc())
 	)
 	items: list = sortNotification(list(session.exec(statement).all()))
-	return (items)
+	total = session.exec(cnt_statment).one()
+	return (items, total)
 
 
 
@@ -193,35 +203,35 @@ def get_range_notifications_in_group(
 	return (items)
 
 
-def update_notification(
-	notification_id: str,
-	notification_data: UpdateNotification,
-	session: Session,
-	user_id: str,
-) -> UpdateNotification:
-	notification_db:Notification = session.get(Notification, notification_id)
+# def update_notification(
+# 	notification_id: str,
+# 	notification_data: UpdateNotification,
+# 	session: Session,
+# 	user_id: str,
+# ) -> UpdateNotification:
+# 	notification_db:Notification = session.get(Notification, notification_id)
 
-	if (
-		notification_db is None
-		or notification_db.user_id != user_id
-):
-		raise ValueError("Notification not found")
+# 	if (
+# 		notification_db is None
+# 		or notification_db.user_id != user_id
+# ):
+# 		raise ValueError("Notification not found")
 
-	if (notification_data.is_read is True and notification_db.is_read == False):
-		notification_db.is_read = True
-		notification_db.updated_at =dt.datetime.now(dt.timezone.utc);
+# 	if (notification_data.is_read is True and notification_db.is_read == False):
+# 		notification_db.is_read = True
+# 		notification_db.updated_at =dt.datetime.now(dt.timezone.utc);
 
-	if notification_data.is_seen is True:
-		notification_db.is_seen = True
+# 	if notification_data.is_seen is True:
+# 		notification_db.is_seen = True
 
-	try:
-		session.add(notification_db)
-		session.commit()
-		session.refresh(notification_db)
-		return notification_db
-	except Exception:
-		session.rollback()
-		raise
+# 	try:
+# 		session.add(notification_db)
+# 		session.commit()
+# 		session.refresh(notification_db)
+# 		return notification_db
+# 	except Exception:
+# 		session.rollback()
+# 		raise
 #TODO the return of create boolean or what
 
 

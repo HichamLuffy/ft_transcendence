@@ -1,4 +1,3 @@
-
 import { Link } from "react-router";
 import { MapPin, Bookmark } from "lucide-react";
 import { useToast } from "@/providers/ToastProvider";
@@ -47,11 +46,20 @@ function PlaceCard({ place }: { place: Place }) {
         <img
           src={cover}
           alt={place.name}
+          onError={(e) => {
+            e.currentTarget.src = "/placedefault.png";
+            e.currentTarget.onerror = null; 
+          }}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:opacity-80"
         />
       ) : (
-        <div className="h-full w-full bg-muted" />
+        <img
+          src={"/placedefault.png"}
+          alt={place.name}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:opacity-80"
+        />
       )}
     </div>
 

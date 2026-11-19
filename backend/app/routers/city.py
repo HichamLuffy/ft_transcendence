@@ -22,7 +22,7 @@ def post_city(user: CurrentUser, city_post: crud.PostCity, session: sessionDeps)
 
 @router.get("/all/", response_model=APIResponse[list], openapi_extra={"public": True}, description="this route gets every city we have in the database")
 @limiter.limit("60/minute", exempt_when=no_api_key)
-def get_all(request: Request, response: Response, user: CurrentUserAllowAPI, session: sessionDeps, offset: Annotated[int, Query()] = 0, limit: Annotated[int, Query()] = 10):
+def get_all(request: Request, response: Response, user: CurrentUserAllowAPI, session: sessionDeps, offset: Annotated[int, Query(ge=0, le=100)] = 0, limit: Annotated[int, Query(ge=0, le=100)] = 10):
     try:
         all_cities = crud.get_all_cities(session, offset, limit)
     except ValueError as e:
@@ -39,7 +39,7 @@ class paginated_cities(SQLModel):
     total: int
 
 @router.get("/search/", response_model=APIResponse[paginated_cities])
-def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
         results, total = crud.get_query_city(user.id, session, name, offset, limit, tags)
     except ValueError as e:
@@ -115,7 +115,7 @@ def get_city_page_A_Z(user: CurrentUser, session: sessionDeps, index: Annotated[
     )
 
 @router.get("/A-Z/search/", response_model=APIResponse[paginated_cities])
-def city_page_A_Z_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
+def city_page_A_Z_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
     try:
         results, total = crud.get_page_city_A_Z_search(user.id, session, name, offset, limit, tags, desc)
     except ValueError as e:
@@ -137,7 +137,7 @@ def get_city_page_rating(user: CurrentUser, session: sessionDeps, index: Annotat
     )
 
 @router.get("/rating/search/", response_model=APIResponse[paginated_cities])
-def city_page_rating_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
+def city_page_rating_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):
     try:
         results, total = crud.get_page_city_rating_search(session, name, offset, limit, tags, desc)
     except ValueError as e:
@@ -148,7 +148,7 @@ def city_page_rating_search(user: CurrentUser, session: sessionDeps, name: Annot
     )
 
 @router.get("/trending/", response_model=APIResponse[paginated_cities])
-def get_city_page_trending(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+def get_city_page_trending(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query()] = 1, limit: Annotated[int | None, Query()] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query(max_length=5, min_length=4)] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
         places, total = crud.get_page_city_trending(session, index, limit, exclude, period, tags)
     except ValueError as e:
@@ -159,7 +159,7 @@ def get_city_page_trending(user: CurrentUser, session: sessionDeps, index: Annot
     )
 
 @router.get("/trending/search/", response_model=APIResponse[paginated_cities])
-def city_page_trending_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query()] = None, limit: Annotated[int | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None):
+def city_page_trending_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int | None, Query(ge=0, le=100)] = None, limit: Annotated[int | None, Query(ge=0, le=100)] = None, period: Annotated[Literal["week", "month", "year"] | None, Query(max_length=5, min_length=4)] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
         results, total = crud.get_page_city_trending_search(session, name, offset, limit, period, tags)
     except ValueError as e:
