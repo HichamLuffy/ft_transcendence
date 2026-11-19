@@ -14,7 +14,7 @@ from app.models.notifications.notifications_model import Notification , Notifica
 import app.services.notifications.notification_services as crud
 from app.services.notifications.notification_publisher import connect_to_redis, send_publisher_notification
 router: APIRouter = APIRouter(prefix="/notifications", tags=["Notification"])
-
+from sqlmodel import SQLModel
 
 @router.post("/", response_model=APIResponse[Notification])
 def create_notification(
@@ -41,19 +41,26 @@ def read_notifications(
     return APIResponse(data=notif, message="ok")
 
 # 
-@router.get("/notifications", response_model=APIResponse[dict[str, list[Notification]]])
+
+class NotificationsPaginated(SQLModel):
+    notifications: list[Notification]
+    total: int
+@router.get("/notifications",)
 def read_notifications_date(
     session: sessionDeps,
     user: CurrentUser,
-    offset: int = 0,
-    limit: Annotated[int, Query(le=100)] = 100,
+    page: Annotated[int, Query(gt=0)] = 1,
+    
     ):
-    items: list = crud.get_range_notifications(user, session, offset, limit)
+    PAGE_SIZE = 100
+    offset = (page - 1) * PAGE_SIZE
+    items, total = crud.get_range_notifications(user, session, offset, PAGE_SIZE)
     print("=======================================")
     print("🔔 REDIS NOTIFICATION RECEIVED")
     # print(items)
-    notify = crud.group_notifications_by_date(items=items)
-    return APIResponse(data=notify, message="ok")
+    # notify = crud.group_notifications_by_date(items=items)
+    
+    return APIResponse(data=NotificationsPaginated(notifications=items, total=total), message="ok")
 
 
 @router.get("/{notification_id}",  response_model=APIResponse[Notification])

@@ -16,7 +16,7 @@ from app.services.notifications.notification_publisher import send_publisher_not
 import datetime as dt
 from collections import defaultdict
 import datetime as dt
-
+from sqlmodel import func
 
 def generate_notification(
 	notification: NotificationBase,
@@ -67,9 +67,9 @@ def create_new_notification(
 		
 		send_publisher_notification(generate_event(notification_data.model_dump(mode="json")))
 		return to_add
-	except Exception:
+	except Exception as e:
 		session.rollback()
-		raise ValueError("Error creating a notification")
+		raise ValueError(str(e))
 	
 
 #TODO the return of create boolean or what
@@ -108,14 +108,24 @@ def get_range_notifications(
 	if (limit < 1 or limit > 100):
 		raise ValueError("Limit must be between 1 and 100.")
 
+	cnt_statment = (
+		select(func.count())
+		.select_from(Notification)
+		.where(Notification.user_id == user.id)
+	)
+
+
+	
 	statement = (
 		select(Notification)
 		.where(Notification.user_id == user.id)
 		.offset(offset)
 		.limit(limit)
+		.order_by(Notification.created_at.desc())
 	)
 	items: list = sortNotification(list(session.exec(statement).all()))
-	return (items)
+	total = session.exec(cnt_statment).one()
+	return (items, total)
 
 
 
