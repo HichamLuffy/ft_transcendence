@@ -37,6 +37,10 @@ interface ProfileStepProps {
   onNext: () => void;
 }
 
+const ALLOWED_TYPES = ['image/png', 'image/jpeg'];
+const MAX_SIZE = 3 * 1024 * 1024; // 3MB
+
+
 function ProfileStep({ onNext }: ProfileStepProps) {
   const { user } = useAuth();
   const [preview, setPreview] = useState<string | null>(
@@ -46,9 +50,23 @@ function ProfileStep({ onNext }: ProfileStepProps) {
   const [loading, setLoading] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPreview(URL.createObjectURL(file));
+    const file = e.target.files?.[0]
+
+        if (!file) return;
+
+        if(!ALLOWED_TYPES.includes(file.type)) {
+            showToast('Only PNG or JPG images are allowed', "error");
+            e.target.value = '';
+            return;
+        }
+
+        if (file.size > MAX_SIZE) {
+            showToast('Image must be 3MB or smaller', "error");
+            e.target.value = '';
+            return;
+        }
+
+        setPreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -109,7 +127,7 @@ function ProfileStep({ onNext }: ProfileStepProps) {
           type="file"
           name="image"
           hidden
-          accept="image/*"
+          accept="image/png, image/jpeg, .png, .jpg, .jpeg"
           onChange={handleFileChange}
         />
         <label
@@ -301,9 +319,6 @@ function UserStyle({ onNext }: ProfileStepProps) {
   );
 }
 
-// function LaterStep() {
-//   return <Navigate to={"/home"} />;
-// }
 
 const TOTAL_STEPS = 2;
 
