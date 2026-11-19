@@ -62,7 +62,7 @@ import { Info, Plane, User, UserPlus } from 'lucide-react';
 
 
 function renderAvatar(avatarType: string) {
-  if (avatarType === "TRIP") {
+  if (avatarType === "TRIP_INVITATIONS") {
     return (
       // <img
       //   className="rounded-full size-12"
