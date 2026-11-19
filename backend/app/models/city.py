@@ -32,7 +32,7 @@ class CityGet(SQLModel):
     review_count: int = 0
     
 class CitiesBase(SQLModel):
-    country: Optional[str] = None
+    country: str
     images: list[str] = Field(default_factory=list, sa_column=Column(JSON))
 
 class City(CitiesBase, table=True):
