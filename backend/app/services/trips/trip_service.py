@@ -44,6 +44,9 @@ MAX_TRIP_DAYS = 60
 MAX_ADVANCE_DAYS = 730
 MAX_TRIP_MEMBERS = 30
 
+class PermissionDenied(ValueError):
+    """Raised when the user is not allowed to do something (maps to HTTP 403)."""
+
 def validate_trip_dates(start_date: date, end_date: date, *, check_past: bool = True) -> None:
     if end_date < start_date:
         raise ValueError("end date cannot be before start date")
@@ -148,9 +151,9 @@ def require_permission(session: Session, trip_id: str, user_id: str, permission:
         TripMember.user_id == user_id,
         )).first()
     if membership is None:
-        raise ValueError("you are not a member of this trip")
+        raise PermissionDenied("you are not a member of this trip")
     if membership.role not in TRIP_PERMISSIONS[permission]:
-        raise ValueError ("you do not have permission to perform this action")
+        raise PermissionDenied("you do not have permission to perform this action")
     return membership
 
 
@@ -260,7 +263,7 @@ def get_trip_by_id(session: Session, trip_id: str, user_id: str) -> Trip:
     
     membership: TripMember | None = session.exec(query).first()
     if membership is None:
-        raise ValueError("you are not a member of this trip")
+        raise PermissionDenied("you are not a member of this trip")
     return trip
 
 
@@ -289,7 +292,7 @@ def get_trip_detail(session: Session, trip_id: str, user_id: str) -> TripDetail:
     if not is_user_in_trip(session, trip_id, user_id):
         if session.get(Trip, trip_id) is None:
             raise ValueError("trip not found")
-        raise ValueError("you are not a member of this trip")
+        raise PermissionDenied("you are not a member of this trip")
 
     trip = session.exec(
         select(Trip)
@@ -356,7 +359,7 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate, 
     current_trip = get_trip_by_id(session, trip_id, user_id)
 
     update_data = trip.model_dump(exclude_unset=True)
-    if "is_public" in update_data:
+    if "is_public" in update_data and update_data["is_public"] != current_trip.is_public:
         require_permission(session, trip_id, user_id, "trip:visibility")
 
     # work out the dates the trip WOULD have after the update
@@ -365,11 +368,15 @@ def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate, 
 
     start_changed = new_start != current_trip.start_date
     validate_trip_dates(new_start, new_end, check_past=start_changed)
+    if new_end != current_trip.end_date and new_end < date.today():
+        raise ValueError("end date can't be in the past")
 
     dates_changed = (
         new_start != current_trip.start_date or new_end != current_trip.end_date
     )
     if dates_changed:
+        if current_trip.end_date < date.today():
+            raise ValueError("you can't change the dates of a trip that has already ended")
         assert_no_member_overlap(session, trip_id, new_start, new_end)
 
         orphaned = get_out_of_range_activities(session, trip_id, new_start, new_end)
