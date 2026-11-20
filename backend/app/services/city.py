@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from datetime import date, timedelta
 
 def create_city(input_city: PostCity, session: sessionDeps):
-    images_collection = [img.model_dump() for img in input_city.images]
+    images_collection = [img.model_dump() for img in (input_city.images or [])]
     if input_city.cover_photo_url:
         images_collection = [{"url": input_city.cover_photo_url}] + images_collection
     existance_check = session.exec(select(City).where(func.lower(input_city.name) == func.lower(City.name))).first()
