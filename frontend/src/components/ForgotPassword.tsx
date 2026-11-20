@@ -8,15 +8,18 @@ function ForgotPassword() {
     const [email, setEmail] = useState('')
     const { showToast } = useToast()
     const [loading, setLoading] = useState(false)
-    const ref = useRef<HTMLInputElement>(null)
+    
 
     const handleSubmit = async () => {
         
         if (loading) return;
-        if (!ref.current?.checkValidity()) {
-            ref.current?.style.border = "solid 1px red"
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+            showToast("invalid email", "error")
+            setEmail("")
             return ;
         }
+        
         setLoading(true)
         try {
             const res = await fetch("/api/auth/forgot-password", {
@@ -64,7 +67,6 @@ function ForgotPassword() {
                             Email
                         </label>
                         <input
-                            ref={ref}
                             value={email}
                             onChange={(e) => setEmail(e.target.value.trim())}
                             type="email"
