@@ -2,7 +2,7 @@ import React from 'react'
 
 const APP_NAME = 'Waypoint'
 const CONTACT_EMAIL = 'ayoubcluster@gmail.com'
-const LAST_UPDATED = 'November 3, 2026'
+const LAST_UPDATED = 'November 20, 2026'
 
 type Section = {
   id: string
@@ -17,9 +17,10 @@ const sections: Section[] = [
     body: (
       <>
         <p>
-          {APP_NAME} is a travel social platform where you log places you have
-          actually visited, get personalized recommendations, form trip groups,
-          chat in real time and build shared itineraries with other travelers.
+          {APP_NAME} is a travel social platform where you plan trips with
+          friends, build day-by-day itineraries together, chat in real time,
+          share trip photos, review places and cities and keep a bucket list of
+          where you want to go next.
         </p>
         <p>
           {APP_NAME} was built as the <em>ft_transcendence</em> final project
@@ -35,47 +36,78 @@ const sections: Section[] = [
     title: 'Data we collect',
     body: (
       <>
-        <h3>From your Google account</h3>
-        <p>
-          You sign in with Google. When you do, Google shares your name, email
-          address and profile picture with us. We do not receive your Google
-          password, and we do not access your Gmail, Drive, Calendar, contacts
-          or any other Google service.
-        </p>
+        <h3>Your account</h3>
+        <ul>
+          <li>
+            <strong>Email and password sign-up:</strong> your email address,
+            your full name and your password. We store only a secure (Argon2)
+            hash of your password, never the password itself.
+          </li>
+          <li>
+            <strong>Google sign-in:</strong> Google shares your name, email
+            address and Google account ID with us. We do not receive your Google
+            password, and we do not access your Gmail, Drive, Calendar, contacts
+            or any other Google service.
+          </li>
+          <li>
+            <strong>Two-factor authentication:</strong> if you turn it on, we
+            store short-lived one-time codes that we email to you. Password
+            reset links are also single-use and expire after a few minutes.
+          </li>
+          <li>
+            <strong>API key:</strong> if you generate one for the public API,
+            we store it so we can check your requests.
+          </li>
+        </ul>
 
         <h3>What you add to Waypoint</h3>
         <ul>
           <li>
-            Profile details, such as your display name, bio, avatar and travel
-            preferences.
+            Profile details: display name, bio, country, up to three travel
+            styles and an optional avatar image.
           </li>
           <li>
-            Places you log as visited, including the place name, location, date,
-            ratings, notes and photos you choose to add.
+            Trips you create or join: name, dates, destination city, theme,
+            whether the trip is public or private, and its members, invitations
+            and join requests.
           </li>
           <li>
-            Trip groups you create or join (Solo, Traveling Together or Trip
-            Crew) and the list of members in each group.
+            Trip activities you add to an itinerary (day, time, place, notes and
+            tags) and photos you upload to a trip, with their captions.
           </li>
-          <li>Messages you send in group chats.</li>
-          <li>Itineraries you create or edit, alone or with your group.</li>
+          <li>Friend requests and your friends list.</li>
+          <li>Messages you send in direct and trip group chats.</li>
+          <li>Ratings and comments you leave on places and cities.</li>
+          <li>Places and cities you save to your bucket list.</li>
         </ul>
+        <p>
+          Your visited places and cities are not entered separately. They are
+          worked out from the trips you have been part of and the places in
+          their itineraries.
+        </p>
 
         <h3>Collected automatically</h3>
         <ul>
           <li>
-            Session information needed to keep you signed in, such as an
-            authentication token stored in a cookie.
+            A sign-in token stored in a secure, HttpOnly cookie to keep you
+            logged in.
           </li>
           <li>
-            Basic technical data, such as browser type, IP address and error
-            logs, used to keep the service secure and working.
+            The time you were last active, used to show your friends whether you
+            are online.
           </li>
           <li>
-            Your device location, only if you grant permission in your browser.
-            You can refuse or revoke this at any time and still use Waypoint.
+            Notifications we create for you, such as friend requests, trip
+            invitations and new messages.
+          </li>
+          <li>
+            Basic technical data, such as IP address and server logs, used to
+            keep the service secure and working.
           </li>
         </ul>
+        <p>
+          We do not ask for or collect your device location.
+        </p>
       </>
     ),
   },
@@ -85,21 +117,25 @@ const sections: Section[] = [
     body: (
       <>
         <ul>
-          <li>To create your account and sign you in.</li>
+          <li>To create your account, sign you in and keep it secure.</li>
           <li>
-            To show your visited places on your profile and map, and to suggest
-            new places based on where you have been and what you rated highly.
+            To send you emails you need: two-factor codes and password reset
+            links.
           </li>
           <li>
-            To let you form trip groups, chat in real time and plan itineraries
-            together.
+            To let you add friends, plan trips together, chat in real time and
+            share trip photos.
           </li>
-          <li>To send notifications about activity in your groups.</li>
+          <li>
+            To show your profile, travel stats, visited places and calendar of
+            trips.
+          </li>
+          <li>To show ratings and reviews on places and cities.</li>
+          <li>To send you in-app notifications about activity that involves you.</li>
           <li>To protect the platform against abuse and fix bugs.</li>
         </ul>
         <p>
-          We do not sell your data, and we do not use it for third-party
-          advertising.
+          We do not sell your data, and we do not use it for advertising.
         </p>
       </>
     ),
@@ -111,23 +147,40 @@ const sections: Section[] = [
       <>
         <ul>
           <li>
-            <strong>Group members</strong> can see your display name, avatar,
-            the messages you send in that group and the itineraries you
-            contribute to.
+            <strong>Any signed-in user</strong> can see your profile: display
+            name, avatar, bio, country, travel styles and your number of
+            friends and trips. Basic profile data is also available through
+            our public API.
           </li>
           <li>
-            <strong>Other users</strong> can see the profile information and
-            logged places you set as public. Anything you mark as private is
-            visible only to you.
+            <strong>Public trips</strong> can be found and viewed by anyone on{' '}
+            {APP_NAME}. Places and cities from your public trips appear as
+            visited on your profile.
+          </li>
+          <li>
+            <strong>Private trips</strong> are visible only to their members.
+            Members see each other's names, avatars, activities, photos and
+            group messages.
+          </li>
+          <li>
+            <strong>Your friends</strong> can see when you were last online.
+          </li>
+          <li>
+            <strong>Reviews</strong> you leave are public and show your name
+            and avatar.
+          </li>
+          <li>
+            <strong>Direct messages</strong> are visible only to you and the
+            other person.
           </li>
           <li>
             <strong>Your email address</strong> is never shown to other users.
           </li>
         </ul>
         <p>
-          Anything you post in a group can be seen by everyone in it, so share
-          only what you are comfortable with. Members can copy or screenshot
-          messages, and we cannot prevent that.
+          Anything you post in a trip or chat can be seen by the people in it,
+          so share only what you are comfortable with. They can copy or
+          screenshot it, and we cannot prevent that.
         </p>
       </>
     ),
@@ -140,7 +193,7 @@ const sections: Section[] = [
         <p>We rely on a small number of outside services to run Waypoint:</p>
         <ul>
           <li>
-            <strong>Google Sign-In</strong> for authentication. Google handles
+            <strong>Google Sign-In</strong>, if you choose it. Google handles
             your login under its own{' '}
             <a
               href="https://policies.google.com/privacy"
@@ -152,17 +205,18 @@ const sections: Section[] = [
             .
           </li>
           <li>
-            <strong>Map and place data providers</strong> to search for places
-            and display maps. Place searches may be sent to these providers.
+            <strong>An email (SMTP) provider</strong> to deliver two-factor
+            codes and password reset emails to your address.
           </li>
           <li>
-            <strong>Hosting infrastructure</strong> where our servers and
-            database run.
+            <strong>Unsplash</strong>, which hosts some of the city and place
+            photos. Your browser loads these images directly from Unsplash.
           </li>
         </ul>
         <p>
-          We share data with these services only as needed to provide the
-          features above. We may also disclose data if the law requires it.
+          Your profile, trips, messages and uploaded photos are stored on our
+          own servers. We share data with outside services only as needed for
+          the features above, and we may disclose data if the law requires it.
         </p>
       </>
     ),
@@ -172,11 +226,12 @@ const sections: Section[] = [
     title: 'Cookies and local storage',
     body: (
       <p>
-        We use cookies and browser storage only for essential purposes: keeping
-        you signed in, remembering your session and saving basic interface
-        preferences. We do not use advertising or cross-site tracking cookies.
-        You can clear cookies in your browser settings, but you will be signed
-        out.
+        We use one essential cookie, <code>access_token</code>, to keep you
+        signed in. We also use your browser's local and session storage for
+        small things like remembering that you still need to finish onboarding
+        and the resend timer on the two-factor code page. We do not use
+        analytics, advertising or cross-site tracking cookies. If you clear
+        cookies in your browser, you will be signed out.
       </p>
     ),
   },
@@ -185,11 +240,13 @@ const sections: Section[] = [
     title: 'How long we keep your data',
     body: (
       <p>
-        We keep your data while your account is active. If you delete your
-        account, we remove your profile, logged places and personal settings.
-        Messages you sent in groups and itinerary edits may be removed or
-        anonymized so that other members' conversations stay intact. Backups and
-        server logs are deleted on a regular schedule.
+        We keep your data while your account exists. Content you delete, such
+        as a trip, activity, photo, review, bucket list item, notification,
+        friend or your avatar, is removed from our database. If your account is
+        deleted, we remove your profile, settings, friendships, trip
+        memberships and bucket list. Messages you sent and content you added to
+        shared trips may be kept or anonymized so other members' conversations
+        and plans stay intact.
       </p>
     ),
   },
@@ -200,11 +257,14 @@ const sections: Section[] = [
       <>
         <p>You can, at any time:</p>
         <ul>
-          <li>View and edit your profile and logged places.</li>
-          <li>Change the visibility of places and profile details.</li>
-          <li>Leave a trip group or delete content you created.</li>
-          <li>Request a copy of the personal data we hold about you.</li>
-          <li>Delete your account and the data tied to it.</li>
+          <li>View and edit your profile, or remove your avatar.</li>
+          <li>Make your trips public or private.</li>
+          <li>
+            Leave a trip, remove friends, and delete trips, activities, photos,
+            reviews, bucket list items and notifications you own.
+          </li>
+          <li>Turn two-factor authentication on or off.</li>
+          <li>Generate or delete your API key.</li>
           <li>
             Revoke Waypoint's access from your{' '}
             <a
@@ -213,9 +273,11 @@ const sections: Section[] = [
               rel="noopener noreferrer"
             >
               Google account permissions
-            </a>
-            .
+            </a>{' '}
+            if you signed in with Google.
           </li>
+          <li>Ask for a copy of the personal data we hold about you.</li>
+          <li>Ask us to delete your account and the data tied to it.</li>
         </ul>
         <p>
           To request a data copy or account deletion, email us at{' '}
@@ -229,10 +291,11 @@ const sections: Section[] = [
     title: 'Security',
     body: (
       <p>
-        We protect your data with HTTPS, access controls and secure session
-        handling. No online service can guarantee perfect security. If we learn
-        of a breach that affects your data, we will notify affected users
-        promptly.
+        We protect your data with HTTPS, Argon2 password hashing, HttpOnly
+        sign-in cookies, optional two-factor authentication, file type and size
+        checks on uploads and rate limits on the public API. No online service
+        can guarantee perfect security. If we learn of a breach that affects
+        your data, we will notify affected users promptly.
       </p>
     ),
   },
@@ -269,6 +332,7 @@ const sections: Section[] = [
     ),
   },
 ]
+
 
 function PrivacyPolicyPage() {
   return (
