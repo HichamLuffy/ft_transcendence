@@ -15,16 +15,11 @@ export async function customFetch(path: string, options: RequestInit = {}) {
     ...options,
     credentials: "include"
     
-  })
+  }).catch(() => {throw new Error("request failed")})
 
   // window.dispatchEvent(new Event("auth:unauthorized"))
 
   if (!res.ok) {
-    if (res.status === 401) {
-      window.dispatchEvent(new Event("auth:unauthorized"))
-    }
-
-    
     
     const json = await res.json()
 
