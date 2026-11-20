@@ -140,16 +140,10 @@ async def upload_image_and_get_url(image: UploadFile):
 
     if ext not in {".png", ".jpg", ".jpeg"}:
         ext = ".jpg"
+    
+    from app.utils.image_storage import save_image, url
 
-    filename = f"{uuid.uuid4().hex}{ext}"
-
-    file_path = UPLOAD_DIR / filename
-
-
-    with open(file_path, "wb") as f:
-        f.write(contents)
-
-    return f"{UPLOADS_BASE_UL}/{filename}"
+    return url(save_image(contents))
 
 
 
