@@ -7,6 +7,7 @@ import Modal from "@/components/common/Modal"
 import { CategoryPicker } from "./CategoryPicker"
 import type { TripActivity } from "./types"
 import { findTimeConflict } from "./activityTime"
+import { LIMITS } from "@/lib/tripRules"
 
 interface AddActivityModalProps {
     open: boolean
@@ -197,6 +198,7 @@ function AddActivityModal({
     const timeError = conflict
         ? `Too close to "${conflict.title}" (${conflict.time?.slice(0, 5)}). Keep at least 1 hour between activities`
         : undefined
+    const canSubmit = !!title.trim() && !!time && !conflict && !submitting
 
     // Reset the form whenever the modal opens.
     useEffect(() => {
@@ -323,7 +325,7 @@ function AddActivityModal({
     const handleSubmit = async () => {
         setTouched(true)
 
-        if (!title.trim() || submitting || conflict) return
+        if (!canSubmit) return
 
         setSubmitting(true)
 
@@ -433,7 +435,7 @@ function AddActivityModal({
                                     e.key === "Enter" && handleSubmit()
                                 }
                                 placeholder="e.g. Dinner at Jemaa el-Fnaa"
-                                maxLength={100}
+                                maxLength={LIMITS.ACTIVITY_TITLE_MAX}
                                 aria-invalid={!!titleError}
                                 className={`${inputClass} ${
                                     titleError ? "border-red-500" : ""
@@ -473,6 +475,7 @@ function AddActivityModal({
                                 <input
                                     id={ids.time}
                                     type="time"
+                                    required
                                     value={time}
                                     onChange={(e) => setTime(e.target.value)}
                                     aria-invalid={!!timeError}
@@ -485,6 +488,7 @@ function AddActivityModal({
                             <textarea
                                 id={ids.notes}
                                 value={description}
+                                maxLength={LIMITS.ACTIVITY_DESC_MAX}
                                 onChange={(e) =>
                                     setDescription(e.target.value)
                                 }
@@ -533,6 +537,7 @@ function AddActivityModal({
                                             handlePlaceChange(e.target.value)
                                         }
                                         placeholder="Search restaurants, museums..."
+                                        maxLength={LIMITS.PLACE_NAME_MAX}
                                         autoComplete="off"
                                         className={`${inputClass} pl-9`}
                                     />
@@ -572,7 +577,7 @@ function AddActivityModal({
                     <Button
                         variant="primary"
                         onClick={handleSubmit}
-                        disabled={submitting || !title.trim() || !!conflict}
+                        disabled={!canSubmit}
                     >
                         {submitting ? "Adding..." : "Add Activity"}
                     </Button>

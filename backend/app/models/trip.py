@@ -1,10 +1,10 @@
 from datetime import datetime, date, timezone
 from datetime import date, time as dt_time
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Optional, Annotated
 from sqlmodel import SQLModel, Field, Relationship
 from app.models.trip_member import TripMemberRead
 from app.utils.id_generator import generate_id
-from pydantic import field_validator
+from pydantic import field_validator, StringConstraints
 from app.models.city import City
 from app.models.places import PlacesRead
 if TYPE_CHECKING:
@@ -100,6 +100,11 @@ class TripPublicRead(TripSummary):
     member_count: int
     members: list[TripMemberRead] = []
 
+class TripViewRead(SQLModel):
+    is_member: bool
+    member_trip: TripDetail | None = None
+    public_trip: TripPublicRead | None = None
+
 
 class TripPublicListRead(TripSummary):
     member_count: int
@@ -126,15 +131,17 @@ class CityTravelerRead(SQLModel):
 
 # ---------- input ----------
 class TripCreate(TripBase):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=64)]
+    theme_description: str | None = Field(default=None, max_length=500)
     destination_city_id: str
     copy_from_trip_id: str | None = Field(default=None, max_length=7)
 
 
 class TripUpdate(SQLModel):
-    name: str | None = Field(default=None, min_length=2, max_length=64)
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=64)] | None = None
     start_date: date | None = None
     end_date: date | None = None
-    theme_description: str | None = None
+    theme_description: str | None = Field(default=None, max_length=500)
     is_public: bool | None = None
 
 class TripSearchParams(SQLModel):

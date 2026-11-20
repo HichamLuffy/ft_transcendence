@@ -6,6 +6,8 @@ import { customFetch } from "@/lib/utils"
 import Button from "@/components/common/Button"
 import ButtonAreYouSure from "@/components/common/ButtonAreYouSure"
 import { findTimeConflict } from "./activityTime"
+import { LIMITS } from "@/lib/tripRules"
+
 
 interface TripActivitySettingsProps {
     tripId: string
@@ -359,7 +361,7 @@ function ActivitiesSettings({
                     <button
                         type="button"
                         onClick={handleBack}
-                        disabled={saving || !hasChanges}
+                        disabled={saving}
                         aria-label="Back to activities"
                         className="
                             flex h-8 w-8 shrink-0 items-center justify-center
@@ -421,7 +423,7 @@ function ActivitiesSettings({
                                 )
                             }
                             disabled={!canEdit || saving}
-                            maxLength={120}
+                            maxLength={LIMITS.ACTIVITY_TITLE_MAX}
                             placeholder="e.g. Visit the old medina"
                             className="
                                 h-10 w-full rounded-lg border
@@ -434,7 +436,7 @@ function ActivitiesSettings({
                         />
 
                         <p className="text-right text-[11px] text-muted-foreground">
-                            {String(draft.title ?? "").length}/120
+                            {String(draft.title ?? "").length}/{LIMITS.ACTIVITY_TITLE_MAX}
                         </p>
                     </div>
 
@@ -561,7 +563,7 @@ function ActivitiesSettings({
                                 )
                             }
                             disabled={!canEdit || saving}
-                            maxLength={1000}
+                            maxLength={LIMITS.ACTIVITY_DESC_MAX}
                             rows={5}
                             placeholder="Add some details about this activity..."
                             className="
@@ -575,7 +577,7 @@ function ActivitiesSettings({
                         />
 
                         <p className="text-right text-[11px] text-muted-foreground">
-                            {String(draft.description ?? "").length}/1000
+                            {String(draft.description ?? "").length}/{LIMITS.ACTIVITY_DESC_MAX}
                         </p>
                     </div>
 
