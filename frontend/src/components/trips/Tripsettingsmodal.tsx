@@ -8,7 +8,7 @@ import ButtonAreYouSure from "../common/ButtonAreYouSure";
 import { Lock, Globe } from "lucide-react"
 import ActivitiesSettings from "./activities/activitysettings";
 import { Switch } from "../common/Switch";
-
+import { LIMITS, todayISO, validateTripName, validateTripDates } from "@/lib/tripRules"
 
 type TripRole = "creator" | "organizer" | "member"
 
@@ -68,8 +68,8 @@ function TripSettingsModal ({
 
     // overview form state
     const [name, setName] = useState(trip.name)
-    const [startDate, setStartDate] = useState(trip.start_date)
-    const [endDate, setEndDate] = useState(trip.end_date)
+    const [startDate, setStartDate] = useState(trip.start_date.slice(0, 10))
+    const [endDate, setEndDate] = useState(trip.end_date.slice(0, 10))
     const [themeDescription, setThemeDescription] = useState(trip.theme_description || "")
     const [savingOverview, setSavingOverview] = useState(false)
     const [isPublic, setIsPublic] = useState(trip.is_public)
@@ -88,6 +88,26 @@ function TripSettingsModal ({
 
     const canEdit = currentUserRole === "creator" || currentUserRole === "organizer"
     const isCreator = currentUserRole === "creator"
+
+    // ---- validation (frontend: only what it can know alone) ----
+    const origStart = trip.start_date.slice(0, 10)
+    const origEnd = trip.end_date.slice(0, 10)
+
+    // a trip that already ended keeps its dates (compare the SAVED end date, not the typed one)
+    const isFinished = origEnd < todayISO()
+    const canEditDates = canEdit && !isFinished
+
+    const nameError = validateTripName(name)
+    const dateError = validateTripDates(startDate, endDate, { start: origStart, end: origEnd })
+    const themeError =
+        themeDescription.length > LIMITS.THEME_MAX
+            ? `Theme is too long (max ${LIMITS.THEME_MAX})`
+            : null
+
+    const overviewError = nameError ?? dateError ?? themeError
+    const saveBlocked = !!overviewError
+
+    
     const handleClose = () => {
         setSection("overview")
         setDeleteConfirmText("")
@@ -106,7 +126,7 @@ function TripSettingsModal ({
     
 
     useEffect(() => {
-        if (!open || !canEdit || !startDate || !endDate || endDate < startDate) {
+        if (!open || !canEdit || dateError) {
             setOutOfRangeCount(0)
             return
         }
@@ -117,9 +137,10 @@ function TripSettingsModal ({
             .then((res) => { if (!cancelled) setOutOfRangeCount(res.data.count) })
             .catch(() => { if (!cancelled) setOutOfRangeCount(0) })
         return () => { cancelled = true }
-    }, [open, canEdit, trip.id, startDate, endDate])
+    }, [open, canEdit, trip.id, startDate, endDate, dateError])
     
     const handleSaveOverview = async () => {
+        if (saveBlocked) return
         try {
             setSavingOverview(true)
             const query = outOfRangeCount > 0 ? "?delete_out_of_range=true" : ""
@@ -127,11 +148,11 @@ function TripSettingsModal ({
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    name,
+                    name: name.trim(),
                     start_date: startDate,
                     end_date: endDate,
                     theme_description: themeDescription.trim() || null,
-                    is_public: isPublic,
+                    ...(isPublic !== trip.is_public ? { is_public: isPublic } : {}),
                 }),
             })
             onTripUpdated(res.data)
@@ -274,8 +295,10 @@ function TripSettingsModal ({
                             </h3>
  
                             <div className="space-y-1.5">
-                                <label className="text-sm font-medium">Trip name</label>
+                                <label htmlFor="trip-name" className="text-sm font-medium">Trip name</label>
                                 <input
+                                    id="trip-name"
+                                    maxLength={LIMITS.TRIP_NAME_MAX}
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
                                     disabled={!canEdit}
@@ -288,9 +311,10 @@ function TripSettingsModal ({
                                     <label className="text-sm font-medium">Start date</label>
                                     <input
                                         type="date"
+                                        min={origStart < todayISO() ? origStart : todayISO()}
                                         value={startDate}
                                         onChange={(e) => setStartDate(e.target.value)}
-                                        disabled={!canEdit}
+                                        disabled={!canEditDates}
                                         className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-60"
                                     />
                                 </div>
@@ -298,17 +322,24 @@ function TripSettingsModal ({
                                     <label className="text-sm font-medium">End date</label>
                                     <input
                                         type="date"
+                                        min={startDate || undefined}
                                         value={endDate}
                                         onChange={(e) => setEndDate(e.target.value)}
-                                        disabled={!canEdit}
+                                        disabled={!canEditDates}
                                         className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-60"
                                     />
                                 </div>
+                                {isFinished && (
+                                    <p className="text-xs text-muted-foreground -mt-2">
+                                        This trip has ended, so its dates can't be changed.
+                                    </p>
+                                )}
                             </div>
  
                             <div className="space-y-1.5">
                                 <label className="text-sm font-medium">Theme</label>
                                 <textarea
+                                    maxLength={LIMITS.THEME_MAX}
                                     value={themeDescription}
                                     onChange={(e) => setThemeDescription(e.target.value)}
                                     disabled={!canEdit}
@@ -333,9 +364,15 @@ function TripSettingsModal ({
                                 <Switch
                                     checked={isPublic}
                                     onChange={setIsPublic}
-                                    disabled={!canEdit}
+                                    disabled={!isCreator}
                                 />
                             </div>
+
+                            {canEdit && overviewError && (
+                                <p role="alert" className="text-xs text-red-600">
+                                    {overviewError}
+                                </p>
+                            )}
                             
                             {canEdit ? (
                                 <div className="flex justify-end pt-2">
@@ -343,7 +380,7 @@ function TripSettingsModal ({
                                         <ButtonAreYouSure
                                             variant="danger"
                                             shape="pill"
-                                            disabled={savingOverview}
+                                            disabled={savingOverview || saveBlocked}
                                             onClick={handleSaveOverview}
                                             title="Delete activities outside the new dates?"
                                             description={`${outOfRangeCount} ${outOfRangeCount === 1 ? "activity falls" : "activities fall"} outside the new timeline and will be permanently deleted.`}
@@ -352,7 +389,7 @@ function TripSettingsModal ({
                                             {savingOverview ? "Saving..." : "Save changes"}
                                         </ButtonAreYouSure>
                                     ) : (
-                                        <Button variant="primary" shape="pill" disabled={savingOverview} onClick={handleSaveOverview}>
+                                        <Button variant="primary" shape="pill" disabled={savingOverview || saveBlocked} onClick={handleSaveOverview}>
                                             {savingOverview ? "Saving..." : "Save changes"}
                                         </Button>
                                     )}
