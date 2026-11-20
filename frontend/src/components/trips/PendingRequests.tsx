@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { customFetch } from "@/lib/utils"
 import { useToast } from "@/providers/ToastProvider"
 import PendingUserRow from "@/components/common/PendingUserRow"
+import { LIMITS } from "@/lib/tripRules"
 
 interface PendingInvitation {
     id: string
@@ -28,13 +29,13 @@ interface ApprovedMember {
 
 interface PendingRequestsProps {
     tripId: string
+    memberCount: number
     invitations: PendingInvitation[]
     onInvitationCancelled: (invitationId: string) => void
     onMemberApproved: (member: ApprovedMember) => void
 }
 
-function PendingRequests({ tripId, invitations, onInvitationCancelled, onMemberApproved }: PendingRequestsProps) {
-    const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([])
+function PendingRequests({ tripId, memberCount, invitations, onInvitationCancelled, onMemberApproved }: PendingRequestsProps) {    const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([])
     const [busyId, setBusyId] = useState<string | null>(null)
     const { showToast } = useToast()
 
@@ -58,6 +59,9 @@ function PendingRequests({ tripId, invitations, onInvitationCancelled, onMemberA
 
     const approveRequest = (request: JoinRequest) =>
         runAction(request.id, async () => {
+            if (memberCount >= LIMITS.MAX_TRIP_MEMBERS) {
+                throw new Error(`This trip is full (max ${LIMITS.MAX_TRIP_MEMBERS} members)`)
+            }
             await customFetch(`/trips/${tripId}/join-requests/${request.id}/approve`, { method: "POST" })
             setJoinRequests((current) => current.filter((r) => r.id !== request.id))
             onMemberApproved({
