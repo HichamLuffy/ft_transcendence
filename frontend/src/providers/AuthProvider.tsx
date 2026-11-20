@@ -94,9 +94,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             body: JSON.stringify({ credential: credential })
         })
 
-        console.log("log from ayoub ", r);
-        
-
         await fetchCurrUser()
         return r?.data?.is_new_user || false;
     }

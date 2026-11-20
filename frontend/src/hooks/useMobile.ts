@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 
-const MOBILE_BREAKPOINT = "(max-width: 1024px)"
+const MOBILE_BREAKPOINT = "(max-width: 1023px)"
 
 export function useMobile() {
 
