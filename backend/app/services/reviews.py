@@ -1,5 +1,5 @@
 from sqlmodel import Session, select, func
-from app.models.reviews import reviews, reviewsRead
+from app.models.reviews import reviews, reviewsRead, reviewWrite
 from app.models.places import Places
 from app.models.city import City
 from app.services import users as crud2
@@ -58,7 +58,7 @@ def review_create(session: Session, rating: int, comment: str, user_id: str, pla
         session.rollback()
         raise ValueError("duplicate detected")
     session.refresh(new_review)
-    return reviewsRead(user_id=crud2.get_user_by_id(session, new_review.user_id), rating=new_review.rating, comment=new_review.comment, created_at=new_review.created_at)
+    return reviewWrite(user_id=crud2.get_user_by_id(session, new_review.user_id), rating=new_review.rating, comment=new_review.comment)
 
 def review_delete(session: Session, user_id: str, place_id: str | None = None, city_id: str | None = None):
     if not place_id and not city_id:
