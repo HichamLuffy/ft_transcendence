@@ -5,6 +5,7 @@ from app.utils.api_response import APIResponse
 import app.services.chat.conversation as crud
 from app.models.chat.message import Message, MessageRead, MessageCreate
 from typing import Annotated
+from datetime import datetime
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -22,8 +23,8 @@ def get_conversations(user: CurrentUser, session: sessionDeps):
 
 
 @router.get('/messages', response_model=APIResponse[list[MessageRead]])
-def get_messages(conversation_id:Annotated[str, Query()], index: Annotated[int, Query(ge=1)] ,session:sessionDeps, user:CurrentUser):
-    messages = crud.get_messages(conversation_id, index , session, user)
+def get_messages(conversation_id:Annotated[str, Query()], before: Annotated[datetime, Query(None)] ,session:sessionDeps, user:CurrentUser):
+    messages = crud.get_messages(conversation_id, before , session, user)
     return APIResponse(message="ok", data=messages)
 
 
