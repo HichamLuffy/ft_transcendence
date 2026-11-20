@@ -1,4 +1,4 @@
-import  { useState } from 'react'
+import  { useRef, useState } from 'react'
 import Modal from './common/Modal'
 import Button from './common/Button'
 import { useToast } from '@/providers/ToastProvider'
@@ -8,10 +8,15 @@ function ForgotPassword() {
     const [email, setEmail] = useState('')
     const { showToast } = useToast()
     const [loading, setLoading] = useState(false)
+    const ref = useRef<HTMLInputElement>(null)
 
     const handleSubmit = async () => {
-
+        
         if (loading) return;
+        if (!ref.current?.checkValidity()) {
+            ref.current?.style.border = "solid 1px red"
+            return ;
+        }
         setLoading(true)
         try {
             const res = await fetch("/api/auth/forgot-password", {
@@ -59,6 +64,7 @@ function ForgotPassword() {
                             Email
                         </label>
                         <input
+                            ref={ref}
                             value={email}
                             onChange={(e) => setEmail(e.target.value.trim())}
                             type="email"
