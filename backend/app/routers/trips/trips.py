@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace, TripPublicListPage
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace, TripPublicListPage, TripViewRead
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_service as crud
 import app.services.trips.trip_memebership_service as membership_crud
@@ -149,10 +149,11 @@ def out_of_range_count(trip_id: str, start_date: date, end_date: date, session: 
     try:
         crud.require_permission(session, trip_id, user.id, "trip:edit")
         crud.validate_trip_dates(start_date, end_date, check_past=False)
+    except crud.PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
-        raise HTTPException(status_code=403 if "permission" in str(e) or "member" in str(e) else 400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
     return {"data": {"count": len(crud.get_out_of_range_activities(session, trip_id, start_date, end_date))}}
-
 
 @router.get("/{trip_id}", response_model=APIResponse[TripDetail], openapi_extra={"public": True}, description=(
         "Get the full details of a trip: dates, destination city, theme, "
@@ -186,21 +187,36 @@ def get_public_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
         )
     return APIResponse(data=trip, message="trip")
 
+@router.get("/{trip_id}/view", response_model=APIResponse[TripViewRead])
+def view_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
+    if crud.is_user_in_trip(session, trip_id, user.id):
+        detail = crud.get_trip_detail(session, trip_id, user.id)
+        return APIResponse(data=TripViewRead(is_member=True, member_trip=detail), message="trip")
+    try:
+        pub = discovery_crud.get_public_trip_detail(session, trip_id, user.id)
+    except ValueError as e:
+        msg = str(e)
+        raise HTTPException(status_code=404 if "not found" in msg else 403, detail=msg)
+    return APIResponse(data=TripViewRead(is_member=False, public_trip=pub), message="trip")
 
 @router.patch("/{trip_id}", response_model=APIResponse[TripRead])
 def update_trip(session: sessionDeps, user: CurrentUser, trip_id: str, payload: TripUpdate, delete_out_of_range: Annotated[bool, Query()] = False):
     try:
         updated_trip = crud.update_trip(session, trip_id, user.id, payload, delete_out_of_range)
-    except ValueError as e:
+    except crud.PermissionDenied as e:
         raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=TripRead.model_validate(updated_trip), message="Trip updated")
 
 @router.delete("/{trip_id}", response_model=APIResponse[None])
 def delete_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
     try:
         crud.delete_trip(session, trip_id, user.id)
-    except ValueError as e:
+    except crud.PermissionDenied as e:
         raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=None, message="trip deleted")
 
 

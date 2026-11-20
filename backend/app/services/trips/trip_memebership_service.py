@@ -29,14 +29,6 @@ log = logging.getLogger(__name__)
 
 RECENT_DECLINE_DAYS = 1
 
-class AppError(ValueError):
-    status_code = 400
-class ConflictError(AppError):
-    status_code = 409
-class NotFoundError(AppError):
-    status_code = 404
-
-
 def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: TripInvitationCreate) -> TripInvitationRead:
     require_permission(session, trip_id, inviter_id, "invitation:create")
     trip = get_trip_by_id(session, trip_id, inviter_id)
@@ -219,7 +211,7 @@ def decline_invitation(session: Session, trip_id: str, invitee_id: str) -> None:
         ).values(status=InvitationStatus.declined, responded_at=datetime.now(timezone.utc))
     )
     if result.rowcount == 0:
-        raise ConflictError("invitation not found or already responded to")
+        raise ValueError("invitation not found or already responded to")
     session.commit()
 
 
@@ -306,7 +298,7 @@ def create_join_request(
             TripMember.user_id == requester_id,
         )
     ).first():
-        raise ConflictError("you are already a member of this trip")
+        raise ValueError("you are already a member of this trip")
 
     assert_no_trip_overlap(session, requester_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id)
     existing = session.exec(
@@ -318,7 +310,7 @@ def create_join_request(
     ).first()
 
     if existing:
-        raise ConflictError("you already have a pending request for this trip")
+        raise ValueError("you already have a pending request for this trip")
 
     request = TripJoinRequest(
         trip_id=trip_id,
@@ -404,7 +396,7 @@ def approve_join_request(
         )
     ).first()
     if request is None:
-        raise NotFoundError("pending join request not found")
+        raise ValueError("pending join request not found")
     requester_id = request.requester_id          # defined BEFORE it is used below
 
     now = datetime.now(timezone.utc)
@@ -418,7 +410,7 @@ def approve_join_request(
             ).values(status=JoinRequestStatus.declined, responded_at=now, responded_by_id=approver_id)
         )
         session.commit()
-        raise ConflictError("this user is no longer available for these dates, the request was closed")
+        raise ValueError("this user is no longer available for these dates, the request was closed")
 
     # atomic claim: only one approver can flip pending -> accepted
     claimed = session.exec(
@@ -428,7 +420,7 @@ def approve_join_request(
         ).values(status=JoinRequestStatus.accepted, responded_at=now, responded_by_id=approver_id)
     )
     if claimed.rowcount == 0:
-        raise ConflictError("this request was already handled")
+        raise ValueError("this request was already handled")
 
     # a pending invitation to the same user is no longer needed
     session.exec(
@@ -463,7 +455,7 @@ def approve_join_request(
         session.commit()
     except IntegrityError:
         session.rollback()
-        raise ConflictError("user is already a member of this trip")
+        raise ValueError("user is already a member of this trip")
     session.refresh(new_member)
 
     # ---- everything below runs AFTER the commit: failures must never undo the approval ----
