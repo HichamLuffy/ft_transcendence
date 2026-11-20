@@ -121,6 +121,7 @@ function RegisterForm() {
                         <input
                             id='password'
                             maxLength={72}
+                            minLength={6}
                             type='password'
                             name='password'
                             value={form.password}
@@ -142,6 +143,8 @@ function RegisterForm() {
                             value={form.confirm_password}
                             onChange={handleChange}
                             required
+                            minLength={6}
+                            maxLength={72}
                             placeholder='••••••••'
                             className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                         />
@@ -180,7 +183,7 @@ function RegisterForm() {
                 </div>
 
                 <div className='mt-6 space-y-4'>
-                    <Button  type='submit' className='w-full'>
+                    <Button  type='submit' className='w-full' disabled={form.confirm_password != form.password}>
                         Sign up
                     </Button>
 
