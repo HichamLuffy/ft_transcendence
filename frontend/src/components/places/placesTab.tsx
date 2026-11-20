@@ -39,9 +39,6 @@ function PlacesTabs({ profileUserId }: PlacesTabsProps) {
         const res = await customFetch(
           `/visits/${profileUserId}/visited-places`
         )
-        console.log("Visited places response:", res.data)
-        console.log("First place:", res.data?.places?.[0])
-
         if (!cancelled) {
           setPlaces(res.data?.places ?? [])
           setTotal(res?.data.total ?? 0)
