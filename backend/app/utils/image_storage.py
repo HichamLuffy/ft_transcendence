@@ -14,70 +14,29 @@ Every upload is decoded and re-encoded as WebP, which means:
 Swapping to S3/MinIO later only means re-implementing save/delete/url.
 """
 
-import io
-import logging
-import uuid
+from app.core.config import UPLOADS_BASE_UL
+import io, uuid
 from pathlib import Path
-
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from app.core.config import UPLOADS_BASE_UL
-
-logger = logging.getLogger(__name__)
-
-# same folder and public base URL the profile images already use
-UPLOAD_DIR = Path("/app/uploads").resolve()
-
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
-MAX_PIXELS = 40_000_000       # rejects decompression bombs before decoding
-MAX_DIMENSION = 2400          # longest side after downscaling
-WEBP_QUALITY = 85
-
-
-def process_image(raw: bytes) -> bytes:
-    """Check that raw bytes are a real image and return a clean, smaller WebP."""
-    try:
-        with Image.open(io.BytesIO(raw)) as img:
-            # img.format comes from the file's real bytes, not from its name
-            if img.format not in ALLOWED_FORMATS:
-                raise ValueError("only JPEG, PNG or WebP images are allowed")
-            if img.width * img.height > MAX_PIXELS:
-                raise ValueError("image dimensions are too large")
- 
-            img = ImageOps.exif_transpose(img)  # phones store photos sideways + a note
-            img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
-            img.thumbnail((MAX_DIMENSION, MAX_DIMENSION))
- 
-            out = io.BytesIO()
-            img.save(out, format="WEBP", quality=WEBP_QUALITY)
-            return out.getvalue()
-    except (UnidentifiedImageError, Image.DecompressionBombError, OSError):
-        raise ValueError("file is not a valid image")
-
-
-def save(data: bytes, folder: str) -> str:
-    """Write bytes under a random, unguessable name and return its storage key."""
-    key = f"{folder}/{uuid.uuid4().hex}.webp"
-    path = _resolve(key)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
-    return key
-
-
-def delete(key: str) -> None:
-    """Best-effort removal. A leftover file is harmless, a failed request is not."""
-    try:
-        _resolve(key).unlink(missing_ok=True)
-    except (OSError, ValueError):
-        logger.warning("could not delete stored image %s", key, exc_info=True)
-
+UPLOAD_DIR = Path("/app/uploads")
 
 def url(key: str) -> str:
     return f"{UPLOADS_BASE_UL}/{key}"
 
+def save_image(raw: bytes, folder: str = "trips") -> str:
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img = ImageOps.exif_transpose(img).convert("RGB")
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise ValueError("file is not a valid image")
 
-def _resolve(key: str) -> Path:
-    path = (UPLOAD_DIR / key).resolve()
-    if UPLOAD_DIR not in path.parents:
-        raise ValueError("invalid storage key")
-    return path
+    img.thumbnail((2400, 2400))
+    key = f"{folder}/{uuid.uuid4().hex}.webp"
+    path = UPLOAD_DIR / key
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, "WEBP", quality=85) 
+    return key
+
+def delete_image(key: str) -> None:
+    (UPLOAD_DIR / key).unlink(missing_ok=True)

@@ -39,14 +39,6 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
                 const res = await customFetch(`/trips/${tripId}/activities`)
                 const list: TripActivity[] = res.data || []
                 setActivities(list)
-                console.log(
-                    list.map((a) => ({
-                        id: a.id,
-                        title: a.title,
-                        is_done: a.is_done,
-                    }))
-                )
-
                 const days = [...new Set(list.map((a) => a.day_number))].sort((a, b) => a - b)
                 if (days.length > 0) setActiveDay(days[0])
             } catch (err) {
