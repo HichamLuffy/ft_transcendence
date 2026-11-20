@@ -178,7 +178,7 @@ def get_trips_place(session: Session, id: str):
     place = session.get(Places, id)
     if not place or not place.city_id:
         return []
-    query = select(Trip).where(Trip.destination_city_id == place.city_id)
+    query = select(Trip).where(Trip.destination_city_id == place.city_id, Trip.is_public)
     data = session.exec(query)
     return list(data)
 
