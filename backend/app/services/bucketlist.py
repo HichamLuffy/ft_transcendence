@@ -56,7 +56,7 @@ def add_bl_city(session, user_id, city_id):
 def remove_bl_place(session, user_id, place_id):
     place = session.get(BucketlistPlace, (user_id, place_id))
     if not place:
-        raise BucketlistRead(place_id=place_id, created_at=datetime.now(timezone.utc))
+        return BucketlistRead(place_id=place_id, created_at=datetime.now(timezone.utc))
     created_at = place.created_at
     session.delete(place)
     session.commit()
@@ -67,7 +67,7 @@ def remove_bl_place(session, user_id, place_id):
 def remove_bl_city(session, user_id, city_id):
     city = session.get(BucketlistCity, (user_id, city_id))
     if not city:
-        raise BucketlistRead(city_id=city_id, created_at=datetime.now(timezone.utc))
+        return BucketlistRead(city_id=city_id, created_at=datetime.now(timezone.utc))
     created_at = city.created_at
     session.delete(city)
     session.commit()

@@ -1,4 +1,4 @@
-from app.models.reviews import reviews, paginatedReview, reviewsRead
+from app.models.reviews import reviewWrite, paginatedReview, reviewsRead
 from app.utils.api_response import APIResponse
 from app.dependencies import CurrentUser, sessionDeps
 import app.services.reviews as crud
@@ -20,7 +20,7 @@ def get_review(session: sessionDeps, user: CurrentUser, index: Annotated[int, Qu
         message="review got"
     )
 
-@router.post("/post/", response_model=APIResponse[reviewsRead])
+@router.post("/post/", response_model=APIResponse[reviewWrite])
 def create_review(session: sessionDeps, user: CurrentUser, rating: Annotated[int, Body(ge=1, le=5)], comment: Annotated[str | None, Body(max_length=500)] = None, place_id: Annotated[str, Body()] = None, city_id: Annotated[str, Body()] = None):
     try:
         results = crud.review_create(session, rating, comment, user.id, place_id, city_id)
