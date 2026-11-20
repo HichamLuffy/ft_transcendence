@@ -202,7 +202,7 @@ class UserRead(UserBase):
 
 
 class UserCreate(UserBase):
-    password: str = Field(min_length=6)
+    password: str = Field(min_length=6, max_length=72)
     full_name: str = Field(min_length=2, max_length=32)
 
 

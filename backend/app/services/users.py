@@ -52,7 +52,7 @@ DUMMY_HASH = hash_password("dummy")
 def authenticate(session: Session, email: str, password: str):
     user = get_user_by_email(session, email)
 
-    if user == None:
+    if user == None or not user.password_hash:
         verify_password(password, DUMMY_HASH)
         return None
     if not verify_password(password, user.password_hash):
@@ -131,6 +131,7 @@ async def upload_image_and_get_url(image: UploadFile):
     if image.content_type  not in ALLOWED_TYPES:
         raise ValueError("File type is not allowed")
     contents = await image.read()
+
 
     if len(contents) > MAX_FILE_SIZE:
         raise ValueError("File size must not exceed 3MB")
