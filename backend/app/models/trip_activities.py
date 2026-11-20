@@ -26,7 +26,7 @@ class ActivityCategory(str, Enum):
     other = "other"
 
 
-ActivityTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+ActivityTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
 
 
 class TripActivityBase(SQLModel):
