@@ -16,7 +16,7 @@ from sqlmodel import SQLModel
 
 from google.auth.exceptions import GoogleAuthError
 
-router = APIRouter(prefix="/auth", tags=["Authentication/Authorization"], include_in_schema=False)
+router = APIRouter(prefix="/auth", tags=["Authentication/Authorization"])
 
 
 
