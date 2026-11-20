@@ -8,6 +8,7 @@ import AddActivityModal from "./AddActivityModal"
 import { tripDayCount, dayDateLabel, type TripActivity } from "./types"
 import { CalendarDays } from "lucide-react"
 import { EmptyState } from "@/components/common/EmptyState"
+import { isDayReached } from "@/lib/tripRules"
 
 interface TripActivitiesProps {
     tripId: string
@@ -74,6 +75,10 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
     }
 
     const handleToggleDone = async (activity: TripActivity) => {
+        if (!isDayReached(startDate, activity.day_number)) {
+            showToast("You can't mark an activity as done before its day", "error")
+            return
+        }
         const next = !activity.is_done
         setActivities((cur) => cur.map((a) => (a.id === activity.id ? { ...a, is_done: next } : a)))
         try {
@@ -124,7 +129,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
                             key={activity.id}
                             activity={activity}
                             isLast={index === visibleActivities.length - 1}
-                            canMarkDone={canAddActivity}
+                            canMarkDone={canAddActivity && isDayReached(startDate, activity.day_number)}
                             onToggleDone={handleToggleDone}
                         />
                     ))}

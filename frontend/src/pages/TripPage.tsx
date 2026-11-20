@@ -16,6 +16,7 @@ import PendingRequests from "@/components/trips/PendingRequests"
 import CloneTripForm from "@/components/trips/CloneTripForm"
 import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
 import { TripThemeCard, PlanningProgressCard, MobileTripSummary } from "@/components/trips/TripOverviewCards"
+import { LIMITS } from "@/lib/tripRules"
 
 interface TripMember {
     user_id: string
@@ -200,22 +201,25 @@ function TripPage() {
         const fetchAll = async () => {
             try {
                 setLoading(true)
-
-                // 1. Membership check: ONLY this call decides isMember
-                let memberTrip: TripDetail | null = null
+                let view: {
+                    is_member: boolean
+                    member_trip: TripDetail | null
+                    public_trip: TripPublicView | null
+                }
                 try {
-                    const tripRes = await customFetch(`/trips/${id}`)
-                    memberTrip = tripRes.data
+                    const res = await customFetch(`/trips/${id}/view`)
+                    view = res.data
                 } catch {
-                    memberTrip = null
+                    showToast("This trip is private or doesn't exist", "error")
+                    return
                 }
 
-                if (memberTrip) {
-                    setTrip(memberTrip)
+                if (view.is_member && view.member_trip) {
+                    setTrip(view.member_trip)
                     setIsMember(true)
                     setMyInvitation(null)
 
-                    // 2. Invitations are optional extra data
+                    // Invitations are optional extra data
                     try {
                         const invitationsRes = await customFetch(`/trips/${id}/invitations`)
                         setInvitations(invitationsRes.data || [])
@@ -225,10 +229,8 @@ function TripPage() {
                     return
                 }
 
-                // 3. Not a member: public view
-                try {
-                    const publicRes = await customFetch(`/trips/${id}/public`)
-                    setTrip(publicRes.data)
+                if (view.public_trip) {
+                    setTrip(view.public_trip)
                     setIsMember(false)
 
                     try {
@@ -237,8 +239,6 @@ function TripPage() {
                     } catch {
                         setMyInvitation(null)
                     }
-                } catch {
-                    showToast("This trip is private or doesn't exist", "error")
                 }
             } finally {
                 setLoading(false)
@@ -285,6 +285,12 @@ function TripPage() {
         : "member"
     const canAddActivity = isMember && ["creator", "organizer"].includes(currentUserRole)
     const canManageRequests = isMember && ["creator", "organizer"].includes(currentUserRole)
+    const isFull = memberCount >= LIMITS.MAX_TRIP_MEMBERS
+    const inviteBlockedReason = !tripHasNotEnded
+        ? "This trip has ended"
+        : isFull
+            ? `This trip is full (max ${LIMITS.MAX_TRIP_MEMBERS} members)`
+            : undefined
 
     const addInvitation = (invitation: TripInvitationRead) => {
         setInvitations((current) => [...current, invitation])
@@ -384,15 +390,20 @@ function TripPage() {
             <div className="relative z-10 -mt-9 mx-4 md:mx-12 rounded-2xl border bg-background shadow-2xs p-3 flex flex-wrap items-center gap-2">
                 {isMember ? (
                     <>
+                    {tripHasNotEnded && (
+
                         <Button
                             variant="primary"
                             shape="pill"
                             className="flex flex-1 items-center justify-center gap-2 transition-transform hover:scale-101 sm:flex-none"
+                            disabled={!!inviteBlockedReason}
+                            title={inviteBlockedReason}
                             onClick={() => setInviteModalOpen(true)}
                         >
                             <UserPlus size={16} />
                             <span>Invite Member</span>
                         </Button>
+                    )}
 
                         <Button
                             variant="secondary"
@@ -416,7 +427,7 @@ function TripPage() {
                     </>
                 ) : (
                     <>
-                        {!myInvitation && tripHasNotEnded && (
+                        {!myInvitation && tripHasNotEnded && !isFull && (
                             <Button
                                 variant="primary"
                                 shape="pill"
@@ -602,6 +613,7 @@ function TripPage() {
                         {canManageRequests && (
                             <PendingRequests
                                 tripId={trip.id}
+                                memberCount={members.length}
                                 invitations={invitations}
                                 onInvitationCancelled={(invitationId) =>
                                     setInvitations((current) => current.filter((inv) => inv.id !== invitationId))

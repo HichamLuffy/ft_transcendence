@@ -1,9 +1,11 @@
 
 from datetime import datetime, time, timezone
 from enum import Enum
-from typing import TYPE_CHECKING
+from datetime import time as dt_time
+from typing import TYPE_CHECKING, Annotated
 from sqlmodel import SQLModel, Field, Relationship
 from sqlalchemy import Column, JSON, text
+from pydantic import StringConstraints
 from typing import Optional
 from app.utils.id_generator import generate_id
  
@@ -22,6 +24,9 @@ class ActivityCategory(str, Enum):
     shopping = "shopping"
     nightlife = "nightlife"
     other = "other"
+
+
+ActivityTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
 
 
 class TripActivityBase(SQLModel):
@@ -51,7 +56,7 @@ class TripActivity(TripActivityBase, table=True):
 class TripActivityCreate(SQLModel):
     day_number: int = Field(ge=1)
     time: time
-    title: str = Field(min_length=1, max_length=200)
+    title: ActivityTitle
     description: str | None = Field(default=None, max_length=1000)
     category: ActivityCategory = Field(default=ActivityCategory.other)
     tags: list[str] = Field(default_factory=list)
@@ -76,13 +81,13 @@ class TripActivityRead(SQLModel):
     is_done: bool = False
 
 class TripActivityUpdate(SQLModel):
-    day_number: Optional[int] = None
-    time_update: Optional[time] = None
-    title: Optional[str] = None
-    description: Optional[str] = None
+    day_number: Optional[int] = Field(default=None, ge=1)
+    time: Optional[dt_time] = None
+    title: Optional[ActivityTitle] = None
+    description: Optional[str] = Field(default=None, max_length=1000)
     category: Optional[ActivityCategory] = None
-    tags: Optional[list[str]] = None
-    place_name: Optional[str] = None
+    tags: Optional[list[str]] = Field(default=None, max_length=10)
+    place_name: Optional[str] = Field(default=None, max_length=200)
 
 class ActivityDoneUpdate(SQLModel):
     is_done: bool
