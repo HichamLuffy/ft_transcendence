@@ -82,15 +82,12 @@ services:
       dockerfile: Dockerfile
     image: realtime_service:0.1
     container_name: realtime_service
-    ports:
-      - "8000:8000"
     restart: on-failure
     environment:
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - REDIS_HOST=${REDIS_HOST}
       - REDIS_PORT=${REDIS_PORT}
       - REDIS_PASSWORD=${REDIS_PASSWORD}
-      - REDIS_CHANNEL=${REDIS_CHANNEL}
     volumes:
       - ./Realtime/app:/app/app
 
