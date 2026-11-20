@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import Loading from "@/components/common/Loading";
 import { EmptyState } from "../common/EmptyState";
 import { SearchX } from "lucide-react"
@@ -19,6 +19,21 @@ type Props = {
 
 
 export default function ResultsLayout(p: Props) {
+  const [pageJump, setPageJump] = useState(1)
+
+  const arr = [
+    p.page == 2 || p.page >= 4 ? 1 : null,
+    p.page >= 5 ? "..." : null,
+    p.page >= 3 ? p.page - 2 : null,
+    p.page >= 3 ? p.page - 1 : null,
+    p.page,
+    p.page + 1 <= p.maxPages ? p.page + 1 : null,
+    p.page + 2 <= p.maxPages ? p.page + 2 : null,
+    p.page + 3 < p.maxPages ? "..." : null,
+    p.page + 3 <= p.maxPages ? p.maxPages : null
+  ]
+  .filter((x): x is number | "..." => x !== null)
+
   return (
     <>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -99,37 +114,48 @@ export default function ResultsLayout(p: Props) {
 
       {/* Page buttons */}
       {p.maxPages > 1 && (
-        <div className="my-5 flex flex-wrap justify-center gap-2">
-          <button
-            type="button"
-            aria-label="Previous page"
-            disabled={p.page === 1}
-            className="rounded-full border px-3 py-1.5 text-sm bg-background hover:bg-gray-200"
-            onClick={() => p.onPage(p.page - 1)}
-          >
-            {"<"}
-          </button>
-
-          {Array.from({ length: p.maxPages }, (_, i) => i + 1).map((n) => (
+        <div className="my-5 flex flex-wrap justify-center gap-4">
+          <div className="flex flex-wrap gap-2 border p-2 pl-6 pr-6 rounded-full">
+            {arr.map((n, i) => (
+              <button
+                key={n !== "..." ? n : n + String(i)}
+                type="button"
+                onClick={n !== "..." ? () => p.onPage(n) : () => {}}
+                className={`rounded-full border px-3 py-1.5 text-sm ${n === p.page ? "bg-accent text-white hover:bg-blue-300" : "bg-background hover:bg-gray-200"}`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2 border p-2 rounded-full">
             <button
-              key={n}
               type="button"
-              onClick={() => p.onPage(n)}
-              className={`rounded-full border px-3 py-1.5 text-sm ${n === p.page ? "bg-accent text-white hover:bg-blue-300" : "bg-background hover:bg-gray-200"}`}
+              aria-label="Previous page"
+              disabled={p.page === 1}
+              className="rounded-full border px-3 py-1.5 text-sm bg-background hover:bg-gray-200"
+              onClick={() => p.onPage(p.page - 1)}
             >
-              {n}
+              {"<"}
             </button>
-          ))}
-
-          <button
-            type="button"
-            aria-label="Next page"
-            disabled={p.page === p.maxPages}
-            className="rounded-full border px-3 py-1.5 text-sm bg-background hover:bg-gray-200"
-            onClick={() => p.onPage(p.page + 1)}
-          >
-            {">"}
-          </button>
+            <form onSubmit={(e) => {
+              e.preventDefault()
+              const test = Number(pageJump)
+              if (!Number.isInteger(test) || (Number.isInteger(test) && (test < 1 || test > p.maxPages))) return ;
+              p.onPage(test)
+              setPageJump(1)
+            }}>
+              <input type="input" className="max-w-22 rounded-full border px-3 py-1.5 text-sm" onChange={(e) => setPageJump(Number(e.target.value))} placeholder={String(p.page)}/>
+            </form>
+            <button
+              type="button"
+              aria-label="Next page"
+              disabled={p.page === p.maxPages}
+              className="rounded-full border px-3 py-1.5 text-sm bg-background hover:bg-gray-200"
+              onClick={() => p.onPage(p.page + 1)}
+            >
+              {">"}
+            </button>
+          </div>
         </div>
       )}
     </>

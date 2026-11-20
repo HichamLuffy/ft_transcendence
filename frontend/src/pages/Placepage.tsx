@@ -93,6 +93,9 @@
     const [duplicate, setDuplicate] = useState<boolean>(false)
     const [revcommit, setRevCommit] = useState(0)
     const [openUsers, setOpenUsers] = useState<boolean>(false)
+    const [pageRecom, setPageRecom] = useState(1)
+    const [maxRecom, setMaxRecom] = useState(0)
+  
     const auth = useAuth()
 
     const resetKey = `${id}|${kind}`
@@ -106,6 +109,7 @@
       setSelected(0)
       setComment("")
       setTotal(0)
+      setMaxRecom(0)
       setPage(1)
       setRecom([])
       setComments([])
@@ -137,18 +141,20 @@
       if (!place?.id || !place.latitude || !place.longitude)
         return
       let cancelled = false
-      const path = `/places/${filter2 === "All" ? (`page/?index=1&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (filter2 === "A-Z" ? (`A-Z/?index=1&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (`trending/?index=1&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`))}`
+      const path = `/places/${filter2 === "All" ? (`page/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (filter2 === "A-Z" ? (`A-Z/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (`trending/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`))}`
       customFetch(path)
         .then((res) => {
           if (!cancelled)
             setRecom(res.data?.places ?? [])
+            setMaxRecom(res.data?.total ?? 0)
           })
         .catch(() => {
           if (!cancelled)
             setRecom([])
+            setMaxRecom(0)
           })
       return () => { cancelled = true }
-    }, [place?.id, isplace, place?.latitude, place?.longitude, filter2])
+    }, [place?.id, isplace, place?.latitude, place?.longitude, filter2, pageRecom])
 
   
     async function loadPlace(id: string, kind: string | null) {
@@ -321,12 +327,16 @@
                     onClick={() => {
                       if (selected > 0)
                         setSelected(selected - 1)
+                      else
+                        setSelected(gallery.length - 1)
                     }}><ChevronLeft size={18}/></button>
                     <button 
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white hover:bg-black/70"
                     onClick={() => {
                       if (selected < gallery.length - 1)
                         setSelected(selected + 1)
+                      else
+                        setSelected(0)
                     }}><ChevronRight size={18}/></button>
                   </div>
                 )}
@@ -430,7 +440,7 @@
             </div>
             )) : ("")}
             <div className="flex flex-col gap-2">
-              <p className="mb-2 text-sm font-semibold text-muted-foreground pl-4">SIMILAR PLACES</p>
+              <p className="mb-2 text-sm font-semibold text-muted-foreground pl-4">{isplace? "SIMILAR PLACES" : "PLACES IN THIS CITY"}</p>
               <div className="flex flex-wrap gap-2 pl-6">
                 {...(filters)}
               </div>
@@ -442,6 +452,16 @@
                 place={i}
                 ></PlaceCard>
                 ))}
+            </div>
+            <div className="flex gap-2 justify-center">
+              <ChevronLeft className="border rounded-full bg-white hover:bg-[var(--tint)] " onClick={() => {
+                if (pageRecom > 1)
+                  setPageRecom(pageRecom - 1)
+              }}/>
+              <ChevronRight className="border rounded-full bg-white hover:bg-[var(--tint)] " onClick={() => {
+                if (pageRecom < maxRecom)
+                  setPageRecom(pageRecom + 1)
+              }}/>
             </div>
             <div className="space-y-4">
               <h3 className="mb-2 pt-4 text-sm font-semibold text-muted-foreground pl-4">REVIEWS</h3>
