@@ -23,7 +23,7 @@ def get_conversations(user: CurrentUser, session: sessionDeps):
 
 
 @router.get('/messages', response_model=APIResponse[list[MessageRead]])
-def get_messages(conversation_id:Annotated[str, Query()], before: Annotated[datetime, Query(None)] ,session:sessionDeps, user:CurrentUser):
+def get_messages(conversation_id: Annotated[str, Query()], session: sessionDeps, user: CurrentUser, before: Annotated[datetime | None, Query()] = None):
     messages = crud.get_messages(conversation_id, before , session, user)
     return APIResponse(message="ok", data=messages)
 
