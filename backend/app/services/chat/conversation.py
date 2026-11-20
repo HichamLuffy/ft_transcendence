@@ -93,9 +93,9 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
         raise HTTPException(status_code=404, detail="Conversation Not found")
 
     
-    conv_membership = session.exec(select(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id)).first()
+    me  = get_my_conversation_membership(conversation_id, user, session);
     
-    if not conv_membership:
+    if not me:
         raise HTTPException(status_code=403, detail="User is not member")
 
 
@@ -108,15 +108,7 @@ def get_conversation(conversation_id: str, session: Session, user: User) -> t_co
         if (message):
             last_message = message.content
         
-        me  = get_my_conversation_membership(conversation_id, user, session)
-        
-        
-        unreadCount = len(session.exec(select(Message)
-                                        .where(Message.conversation_id == conv.id,
-                                               Message.sender_id != user.id,
-                                               Message.created_at > me.last_read_at
-                                               )
-                                        ).all())
+        unreadCount = get_unread_messages_count(session, conversation_id, user.id, me.last_read_at)
         
     except:
         raise HTTPException(status_code=500, detail="Failed to get Conversation")
@@ -271,7 +263,7 @@ def create_conversation_member(payload: ConversationMemberCreate, session: Sessi
     try:
         member = ConversationMember.model_validate(payload)
     except:
-        raise HTTPException(status_code=400, detais="Invalid request payload")
+        raise HTTPException(status_code=400, detail="Invalid request payload")
 
 
     session.add(member)
@@ -282,13 +274,6 @@ def create_conversation_member(payload: ConversationMemberCreate, session: Sessi
     
     return member
 
-def get_conversation_members(conversation_id: str, session: Session, user:User):
-    conv: Conversation = session.get(Conversation, conversation_id)
-    if not conv:
-        raise HTTPException(status_code=404, detail="Conversation Not Found")
-
-    return [member.user_id != user.id 
-            for member in conv.members]
 
 
 def patch_last_read_at(conversation_id: str, user: User, session: Session):
@@ -336,7 +321,7 @@ def create_message(payload: MessageCreate, session: Session, user: User) -> Mess
 
 
 
-def get_messages(conversation_id: str, index: int, session: Session, user: User)-> list[MessageRead] :
+def get_messages(conversation_id: str, before: datetime | None, session: Session, user: User)-> list[MessageRead] :
 
     conv = session.get(Conversation, conversation_id)
     if not conv:
@@ -347,23 +332,11 @@ def get_messages(conversation_id: str, index: int, session: Session, user: User)
 
     count = 40
 
-    messages: list[Message] = session.exec(
-                                    select(Message)
-                                    .where(Message.conversation_id == conversation_id)
-                                    .order_by(Message.created_at.desc())
-                                    .offset((index - 1) * count)
-                                    .limit(count)).all()
-
-
-    if not messages:
-        return []
-
-    messages_reversed = messages[::-1]
-    
-    return [
-        MessageRead.model_validate(msg)
-        for msg in messages_reversed
-    ]
+    query = select(Message).where(Message.conversation_id == conversation_id)
+    if before:
+        query = query.where(Message.created_at < before)
+    query = query.order_by(Message.created_at.desc()).limit(count)
+    return [MessageRead.model_validate(msg) for msg in reversed(session.exec(query).all())]
 
 
 
