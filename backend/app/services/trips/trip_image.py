@@ -25,8 +25,6 @@ from app.models.notifications.notifications_model import NotificationType
 
 MAX_IMAGES_PER_TRIP = 20
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
-MAX_DESCRIPTION_LENGTH = 300
-STORAGE_FOLDER = "trips"
 
 
 def _to_read(image: TripImage, full_name: str, image_url: str | None) -> TripImageRead:
@@ -40,16 +38,6 @@ def _to_read(image: TripImage, full_name: str, image_url: str | None) -> TripIma
         uploader_image_url=image_url,
         created_at=image.created_at,
     )
-
-
-def _clean_description(value: str | None) -> str | None:
-    if value is None:
-        return None
-    value = value.strip()
-    if len(value) > MAX_DESCRIPTION_LENGTH:
-        raise ValueError(f"description cannot exceed {MAX_DESCRIPTION_LENGTH} characters")
-    return value or None
-
 
 def list_trip_images(session: Session, trip_id: str, user_id: str) -> TripImageList:
     trip = session.get(Trip, trip_id)
@@ -69,51 +57,28 @@ def list_trip_images(session: Session, trip_id: str, user_id: str) -> TripImageL
     return TripImageList(images=images, total=len(images), limit=MAX_IMAGES_PER_TRIP)
 
 
-def upload_image(
-    session: Session,
-    trip_id: str,
-    user_id: str,
-    stream: BinaryIO,
-    description: str | None,
-) -> TripImageRead:
-    # cheap checks first, so non-members never make us decode anything
+def upload_image(session: Session, trip_id: str, user_id: str, file: BinaryIO, description: str) -> TripImageRead:
     trip_crud.require_permission(session, trip_id, user_id, "image:upload")
-    description = _clean_description(description)
-
-    # read one byte past the limit: enough to detect "too big" without
-    # ever holding more than MAX_IMAGE_BYTES + 1 in memory
-    raw = stream.read(MAX_IMAGE_BYTES + 1)
+    raw = file.read(MAX_IMAGE_BYTES + 1)
     if not raw:
         raise ValueError("no image provided")
     if len(raw) > MAX_IMAGE_BYTES:
-        raise ValueError(f"image is too large (max {MAX_IMAGE_BYTES // (1024 * 1024)} MB)")
+        raise ValueError("image is too large (max 10 MB)")
 
-    # CPU-heavy work happens before we take any database lock
-    processed = storage.process_image(raw)
-
-    # lock the trip row so two simultaneous uploads can't both slip past the limit
-    session.exec(select(Trip.id).where(Trip.id == trip_id).with_for_update()).one()
     count = session.exec(
         select(func.count()).select_from(TripImage).where(TripImage.trip_id == trip_id)
     ).one()
     if count >= MAX_IMAGES_PER_TRIP:
-        session.rollback()  # releases the lock
         raise ValueError(f"this trip already has {MAX_IMAGES_PER_TRIP} images")
 
-    key = storage.save(processed, STORAGE_FOLDER)
     image = TripImage(
         trip_id=trip_id,
         uploaded_by=user_id,
-        storage_key=key,
-        description=description,
+        storage_key=storage.save_image(raw),
+        description=(description or "").strip() or None,
     )
-    try:
-        session.add(image)
-        session.commit()
-    except Exception:
-        session.rollback()
-        storage.delete(key)  # don't leave an orphan file behind
-        raise
+    session.add(image)
+    session.commit()
     session.refresh(image)
 
     profile = session.exec(
@@ -147,4 +112,4 @@ def delete_image(session: Session, trip_id: str, image_id: str, user_id: str) ->
     key = image.storage_key
     session.delete(image)
     session.commit()
-    storage.delete(key)  # after commit: a failed delete can never resurrect the row
+    storage.delete_image(key)(key)
