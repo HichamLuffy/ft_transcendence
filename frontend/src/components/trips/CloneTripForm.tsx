@@ -5,6 +5,8 @@ import { MapPin, Globe, Lock } from 'lucide-react'
 import Modal from '@/components/common/Modal'
 import Button from '@/components/common/Button'
 import { useToast } from '@/providers/ToastProvider'
+import { customFetch } from '@/lib/utils'
+import { LIMITS, todayISO, validateTripName, validateTripDates } from '@/lib/tripRules'
 
 interface CloneSource {
   id: string
@@ -78,8 +80,7 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
 
     let cancelled = false
     setActivitiesLoading(true)
-    fetch(`/api/trips/${source.id}/activities`, { credentials: 'include' })
-      .then((r) => r.json())
+    customFetch(`/trips/${source.id}/activities`)
       .then((res) => {
         if (!cancelled) setActivities(res.data ?? [])
       })
@@ -105,6 +106,12 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
     : 0
   const willCopy = activities.length - skipped
 
+  const nameError = validateTripName(name)
+  const dateError = startDate && endDate ? validateTripDates(startDate, endDate) : null
+
+  const formError = nameError ?? dateError
+  const canSubmit = !!startDate && !!endDate && !formError && !loading
+
   const handleStartChange = (value: string) => {
     setStartDate(value)
     // auto-fill the end date with the same trip length until the user edits it
@@ -118,62 +125,43 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
     setEndDate(value)
   }
 
-  const handleSubmit = async () => {
-    setError('')
+    const handleSubmit = async () => {
+      if (!canSubmit) return
+      setError('')
+      setLoading(true)
+      try {
+        const result = await customFetch('/trips/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.trim(),
+            destination_city_id: source.city.id,
+            start_date: startDate,
+            end_date: endDate,
+            theme_description: themeDescription.trim() || null,
+            is_public: isPublic,
+            ...(copyPlan && activities.length > 0
+              ? { copy_from_trip_id: source.id }
+              : {}),
+          }),
+        })
 
-    if (name.trim().length < 2) {
-      setError('Trip name must be at least 2 characters.')
-      return
-    }
-    if (!startDate || !endDate) {
-      setError('Please select both dates.')
-      return
-    }
-    if (endDate < startDate) {
-      setError('End date cannot be before start date.')
-      return
-    }
-
-    setLoading(true)
-    try {
-      const response = await fetch('/api/trips/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          name: name.trim(),
-          destination_city_id: source.city.id,
-          start_date: startDate,
-          end_date: endDate,
-          theme_description: themeDescription.trim() || null,
-          is_public: isPublic,
-          ...(copyPlan && activities.length > 0
-            ? { copy_from_trip_id: source.id }
-            : {}),
-        }),
-      })
-
-      const result = await response.json()
-      if (!response.ok) {
-        throw new Error(result.detail || 'Failed to create trip.')
+        onClose()
+        showToast(
+          copyPlan && willCopy > 0
+            ? `Trip created with ${willCopy} activities`
+            : 'Trip created!',
+          'success',
+        )
+        navigate(`/trips/${result.data.id}`)
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : 'Something went wrong.',
+        )
+      } finally {
+        setLoading(false)
       }
-
-      onClose()
-      showToast(
-        copyPlan && willCopy > 0
-          ? `Trip created with ${willCopy} activities`
-          : 'Trip created!',
-        'success',
-      )
-      navigate(`/trips/${result.data.id}`)
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Something went wrong.',
-      )
-    } finally {
-      setLoading(false)
     }
-  }
 
   return (
     <Modal open={open} onClose={onClose} title="Plan a similar trip">
@@ -199,7 +187,7 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            maxLength={100}
+            maxLength={LIMITS.TRIP_NAME_MAX}
             className="h-11 w-full rounded-lg border bg-background px-3 outline-none transition-colors focus:border-primary"
           />
         </div>
@@ -213,6 +201,7 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
             <input
               id="clone-start"
               type="date"
+              min={todayISO()}
               value={startDate}
               onChange={(e) => handleStartChange(e.target.value)}
               className="h-11 w-full rounded-lg border bg-background px-3 outline-none focus:border-primary"
@@ -227,7 +216,7 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
               id="clone-end"
               type="date"
               value={endDate}
-              min={startDate || undefined}
+              min={todayISO()}
               onChange={(e) => handleEndChange(e.target.value)}
               className="h-11 w-full rounded-lg border bg-background px-3 outline-none focus:border-primary"
             />
@@ -241,6 +230,7 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
           </label>
           <textarea
             id="clone-theme"
+            maxLength={LIMITS.THEME_MAX}
             value={themeDescription}
             onChange={(e) => setThemeDescription(e.target.value)}
             rows={3}
@@ -301,9 +291,9 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
         </div>
       </div>
 
-      {error && (
+      {(formError ?? error) && (
         <p className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-          {error}
+          {formError ?? error}
         </p>
       )}
 
@@ -311,7 +301,7 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
         <Button variant="ghost" onClick={onClose} disabled={loading}>
           Cancel
         </Button>
-        <Button onClick={handleSubmit} disabled={loading}>
+        <Button onClick={handleSubmit} disabled={!canSubmit}>
           {loading ? 'Creating...' : 'Create trip'}
         </Button>
       </div>
