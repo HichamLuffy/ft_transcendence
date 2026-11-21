@@ -1,10 +1,10 @@
 from sqlmodel import SQLModel
-from fastapi import HTTPException, APIRouter, Query, Body, Request, Response
+from fastapi import HTTPException, APIRouter, Query, Request, Response
 from app.utils.api_response import APIResponse
 from typing import Literal, Annotated
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 from app.services import city as crud
-from app.models.city import City, CityGet
+from app.models.city import CityGet
 from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/city", tags=["city"])
@@ -51,7 +51,7 @@ def get_query(user: CurrentUser, session: sessionDeps, name: Annotated[str | Non
 
 class NearbyPLace(SQLModel):
     distance: float = 0.0
-    target: City
+    target: CityGet
 
 @router.get("/nearby/", response_model=APIResponse[list[NearbyPLace]])
 def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query(ge=-90, le=90)], long: Annotated[float | None, Query(ge=-180, le=180)], exclude: Annotated[str | None, Query()] = None, rating: Annotated[bool, Query()] = False):
