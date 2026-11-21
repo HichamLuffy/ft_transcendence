@@ -33,6 +33,7 @@ def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: 
     require_permission(session, trip_id, inviter_id, "invitation:create")
     trip = get_trip_by_id(session, trip_id, inviter_id)
     _require_active_trip(trip)
+    lock_trip(session, trip_id)
     query = select(User).where(User.id == payload.invitee_id)
     invitee: User | None = session.exec(query).first()
     if invitee is None:
@@ -88,7 +89,7 @@ def _invitation_to_read(invitation: TripInvitation) -> TripInvitationRead:
 
 def get_trip_invitations(session: Session, trip_id: str, user_id: str) -> list[TripInvitationRead]:
     if not is_user_in_trip(session, trip_id, user_id):
-        raise ValueError("you are not a member of this trip")
+        raise PermissionDenied("you are not a member of this trip")
 
     query = select(TripInvitation).join(Trip, Trip.id == TripInvitation.trip_id).where(
         TripInvitation.trip_id == trip_id,
@@ -116,7 +117,7 @@ def cancel_invitation(session: Session, trip_id: str, user_id: str, invitation_i
     session.commit()
 
 def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMemberRead:
-    trip = session.get(Trip, trip_id)
+    trip = lock_trip(session, trip_id)
     if trip is None:
         raise ValueError("trip not found")
     trip_name = trip.name
@@ -283,15 +284,15 @@ def create_join_request(
     requester_id: str,
     payload: TripJoinRequestCreate,
 ) -> TripJoinRequestRead:
-    trip = session.get(Trip, trip_id)
+    trip = lock_trip(session, trip_id)
     if trip is None:
         raise ValueError("trip not found")
 
     _require_active_trip(trip)
 
     if not trip.is_public:
-        raise ValueError("you cannot request to join a private trip")
-
+        raise PermissionDenied("you cannot request to join a private trip")
+    assert_trip_not_full(session, trip_id)
     if session.exec(
         select(TripMember).where(
             TripMember.trip_id == trip_id,
@@ -385,6 +386,7 @@ def approve_join_request(
     trip = get_trip_by_id(session, trip_id, approver_id)
     require_permission(session, trip_id, approver_id, "invitation:approve")
     _require_active_trip(trip)
+    lock_trip(session, trip_id)
     assert_trip_not_full(session, trip_id)
     trip_name, conversation_id = trip.name, trip.conversation_id
 
