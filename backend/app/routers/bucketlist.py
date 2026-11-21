@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query, Path, Body
+from fastapi import APIRouter, HTTPException, Query, Body
 from sqlmodel import SQLModel
 from typing import Annotated
 from app.models.bucketlist import BucketlistIds, BucketlistRead
