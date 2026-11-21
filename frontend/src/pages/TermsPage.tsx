@@ -2,7 +2,7 @@ import React from 'react'
 
 const APP_NAME = 'Waypoint'
 const CONTACT_EMAIL = 'ayoubcluster@gmail.com'
-const LAST_UPDATED = 'November 3, 2026'
+const LAST_UPDATED = 'November 20, 2026'
 
 type Section = {
   id: string
@@ -21,12 +21,12 @@ const sections: Section[] = [
           of Service. If you do not agree, please do not use the service.
         </p>
         <p>
-          {APP_NAME} is a travel social platform where users log places they
-          have visited, get personalized recommendations, form trip groups, chat
-          in real time and build shared itineraries. It was built as the{' '}
-          <em>ft_transcendence</em> final project at 1337 / 42 Khouribga, so it
-          is an educational project run by students and not a commercial
-          service.
+          {APP_NAME} is a travel social platform where you plan trips with
+          friends, build day-by-day itineraries together, chat in real time,
+          share trip photos, review places and cities and keep a bucket list.
+          It was built as the <em>ft_transcendence</em> final project at 1337 /
+          42 Khouribga, so it is an educational project run by students and not
+          a commercial service.
         </p>
       </>
     ),
@@ -39,8 +39,8 @@ const sections: Section[] = [
         <ul>
           <li>You must be at least 13 years old.</li>
           <li>
-            You need a Google account to sign in. You are responsible for
-            keeping that account secure.
+            You can sign up with an email and password or with a Google
+            account.
           </li>
           <li>
             You must provide accurate information and may keep only one account.
@@ -59,46 +59,52 @@ const sections: Section[] = [
     body: (
       <>
         <p>
-          You sign in through Google, and we do not see your password. You are
-          responsible for everything that happens under your account. If you
-          think someone else has accessed it, secure your Google account and let
-          us know.
+          You are responsible for everything that happens under your account.
+          Keep your password private, and if you signed in with Google, keep
+          your Google account secure. We recommend turning on two-factor
+          authentication in your settings. If you think someone else has
+          accessed your account, change your password and let us know.
         </p>
         <p>
-          You can delete your account at any time. See our{' '}
-          <a href="/privacy">Privacy Policy</a> for what happens to your data
-          afterwards.
+          If you create an API key, keep it secret. Anyone with your key can
+          make public API requests as you. You can delete it and create a new
+          one at any time. API requests are rate limited.
+        </p>
+        <p>
+          To delete your account, email us. See our{' '}
+          <a href="/privacy-policy">Privacy Policy</a> for what happens to your
+          data afterwards.
         </p>
       </>
     ),
   },
   {
-    id: 'trip-groups',
-    title: 'Trip groups',
+    id: 'trips',
+    title: 'Trips',
     body: (
       <>
-        <p>
-          Every trip group works the same way. A group with one member is a
-          Solo trip, a small group is Traveling Together and a larger group is
-          a Trip Crew. Only the number of members differs.
-        </p>
         <ul>
           <li>
-            Members of a group can read its chat and see and edit its shared
-            itineraries.
+            Every trip has a creator. The creator and organizers can invite
+            people, approve or decline join requests, change member roles and
+            remove members.
           </li>
           <li>
-            Group creators may remove members and manage the group, as the app
-            allows.
+            A trip can be public or private. Anyone on {APP_NAME} can find and
+            view a public trip and ask to join it. A private trip is visible
+            only to its members.
           </li>
           <li>
-            Leaving a group removes your access to it. Content you already
+            Members can use the trip's group chat, add activities to its
+            itinerary and upload photos to its memories.
+          </li>
+          <li>
+            Leaving a trip removes your access to it. Content you already
             shared there may remain visible to the other members.
           </li>
           <li>
-            Plans made in a group are suggestions between travelers.{' '}
-            {APP_NAME} does not book travel or guarantee that anyone will follow
-            a plan.
+            Plans made in a trip are suggestions between travelers. {APP_NAME}{' '}
+            does not book travel or guarantee that anyone will follow a plan.
           </li>
         </ul>
       </>
@@ -110,15 +116,16 @@ const sections: Section[] = [
     body: (
       <>
         <p>
-          You keep ownership of what you post, including logged places, notes,
-          photos, messages and itineraries. By posting, you give {APP_NAME} a
-          limited license to store, display and process that content so we can
-          run the service. For example, we show your public places on your
-          profile and deliver your messages to your group.
+          You keep ownership of what you post, including your profile, trip
+          activities, photos, messages, reviews and bucket list. By posting, you
+          give {APP_NAME} a limited license to store, display and process that
+          content so we can run the service. For example, we show your public
+          trips and reviews to other users and deliver your messages.
         </p>
         <p>
-          You are responsible for your content. Only post things you have the
-          right to share, and only log places you have actually visited.
+          You are responsible for your content. Only upload photos and post
+          things you have the right to share, and only review places and cities
+          based on your honest experience.
         </p>
       </>
     ),
@@ -139,11 +146,11 @@ const sections: Section[] = [
             Share other people's private information, including their exact
             location or travel dates, without their consent.
           </li>
-          <li>Impersonate another person or log places to mislead others.</li>
+          <li>Impersonate another person or post fake reviews.</li>
           <li>
             Attempt to access accounts or data that are not yours, or interfere
-            with the service, for example through scraping, flooding the chat or
-            exploiting bugs.
+            with the service, for example by scraping, getting around API rate
+            limits, flooding the chat or exploiting bugs.
           </li>
           <li>Use the service for anything that breaks the law.</li>
         </ul>
@@ -159,24 +166,24 @@ const sections: Section[] = [
     body: (
       <p>
         {APP_NAME} connects travelers, but we cannot verify who people are or
-        how they will behave. Use good judgment when planning trips with people
-        you met on the platform: meet in public places first, tell someone you
-        trust about your plans and never feel pressured to share personal
-        details. Recommendations and itineraries are for inspiration. Check
-        opening hours, entry rules, local laws and safety advice before you
-        travel.
+        how they will behave. Use good judgment before joining a public trip or
+        traveling with people you met on the platform: meet in public places
+        first, tell someone you trust about your plans and never feel pressured
+        to share personal details. Check opening hours, entry rules, local laws
+        and safety advice before you travel.
       </p>
     ),
   },
   {
-    id: 'recommendations',
-    title: 'Recommendations and place data',
+    id: 'place-data',
+    title: 'Place information and reviews',
     body: (
       <p>
-        Recommendations are generated automatically from the places you log and
-        rate, and place information may come from third-party providers. It can
-        be incomplete, outdated or wrong. We do not guarantee that a place
-        exists, is open, is safe or suits your needs.
+        Place and city details, photos and ratings come from our own dataset
+        and from other users' reviews. They can be incomplete, outdated or
+        wrong, and reviews reflect the opinions of the people who wrote them,
+        not {APP_NAME}. We do not guarantee that a place exists, is open, is
+        safe or suits your needs.
       </p>
     ),
   },
@@ -188,7 +195,7 @@ const sections: Section[] = [
         {APP_NAME} is a student project provided as is. It may go down, change
         or lose features without notice, and we cannot promise it will always be
         available or free of bugs. Keep your own copy of anything important,
-        such as a final itinerary.
+        such as a final itinerary or trip photos.
       </p>
     ),
   },
@@ -214,10 +221,11 @@ const sections: Section[] = [
     id: 'termination',
     title: 'Ending your use of Waypoint',
     body: (
-      <p className='line-through'>
-        You may stop using {APP_NAME} and delete your account whenever you like.
-        We may suspend or close accounts that break these terms or put other
-        users at risk. We will try to explain why when we can.
+      <p>
+        You may stop using {APP_NAME} whenever you like and ask us to delete
+        your account by email. We may suspend or close accounts that break these
+        terms or put other users at risk. We will try to explain why when we
+        can.
       </p>
     ),
   },
@@ -244,6 +252,7 @@ const sections: Section[] = [
     ),
   },
 ]
+
 
 function TermsPage() {
   return (

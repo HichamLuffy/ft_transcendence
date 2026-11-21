@@ -13,7 +13,7 @@ export type ChatMessage = {
 }
 
 
-function Message({ message, isHead }: { message: ChatMessage, isHead: boolean}) {
+function Message({ message, isHead, isGroup}: { message: ChatMessage, isHead: boolean, isGroup: boolean}) {
     const user_id = useAuth().user?.user_id
     
     const navigate = useNavigate()
@@ -25,7 +25,7 @@ function Message({ message, isHead }: { message: ChatMessage, isHead: boolean}) 
     return (
     <div className={`flex w-full min-w-0 gap-1 ${isMine ? "justify-end" : "justify-start"}`}>
 
-        {!isMine && 
+        {!isMine && isGroup && 
             <div className="size-10">
                 <img 
                     onClick={() => navigate(`/profile/${message.sender_id}`)} 
