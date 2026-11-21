@@ -47,6 +47,10 @@ MAX_TRIP_MEMBERS = 30
 class PermissionDenied(ValueError):
     """Raised when the user is not allowed to do something (maps to HTTP 403)."""
 
+def lock_trip(session: Session, trip_id: str) -> Trip | None:
+    """Lock the trip row until commit/rollback, so two requests can't run the same checks at once."""
+    return session.exec(select(Trip).where(Trip.id == trip_id).with_for_update()).first()
+
 def validate_trip_dates(start_date: date, end_date: date, *, check_past: bool = True) -> None:
     if end_date < start_date:
         raise ValueError("end date cannot be before start date")
