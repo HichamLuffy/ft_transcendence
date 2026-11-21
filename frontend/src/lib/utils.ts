@@ -21,9 +21,9 @@ export async function customFetch(path: string, options: RequestInit = {}) {
 
   if (!res.ok) {
     
-    const json = await res.json()
+    const json = await res.json().catch(() => null)
 
-    throw new Error(json.message || "Request failed from customFetch")
+    throw new Error(json.message || "Something went wrong, please try again")
   }
 
   const contentType = res.headers.get("content-type");

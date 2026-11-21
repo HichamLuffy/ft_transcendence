@@ -55,12 +55,3 @@ class TripJoinRequestRead(SQLModel):
     message: str | None
     status: JoinRequestStatus
     created_at: datetime
-
-
-class MyJoinRequestRead(SQLModel):
-    id: str
-    trip_id: str
-    trip_name: str
-    message: str | None
-    status: JoinRequestStatus
-    created_at: datetime

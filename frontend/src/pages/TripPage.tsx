@@ -458,7 +458,7 @@ function TripPage() {
                                 </span>
                             </Button>
                         )}
-
+                        {trip.is_public && (
                         <Button
                             variant="secondary"
                             shape="pill"
@@ -469,7 +469,9 @@ function TripPage() {
                             <span className="sm:hidden">Copy trip</span>
                             <span className="max-sm:hidden">Plan a similar trip</span>
                         </Button>
+                        )}
                     </>
+
                 )}
             </div>
             {/* INVITATION BANNER */}
@@ -482,7 +484,7 @@ function TripPage() {
                                 : "You're invited to join this trip"}
                         </p>
                         {myInvitation.message && (
-                            <p className="text-primary/70 mt-1">“{myInvitation.message}”</p>
+                            <p className="mt-1 text-primary/70 [overflow-wrap:anywhere]">“{myInvitation.message}”</p>
                         )}
                     </div>
                     {isFull && (
@@ -669,7 +671,10 @@ function TripPage() {
                 />
                 <TripSettingsModal
                 open={settingsModalOpen}
-                onClose={() => setSettingsModalOpen(false)}
+                onClose={() => {
+                    setSettingsModalOpen(false)
+                    setDataVersion((v) => v + 1)
+                }}
                 trip={trip as TripDetail & { is_public: boolean }}
                 currentUserId={currentUser?.user_id ?? ""}
                 currentUserRole={currentUserRole}

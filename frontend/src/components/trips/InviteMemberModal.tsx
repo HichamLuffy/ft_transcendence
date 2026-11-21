@@ -55,7 +55,7 @@ function InviteMemberModal({
     const [loadingFriends, setLoadingFriends] = useState(false)
 
     const [invitingUserId, setInvitingUserId] = useState<string | null>(null)
-    
+
     const getFriendStatus = (friendId: string | null) => {
         if (!friendId) return 'unknown'
 
@@ -190,7 +190,7 @@ function InviteMemberModal({
                         placeholder="Add a short message"
                         className="w-full resize-none rounded-lg border bg-background p-3 text-sm outline-none transition-colors focus:border-primary"
                     />
-                    <p className="text-right text-xs text-muted-foreground">
+                    <p className="mb-4 text-right text-xs text-muted-foreground">
                         {message.length}/{LIMITS.MESSAGE_MAX}
                     </p>
                 </div>
@@ -217,7 +217,7 @@ function InviteMemberModal({
 
                         return (
                             <div
-                                key={friend.friend_id}
+                                key={friend.friend_id ?? friend.id}
                                 className="
                                     flex items-center gap-3
                                     rounded-lg

@@ -151,14 +151,22 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     require_permission(session, trip_id, user_id, "activity:managment")
     current_activity = get_activity_by_id(session, trip_id, activity_id)
     ensure_trip_not_ended(session.get(Trip, trip_id))
-
+    trip = get_trip_by_id(session, trip_id)
     update_data = activity.model_dump(exclude_unset=True)
     for key in ("day_number", "time", "title"):
         if key in update_data and update_data[key] is None:
             raise ValueError(f"{key} cannot be empty")
-    if "day_number" in update_data:
-        ensure_day_in_range(session.get(Trip, trip_id), update_data["day_number"])
-    if "day_number" in update_data or "time" in update_data:
+
+    schedule_changed = any(
+        key in update_data and update_data[key] != getattr(current_activity, key)
+        for key in ("day_number", "time")
+    )
+
+    if schedule_changed:
+        if trip.end_date < date.today():
+            raise ValueError("this trip has ended, the day and time of its activities can't be changed")
+        if "day_number" in update_data:
+            ensure_day_in_range(trip, update_data["day_number"])
         lock_trip(session, trip_id)
         ensure_no_time_conflict(
             session,

@@ -8,11 +8,10 @@ and advanced trip queries for the Waypoint platform.
 """
 
 from sqlmodel import Session, select, func
-from sqlmodel import update, delete
+from sqlmodel import update
 from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicListRead, CalendarActivity, CalendarRead, CalendarTrip
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
-from app.models.trip_join_request import TripJoinRequest
-from app.models.trip_image import TripImageRead, TripImage
+from app.models.trip_image import TripImage
 from app.models.user import User
 from datetime import date, timedelta
 from app.models.trip_activities import TripActivity
@@ -49,8 +48,10 @@ class PermissionDenied(ValueError):
     """Raised when the user is not allowed to do something (maps to HTTP 403)."""
 
 def lock_trip(session: Session, trip_id: str) -> Trip | None:
-    """Lock the trip row until commit/rollback, so two requests can't run the same checks at once."""
     return session.exec(select(Trip).where(Trip.id == trip_id).with_for_update()).first()
+
+def lock_user(session: Session, user_id: str) -> None:
+    session.exec(select(User.id).where(User.id == user_id).with_for_update()).first()
 
 def validate_trip_dates(start_date: date, end_date: date, *, check_past: bool = True) -> None:
     if end_date < start_date:
@@ -191,7 +192,7 @@ def _copy_activities(session: Session, source_trip_id: str, new_trip: Trip, user
 
 def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     validate_trip_dates(trip_in.start_date, trip_in.end_date)
-
+    lock_user(session, user_id)
     assert_no_trip_overlap(session, user_id, trip_in.start_date, trip_in.end_date)
 
     city = session.get(City, trip_in.destination_city_id)
@@ -361,9 +362,13 @@ def is_user_in_trip(session: Session, trip_id: str, user_id: str) -> bool:
 
 def update_trip(session: Session, trip_id: str, user_id: str, trip: TripUpdate, delete_out_of_range: bool = False) -> Trip:
     require_permission(session, trip_id, user_id, "trip:edit")
+    lock_trip(session, trip_id)
     current_trip = get_trip_by_id(session, trip_id, user_id)
 
     update_data = trip.model_dump(exclude_unset=True)
+    for key in ("name", "start_date", "end_date", "is_public"):
+        if key in update_data and update_data[key] is None:
+            raise ValueError(f"{key} cannot be empty")
     if "is_public" in update_data and update_data["is_public"] != current_trip.is_public:
         require_permission(session, trip_id, user_id, "trip:visibility")
 
@@ -433,7 +438,6 @@ def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
         try:
             delete_conversation(trip.conversation_id, session)
         except ValueError:
-            # the chat is already gone (for example a previous delete failed halfway)
             pass
     session.delete(trip)
     session.commit()
