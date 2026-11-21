@@ -228,11 +228,10 @@ function SharedBucketList({ tripId, currentUserId, cityName }: Props) {
         if (filter === "shared") list = items.filter((i) => i.savers.length > 1)
         if (filter === "mine") list = items.filter((i) => i.savers.some((s) => s.user_id === currentUserId))
 
-        if (sort === "popular") return list  // server order: most saved first, then most recent
+        if (sort === "popular") return list
 
         return [...list].sort((a, b) => {
             const A = a.place, B = b.place
-            // places with no reviews always go last, so a 0.0 never beats a real score
             if ((A.review_count > 0) !== (B.review_count > 0)) return A.review_count > 0 ? -1 : 1
             if (sort === "rating") {
                 return B.avg_rating - A.avg_rating || B.review_count - A.review_count

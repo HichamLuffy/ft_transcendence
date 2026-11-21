@@ -89,7 +89,7 @@ const ROLE_TEXT: Record<TripMember["role"], string> = {
 
 const ONLINE_THRESHOLD_MS = 5 * 60 * 1000
 
-// Backend datetimes may come without a timezone; treat them as UTC.
+
 function parseLastSeen(value?: string | null): number | null {
     if (!value) return null
     const hasTz = /([zZ]|[+-]\d{2}:?\d{2})$/.test(value)
@@ -119,7 +119,6 @@ const MemberList = ({
     return (
         <div className="space-y-2">
             {visible.map((m) => {
-                // You are obviously online while viewing this page.
                 const online = m.user_id === currentUserId || isOnline(m.last_seen, Date.now())
 
                 return (
@@ -222,7 +221,6 @@ function TripPage() {
                     setIsMember(true)
                     setMyInvitation(null)
 
-                    // Invitations are optional extra data
                     try {
                         const invitationsRes = await customFetch(`/trips/${id}/invitations`)
                         setInvitations(invitationsRes.data || [])
@@ -269,7 +267,7 @@ function TripPage() {
     }
     const coverImage =
         trip.city?.images?.[0] ||
-        "/tripDefault.png";    // member-only derived data — only valid when isMember is true
+        "/tripDefault.png"; 
     const today = new Date();
     const todayString = [
         today.getFullYear(),
@@ -342,7 +340,7 @@ function TripPage() {
             setRespondingInvite(true)
             await customFetch(`/trips/${trip.id}/accept_invitation`, { method: "POST" })
             showToast("You joined the trip!", "success")
-            setReloadKey((k) => k + 1)   // refetch as a member
+            setReloadKey((k) => k + 1)
         } catch (err) {
             showToast(err instanceof Error ? err.message : "Could not accept invitation", "error")
         } finally {

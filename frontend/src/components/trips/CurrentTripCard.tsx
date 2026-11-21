@@ -28,12 +28,10 @@ const MAX_TODAY = 3
 
 
 
-// "2026-10-12" -> local midnight (avoids timezone shifts)
 export const toDate = (s: string) => new Date(`${s.slice(0, 10)}T00:00:00`)
 export const daysBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY_MS)
 const fmt = (s: string) => toDate(s).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
-// shared with Home so the page and the card always agree
 export function tripDayInfo(startDate: string, endDate: string) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -80,7 +78,6 @@ function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
 
   const { totalDays, dayNumber, percent } = tripDayInfo(trip.start_date, trip.end_date)
 
-  // same formula as TripPage: done / total activities
   const totalActivities = activities.length
   const doneActivities = activities.filter((a) => a.is_done).length
 

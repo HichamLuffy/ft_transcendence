@@ -2,7 +2,7 @@ export interface TripActivity {
     id: string
     trip_id: string
     day_number: number
-    time: string // "HH:MM:SS" from the backend
+    time: string
     title: string
     description: string | null
     category: string
@@ -18,7 +18,6 @@ export interface TripActivity {
 
 
 export function formatTime(time: string): string {
-    // "09:00:00" -> "9:00 AM"
     const [hourStr, minuteStr] = time.split(":")
     const hour = parseInt(hourStr, 10)
     const minute = minuteStr
