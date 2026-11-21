@@ -21,7 +21,6 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
     const draftInputRef = useRef<HTMLTextAreaElement>(null)
-    // const [index, setIndex] = useState<string | null>(null)
     const [convFound, setConvFound] = useState<boolean>(false)
     const messageRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
@@ -33,7 +32,6 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     const loadingRef = useRef(false) 
     const messagesBefore = useRef<string | null>(null)
 
-    //----------custom ctx-----------
     const { showToast } = useToast()
     const { sendMessage, lastMessage } = useWebSocket()
     

@@ -25,7 +25,6 @@ from typing import TYPE_CHECKING
 def create_pair_conversation(target_id: str, session: Session, user_id: str):
     conv : Conversation = Conversation()
     try:
-
         session.add(conv)
         session.flush()
         create_conversation_member(ConversationMemberCreate(user_id=target_id, conversation_id=conv.id), session)
@@ -265,6 +264,7 @@ def patch_last_read_at(conversation_id: str, user: User, session: Session):
         session.exec(update(ConversationMember).where(ConversationMember.conversation_id == conversation_id, ConversationMember.user_id == user.id).values(last_read_at=datetime.now(timezone.utc)))
         session.commit()
     except:
+        session.rollback()
         raise HTTPException(status_code=500, detail="failed to set last_read_at")
 
 # -------------- Message ----------------------
