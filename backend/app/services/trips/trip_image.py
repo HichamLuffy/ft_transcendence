@@ -112,4 +112,4 @@ def delete_image(session: Session, trip_id: str, image_id: str, user_id: str) ->
     key = image.storage_key
     session.delete(image)
     session.commit()
-    storage.delete_image(key)(key)
+    storage.delete_image(key)
