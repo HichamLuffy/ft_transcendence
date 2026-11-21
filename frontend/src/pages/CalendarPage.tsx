@@ -43,7 +43,7 @@ export default function CalendarPage() {
         setTrips(res.data?.trips ?? [])
         setActivities(res.data?.activities ?? [])
       })
-      .catch((err) => console.error("Failed to load calendar:", err))
+      .catch(() => {});
   }, [])
 
   const events = useMemo<EventInput[]>(() => {
@@ -193,7 +193,6 @@ export default function CalendarPage() {
           />
         </div>
 
-        {/* Footer hint */}
         <p className="text-xs text-muted-foreground text-center mt-6">
           Your calendar updates automatically with your trip schedules.
         </p>

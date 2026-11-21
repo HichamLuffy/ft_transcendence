@@ -65,7 +65,6 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // Prefill + load the source plan every time the modal opens
   useEffect(() => {
     if (!open) return
 
@@ -114,7 +113,6 @@ function CloneTripForm({ open, onClose, source }: CloneTripFormProps) {
 
   const handleStartChange = (value: string) => {
     setStartDate(value)
-    // auto-fill the end date with the same trip length until the user edits it
     if (value && !endTouched) {
       setEndDate(addDays(value, sourceLength - 1))
     }

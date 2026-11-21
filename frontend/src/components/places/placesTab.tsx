@@ -12,7 +12,6 @@ interface PlacesTabsProps {
   profileUserId: string
 }
 
-// Replace these fields with the exact fields from VisitedPlacesRead.
 interface VisitedPlace {
   place_id: string
   name: string

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { ChevronRight, ChevronLeft } from "lucide-react"
 
 interface DayTabsProps {
-    days: number[] // e.g. [1, 3, 5, 7] — only days that have activities
+    days: number[]
     activeDay: number
     onChange: (day: number) => void
 }
@@ -11,8 +11,6 @@ const VISIBLE_COUNT = 3
 
 function DayTabs({ days, activeDay, onChange }: DayTabsProps) {
     const [windowStart, setWindowStart] = useState(0)
-
-    // keep the active day's page in view if it changes from outside (e.g. after creating an activity on a new day)
     useEffect(() => {
         const activeIndex = days.indexOf(activeDay)
         if (activeIndex === -1) return

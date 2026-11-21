@@ -17,7 +17,7 @@ const getStatus = (trip: Trip): "upcoming" | "ongoing" | "ended" => {
   const now = new Date()
   const start = new Date(trip.start_date)
   const end = new Date(trip.end_date)
-  end.setHours(23, 59, 59, 999) // the end date itself still counts as ongoing
+  end.setHours(23, 59, 59, 999)
   if (end < now) return "ended"
   if (start > now) return "upcoming"
   return "ongoing"
@@ -59,7 +59,6 @@ function TripsTab({ profileUserId }: TripsTabProps) {
     fetchForTab()
   }, [isOwnProfile, profileUserId, showToast])
 
-  // Count every filter once, before the user clicks anything
   const counts = useMemo(() => {
     const result = {} as Record<FilterKey, number>
     for (const f of FILTERS) result[f.key] = trips.filter(f.match).length
