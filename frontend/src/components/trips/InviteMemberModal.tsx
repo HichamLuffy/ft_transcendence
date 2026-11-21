@@ -5,7 +5,7 @@ import Modal from '@/components/common/Modal'
 import Button from '@/components/common/Button'
 import { customFetch } from '@/lib/utils'
 import { useToast } from '@/providers/ToastProvider'
-
+import { LIMITS } from '@/lib/tripRules'
 
 interface Friend {
   friend_id: string | null
@@ -48,6 +48,7 @@ function InviteMemberModal({
     const { showToast } = useToast()
     const searchInputRef = useRef<HTMLInputElement>(null)
     const [search, setSearch] = useState('')
+    const [message, setMessage] = useState('')
 
     const [friends, setFriends] = useState<Friend[]>([])
 
@@ -72,6 +73,7 @@ function InviteMemberModal({
     useEffect(() => {
     if (!open){
         setSearch('')
+        setMessage('')
         return
     } 
     const timeout = setTimeout(() => {
@@ -120,11 +122,12 @@ function InviteMemberModal({
                 },
                 body: JSON.stringify({
                     invitee_id: friendId,
-                    message: null,
+                    message: message.trim() || null,
                 }),
             })
 
             showToast('Invitation sent!', 'success')
+            setMessage('')
             onInvitationSent(response.data)
         } catch (err) {
             showToast(
@@ -174,6 +177,23 @@ function InviteMemberModal({
             </div>
 
             <div>
+                <div className="space-y-1.5">
+                    <label htmlFor="invite-message" className="text-xs font-semibold text-gray-500">
+                        Message (optional, sent with your next invitation)
+                    </label>
+                    <textarea
+                        id="invite-message"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        maxLength={LIMITS.MESSAGE_MAX}
+                        rows={2}
+                        placeholder="Add a short message"
+                        className="w-full resize-none rounded-lg border bg-background p-3 text-sm outline-none transition-colors focus:border-primary"
+                    />
+                    <p className="text-right text-xs text-muted-foreground">
+                        {message.length}/{LIMITS.MESSAGE_MAX}
+                    </p>
+                </div>
                 <h3 className="mb-2 text-xs font-semibold text-gray-500">
                     {search ? 'Search results' : 'Your friends'}
                 </h3>

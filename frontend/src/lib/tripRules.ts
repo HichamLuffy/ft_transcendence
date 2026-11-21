@@ -9,6 +9,7 @@ export const LIMITS = {
   ACTIVITY_TITLE_MAX: 32,
   ACTIVITY_DESC_MAX: 1000,
   PLACE_NAME_MAX: 200,
+  MESSAGE_MAX: 500,
 } as const
 
 const pad = (n: number) => String(n).padStart(2, "0")

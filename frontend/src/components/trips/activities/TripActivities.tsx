@@ -16,6 +16,7 @@ interface TripActivitiesProps {
     startDate: string
     endDate: string
     canAddActivity: boolean
+    canMarkDone?: boolean
     onProgressChange?: (progress: {
         total: number
         done: number
@@ -23,7 +24,7 @@ interface TripActivitiesProps {
     }) => void
 }
 
-function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onProgressChange, }: TripActivitiesProps) {
+function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, canMarkDone = canAddActivity ,onProgressChange, }: TripActivitiesProps) {
     const [activities, setActivities] = useState<TripActivity[]>([])
     const [loading, setLoading] = useState(true)
     const [activeDay, setActiveDay] = useState<number | null>(null)
@@ -129,7 +130,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, onP
                             key={activity.id}
                             activity={activity}
                             isLast={index === visibleActivities.length - 1}
-                            canMarkDone={canAddActivity && isDayReached(startDate, activity.day_number)}
+                            canMarkDone={canMarkDone && isDayReached(startDate, activity.day_number)}
                             onToggleDone={handleToggleDone}
                         />
                     ))}

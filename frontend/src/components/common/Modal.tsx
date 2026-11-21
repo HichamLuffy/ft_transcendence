@@ -56,7 +56,7 @@ function Modal({ children, open, onClose, title, className }: ModalProps) {
           </button>
 
           {title && (
-            <h2 id="modal-title" className="text-2xl font-bold mb-4 pr-6">
+            <h2 id="modal-title" className="text-2xl [overflow-wrap:anywhere] font-bold mb-4 pr-6">
               {title}
             </h2>
           )}

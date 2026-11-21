@@ -23,10 +23,10 @@ function ActivityCard({ activity, isLast, canMarkDone, onToggleDone }: ActivityC
             </div>
 
             {/* Content */}
-            <div className={`flex flex-1 items-start gap-3 pb-5 ${activity.is_done ? "opacity-60" : ""}`}>
+            <div className={`flex min-w-0 flex-1 items-start gap-3 pb-5 ${activity.is_done ? "opacity-60" : ""}`}>
                 <div className="min-w-0 flex-1">
                     <p className="text-xs text-muted-foreground">{formatTime(activity.time)}</p>
-                    <p className={`font-semibold ${activity.is_done ? "line-through" : ""}`}>
+                    <p className={`font-semibold [overflow-wrap:anywhere] ${activity.is_done ? "line-through" : ""}`}>
                         {activity.title}
                     </p>
 
@@ -35,8 +35,9 @@ function ActivityCard({ activity, isLast, canMarkDone, onToggleDone }: ActivityC
                             {label}
                         </span>
                         {activity.place_name && (
-                            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <MapPin size={12} /> {activity.place_name}
+                            <span className="flex min-w-0 items-start gap-1 text-xs text-muted-foreground">
+                                <MapPin size={12} className="mt-0.5 shrink-0" />
+                                <span className="[overflow-wrap:anywhere]">{activity.place_name}</span>
                             </span>
                         )}
                     </div>
@@ -47,7 +48,7 @@ function ActivityCard({ activity, isLast, canMarkDone, onToggleDone }: ActivityC
                             alt=""
                             className="h-4 w-4 rounded-full object-cover"
                         />
-                        <span className="text-xs italic text-muted-foreground">
+                        <span className="min-w-0 truncate text-xs italic text-muted-foreground">
                             Suggested by {activity.suggested_by_full_name}
                         </span>
                     </div>

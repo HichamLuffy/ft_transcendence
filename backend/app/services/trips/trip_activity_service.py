@@ -29,6 +29,10 @@ MIN_ACTIVITY_GAP_MINUTES = 60
 def _to_minutes(t: time) -> int:
     return t.hour * 60 + t.minute
 
+def ensure_trip_not_ended(trip: Trip) -> None:
+    if trip.end_date < date.today():
+        raise ValueError("this trip has ended, its activities can't be changed")
+
 def ensure_day_in_range(trip: Trip, day_number: int) -> None:
     length = (trip.end_date - trip.start_date).days + 1
     if not 1 <= day_number <= length:
@@ -58,6 +62,7 @@ def ensure_no_time_conflict(
 def create_trip_activity(session: Session, user_id: str, trip_id: str, activity: TripActivityCreate) -> TripActivityCreate:
     member = require_permission(session, trip_id, user_id, "activity:managment")
     trip = session.get(Trip, trip_id)
+    ensure_trip_not_ended(trip)
     ensure_day_in_range(trip, activity.day_number)
     if activity.place_id:
         place = session.get(Places, activity.place_id)
@@ -66,6 +71,7 @@ def create_trip_activity(session: Session, user_id: str, trip_id: str, activity:
         trip = get_trip_by_id(session, trip_id, user_id)
         if place.city_id and place.city_id != trip.destination_city_id:
             raise ValueError("place is not in this trip's destination city")
+    lock_trip(session, trip_id)
     ensure_no_time_conflict(session, trip_id, activity.day_number, activity.time)
     new_activity = TripActivity.model_validate(
         activity,
@@ -144,6 +150,7 @@ def delete_trip_activity(session: Session, user_id: str, trip_id: str, activity_
 def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_id: str, activity: TripActivityUpdate) -> TripActivityRead:
     require_permission(session, trip_id, user_id, "activity:managment")
     current_activity = get_activity_by_id(session, trip_id, activity_id)
+    ensure_trip_not_ended(session.get(Trip, trip_id))
 
     update_data = activity.model_dump(exclude_unset=True)
     for key in ("day_number", "time", "title"):
@@ -152,6 +159,7 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     if "day_number" in update_data:
         ensure_day_in_range(session.get(Trip, trip_id), update_data["day_number"])
     if "day_number" in update_data or "time" in update_data:
+        lock_trip(session, trip_id)
         ensure_no_time_conflict(
             session,
             trip_id,
