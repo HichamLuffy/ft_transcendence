@@ -37,9 +37,4 @@ class ConversationMemberCreate(SQLModel):
     user_id: str = Field(min_length=1, max_length=7)
     conversation_id: str = Field(min_length=1, max_length=7)
 
-class ConversationMemberRead(SQLModel):
-    id: str
-    conversation_id: str
-    user_id: str
-    joined_at: datetime
-    last_read: str | None
+

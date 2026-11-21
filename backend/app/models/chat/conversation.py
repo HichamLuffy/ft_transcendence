@@ -36,11 +36,6 @@ class Conversation(SQLModel, table=True):
 
 
 
-class ConversationPairCreate(SQLModel):
-    receiver: str
-    init_msg: str
-
-
 class ConversationRead(SQLModel):
     id: str
     name: str | None
