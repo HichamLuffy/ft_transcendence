@@ -23,7 +23,7 @@ function Conversation({onSelect, conversation}: {onSelect:(id: string) => void, 
     return (
         <button type="button" 
             onClick={() => onSelect(conversation.id) }  
-            className={`flex -b w-full items-center gap-6 px-4 py-4 text-left ${id === conversation.id && 'bg-[var(--tint)] border-r-4 border-[var(--accent-deep)]'} hover:bg-[var(--tint)] cursor-pointer`}
+            className={`flex  w-full items-center gap-6 px-4 py-4 text-left ${id === conversation.id && 'bg-[var(--tint)] border-r-4 border-[var(--accent-deep)]'} hover:bg-[var(--tint)] cursor-pointer`}
         >
             {
                 <img referrerPolicy="no-referrer" src={conversation?.image || "/default.png"} className="size-12 rounded-full object-cover"></img>
