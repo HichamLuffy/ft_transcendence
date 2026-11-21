@@ -12,7 +12,7 @@ import { useChatNotif } from "@/providers/ChatNotifiProvider"
 import { EmptyState } from "./common/EmptyState"
 import Loading from "./common/Loading"
 
-const PAGE_SIZE = 0
+const PAGE_SIZE = 40
 
 function ChatArea({ update_conversations, conversation_id }: { update_conversations: (conversation_id: string, content: string) => void, conversation_id: string }) {
     const user_id: string = useAuth().user?.user_id || ""
@@ -21,7 +21,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [draft, setDraft] = useState("")
     const draftInputRef = useRef<HTMLTextAreaElement>(null)
-    const [index, setIndex] = useState(1)
+    // const [index, setIndex] = useState<string | null>(null)
     const [convFound, setConvFound] = useState<boolean>(false)
     const messageRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
@@ -31,6 +31,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     const [loadingMore, setLoadingMore] = useState(false)
     const [hasMore, setHasMore] = useState(true)
     const loadingRef = useRef(false) 
+    const messagesBefore = useRef<string | null>(null)
 
     //----------custom ctx-----------
     const { showToast } = useToast()
@@ -45,9 +46,9 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     })
 
    
-    const load_messages = useCallback(async (page: number) => {
+    const load_messages = useCallback(async (older: boolean) => {
         
-        if (page > 1) {
+        if (older) {
             if (loadingRef.current) return
             loadingRef.current = true
             setLoadingMore(true)
@@ -55,25 +56,24 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
 
         try {
             const res = await customFetch(
-                `/chat/messages?conversation_id=${conversation_id}&index=${page}`
+                `/chat/messages?conversation_id=${conversation_id}${(older && messagesBefore.current) ? `&before=${encodeURIComponent(messagesBefore.current)}` : ''}`
             )
 
             const loaded: ChatMessage[] = [...res.data]
-            if (loaded.length === 0 || (PAGE_SIZE > 0 && loaded.length < PAGE_SIZE)) {
-                setHasMore(false)
-            }
+            if (loaded.length < PAGE_SIZE) setHasMore(false)
+            if (loaded.length > 0) messagesBefore.current = loaded[0].created_at
 
             setMessages((current) => {
-                if (page === 1) return loaded
+                if (!older) return loaded
                 
                 const existing = new Set(current.map((m) => m.id))
                 return [...loaded.filter((m) => !existing.has(m.id)), ...current]
             })
-            setIndex(page)
+            
         } catch {
             showToastRef.current("failed to load messages", "error")
         } finally {
-            if (page > 1) {
+            if (older) {
                 loadingRef.current = false
                 setLoadingMore(false)
             }
@@ -98,7 +98,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
 
                 setConv(data)
                 setConvFound(true)
-                await load_messages(1)
+                await load_messages(false)
             } catch {
                 if (!cancelled) setConvFound(false)
             } finally {
@@ -203,7 +203,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
         const container = event.currentTarget
         const atTop = container.scrollHeight + container.scrollTop - container.clientHeight < 5
         if (atTop && hasMore && !initialLoading) {
-            load_messages(index + 1)
+            load_messages(true)
         }
     }
 
@@ -268,6 +268,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
                                         <Message
                                             key={message.id}
                                             isHead={isHead}
+                                            isGroup={conv?.type === 'group'}
                                             message={{
                                                 ...message,
                                                 full_name: member?.full_name || "unknown",
