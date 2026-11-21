@@ -67,9 +67,8 @@ def create_new_notification(
 		
 		send_publisher_notification(generate_event(notification_data.model_dump(mode="json")))
 		return to_add
-	except Exception as e:
-		session.rollback()
-		raise ValueError(str(e))
+	except Exception:
+		pass
 	
 
 #TODO the return of create boolean or what
