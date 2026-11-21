@@ -23,6 +23,9 @@ const inputClass =
     "focus:border-[var(--accent-deep)] focus:ring-[var(--accent-light)]/50"
 
 function validateFile(file: File): string | null {
+    if (file.size === 0) {
+        return "This file is empty"
+    }
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
         return "Only JPEG, PNG or WebP images are allowed"
     }

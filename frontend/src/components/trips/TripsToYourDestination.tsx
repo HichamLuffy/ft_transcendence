@@ -17,7 +17,7 @@ export interface SameDestinationTrips {
   }[]
 }
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+const FALLBACK_IMAGE = "/tripDefault.png"
 const MAX_SHOWN = 4
 
 const shortDate = (s: string) =>
