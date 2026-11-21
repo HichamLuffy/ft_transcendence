@@ -59,10 +59,6 @@ class t_conversation(SQLModel):
     target_id: str | None
     members: list[t_messageMember]
 
-class ConversationShare(SQLModel):
-    id:str | None = ''
-    title:str | None = ''
-    img:str | None = ''
 
 class UnreadConversations(SQLModel):
     id: str
