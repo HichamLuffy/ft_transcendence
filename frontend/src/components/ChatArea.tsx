@@ -76,6 +76,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
             if (older) {
                 loadingRef.current = false
                 setLoadingMore(false)
+
             }
         }
     }, [conversation_id])
@@ -83,6 +84,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     
     useEffect(() => {
         let cancelled = false
+        messagesBefore.current = null;
 
         const fetchConversation = async () => {
             try {
