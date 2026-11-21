@@ -29,22 +29,16 @@ function ActivitiesSettings({
     const [saving, setSaving] = useState(false)
     const [deletingId, setDeletingId] = useState<string | null>(null)
 
-    // null = activity list
-    // activity = edit page
+
     const [editingActivity, setEditingActivity] =
         useState<TripActivity | null>(null)
 
-    // Separate form state so Cancel actually cancels changes.
+
     const [draft, setDraft] = useState<TripActivity | null>(null)
 
     const { showToast } = useToast()
 
-    /*
-     * Number of days in the trip.
-     *
-     * We use the dates here instead of trusting the activity data,
-     * so users can't accidentally move an activity outside the trip.
-     */
+
     const dayCount = useMemo(() => {
         const start = new Date(`${startDate}T00:00:00`)
         const end = new Date(`${endDate}T00:00:00`)
@@ -138,21 +132,17 @@ function ActivitiesSettings({
         )
     }, [activities])
 
-    /*
-     * Start editing an activity.
-     */
+
     const handleEdit = (activity: TripActivity) => {
         if (!canEdit) return
 
         setEditingActivity(activity)
 
-        // Clone the object so editing doesn't modify the list immediately.
+
         setDraft({ ...activity })
     }
 
-    /*
-     * Leave the edit page.
-     */
+
     const handleBack = () => {
         if (saving) return
 
@@ -160,9 +150,7 @@ function ActivitiesSettings({
         setDraft(null)
     }
 
-    /*
-     * Update a draft field.
-     */
+
     const updateDraft = <K extends keyof TripActivity>(
         field: K,
         value: TripActivity[K]

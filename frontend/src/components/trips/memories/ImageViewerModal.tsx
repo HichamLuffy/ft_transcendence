@@ -26,7 +26,6 @@ function ImageViewerModal({
 }: ImageViewerModalProps) {
     const [confirming, setConfirming] = useState(false)
 
-    // Back to the normal button whenever another photo is shown.
     useEffect(() => {
         setConfirming(false)
     }, [image?.id])

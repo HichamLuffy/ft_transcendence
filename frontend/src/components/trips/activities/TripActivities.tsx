@@ -94,7 +94,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, can
         }
     }
 
-    if (loading) return null // trip page already shows a top-level loader elsewhere; avoid a second spinner
+    if (loading) return null
     
     return (
         <div className="rounded-md  space-y-4">

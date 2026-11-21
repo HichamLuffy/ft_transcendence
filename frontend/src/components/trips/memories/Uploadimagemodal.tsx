@@ -46,7 +46,6 @@ function UploadImageModal({ open, onClose, tripId, onUploaded }: UploadImageModa
     const [dragging, setDragging] = useState(false)
     const [submitting, setSubmitting] = useState(false)
 
-    // Reset the form whenever the modal opens.
     useEffect(() => {
         if (!open) return
         setFile(null)
@@ -56,7 +55,6 @@ function UploadImageModal({ open, onClose, tripId, onUploaded }: UploadImageModa
         setSubmitting(false)
     }, [open])
 
-    // Build the preview URL and always release it.
     useEffect(() => {
         if (!file) {
             setPreview(null)
@@ -85,8 +83,6 @@ function UploadImageModal({ open, onClose, tripId, onUploaded }: UploadImageModa
             const body = new FormData()
             body.append("file", file)
             if (description.trim()) body.append("description", description.trim())
-
-            // no Content-Type header: the browser must add the multipart boundary
             const res = await customFetch(`/trips/${tripId}/images`, {
                 method: "POST",
                 body,
