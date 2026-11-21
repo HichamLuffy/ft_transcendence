@@ -64,7 +64,7 @@ def upload_image(session: Session, trip_id: str, user_id: str, file: BinaryIO, d
         raise ValueError("no image provided")
     if len(raw) > MAX_IMAGE_BYTES:
         raise ValueError("image is too large (max 10 MB)")
-
+    trip_crud.lock_trip(session, trip_id)
     count = session.exec(
         select(func.count()).select_from(TripImage).where(TripImage.trip_id == trip_id)
     ).one()
@@ -107,7 +107,7 @@ def delete_image(session: Session, trip_id: str, image_id: str, user_id: str) ->
 
     is_uploader = image.uploaded_by == user_id
     if not is_uploader and membership.role not in trip_crud.TRIP_PERMISSIONS["image:delete"]:
-        raise ValueError("you do not have permission to delete this image")
+        raise trip_crud.PermissionDenied("you do not have permission to delete this image")
 
     key = image.storage_key
     session.delete(image)

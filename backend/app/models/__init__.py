@@ -22,7 +22,6 @@ from app.models.trip_join_request import (
     TripJoinRequest,
     TripJoinRequestCreate,
     TripJoinRequestRead,
-    MyJoinRequestRead,
 )
 from app.models.reviews import reviews
 from app.models.bucketlist import BucketlistPlace, BucketlistCity
@@ -47,6 +46,6 @@ __all__ = [
     "Places",
     "TripActivity", "TripActivityBase", "TripActivityCreate", "TripActivityRead",
     "VisitedCityRead", "VisitedCitiesRead", "VisitedPlaceRead", "VisitedPlacesRead",
-    "JoinRequestStatus", "TripJoinRequest", "TripJoinRequestCreate", "TripJoinRequestRead", "MyJoinRequestRead",
+    "JoinRequestStatus", "TripJoinRequest", "TripJoinRequestCreate", "TripJoinRequestRead",
     "TripImage", "TripImageRead", "TripImageBase", "TripImageList",
 ]
