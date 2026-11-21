@@ -23,7 +23,6 @@ const MAX_SHOWN = 4
 const shortDate = (s: string) =>
   toDate(s).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
-// ONE place to change if your search page uses different query-param names
 function buildSearchUrl(cityIds: string[]) {
   const params = new URLSearchParams({ tab: "trips", status: "upcoming" })
   cityIds.forEach((id) => params.append("city", id))
@@ -32,7 +31,6 @@ function buildSearchUrl(cityIds: string[]) {
 
 function TripsToYourDestination({ data }: { data: SameDestinationTrips }) {
   const total = data.ongoing_count + data.upcoming_count
-  // nothing to show: render nothing at all
   if (total === 0 || data.trips.length === 0) return null
 
   const today = new Date()

@@ -28,7 +28,7 @@ import PendingUserRow from "@/components/common/PendingUserRow"
 import { EmptyState } from "@/components/common/EmptyState"
 import TrendingCities from "@/components/TrendingCities"
 
-/* ---------- types ---------- */
+
 type SentStatus = "pending" | "declined" | "accepted"
 
 interface MyInvitation {

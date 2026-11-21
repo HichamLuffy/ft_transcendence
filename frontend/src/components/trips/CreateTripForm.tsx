@@ -37,7 +37,6 @@ const MAX_DESCRIPTION_LENGTH = LIMITS.THEME_MAX
 const MAX_TRIP_DAYS = LIMITS.MAX_TRIP_DAYS
 const MAX_ADVANCE_DAYS = LIMITS.MAX_ADVANCE_DAYS
 
-// Local-time YYYY-MM-DD (toISOString would shift the day because it uses UTC)
 const toISODate = (d: Date) => {
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, '0')
@@ -111,13 +110,13 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
   const [name, setName] = useState('')
 
-  // Text currently inside the destination input
+
   const [destinationQuery, setDestinationQuery] = useState('')
 
-  // The actual city selected by the user
+
   const [selectedCity, setSelectedCity] = useState<City | null>(null)
 
-  // Cities returned by the city search endpoint
+
   const [citySuggestions, setCitySuggestions] = useState<City[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
 
@@ -162,7 +161,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
         setCitySuggestions(result.data?.places ?? [])
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') {
-          return // superseded by a newer keystroke, ignore
+          return
         }
         setError(
           err instanceof Error ? err.message : 'Failed to search cities.',
@@ -170,7 +169,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
       } finally {
         setSearchLoading(false)
       }
-    }, 300) // debounce delay
+    }, 300)
 
     return () => {
       clearTimeout(timeout)
@@ -178,9 +177,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     }
   }, [destinationQuery, open])
 
-  /*
-   * Close city suggestions when clicking outside.
-   */
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -332,7 +329,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
       return
     }
 
-    if (!selectedCity) return // already covered by validateStep1, narrows the type
+    if (!selectedCity) return
 
     setLoading(true)
 
@@ -729,7 +726,6 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
                   const value = e.target.value
                   setStartDate(value)
                   setError('')
-                  // clear the end date if it is no longer valid
                   if (
                     endDate &&
                     value &&

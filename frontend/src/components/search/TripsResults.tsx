@@ -15,7 +15,7 @@ type Filters = {
   cities: City[];
 };
 
-// shape of `res.data` returned by GET /trips/search
+
 type TripsPage = {
   items: Trip[];
   total: number;
@@ -43,28 +43,27 @@ export default function TripsResults({
   search: string;
   initialStatus?: string;
   initialCityIds?: string[];
-  page: number; // comes from the URL (?page=3), owned by SearchPage
+  page: number;
   onPageChange: (p: number, opts?: { replace?: boolean }) => void;
 }) {
-  // starting filters come from the URL (see SearchPage)
+
   const [filters, setFilters] = useState<Filters>(() => ({
     ...EMPTY,
     status: (STATUSES.some((s) => s.value === initialStatus) ? initialStatus : "") as Status,
-    // placeholder chips: the id is enough to search, the name is filled in below
+
     cities: initialCityIds.map((id) => ({ id, name: "Loading…" })),
   }));
   const [trips, setTrips] = useState<Trip[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // changing any filter goes back to page 1
   const update = (patch: Partial<Filters>) => {
     setFilters((f) => ({ ...f, ...patch }));
     onPageChange(1);
   };
   const hasFilters = !!(filters.dateFrom || filters.dateTo || filters.status || filters.cities.length);
 
-  // the URL only has city ids, so fetch the names once to show real chips
+
   useEffect(() => {
     if (initialCityIds.length === 0) return;
     let cancelled = false;
@@ -91,10 +90,9 @@ export default function TripsResults({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // only the city ids matter for the request, so resolving the names does not refetch
+
   const cityKey = filters.cities.map((c) => c.id).join(",");
 
   useEffect(() => {
@@ -113,7 +111,7 @@ export default function TripsResults({
         const res = await customFetch(`/trips/search?${params.toString()}`);
         if (cancelled) return;
         const data = res.data as TripsPage;
-        // each page REPLACES the previous one (no more appending)
+
         setTrips(data.items ?? []);
         setTotalPages(data.total_pages ?? 0);
       } catch {
@@ -128,16 +126,13 @@ export default function TripsResults({
       cancelled = true;
       clearTimeout(timeout);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, filters.dateFrom, filters.dateTo, filters.status, filters.sort, cityKey, page]);
 
-  // someone typed ?page=999: send them to the last real page
   const pageOutOfRange = !loading && totalPages > 0 && page > totalPages;
   useEffect(() => {
     if (pageOutOfRange) {
-      onPageChange(totalPages, { replace: true }); // replace: don't pollute history
+      onPageChange(totalPages, { replace: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageOutOfRange, totalPages]);
 
   return (
@@ -150,7 +145,6 @@ export default function TripsResults({
             {STATUSES.map((s) => (
               <button
                 key={s.value}
-                // status and dates both mean "when", so picking a status clears the dates
                 onClick={() => update({ status: s.value, dateFrom: "", dateTo: "" })}
                 className={`rounded-full border px-3 py-1 text-sm ${
                   filters.status === s.value
@@ -356,7 +350,6 @@ function CityFilter({ cities, onChange }: { cities: City[]; onChange: (c: City[]
         }
       } catch (error) {
         if (!cancelled) {
-          console.error("City search failed:", error);
           setOptions([]);
         }
       }
@@ -368,11 +361,10 @@ function CityFilter({ cities, onChange }: { cities: City[]; onChange: (c: City[]
     };
   }, [text]);
 
-  // hide cities that are already selected
   const choices = options.filter((o) => !cities.some((c) => c.id === o.id)).slice(0, 6);
 
   const add = (city: City) => {
-    if (cities.length >= 10) return; // backend allows at most 10
+    if (cities.length >= 10) return; 
     onChange([...cities, city]);
     setText("");
   };
