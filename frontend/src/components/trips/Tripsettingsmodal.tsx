@@ -118,7 +118,7 @@ function TripSettingsModal ({
         currentUserRole === "member"
 
     function canChangeRole(actingRole: TripRole, targetRole : TripRole): boolean {
-        return actingRole === "creator" || targetRole  === "organizer"
+        return actingRole === "creator" && targetRole !== "creator"
     }
 
     

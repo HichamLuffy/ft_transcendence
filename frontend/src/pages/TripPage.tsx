@@ -407,7 +407,7 @@ function TripPage() {
             <div className="relative z-10 -mt-9 mx-4 md:mx-12 rounded-2xl border bg-background shadow-2xs p-3 flex flex-wrap items-center gap-2">
                 {isMember ? (
                     <>
-                    {tripHasNotEnded && (
+                    {canManageRequests && tripHasNotEnded && (
 
                         <Button
                             variant="primary"

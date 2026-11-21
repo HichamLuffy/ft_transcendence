@@ -135,7 +135,7 @@ def get_trip_bucketlist(session: Session, trip_id: str, user_id: str) -> list[Tr
             TripMember.trip_id == trip_id, TripMember.user_id == user_id
         )
     ).first()
-    if not can_view_trip(session, trip, user_id):
+    if is_member is None:
         raise ValueError("Only trip members can see the shared bucket list")
 
     # one query: places in the trip's city, saved by ANY member of this trip

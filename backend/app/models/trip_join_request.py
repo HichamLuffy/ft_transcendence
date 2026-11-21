@@ -32,7 +32,7 @@ class TripJoinRequest(SQLModel, table=True):
         default=None, foreign_key="users.id", max_length=7
     )
 
-    trip: "Trip" = Relationship()
+    trip: "Trip" = Relationship(back_populates="requests")
     requester: "User" = Relationship(
         sa_relationship_kwargs={"foreign_keys": "[TripJoinRequest.requester_id]"}
     )
