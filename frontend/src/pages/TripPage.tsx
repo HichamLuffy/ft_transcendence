@@ -102,8 +102,6 @@ function isOnline(lastSeen: string | null | undefined, now: number): boolean {
     return time !== null && now - time < ONLINE_THRESHOLD_MS
 }
 
-
-
 const MemberList = ({
     members,
     currentUserId,

@@ -71,7 +71,7 @@ function TripPreview({
   return (
     <div className="flex items-center gap-4 rounded-2xl bg-[var(--tint)] p-3">
       <img
-        src={city?.images?.[0]?.small_url || city?.images?.[0]?.url || FALLBACK_IMAGE}
+        src={city?.images?.[0]?.url || FALLBACK_IMAGE}
         alt={city?.name ?? 'Destination'}
         className="h-20 w-20 shrink-0 rounded-xl object-cover"
       />
