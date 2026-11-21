@@ -54,7 +54,7 @@ def create_invitation(session: Session, trip_id: str, inviter_id: str, payload: 
         trip_id=trip.id,
         invitee_id=invitee.id,
         inviter_id=inviter_id,
-        message=payload.message,
+        message=payload.message or None,
     )
     session.add(trip_invitation)
     session.commit()
@@ -316,7 +316,7 @@ def create_join_request(
     request = TripJoinRequest(
         trip_id=trip_id,
         requester_id=requester_id,
-        message=payload.message,
+        message=payload.message or None,
     )
     session.add(request)
     session.commit()
