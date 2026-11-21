@@ -268,6 +268,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
                                         <Message
                                             key={message.id}
                                             isHead={isHead}
+                                            isGroup={conv?.type === 'group'}
                                             message={{
                                                 ...message,
                                                 full_name: member?.full_name || "unknown",
