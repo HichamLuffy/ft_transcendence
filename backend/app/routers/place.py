@@ -1,11 +1,10 @@
 from sqlmodel import SQLModel
 from fastapi import APIRouter, HTTPException, Query, Path, Request, Response
-from app.models.places import Places, PlacesRead
+from app.models.places import PlacesRead
 from app.utils.api_response import APIResponse
 from app.services import place as crud
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 from typing import Annotated, Literal
-from sqlalchemy import and_
 from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/places", tags=["places"])
@@ -78,11 +77,11 @@ def get_places_city(user: CurrentUser, session: sessionDeps, city_id: Annotated[
         message="places got",
     )
 
-class NearbyPLace(SQLModel):
+class NearbyPlace(SQLModel):
     distance: float = 0.0
     target: PlacesRead
 
-@router.get("/nearby/", response_model=APIResponse[list[NearbyPLace]])
+@router.get("/nearby/", response_model=APIResponse[list[NearbyPlace]])
 def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | None, Query(ge=-90, le=90)], long: Annotated[float | None, Query(ge=-180, le=180)], exclude: Annotated[str | None, Query()] = None):
     try:
         results = crud.nearby_get(session, lat, long, exclude)
@@ -170,16 +169,16 @@ def place_page_trending_search(user: CurrentUser, session: sessionDeps, name: An
         message="data got"
     )
 
-@router.get("/id/{place_id}/trips", response_model=APIResponse[list])
-def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, Query()]):
-    try:
-        results = crud.get_trips_place(session, id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    return APIResponse(
-        data=results,
-        message="trips got"
-    )
+# @router.get("/id/{place_id}/trips", response_model=APIResponse[list])
+# def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, Query()]):
+#     try:
+#         results = crud.get_trips_place(session, id)
+#     except ValueError as e:
+#         raise HTTPException(status_code=400, detail=str(e))
+#     return APIResponse(
+#         data=results,
+#         message="trips got"
+#     )
 
 # @router.delete("/id/{place_id}/delete", response_model=APIResponse[Places])
 # def del_place(place_id: str, user: CurrentUser, session: sessionDeps):
