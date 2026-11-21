@@ -27,7 +27,7 @@ def review_get(session: Session, index: int, id: str | None = None, city_id: str
 
 def review_create(session: Session, rating: int, comment: str, user_id: str, place_id: str = None, city_id: str = None):
     if  bool(place_id) == bool(city_id):
-        raise ValueError("Error")
+        raise ValueError("provide exactly one of place_id or city_id / place_id is required")
     
     if place_id:
         target = session.get(Places, place_id)
@@ -62,7 +62,7 @@ def review_create(session: Session, rating: int, comment: str, user_id: str, pla
 
 def review_delete(session: Session, user_id: str, place_id: str | None = None, city_id: str | None = None):
     if not place_id and not city_id:
-        raise ValueError("Error")
+        raise ValueError("provide exactly one of place_id or city_id / place_id is required")
     if place_id:
         target = session.get(Places, place_id)
         target_col = reviews.place_id

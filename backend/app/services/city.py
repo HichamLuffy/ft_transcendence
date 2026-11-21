@@ -1,6 +1,6 @@
 from app.dependencies import sessionDeps
 from sqlmodel import select, SQLModel, func, col, Session
-from app.models.city import City, PostCity
+from app.models.city import City, PostCity, CityGet
 from app.dependencies import sessionDeps
 from typing import Literal
 import math
@@ -67,9 +67,9 @@ def get_page_city(session: Session, index: str, limit: int | None = None, exclud
     return list(cities), int(total)
 
 
-class NearbyPLace(SQLModel):
+class NearbyPlace(SQLModel):
     distance: float = 0.0
-    target: City
+    target: CityGet
 
 def km_between(lat1, lon1, lat2, lon2):
     dy = (lat2 - lat1) * 111
@@ -81,9 +81,9 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
     if rating:
         query = query.order_by(City.avg_rating.desc())
     rows = session.exec(query).all()
-    res: list[NearbyPLace] = []
+    res: list[NearbyPlace] = []
     for place in rows:
-        nb = NearbyPLace(target=place, distance=km_between(lat, long, place.latitude, place.longitude))
+        nb = NearbyPlace(target=CityGet(name=place.name, country=place.country, latitude=place.latitude, longitude=place.longitude, id=place.id, tags=place.tags, images=place.images, avg_rating=place.avg_rating, review_count=place.review_count), distance=km_between(lat, long, place.latitude, place.longitude))
         res.append(nb)
     res.sort(key=lambda c: c.distance)
     return res[:4]

@@ -4,8 +4,6 @@ from app.dependencies import CurrentUser, sessionDeps
 import app.services.reviews as crud
 from fastapi import APIRouter, Query, HTTPException, Body
 from typing import Annotated
-from sqlmodel import SQLModel
-# from sqlalchemy import 
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
