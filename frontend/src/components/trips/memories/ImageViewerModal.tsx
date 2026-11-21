@@ -85,7 +85,7 @@ function ImageViewerModal({
                 </div>
 
                 {image.description && (
-                    <p className="whitespace-pre-wrap text-sm">{image.description}</p>
+                    <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{image.description}</p>
                 )}
 
                 <div className="flex items-center justify-between gap-3">

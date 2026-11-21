@@ -49,7 +49,7 @@ function TripImageCard({ image, onOpen }: TripImageCardProps) {
                 </span>
 
                 {image.description && (
-                    <span className="mt-1.5 line-clamp-2 block text-xs leading-snug text-white/85">
+                    <span className="mt-1.5 line-clamp-2 [overflow-wrap:anywhere] block text-xs leading-snug text-white/85">
                         {image.description}
                     </span>
                 )}
