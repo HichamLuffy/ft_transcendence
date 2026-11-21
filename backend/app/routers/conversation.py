@@ -1,5 +1,5 @@
 from fastapi import HTTPException, APIRouter, Query, Body
-from app.models.chat.conversation import t_conversation, ConversationShare, UnreadConversations
+from app.models.chat.conversation import t_conversation, UnreadConversations
 from app.dependencies import sessionDeps, CurrentUser
 from app.utils.api_response import APIResponse
 import app.services.chat.conversation as crud
