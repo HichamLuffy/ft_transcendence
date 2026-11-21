@@ -17,7 +17,7 @@ export interface Trip {
   theme_description: string | null
   is_public?: boolean
   destination_city_id: string
-  created_by: string
+  created_by?: string
   created_at: string
   city: CityRead
 }

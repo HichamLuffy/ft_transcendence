@@ -4,6 +4,7 @@ from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_image as crud
 from app.utils.api_response import APIResponse
 from app.utils.limiter import limiter, no_api_key
+from app.services.trips.trip_service import PermissionDenied
 
 router = APIRouter(prefix="/trips", tags=["Trip Images"])
 
@@ -28,10 +29,12 @@ def upload_trip_image(
     user: CurrentUser,
     trip_id: str,
     file: UploadFile = File(...),
-    description: str | None = Form(default=None),
+    description: str | None = Form(default=None, max_length=300),
 ):
     try:
         image = crud.upload_image(session, trip_id, user.id, file.file, description)
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     
@@ -42,6 +45,8 @@ def upload_trip_image(
 def delete_trip_image(session: sessionDeps, user: CurrentUser, trip_id: str, image_id: str):
     try:
         crud.delete_image(session, trip_id, image_id, user.id)
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=None, message="image deleted")

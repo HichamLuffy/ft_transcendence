@@ -149,13 +149,6 @@ class TripUpdate(SQLModel):
     theme_description: str | None = Field(default=None, max_length=500)
     is_public: bool | None = None
 
-class TripSearchParams(SQLModel):
-    model_config = {"extra": "forbid"}
-
-    q: str | None = Field(default=None, max_length=100)
-    page: int = Field(default=1, ge=1)
-    page_size: int = Field(default=10, ge=1, le=50)
-
 
 class TripConflictRead(SQLModel):
     trip_id: str

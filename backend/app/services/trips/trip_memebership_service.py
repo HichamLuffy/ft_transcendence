@@ -122,6 +122,7 @@ def accept_invitation(session: Session, trip_id: str, invitee_id: str) -> TripMe
         raise ValueError("trip not found")
     trip_name = trip.name
     _require_active_trip(trip)
+    lock_user(session, invitee_id)
     assert_no_trip_overlap(
         session, invitee_id, trip.start_date, trip.end_date, exclude_trip_id=trip_id
     )
@@ -399,7 +400,8 @@ def approve_join_request(
     ).first()
     if request is None:
         raise ValueError("pending join request not found")
-    requester_id = request.requester_id          # defined BEFORE it is used below
+    requester_id = request.requester_id      
+    lock_user(session, requester_id) 
 
     now = datetime.now(timezone.utc)
 
@@ -508,10 +510,19 @@ def decline_join_request(
     if request is None:
         raise ValueError("pending join request not found")
 
-    request.status = JoinRequestStatus.declined
-    request.responded_at = datetime.now(timezone.utc)
-    request.responded_by_id = approver_id
-    session.add(request)
+    requester_id = request.requester_id
+    claimed = session.exec(
+        update(TripJoinRequest).where(
+            TripJoinRequest.id == request_id,
+            TripJoinRequest.status == JoinRequestStatus.pending,
+        ).values(
+            status=JoinRequestStatus.declined,
+            responded_at=datetime.now(timezone.utc),
+            responded_by_id=approver_id,
+        )
+    )
+    if claimed.rowcount == 0:
+        raise ValueError("this request was already handled")
     session.commit()
     requester_id = request.requester_id
     trip = session.get(Trip, trip_id)
