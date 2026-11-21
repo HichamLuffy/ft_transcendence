@@ -8,9 +8,10 @@ and advanced trip queries for the Waypoint platform.
 """
 
 from sqlmodel import Session, select, func
-from sqlmodel import update
+from sqlmodel import update, delete
 from app.models.trip import Trip, TripCreate, TripDetail, TripRead, TripUpdate, TripPublicListRead, CalendarActivity, CalendarRead, CalendarTrip
 from app.models.trip_member import TripMember, TripRole, TripMemberRead
+from app.models.trip_join_request import TripJoinRequest
 from app.models.trip_image import TripImageRead, TripImage
 from app.models.user import User
 from datetime import date, timedelta
@@ -429,7 +430,11 @@ def delete_trip(session: Session, trip_id: str, user_id: str) -> None:
     ).all())
 
     if trip.conversation_id:
-        delete_conversation(trip.conversation_id, session)
+        try:
+            delete_conversation(trip.conversation_id, session)
+        except ValueError:
+            # the chat is already gone (for example a previous delete failed halfway)
+            pass
     session.delete(trip)
     session.commit()
 
