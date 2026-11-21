@@ -35,7 +35,8 @@ interface PendingRequestsProps {
     onMemberApproved: (member: ApprovedMember) => void
 }
 
-function PendingRequests({ tripId, memberCount, invitations, onInvitationCancelled, onMemberApproved }: PendingRequestsProps) {    const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([])
+function PendingRequests({ tripId, memberCount, invitations, onInvitationCancelled, onMemberApproved }: PendingRequestsProps) {   
+    const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([])
     const [busyId, setBusyId] = useState<string | null>(null)
     const { showToast } = useToast()
 

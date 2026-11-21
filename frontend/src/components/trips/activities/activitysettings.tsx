@@ -14,6 +14,7 @@ interface TripActivitySettingsProps {
     startDate: string
     endDate: string
     canEdit: boolean
+    datesLocked?: boolean
 }
 
 function ActivitiesSettings({
@@ -21,6 +22,7 @@ function ActivitiesSettings({
     startDate,
     endDate,
     canEdit,
+    datesLocked = false,
 }: TripActivitySettingsProps) {
     const [activities, setActivities] = useState<TripActivity[]>([])
     const [loading, setLoading] = useState(true)
@@ -422,7 +424,7 @@ function ActivitiesSettings({
                                     e.target.value
                                 )
                             }
-                            disabled={!canEdit || saving}
+                            disabled={!canEdit || saving || datesLocked}
                             maxLength={LIMITS.ACTIVITY_TITLE_MAX}
                             placeholder="e.g. Visit the old medina"
                             className="
@@ -458,7 +460,7 @@ function ActivitiesSettings({
                                         pointer-events-none
                                         absolute left-3 top-1/2
                                         -translate-y-1/2
-                                        text-[var(--accent-light)]
+                                 x       text-[var(--accent-light)]
                                     "
                                 />
 
@@ -471,7 +473,7 @@ function ActivitiesSettings({
                                             Number(e.target.value)
                                         )
                                     }
-                                    disabled={!canEdit || saving}
+                                    disabled={!canEdit || saving || datesLocked}
                                     className="
                                         h-10 w-full appearance-none
                                         rounded-lg border
@@ -523,7 +525,7 @@ function ActivitiesSettings({
                                             e.target.value
                                         )
                                     }
-                                    disabled={!canEdit || saving}
+                                    disabled={!canEdit || saving || datesLocked}
                                     className="
                                         h-10 w-full rounded-lg border
                                         bg-background pl-9 pr-3
@@ -543,7 +545,11 @@ function ActivitiesSettings({
                         </div>
                         
                     </div>
-
+                    {datesLocked && (
+                        <p className="text-xs text-muted-foreground">
+                            This trip has ended, so the day and time can't be changed.
+                        </p>
+                    )}
                     {/* Description */}
                     <div className="space-y-1.5">
                         <label
@@ -610,7 +616,7 @@ function ActivitiesSettings({
 
                             <Button
                                 variant="primary"
-                                disabled={saving || !!conflict}
+                                disabled={saving || !!conflict || !hasChanges}
                                 onClick={handleSave}
                             >
                                 {saving ? "Saving..." : "Save"}

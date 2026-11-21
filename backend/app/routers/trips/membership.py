@@ -6,7 +6,7 @@ from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead, SentInvitationRead
 from app.models.trip_member import TripRoleUpdate
 from app.models.trip_join_request import TripJoinRequestRead, TripJoinRequestCreate
-from app.services.trips.trip_service import PermissionDenied   # add once, at the top
+from app.services.trips.trip_service import PermissionDenied
 
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
@@ -59,6 +59,8 @@ def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
 def create_invitation(session: sessionDeps, user: CurrentUser, trip_id:str, payload: TripInvitationCreate):
     try:
         invitation = crud.create_invitation(session, trip_id, user.id, payload)
+    except PermissionDenied as e:
+            raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -70,6 +72,8 @@ def create_invitation(session: sessionDeps, user: CurrentUser, trip_id:str, payl
 def cancel_invitation(session: sessionDeps, user: CurrentUser, trip_id: str, invitation_id: str):
     try:
         crud.cancel_invitation(session, trip_id, user.id, invitation_id)
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=None, message="invitation cancelled")
@@ -134,6 +138,8 @@ def approve_join_request(
         member = crud.approve_join_request(
             session, trip_id, request_id, user.id
         )
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
@@ -154,6 +160,8 @@ def decline_join_request(
         crud.decline_join_request(
             session, trip_id, request_id, user.id
         )
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
@@ -174,6 +182,8 @@ def cancel_join_request(session: sessionDeps, user: CurrentUser, trip_id: str, r
 def remove_member_from_trip(session: sessionDeps, user: CurrentUser, trip_id: str, target_user_id: str):
     try:
         crud.remove_member_from_trip(session, trip_id, user.id, target_user_id)
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=None, message="member removed from the trip")
@@ -182,6 +192,8 @@ def remove_member_from_trip(session: sessionDeps, user: CurrentUser, trip_id: st
 def set_Tripmember_role(session: sessionDeps, trip_id: str, user: CurrentUser, target_user_id: str, payload: TripRoleUpdate):
     try:
         target = crud.set_Tripmember_role(session, trip_id, user.id, target_user_id, payload.role)
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=403, detail=str(e))
     return APIResponse(data=target, message="member role has been updated")
