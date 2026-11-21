@@ -4,6 +4,8 @@ import { Globe, Lock, MapPin, Check } from 'lucide-react'
 
 import Modal from '@/components/common/Modal'
 import Button from '@/components/common/Button'
+import { customFetch } from '@/lib/utils'
+import { LIMITS, validateTripDates } from '@/lib/tripRules'
 
 interface CreateTripFormProps {
   open: boolean
@@ -27,13 +29,13 @@ interface City {
   }[]
 }
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1528360983277-13d401cdc186"
+const FALLBACK_IMAGE = "/tripDefault.png"
 
-const MIN_NAME_LENGTH = 2
-const MAX_NAME_LENGTH = 64
-const MAX_DESCRIPTION_LENGTH = 500
-const MAX_TRIP_DAYS = 60
-const MAX_ADVANCE_DAYS = 730
+const MIN_NAME_LENGTH = LIMITS.TRIP_NAME_MIN
+const MAX_NAME_LENGTH = LIMITS.TRIP_NAME_MAX
+const MAX_DESCRIPTION_LENGTH = LIMITS.THEME_MAX
+const MAX_TRIP_DAYS = LIMITS.MAX_TRIP_DAYS
+const MAX_ADVANCE_DAYS = LIMITS.MAX_ADVANCE_DAYS
 
 // Local-time YYYY-MM-DD (toISOString would shift the day because it uses UTC)
 const toISODate = (d: Date) => {
@@ -152,20 +154,10 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
     const timeout = setTimeout(async () => {
       try {
-        const response = await fetch(
-          `/api/city/search/?name=${encodeURIComponent(query)}&limit=8`,
-          {
-            method: 'GET',
-            credentials: 'include',
-            signal: controller.signal,
-          },
+        const result = await customFetch(
+          `/city/search/?name=${encodeURIComponent(query)}&limit=8`,
+          { signal: controller.signal },
         )
-
-        const result = await response.json()
-
-        if (!response.ok) {
-          throw new Error(result.detail || 'Failed to search cities.')
-        }
 
         setCitySuggestions(result.data?.places ?? [])
       } catch (err) {
@@ -273,15 +265,7 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
   const validateDates = (): string | null => {
     if (!startDate || !endDate) return 'Please select both dates.'
-    if (startDate < today) return "Start date can't be in the past."
-    if (startDate > addDays(today, MAX_ADVANCE_DAYS)) {
-      return 'Start date is too far in the future (max 2 years ahead).'
-    }
-    if (endDate < startDate) return 'End date cannot be before start date.'
-    if (tripLength(startDate, endDate) > MAX_TRIP_DAYS) {
-      return `A trip can't be longer than ${MAX_TRIP_DAYS} days.`
-    }
-    return null
+    return validateTripDates(startDate, endDate)
   }
 
   const handleNext = async () => {
@@ -304,12 +288,9 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
 
       setLoading(true)
       try {
-        const response = await fetch(
-          `/api/trips/check-overlap?start_date=${startDate}&end_date=${endDate}`,
-          { credentials: 'include' },
+        const result = await customFetch(
+          `/trips/check-overlap?start_date=${startDate}&end_date=${endDate}`,
         )
-        const result = await response.json()
-        if (!response.ok) throw new Error(result.detail || 'Could not check your dates.')
 
         if (result.data) {
           setError(
@@ -356,12 +337,11 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
     setLoading(true)
 
     try {
-      const response = await fetch('/api/trips/', {
+      const result = await customFetch('/trips/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
 
         body: JSON.stringify({
           name: name.trim(),
@@ -374,15 +354,6 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
           is_public,
         }),
       })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          result.detail ||
-            'Failed to create trip.',
-        )
-      }
 
       const trip: Trip = result.data
 
