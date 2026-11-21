@@ -200,7 +200,6 @@ function AddActivityModal({
         : undefined
     const canSubmit = !!title.trim() && !!time && !conflict && !submitting
 
-    // Reset the form whenever the modal opens.
     useEffect(() => {
         if (!open) return
 
@@ -220,7 +219,6 @@ function AddActivityModal({
         requestAnimationFrame(() => titleRef.current?.focus())
     }, [open, defaultDay])
 
-    // Search places by name while the user types.
     useEffect(() => {
         if (!open || !cityId || !isSearching) {
             setSearchResults([])
@@ -259,7 +257,6 @@ function AddActivityModal({
         }
     }, [open, cityId, query, isSearching])
 
-    // Recommend places whose tags match the selected category.
     useEffect(() => {
         if (!open || !cityId || !category) {
             setRecommendedPlaces([])

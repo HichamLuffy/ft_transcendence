@@ -66,7 +66,6 @@ function TripSettingsModal ({
     const [section, setSection] = useState<Section>("overview")
     const { showToast } = useToast()
 
-    // overview form state
     const [name, setName] = useState(trip.name)
     const [startDate, setStartDate] = useState(trip.start_date.slice(0, 10))
     const [endDate, setEndDate] = useState(trip.end_date.slice(0, 10))
@@ -74,14 +73,11 @@ function TripSettingsModal ({
     const [savingOverview, setSavingOverview] = useState(false)
     const [isPublic, setIsPublic] = useState(trip.is_public)
 
-    // member section state
     const [removingId, setRemovingId] = useState<string | null>(null)
     const [changingRoleId, setChangingRoleId] = useState<string | null>(null)
 
-    // activities section state
     const [outOfRangeCount, setOutOfRangeCount] = useState(0)
 
-    // danger zone state
     const [deleteConfirmText, setDeleteConfirmText] = useState("")
     const [deleting, setDeleting] = useState(false)
     const [leaving, setLeaving] = useState(false)
@@ -89,11 +85,9 @@ function TripSettingsModal ({
     const canEdit = currentUserRole === "creator" || currentUserRole === "organizer"
     const isCreator = currentUserRole === "creator"
 
-    // ---- validation (frontend: only what it can know alone) ----
     const origStart = trip.start_date.slice(0, 10)
     const origEnd = trip.end_date.slice(0, 10)
 
-    // a trip that already ended keeps its dates (compare the SAVED end date, not the typed one)
     const isFinished = origEnd < todayISO()
     const canEditDates = canEdit && !isFinished
 

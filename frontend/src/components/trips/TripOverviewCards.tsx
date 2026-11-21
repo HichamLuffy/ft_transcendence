@@ -46,7 +46,6 @@ export function TripThemeCard({
 }) {
     const [expanded, setExpanded] = useState(false)
 
-    // Nothing to show for people who can't edit it
     if (!theme && !canEdit) return null
 
     if (!theme) {

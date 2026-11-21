@@ -6,9 +6,9 @@ import {
 interface CategoryMeta {
     label: string
     icon: LucideIcon
-    chip: string      // small badge (card)
-    icon_bg: string   // tinted circle behind the icon (picker)
-    selected: string  // selected state (picker)
+    chip: string
+    icon_bg: string
+    selected: string
     dot: string
     dot_done: string
 }

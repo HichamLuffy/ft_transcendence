@@ -30,7 +30,7 @@ const FILTERS: { value: Period; label: string }[] = [
 ]
 
 const PAGE_SIZE = 10
-const LOAD_MORE_THRESHOLD = 300 // px from the end that triggers the next page
+const LOAD_MORE_THRESHOLD = 300
 
 const getImage = (city: TrendingCity): string | null => {
     const img = city.images?.find((i) => i.small_url || i.url)
@@ -126,7 +126,7 @@ function TrendingCities() {
     const scrollRef = useRef<HTMLDivElement>(null)
     const pageRef = useRef(1)
     const loadingMoreRef = useRef(false)
-    const requestId = useRef(0) // ignores responses from an older period
+    const requestId = useRef(0)
 
     const hasMore = cities.length < total
 
@@ -193,12 +193,11 @@ function TrendingCities() {
             pageRef.current = nextPage
             setTotal(data.total)
             setCities((current) => {
-                // Guard against duplicates if the ranking shifted between pages.
                 const seen = new Set(current.map((c) => c.id))
                 return [...current, ...data.places.filter((c) => !seen.has(c.id))]
             })
         } catch {
-            // Keep what we have; the user can scroll again to retry.
+            //
         } finally {
             if (id === requestId.current) {
                 loadingMoreRef.current = false
@@ -221,7 +220,6 @@ function TrendingCities() {
         }
     }, [cities.length, total, loadMore])
 
-    // Recompute arrows when the content changes (new page, new filter, resize).
     useEffect(() => {
         updateScrollState()
 
