@@ -19,6 +19,7 @@ services:
     container_name: frontend
     build:
       context: frontend/
+    image: frontend:1.0
     environment:
       - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
     volumes:
@@ -32,6 +33,7 @@ services:
     build:
       context: ./backend
     container_name: backend
+    image: backend:1.0
     depends_on:
       postgres:
         condition: service_healthy
@@ -70,6 +72,7 @@ services:
       - "8080:80"
       - "8443:443"
     restart: on-failure
+    image: nginx:1.0
     volumes:
       - uploads_data:/var/www/uploads:ro
     depends_on:
