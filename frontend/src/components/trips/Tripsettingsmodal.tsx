@@ -121,7 +121,14 @@ function TripSettingsModal ({
         return actingRole === "creator" && targetRole !== "creator"
     }
 
-    
+    useEffect(() => {
+        if (!open) return
+        setName(trip.name)
+        setStartDate(trip.start_date.slice(0, 10))
+        setEndDate(trip.end_date.slice(0, 10))
+        setThemeDescription(trip.theme_description || "")
+        setIsPublic(trip.is_public)
+    }, [open, trip.name, trip.start_date, trip.end_date, trip.theme_description, trip.is_public])
 
     useEffect(() => {
         if (!open || !canEdit || dateError) {
@@ -328,7 +335,7 @@ function TripSettingsModal ({
                                     />
                                 </div>
                                 {isFinished && (
-                                    <p className="text-xs text-muted-foreground -mt-2">
+                                    <p className="col-span-2 text-xs text-muted-foreground">
                                         This trip has ended, so its dates can't be changed.
                                     </p>
                                 )}
@@ -471,7 +478,8 @@ function TripSettingsModal ({
                             tripId={trip.id}
                             startDate={trip.start_date}
                             endDate={trip.end_date}
-                            canEdit={canEditDates}
+                            canEdit={canEdit}
+                            datesLocked={isFinished}
                             />
                     )}
                     {section === "danger" && (

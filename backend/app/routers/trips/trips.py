@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace, TripPublicListPage, TripViewRead
+from app.models.trip import TripCreate, TripRead, Trip, TripDetail, TripUpdate, TripPublicRead, TripPublicListRead, TripConflictRead, SameDestinationTripsRead, CalendarRead, TripBucketlistPlace, TripPublicListPage, TripViewRead, TripSummary
 from app.dependencies import sessionDeps, CurrentUser, CurrentUserAllowAPI
 import app.services.trips.trip_service as crud
 import app.services.trips.trip_memebership_service as membership_crud
@@ -72,7 +72,7 @@ def search_trips(
     request:Request, response: Response,
     session: sessionDeps,
     user: CurrentUserAllowAPI,
-    q: str | None = Query(default=None, description="Free-text search on the trip name."),
+    q: str | None = Query(default=None, max_length=100, description="Free-text search on the trip name."),
     page: int = Query(default=1, description="Page number, starting at 1."),
     page_size: int = Query(default=10, description="Number of trips per page."),
     date_from: date | None = Query(default=None, description="Only trips that end on or after this date (YYYY-MM-DD)."),
@@ -127,11 +127,11 @@ def get_trips(session: sessionDeps, user: CurrentUser):
 def get_my_calendar(session: sessionDeps, user: CurrentUser):
     return APIResponse(data=crud.get_calendar(session, user.id), message="calendar")
 
-@router.get("/user/{user_id}", response_model=APIResponse[list[TripRead]])
+@router.get("/user/{user_id}", response_model=APIResponse[list[TripSummary]])
 def get_user_trips(session: sessionDeps, user: CurrentUser, user_id: str):
     trips: list[Trip] = crud.get_user_trips(session, user, user_id)
     return APIResponse(
-        data=[TripRead.model_validate(trip) for trip in trips],
+        data=[TripSummary.model_validate(trip) for trip in trips],
         message="list of trips"
     )
 

@@ -46,7 +46,7 @@ function ActivityCard({ activity, isLast, canMarkDone, onToggleDone }: ActivityC
                         <img
                             src={activity.suggested_by_image_url || "/default.png"}
                             alt=""
-                            className="h-4 w-4 rounded-full object-cover"
+                            className="h-4 w-4 shrink-0 rounded-full object-cover"
                         />
                         <span className="min-w-0 truncate text-xs italic text-muted-foreground">
                             Suggested by {activity.suggested_by_full_name}

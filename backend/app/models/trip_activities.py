@@ -27,7 +27,7 @@ class ActivityCategory(str, Enum):
 
 
 ActivityTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
-
+ActivityTag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
 
 class TripActivityBase(SQLModel):
     day_number: int
@@ -59,7 +59,7 @@ class TripActivityCreate(SQLModel):
     title: ActivityTitle
     description: str | None = Field(default=None, max_length=1000)
     category: ActivityCategory = Field(default=ActivityCategory.other)
-    tags: list[str] = Field(default_factory=list)
+    tags: list[ActivityTag] = Field(default_factory=list, max_length=10)
     place_id: str | None = Field(default=None, max_length=7)
     place_name: str | None = Field(default=None, max_length=200)
 
@@ -86,7 +86,7 @@ class TripActivityUpdate(SQLModel):
     title: Optional[ActivityTitle] = None
     description: Optional[str] = Field(default=None, max_length=1000)
     category: Optional[ActivityCategory] = None
-    tags: Optional[list[str]] = Field(default=None, max_length=10)
+    tags: Optional[list[ActivityTag]] = Field(default=None, max_length=10)
     place_name: Optional[str] = Field(default=None, max_length=200)
 
 class ActivityDoneUpdate(SQLModel):

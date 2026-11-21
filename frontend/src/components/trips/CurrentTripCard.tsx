@@ -67,8 +67,8 @@ function CurrentTripCard({ trip }: { trip: CurrentTripData }) {
         if (cancelled) return
         setActivities(acts.data ?? [])
         setMembers(detail.data?.members ?? [])
-      } catch (err) {
-        console.error("Failed to load current trip details:", err)
+      } catch {
+        // 
       } finally {
         if (!cancelled) setLoaded(true)
       }
