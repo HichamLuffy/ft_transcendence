@@ -17,6 +17,8 @@ import CloneTripForm from "@/components/trips/CloneTripForm"
 import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
 import { TripThemeCard, PlanningProgressCard, MobileTripSummary } from "@/components/trips/TripOverviewCards"
 import { LIMITS } from "@/lib/tripRules"
+import RequestJoinModal from "@/components/trips/RequestJoinModal"
+
 
 interface TripMember {
     user_id: string
@@ -188,6 +190,7 @@ function TripPage() {
     const navigate = useNavigate()
     const [requestingJoin, setRequestingJoin] = useState(false)
     const [hasRequestedJoin, setHasRequestedJoin] = useState(false)
+    const [requestModalOpen, setRequestModalOpen] = useState(false)
     const [createModalOpen, setCreateModalOpen] = useState(false)
 
     const [myInvitation, setMyInvitation] = useState<MyTripInvitation | null>(null)
@@ -238,6 +241,17 @@ function TripPage() {
                         setMyInvitation(invRes.data ?? null)
                     } catch {
                         setMyInvitation(null)
+                    }
+                    try {
+                        const reqRes = await customFetch(`/trips/my-join-requests`)
+                        setHasRequestedJoin(
+                            (reqRes.data ?? []).some(
+                                (r: { trip_id: string; status: string }) =>
+                                    r.trip_id === id && r.status === "pending"
+                            )
+                        )
+                    } catch {
+                        setHasRequestedJoin(false)
                     }
                 }
             } finally {
@@ -296,7 +310,8 @@ function TripPage() {
         setInvitations((current) => [...current, invitation])
     }
 
-    const handleRequestJoin = async () => {
+    const handleRequestJoin = async (message: string | null) => {
+        if (hasRequestedJoin) return
         try {
             setRequestingJoin(true)
 
@@ -305,10 +320,11 @@ function TripPage() {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ message: null }),
+                body: JSON.stringify({ message }),
             })
 
             setHasRequestedJoin(true)
+            setRequestModalOpen(false)
             showToast("Join request sent successfully!", "success")
         } catch (err) {
             showToast(
@@ -321,6 +337,7 @@ function TripPage() {
     }
 
     const handleAcceptInvitation = async () => {
+        if (isFull) return
         try {
             setRespondingInvite(true)
             await customFetch(`/trips/${trip.id}/accept_invitation`, { method: "POST" })
@@ -362,7 +379,7 @@ function TripPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
                 <div className="relative w-full px-4 pb-12 pt-20 text-white">
-                    <h1 className="line-clamp-2 text-xl font-bold md:text-2xl">{trip.name}</h1>
+                    <h1 className="line-clamp-2 [overflow-wrap:anywhere] text-xl font-bold md:text-2xl">{trip.name}</h1>
 
                     <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-white/90">
                         <span className="flex items-center gap-1.5">
@@ -432,7 +449,7 @@ function TripPage() {
                                 variant="primary"
                                 shape="pill"
                                 className="flex flex-1 items-center justify-center gap-2 transition-transform hover:scale-101 sm:flex-none"
-                                onClick={handleRequestJoin}
+                                onClick={() => setRequestModalOpen(true)}
                                 disabled={requestingJoin || hasRequestedJoin}
                             >
                                 <UserPlus size={16} />
@@ -468,14 +485,18 @@ function TripPage() {
                             <p className="text-primary/70 mt-1">“{myInvitation.message}”</p>
                         )}
                     </div>
-
+                    {isFull && (
+                        <p className="text-xs text-destructive">
+                            This trip is full (max {LIMITS.MAX_TRIP_MEMBERS} members)
+                        </p>
+                    )}
                     <div className="flex gap-2">
                         <Button
                             variant="primary"
                             shape="pill"
                             className="flex-1 sm:flex-none flex items-center justify-center gap-2"
                             onClick={handleAcceptInvitation}
-                            disabled={respondingInvite}
+                            disabled={respondingInvite || isFull}
                         >
                             <Check size={16} />
                             <span>{respondingInvite ? "Processing..." : "Accept"}</span>
@@ -521,7 +542,8 @@ function TripPage() {
                             cityId={trip.destination_city_id}
                             startDate={trip.start_date}
                             endDate={trip.end_date}
-                            canAddActivity={canAddActivity}
+                            canAddActivity={canAddActivity && tripHasNotEnded}
+                            canMarkDone={canAddActivity}
                             onProgressChange={setProgress}
                         />
                     </div>
@@ -645,7 +667,6 @@ function TripPage() {
                 invitedUserIds={invitations.map((inv) => inv.invitee_id)}
                 onInvitationSent={addInvitation}
                 />
-
                 <TripSettingsModal
                 open={settingsModalOpen}
                 onClose={() => setSettingsModalOpen(false)}
@@ -704,6 +725,13 @@ function TripPage() {
                     end_date: trip.end_date,
                     city: trip.city,
                 }}
+            />
+            <RequestJoinModal
+                open={requestModalOpen}
+                onClose={() => setRequestModalOpen(false)}
+                tripName={trip.name}
+                submitting={requestingJoin}
+                onSubmit={handleRequestJoin}
             />
         </div>
     )

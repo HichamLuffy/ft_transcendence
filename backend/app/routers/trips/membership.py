@@ -6,6 +6,7 @@ from app.utils.api_response import APIResponse
 from app.models.trip_invitation import TripInvitationRead, TripInvitationCreate, MyInvitationRead, SentInvitationRead
 from app.models.trip_member import TripRoleUpdate
 from app.models.trip_join_request import TripJoinRequestRead, TripJoinRequestCreate
+from app.services.trips.trip_service import PermissionDenied   # add once, at the top
 
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
@@ -48,8 +49,10 @@ def get_pending_join_requests(session: sessionDeps, user: CurrentUser):
 def get_trip_invitations(session: sessionDeps, user: CurrentUser, trip_id: str):
     try:
         invitations = crud.get_trip_invitations(session, trip_id, user.id)
-    except ValueError as e:
+    except PermissionDenied as e:
         raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=invitations, message="pending invitations")
 
 @router.post("/{trip_id}/invitations", response_model=APIResponse[TripInvitationRead])
@@ -110,6 +113,8 @@ def create_join_request(
 ):
     try:
         request = crud.create_join_request(session, trip_id, user.id, payload)
+    except PermissionDenied as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
