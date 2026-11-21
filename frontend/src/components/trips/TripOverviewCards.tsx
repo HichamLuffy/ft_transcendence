@@ -92,7 +92,7 @@ export function TripThemeCard({
                     </h2>
                 </div>
 
-                <p className="text-sm leading-relaxed text-gray-700">{text}</p>
+                <p className="text-sm [overflow-wrap:anywhere] leading-relaxed text-gray-700">{text}</p>
 
                 {isLong && (
                     <button

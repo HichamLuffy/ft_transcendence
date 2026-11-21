@@ -117,10 +117,8 @@ function TripSettingsModal ({
         currentUserRole === "organizer" ||
         currentUserRole === "member"
 
-    function canChangeRole(actingRole: TripRole, targetRole: TripRole): boolean {
-        if (targetRole == "creator") return false
-        if (targetRole == "organizer") return actingRole === "creator"
-        return actingRole === "creator" || actingRole === "organizer"
+    function canChangeRole(actingRole: TripRole, targetRole : TripRole): boolean {
+        return actingRole === "creator" || targetRole  === "organizer"
     }
 
     
@@ -195,7 +193,7 @@ function TripSettingsModal ({
     const handleLeaveTrip = async () => {
         try {
             setLeaving(true)
-            await customFetch(`/trips/${trip.id}/leave`, { method: "Delete"})
+            await customFetch(`/trips/${trip.id}/leave`, { method: "DELETE"})
             showToast("You leave the trip", "success")
             onTripleave()
         } catch (err) {
@@ -239,7 +237,7 @@ function TripSettingsModal ({
 
 
     return (
-        <Modal open={open} onClose={handleClose} title={`${trip.name} settings`}>
+        <Modal open={open} onClose={handleClose} title={`${trip.name}: settings`}>
             <div className="flex flex-col md:flex-row min-h-[420px] -m-4 h-full">
                 {/* Sidebar */}
                 <div className="order-2 md:order-1 w-full md:w-44 shrink-0 border-t md:border-t-0 md:border-r px-2 py-2 md:py-3">
@@ -473,7 +471,7 @@ function TripSettingsModal ({
                             tripId={trip.id}
                             startDate={trip.start_date}
                             endDate={trip.end_date}
-                            canEdit={canEdit}
+                            canEdit={canEditDates}
                             />
                     )}
                     {section === "danger" && (

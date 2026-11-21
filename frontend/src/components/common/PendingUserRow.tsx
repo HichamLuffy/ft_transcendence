@@ -35,7 +35,7 @@ function PendingUserRow({
                 </div>
                 <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{fullName}</p>
-                    {subtitle && <p className="text-xs text-muted-foreground truncate">{subtitle}</p>}
+                    {subtitle && <p className="text-xs [overflow-wrap:anywhere] text-muted-foreground truncate">{subtitle}</p>}
                 </div>
             </Link>
 
