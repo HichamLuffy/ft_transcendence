@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from app.models.trip_invitation import TripInvitation
     from app.models.trip_activities import TripActivity
     from app.models.trip_image import TripImage
+    from app.models.trip_join_request import TripJoinRequest
 
 
 class TripBase(SQLModel):
@@ -43,6 +44,10 @@ class Trip(TripBase, table=True):
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
     invitations: list["TripInvitation"] = Relationship(
+        back_populates="trip",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
+    requests: list["TripJoinRequest"] = Relationship(
         back_populates="trip",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
