@@ -17,6 +17,8 @@ import CloneTripForm from "@/components/trips/CloneTripForm"
 import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
 import { TripThemeCard, PlanningProgressCard, MobileTripSummary } from "@/components/trips/TripOverviewCards"
 import { LIMITS } from "@/lib/tripRules"
+import RequestJoinModal from "@/components/trips/RequestJoinModal"
+
 
 interface TripMember {
     user_id: string
@@ -188,6 +190,7 @@ function TripPage() {
     const navigate = useNavigate()
     const [requestingJoin, setRequestingJoin] = useState(false)
     const [hasRequestedJoin, setHasRequestedJoin] = useState(false)
+    const [requestModalOpen, setRequestModalOpen] = useState(false)
     const [createModalOpen, setCreateModalOpen] = useState(false)
 
     const [myInvitation, setMyInvitation] = useState<MyTripInvitation | null>(null)
@@ -307,7 +310,7 @@ function TripPage() {
         setInvitations((current) => [...current, invitation])
     }
 
-    const handleRequestJoin = async () => {
+    const handleRequestJoin = async (message: string | null) => {
         if (hasRequestedJoin) return
         try {
             setRequestingJoin(true)
@@ -317,10 +320,11 @@ function TripPage() {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ message: null }),
+                body: JSON.stringify({ message }),
             })
 
             setHasRequestedJoin(true)
+            setRequestModalOpen(false)
             showToast("Join request sent successfully!", "success")
         } catch (err) {
             showToast(
@@ -445,7 +449,7 @@ function TripPage() {
                                 variant="primary"
                                 shape="pill"
                                 className="flex flex-1 items-center justify-center gap-2 transition-transform hover:scale-101 sm:flex-none"
-                                onClick={handleRequestJoin}
+                                onClick={() => setRequestModalOpen(true)}
                                 disabled={requestingJoin || hasRequestedJoin}
                             >
                                 <UserPlus size={16} />
@@ -663,7 +667,6 @@ function TripPage() {
                 invitedUserIds={invitations.map((inv) => inv.invitee_id)}
                 onInvitationSent={addInvitation}
                 />
-
                 <TripSettingsModal
                 open={settingsModalOpen}
                 onClose={() => setSettingsModalOpen(false)}
@@ -722,6 +725,13 @@ function TripPage() {
                     end_date: trip.end_date,
                     city: trip.city,
                 }}
+            />
+            <RequestJoinModal
+                open={requestModalOpen}
+                onClose={() => setRequestModalOpen(false)}
+                tripName={trip.name}
+                submitting={requestingJoin}
+                onSubmit={handleRequestJoin}
             />
         </div>
     )
