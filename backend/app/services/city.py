@@ -88,14 +88,14 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
     res.sort(key=lambda c: c.distance)
     return res[:4]
 
-def city_del(session: Session, id: str):
-    query = select(City).where(City.id == id)
-    city = session.exec(query).first()
-    if not city:
-        raise ValueError("Not Found")
-    session.delete(city)
-    session.commit()
-    return city
+# def city_del(session: Session, id: str):
+#     query = select(City).where(City.id == id)
+#     city = session.exec(query).first()
+#     if not city:
+#         raise ValueError("Not Found")
+#     session.delete(city)
+#     session.commit()
+#     return city
 
 
 def get_page_city_A_Z(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None, desc: bool = False):
