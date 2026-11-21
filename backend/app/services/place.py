@@ -1,10 +1,9 @@
 from sqlmodel import select, func, col, Session, SQLModel
 from typing import Literal
 from app.models.places import Places, PlacePost, PlacesRead
-# from fastapi import HTTPException
 from app.models.city import City
 import math
-from sqlalchemy import and_, cast, or_
+from sqlalchemy import cast, or_
 from sqlalchemy.dialects.postgresql import JSONB
 from app.models.trip import Trip
 from app.models.trip_member import TripMember
@@ -50,7 +49,7 @@ def get_data_query(user_id: str, session: Session, name: str | None = None, offs
     result = session.exec(result).all()
     return result, int(total)
 
-class NearbyPLace(SQLModel):
+class NearbyPlace(SQLModel):
     distance: float = 0.0
     target: PlacesRead
 
@@ -62,9 +61,9 @@ def km_between(lat1, lon1, lat2, lon2):
 def nearby_get(session, lat: float, long: float, exclude_id: str | None = None):
     query = select(Places).where(col(Places.latitude).between(lat - 0.449, lat + 0.449), col(Places.longitude).between(long - 0.53, long + 0.53), col(Places.id) != exclude_id)
     rows = session.exec(query).all()
-    res: list[NearbyPLace] = []
+    res: list[NearbyPlace] = []
     for place in rows:
-        nb = NearbyPLace(target=place, distance=km_between(lat, long, place.latitude, place.longitude))
+        nb = NearbyPlace(target=place, distance=km_between(lat, long, place.latitude, place.longitude))
         res.append(nb)
     res.sort(key=lambda c: c.distance)
     return res[:4]
@@ -174,13 +173,13 @@ def get_page_place_trending(user_id: str, session: Session, index: str, limit: i
     place = [place for place, _count in rows]
     return place, int(total)
 
-def get_trips_place(session: Session, id: str):
-    place = session.get(Places, id)
-    if not place or not place.city_id:
-        return []
-    query = select(Trip).where(Trip.destination_city_id == place.city_id, Trip.is_public)
-    data = session.exec(query)
-    return list(data)
+# def get_trips_place(session: Session, id: str):
+#     place = session.get(Places, id)
+#     if not place or not place.city_id:
+#         return []
+#     query = select(Trip).where(Trip.destination_city_id == place.city_id, Trip.is_public)
+#     data = session.exec(query)
+#     return list(data)
 
 
 def place_del(session: Session, id: str):

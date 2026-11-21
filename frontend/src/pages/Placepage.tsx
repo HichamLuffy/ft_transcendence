@@ -16,7 +16,7 @@
     small_url?: string | null;
   }
 
-  export interface Place {
+  interface Place {
     id: string;
     name: string;
     country: string | null;
@@ -350,7 +350,6 @@
                       onClick={async (e) => {
                         e.preventDefault()
                         try {
-                          console.log(kind)
                           await toggle(kind as Kind ?? (place.city? "place" : "city") as Kind, place.id)
                           showToast(!saved ? "Review added" : "Review deleted", "success")
                           // setSaved(!saved)
@@ -394,7 +393,7 @@
               <div className="flex flex-wrap gap-4">
                 {users_checked.length < 7 ? users_checked.map((t) => (
                   <div key={t.user_id}>
-                    <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
+                    <div className="inline-flex rounded-full p-0.5 border-3 border-blue-300">
                       <Link to={`/profile/${t.user_id}`}>
                         <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
                       </Link>
@@ -403,7 +402,7 @@
                   </div>
                 )) : [...(users_checked.slice(0, 7).map((t) => (
                   <div key={t.user_id}>
-                    <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
+                    <div className="inline-flex rounded-full p-0.5 border-3 border-blue-300">
                       <Link to={`/profile/${t.user_id}`}>
                         <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
                       </Link>
@@ -412,7 +411,7 @@
                   </div>
                 ))) , (
                   <div>
-                    <div className="inline-flex rounded-full p-0.3 border">
+                    <div className="inline-flex rounded-full p-0.5 border">
                         <button onClick={() => setOpenUsers(true)} className="inline w-20 p-0.5 h-20 rounded-full object-cover text-3xl font-extralight">+{users_checked.length - 7}</button>
                     </div>
                     <p className="flex justify-center text-sm font-light">MORE</p>
@@ -422,7 +421,7 @@
                         <div className="flex flex-wrap justify-center gap-4">
                           {users_checked.map((t) => 
                             <div key={t.user_id}>
-                              <div className="inline-flex rounded-full p-0.3 border-3 border-blue-300">
+                              <div className="inline-flex rounded-full p-0.5 border-3 border-blue-300">
                                 <Link to={`/profile/${t.user_id}`}>
                                   <img src={t.image_url ?? "/default.png"} className="inline w-20 p-0.5 h-20 rounded-full object-cover"></img>
                                 </Link>
@@ -485,7 +484,7 @@
                       </div>
                       <p className="text-sm mt-2  break-words text-gray-900">{c.comment}</p>
                       {auth?.user?.user_id === c.user_id.id && <div className="flex justify-end mt-2">
-                        <button className="rounded-full p-1.5 text-gray-400 hover:bg-[--tint] hover:text-red-500" onClick={(e) => handlesubmit(e, "DELETE")}><Trash size={16}/></button>
+                        <button className="rounded-full p-1.5 text-gray-400 hover:bg-[var(--tint)] hover:text-red-500" onClick={(e) => handlesubmit(e, "DELETE")}><Trash size={16}/></button>
                       </div>}
                     </div>
                   </div>

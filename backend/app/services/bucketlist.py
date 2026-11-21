@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 def add_bl_place(session, user_id, place_id):
     if not user_id or not place_id:
-        raise ValueError("Error")
+        raise ValueError("provide exactly one of place_id or city_id / place_id is required")
     test = session.get(User, user_id)
     if not test:
         raise ValueError("User Not Found")
@@ -31,7 +31,7 @@ def add_bl_place(session, user_id, place_id):
 
 def add_bl_city(session, user_id, city_id):
     if not user_id or not city_id:
-        raise ValueError("Error")
+        raise ValueError("provide exactly one of place_id or city_id / place_id is required")
     test = session.get(User, user_id)
     if not test:
         raise ValueError("User Not Found")
