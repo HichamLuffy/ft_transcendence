@@ -141,7 +141,7 @@
       if (!place?.id || !place.latitude || !place.longitude)
         return
       let cancelled = false
-      const path = `/places/${filter2 === "All" ? (`page/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (filter2 === "A-Z" ? (`A-Z/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`) : (`trending/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ("") : (`city=${place?.id}`)}`))}`
+      const path = `/places/${filter2 === "All" ? (`page/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ((place.tags ?? []).slice(0, 1).map((t) => `&tags=${encodeURIComponent(t)}`).join("")) : (`city=${place?.id}`)}`) : (filter2 === "A-Z" ? (`A-Z/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ((place.tags ?? []).slice(0, 1).map((t) => `&tags=${encodeURIComponent(t)}`).join("")) : (`city=${place?.id}`)}`) : (`trending/?index=${pageRecom}&limit=4&exclude=${place.id}&${isplace ? ((place.tags ?? []).slice(0, 1).map((t) => `&tags=${encodeURIComponent(t)}`).join("")) : (`city=${place?.id}`)}`))}`
       customFetch(path)
         .then((res) => {
           if (!cancelled)
