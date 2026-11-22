@@ -10,13 +10,13 @@ def verify_token(token: str) -> str | None:
         )
 
         subject = payload.get("sub")
-        if subject is None:
+        if subject is None or payload.get("otp"):
             return None
 
         print(f"After decoded the token: {subject}")
 
         return subject
 
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, jwt.PyJWTError):
         return None
     # except (JWTError, ValueError, TypeError):
