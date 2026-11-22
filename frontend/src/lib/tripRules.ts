@@ -12,6 +12,22 @@ export const LIMITS = {
   MESSAGE_MAX: 500,
 } as const
 
+// Today's date as "YYYY-MM-DD"
+export function getToday() {
+    return new Date().toISOString().slice(0, 10)
+}
+
+export function isTripOver(endDate: string) {
+    return endDate.slice(0, 10) < getToday()
+}
+
+export function getTripStatus(startDate: string, endDate: string) {
+    const today = getToday()
+    if (today < startDate.slice(0, 10)) return "Upcoming"
+    if (today > endDate.slice(0, 10)) return "Completed"
+    return "In progress"
+}
+
 const pad = (n: number) => String(n).padStart(2, "0")
 
 export const toISO = (d: Date) =>

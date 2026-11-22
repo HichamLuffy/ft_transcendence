@@ -20,17 +20,28 @@ interface TripActivitiesProps {
     onProgressChange?: (progress: {
         total: number
         done: number
-        percent: number
     }) => void
+}
+
+const PREVIEW_COUNT = 4
+
+function getDays(list: TripActivity[]) {
+    const days: number[] = []
+    for (const activity of list) {
+        if (!days.includes(activity.day_number)) {
+            days.push(activity.day_number)
+        }
+    }
+    return days.sort((a, b) => a - b)
 }
 
 function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, canMarkDone = canAddActivity ,onProgressChange, }: TripActivitiesProps) {
     const [activities, setActivities] = useState<TripActivity[]>([])
     const [loading, setLoading] = useState(true)
-    const [activeDay, setActiveDay] = useState<number | null>(null)
+    const [activeDay, setActiveDay] = useState<number | null>(1)
     const [modalOpen, setModalOpen] = useState(false)
-    const { showToast } = useToast()
     const [showAllActivities, setShowAllActivities] = useState(false)
+    const { showToast } = useToast()
 
     const dayCount = tripDayCount(startDate, endDate)
 
@@ -41,7 +52,8 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, can
                 const res = await customFetch(`/trips/${tripId}/activities`)
                 const list: TripActivity[] = res.data || []
                 setActivities(list)
-                const days = [...new Set(list.map((a) => a.day_number))].sort((a, b) => a - b)
+
+                const days = getDays(list)
                 if (days.length > 0) setActiveDay(days[0])
             } catch (err) {
                 showToast(err instanceof Error ? err.message : "Could not load activities", "error")
@@ -55,12 +67,10 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, can
     useEffect(() => {
         const total = activities.length
         const done = activities.filter((a) => a.is_done).length
-        const percent = total === 0 ? 0 : Math.floor((done * 100) / total)
-
-        onProgressChange?.({ total, done, percent })
+        onProgressChange?.({ total, done })
     }, [activities, onProgressChange])
 
-    const daysWithActivities = [...new Set(activities.map((a) => a.day_number))].sort((a, b) => a - b)
+    const daysWithActivities = getDays(activities)
 
     const activitiesForActiveDay = activities
         .filter((a) => a.day_number === activeDay)
@@ -68,11 +78,17 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, can
 
     const visibleActivities = showAllActivities
         ? activitiesForActiveDay
-        : activitiesForActiveDay.slice(0, 4)
+        : activitiesForActiveDay.slice(0, PREVIEW_COUNT)
 
     const handleCreated = (activity: TripActivity) => {
         setActivities((current) => [...current, activity])
         setActiveDay(activity.day_number)
+    }
+
+    const setDone = (activityId: TripActivity["id"], value: boolean) => {
+        setActivities((current) => 
+            current.map((a) => a.id === activityId ? {...a, is_done: value} : a)
+        )
     }
 
     const handleToggleDone = async (activity: TripActivity) => {
@@ -81,7 +97,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, can
             return
         }
         const next = !activity.is_done
-        setActivities((cur) => cur.map((a) => (a.id === activity.id ? { ...a, is_done: next } : a)))
+        setDone(activity.id, next)
         try {
             await customFetch(`/trips/${tripId}/activity/${activity.id}/done`, {
                 method: "PATCH",
@@ -134,7 +150,7 @@ function TripActivities({ tripId, cityId,startDate, endDate, canAddActivity, can
                             onToggleDone={handleToggleDone}
                         />
                     ))}
-                    {activitiesForActiveDay.length > 4 && (
+                    {activitiesForActiveDay.length > PREVIEW_COUNT  && (
                         <button
                             onClick={() => setShowAllActivities((prev) => !prev)}
                             className="w-full text-sm font-medium text-primary hover:text-primary/80 py-2 transition-colors"

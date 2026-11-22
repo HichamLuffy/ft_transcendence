@@ -10,26 +10,26 @@ interface DayTabsProps {
 const VISIBLE_COUNT = 3
 
 function DayTabs({ days, activeDay, onChange }: DayTabsProps) {
-    const [windowStart, setWindowStart] = useState(0)
+    const [page, setPage] = useState(0)
     useEffect(() => {
-        const activeIndex = days.indexOf(activeDay)
-        if (activeIndex === -1) return
-        if (activeIndex < windowStart || activeIndex >= windowStart + VISIBLE_COUNT) {
-            setWindowStart(Math.floor(activeIndex / VISIBLE_COUNT) * VISIBLE_COUNT)
+        const index = days.indexOf(activeDay)
+        if (index !== -1) {
+            setPage(Math.floor(index / VISIBLE_COUNT))
         }
-    }, [activeDay, days])
+    }, [activeDay])
 
     if (days.length === 0) return null
 
-    const visibleDays = days.slice(windowStart, windowStart + VISIBLE_COUNT)
-    const canGoBack = windowStart > 0
-    const canGoForward = windowStart + VISIBLE_COUNT < days.length
+    const start = page * VISIBLE_COUNT
+    const visibleDays = days.slice(start, start + VISIBLE_COUNT)
+    const canGoBack = page > 0
+    const canGoForward = start + VISIBLE_COUNT < days.length
 
     return (
         <div className="flex items-center gap-1">
             {canGoBack && (
                 <button
-                    onClick={() => setWindowStart((s) => Math.max(0, s - VISIBLE_COUNT))}
+                    onClick={() => setPage(page - 1)}
                     className="shrink-0 p-1 rounded-full hover:bg-secondary/50"
                     aria-label="Previous days"
                 >
@@ -55,7 +55,7 @@ function DayTabs({ days, activeDay, onChange }: DayTabsProps) {
 
             {canGoForward && (
                 <button
-                    onClick={() => setWindowStart((s) => s + VISIBLE_COUNT)}
+                    onClick={() => setPage(page + 1)}
                     className="shrink-0 p-1 rounded-full hover:bg-secondary/50"
                     aria-label="More days"
                 >
