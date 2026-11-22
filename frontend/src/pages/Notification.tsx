@@ -3,7 +3,6 @@ import {
   useState,
 } from "react";
 
-import { useNavigate } from "react-router";
 import { customFetch } from "@/lib/utils";
 import { Bell, ChevronLeft, ChevronRight, Circle} from "lucide-react";
 import { useWebSocket } from "@/providers/WebSocketProvider";
@@ -48,7 +47,7 @@ export const Notification = () => {
   const [loading, setLoading] = useState(true);
 
   const { lastNotification } = useWebSocket();
-  const navigate = useNavigate();
+ 
 
   const [hasNew, sethasNew] = useState(false);
 
@@ -146,7 +145,7 @@ export const Notification = () => {
                   </div>
 
 
-                {renderNotificationActions(notify, navigate)}
+                {renderNotificationActions(notify)}
 
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-xs text-gray-500">
