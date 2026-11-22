@@ -47,15 +47,6 @@ function LoginForm() {
                     <p className='text-muted-foreground text-sm'>Continue your journey with Waypoint</p>
                 </div>
 
-                {/* {err && (
-                    <div
-                        role="alert"
-                        className="animate-shake flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-                    >
-                        <CircleAlert className="h-4 w-4 shrink-0 mt-0.5" />
-                        <span>{err}</span>
-                    </div>
-                )} */}
 
                 <div className='flex flex-col gap-4'>
                     <div className='flex flex-col gap-1.5'>
@@ -69,6 +60,7 @@ function LoginForm() {
                             type='email'
                             name='email'
                             required
+                            maxLength={256}
                             placeholder='name@example.com'
                             className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                         />
