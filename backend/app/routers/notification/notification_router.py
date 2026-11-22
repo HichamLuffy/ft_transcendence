@@ -52,7 +52,7 @@ def read_notifications_date(
     page: Annotated[int, Query(gt=0)] = 1,
     
     ):
-    PAGE_SIZE = 100
+    PAGE_SIZE = 10
     offset = (page - 1) * PAGE_SIZE
     items, total = crud.get_range_notifications(user, session, offset, PAGE_SIZE)
     print("=======================================")

@@ -131,7 +131,7 @@ export const Notification = () => {
             >
               {/* Notifications */}
 
-              <div className="flex items-center justify-center gap-1 p-3 border rounded border-border/50 ">
+              <div className="flex items-center justify-center gap-1 p-3 border rounded-2xl border-border/50 ">
                 <span>
                   <NotificationIcon avatarType={notify.type_enum} />
                 </span>
@@ -156,7 +156,7 @@ export const Notification = () => {
         })}
       </ul>
 
-      <div className="flex items-center justify-center gap-5 mt-4" hidden={notifications.total <= 100}>
+      <div className="flex items-center justify-center gap-5 mt-4" hidden={notifications.total <= 10}>
         <Button
           variant={"outline"}
           disabled={page == 1}
@@ -167,7 +167,7 @@ export const Notification = () => {
         <span>{page}</span>
         <Button
           variant={"outline"}
-          disabled={page * 100 >= notifications.total}
+          disabled={page * 10 >= notifications.total}
           onClick={() => setPage((prev) => prev + 1)}
         >
           <ChevronRight />
