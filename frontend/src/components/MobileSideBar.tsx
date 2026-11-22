@@ -25,7 +25,6 @@ import { useWebSocket } from "@/providers/WebSocketProvider";
 export default function MobileSidebar() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  // const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([])
   const { total_unread_messages } = useChatNotif()
   const [open, setOpen] = useState(false)

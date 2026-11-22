@@ -29,9 +29,6 @@ const FILTERS: { value: Period; label: string }[] = [
     { value: "year", label: "This year" },
 ]
 
-const PAGE_SIZE = 10
-const LOAD_MORE_THRESHOLD = 300
-
 const getImage = (city: TrendingCity): string | null => {
     const img = city.images?.find((i) => i.small_url || i.url)
     return img?.small_url || img?.url || null
