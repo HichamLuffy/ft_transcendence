@@ -182,14 +182,14 @@ def get_page_place_trending(user_id: str, session: Session, index: str, limit: i
 #     return list(data)
 
 
-def place_del(session: Session, id: str):
-    query = select(Places).where(Places.id == id)
-    place = session.exec(query).first()
-    if not place:
-        raise ValueError("Not Found")
-    session.delete(place)
-    session.commit()
-    return place
+# def place_del(session: Session, id: str):
+#     query = select(Places).where(Places.id == id)
+#     place = session.exec(query).first()
+#     if not place:
+#         raise ValueError("Not Found")
+#     session.delete(place)
+#     session.commit()
+#     return place
 
 def get_page_place_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None, desc: bool = False):
     result = select(Places).order_by(func.lower(Places.name).desc() if desc else func.lower(Places.name), Places.id)

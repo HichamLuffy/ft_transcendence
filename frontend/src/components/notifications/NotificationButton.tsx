@@ -1,7 +1,7 @@
 import type {NotificationItem}  from '@/pages/Notification';
 
 
-import { Link, type NavigateFunction } from "react-router";
+import { Link } from "react-router";
 
 function handleRedirect (notify : NotificationItem)
 {
@@ -40,7 +40,7 @@ export function getTimeAgo (dateString: string){
 };
 
 
-function renderNotificationActions  (notify : NotificationItem, navigate: NavigateFunction)
+function renderNotificationActions  (notify : NotificationItem)
 {
 	return(
     handleRedirect(notify)

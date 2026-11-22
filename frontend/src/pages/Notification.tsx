@@ -3,7 +3,6 @@ import {
   useState,
 } from "react";
 
-import { useNavigate } from "react-router";
 import { customFetch } from "@/lib/utils";
 import { Bell, ChevronLeft, ChevronRight, Circle} from "lucide-react";
 import { useWebSocket } from "@/providers/WebSocketProvider";
@@ -48,7 +47,7 @@ export const Notification = () => {
   const [loading, setLoading] = useState(true);
 
   const { lastNotification } = useWebSocket();
-  const navigate = useNavigate();
+ 
 
   const [hasNew, sethasNew] = useState(false);
 
@@ -131,19 +130,22 @@ export const Notification = () => {
             >
               {/* Notifications */}
 
-              <div className="flex items-center justify-center gap-1 p-3 border rounded border-border/50 ">
+              <div className="flex items-center justify-center gap-1 p-3 border rounded-2xl border-border/50 ">
                 <span>
                   <NotificationIcon avatarType={notify.type_enum} />
                 </span>
 
-                <div className="flex-1 flex flex-col gap-0">
-                  <h5 className="font-bold capitalize">{notify.title}</h5>
-                  <span className=" text-sm">
-                    {notify.body}
-                  </span>
-                </div>
+                 <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <h5 className="font-sans text-sm font-semibold text-gray-900 capitalize truncate">
+                      {notify.title}
+                    </h5>
+                    <p className="font-sans text-sm leading-5 text-gray-600 wrap-break-word line-clamp-3">
+                      {notify.body}
+                    </p>
+                  </div>
 
-                {renderNotificationActions(notify, navigate)}
+
+                {renderNotificationActions(notify)}
 
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-xs text-gray-500">
@@ -156,7 +158,7 @@ export const Notification = () => {
         })}
       </ul>
 
-      <div className="flex items-center justify-center gap-5 mt-4" hidden={notifications.total <= 100}>
+      <div className="flex items-center justify-center gap-5 mt-4" hidden={notifications.total <= 10}>
         <Button
           variant={"outline"}
           disabled={page == 1}
@@ -167,7 +169,7 @@ export const Notification = () => {
         <span>{page}</span>
         <Button
           variant={"outline"}
-          disabled={page * 100 >= notifications.total}
+          disabled={page * 10 >= notifications.total}
           onClick={() => setPage((prev) => prev + 1)}
         >
           <ChevronRight />
