@@ -1,33 +1,7 @@
 import { useState } from "react"
-import { Sparkles, CalendarClock, CheckCircle2, ListChecks, Plus } from "lucide-react"
-
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
-
-const DAY_MS = 24 * 60 * 60 * 1000
-
-function startOfDay(value: string) {
-    return new Date(`${value.slice(0, 10)}T00:00:00`).getTime()
-}
-
-function getTripTiming(startDate: string, endDate: string) {
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-    const start = startOfDay(startDate)
-    const end = startOfDay(endDate)
-
-    if (today < start) {
-        const days = Math.round((start - today) / DAY_MS)
-        return { label: days === 1 ? "Starts tomorrow" : `Starts in ${days} days`, tone: "upcoming" as const }
-    }
-    if (today <= end) {
-        const day = Math.round((today - start) / DAY_MS) + 1
-        const total = Math.round((end - start) / DAY_MS) + 1
-        return { label: `Day ${day} of ${total}`, tone: "live" as const }
-    }
-    return { label: "Trip completed", tone: "past" as const }
-}
+import { Sparkles, Plus } from "lucide-react"
+import { getTripStatus } from "@/lib/tripRules"
+import { ChartNoAxesGantt } from "lucide-react"
 
 /* ------------------------------------------------------------------ */
 /* Theme                                                               */
@@ -107,122 +81,37 @@ export function TripThemeCard({
     )
 }
 
-/* ------------------------------------------------------------------ */
-/* Planning progress                                                   */
-/* ------------------------------------------------------------------ */
 
-const RING_SIZE = 72
-const RING_STROKE = 7
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 
-function progressStatus(percent: number, total: number) {
-    if (total === 0) return { title: "Nothing planned yet", hint: "Add activities to start tracking." }
-    if (percent === 100) return { title: "All done", hint: "Every activity is checked off." }
-    if (percent >= 50) return { title: "Almost there", hint: "More than half is done." }
-    if (percent > 0) return { title: "Getting started", hint: "Good momentum, keep going." }
-    return { title: "Ready to plan", hint: "Nothing checked off yet." }
-}
-
-export function PlanningProgressCard({
-    total,
-    done,
-    percent,
-    startDate,
-    endDate,
-}: {
+export function PlanningProgress({ total, done, startDate, endDate }: {
     total: number
     done: number
-    percent: number
     startDate: string
     endDate: string
 }) {
-    const timing = getTripTiming(startDate, endDate)
-    const status = progressStatus(percent, total)
-    const remaining = Math.max(total - done, 0)
-    const complete = total > 0 && percent === 100
-    const offset = RING_CIRCUMFERENCE * (1 - Math.min(Math.max(percent, 0), 100) / 100)
-
-    const timingStyles = {
-        upcoming: "bg-[var(--tint)] text-[var(--accent-deep)]",
-        live: "bg-teal-500/10 text-teal-700",
-        past: "bg-gray-500/10 text-gray-600",
-    }[timing.tone]
-
     return (
-        <section className="rounded-3xl border bg-white p-5">
-            <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Planning progress
-                </h2>
-                <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${timingStyles}`}
-                >
-                    <CalendarClock size={12} />
-                    {timing.label}
+        <section className="rounded-2xl border bg-gradient-to-br from-[var(--tint)] via-white to-white p-4">
+            <div  className="flex items-center justify-between">
+                <div className="mb-2 flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
+                        <ChartNoAxesGantt size={13} />
+                    </span>
+                    <h2 className="text-base font-bold text-gray-900">
+                        Progress
+                    </h2>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                    {getTripStatus(startDate, endDate)}
                 </span>
             </div>
 
-            <div className="flex items-center gap-4">
-                {/* Ring */}
-                <div
-                    className="relative shrink-0"
-                    style={{ width: RING_SIZE, height: RING_SIZE }}
-                    role="progressbar"
-                    aria-label="Planning progress"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={percent}
-                >
-                    <svg width={RING_SIZE} height={RING_SIZE} className="-rotate-90">
-                        <circle
-                            cx={RING_SIZE / 2}
-                            cy={RING_SIZE / 2}
-                            r={RING_RADIUS}
-                            fill="none"
-                            strokeWidth={RING_STROKE}
-                            className="stroke-primary/15"
-                        />
-                        <circle
-                            cx={RING_SIZE / 2}
-                            cy={RING_SIZE / 2}
-                            r={RING_RADIUS}
-                            fill="none"
-                            strokeWidth={RING_STROKE}
-                            strokeLinecap="round"
-                            strokeDasharray={RING_CIRCUMFERENCE}
-                            strokeDashoffset={offset}
-                            className={`transition-all duration-500 ${complete ? "stroke-emerald-500" : "stroke-primary"}`}
-                        />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        {complete ? (
-                            <CheckCircle2 size={26} className="text-emerald-500" />
-                        ) : (
-                            <span className="text-base font-bold text-foreground">{percent}%</span>
-                        )}
-                    </div>
-                </div>
-
-                {/* Text */}
-                <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-foreground">{status.title}</p>
-                    <p className="text-xs text-muted-foreground">{status.hint}</p>
-
-                    {total > 0 && (
-                        <div className="mt-2 flex items-center gap-3 text-xs">
-                            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
-                                <CheckCircle2 size={13} />
-                                {done} done
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
-                                <ListChecks size={13} />
-                                {remaining} left
-                            </span>
-                        </div>
-                    )}
-                </div>
-            </div>
+            {total === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">No activities yet</p>
+            ) : (
+                <p className="mt-2 text-2xl font-bold">
+                    {done}/{total} <span className="text-sm font-normal text-muted-foreground">done</span>
+                </p>
+            )}
         </section>
     )
 }
@@ -233,38 +122,35 @@ export function MobileTripSummary({
     members,
     total,
     done,
-    percent,
 }: {
     members: SummaryMember[]
     total: number
     done: number
-    percent: number
 }) {
     const shown = members.slice(0, 4)
     const extra = members.length - shown.length
+    const barWidth = total === 0 ? 0 : (done / total) * 100
 
     return (
-        <div className="mx-4 space-y-3 rounded-3xl border bg-white p-4 md:mx-12 lg:hidden">
+        <div className="mx-4 space-y-3 rounded-3xl border bg-gradient-to-br from-[var(--tint)] via-white to-white p-4 md:mx-12 lg:hidden">
             <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-gray-500">
-                        Planning
-                    </span>
+                    <div className="mb-2 flex items-center gap-2">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
+                            <ChartNoAxesGantt size={13} /> 
+                        </span>
+                        <span className="font-semibold text-gray-500">
+                            Planning
+                        </span>
+                    </div>
                     <span className="font-semibold text-foreground">
-                        {total === 0 ? "No activities yet" : `${done}/${total} done · ${percent}%`}
+                        {total === 0 ? "No activities yet" : `${done}/${total} done`}
                     </span>
                 </div>
-                <div
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--tint)]"
-                    role="progressbar"
-                    aria-label="Planning progress"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={percent}
-                >
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--tint)]">
                     <div
                         className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
-                        style={{ width: `${percent}%` }}
+                        style={{ width: `${barWidth}%` }}
                     />
                 </div>
             </div>

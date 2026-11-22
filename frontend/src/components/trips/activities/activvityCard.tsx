@@ -11,7 +11,7 @@ interface ActivityCardProps {
 
 function ActivityCard({ activity, isLast, canMarkDone, onToggleDone }: ActivityCardProps) {
     const { icon: CategoryIcon, label, chip, dot } = getCategory(activity.category)
-
+    const toggleText = activity.is_done ? "Mark as not done" : "Mark as done"
     return (
         <div className="flex gap-3">
             {/* Timeline: category icon, purely decorative */}
@@ -59,9 +59,8 @@ function ActivityCard({ activity, isLast, canMarkDone, onToggleDone }: ActivityC
                     <button
                         type="button"
                         onClick={() => onToggleDone(activity)}
-                        aria-pressed={activity.is_done}
-                        aria-label={`${activity.is_done ? "Mark as not done" : "Mark as done"}: ${activity.title}`}
-                        title={activity.is_done ? "Mark as not done" : "Mark as done"}
+                        aria-label={`${toggleText}: ${activity.title}`}
+                        title={toggleText}
                         className="group -m-2 shrink-0 rounded-full p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
                         <span
