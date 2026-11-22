@@ -1,7 +1,7 @@
 import type {NotificationItem}  from '@/pages/Notification';
 
 
-import { Link, type NavigateFunction } from "react-router";
+import { Link } from "react-router";
 
 function handleRedirect (notify : NotificationItem)
 {
