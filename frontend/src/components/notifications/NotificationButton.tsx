@@ -40,7 +40,7 @@ export function getTimeAgo (dateString: string){
 };
 
 
-function renderNotificationActions  (notify : NotificationItem, navigate: NavigateFunction)
+function renderNotificationActions  (notify : NotificationItem)
 {
 	return(
     handleRedirect(notify)
