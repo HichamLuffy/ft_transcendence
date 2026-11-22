@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react"
+import { createContext, useCallback, useContext, useState } from "react"
 import { createPortal } from "react-dom"
 import { CircleAlert, CircleCheck, Info, X, type LucideIcon } from "lucide-react"
 
@@ -55,19 +55,18 @@ export function useToast() {
   return ctx
 }
 
-const DURATION = 4000
-const EXIT_MS = 200
 
 function ToastViewport() {
   const { toasts, dismissToast } = useContext(ToastContext)!
 
   return createPortal(
-    <div
-      aria-live="polite"
-      className="pointer-events-none fixed top-4 right-4 left-4 z-[9999] flex flex-col items-end gap-2.5 sm:top-6 sm:right-6 sm:left-auto"
-    >
+    <div className="fixed top-6 right-6 z-[9999] flex flex-col gap-2 w-4/5 md:max-w-sm">
       {toasts.map((toast) => (
-        <ToastItem key={toast.id} toast={toast} onDismiss={() => dismissToast(toast.id)} />
+        <ToastItem
+          key={toast.id}
+          toast={toast}
+          onDismiss={() => dismissToast(toast.id)}
+        />
       ))}
     </div>,
     document.body
@@ -80,33 +79,15 @@ const config: Record<ToastType, { accent: string; iconBg: string; icon: LucideIc
   info: { accent: "text-sky-500", iconBg: "bg-sky-500/15", icon: Info },
 }
 
+
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
-  const [visible, setVisible] = useState(false)
   const c = config[toast.type]
   const Icon = c.icon
-
-  // slide out, then remove
-  const close = useCallback(() => {
-    setVisible(false)
-    setTimeout(onDismiss, EXIT_MS)
-  }, [onDismiss])
-
-  // slide in on mount, auto-close after DURATION
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setVisible(true))
-    const timer = setTimeout(close, DURATION)
-    return () => {
-      cancelAnimationFrame(raf)
-      clearTimeout(timer)
-    }
-  }, [close])
 
   return (
     <div
       role={toast.type === "error" ? "alert" : "status"}
-      className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-border bg-background p-4 text-foreground shadow-xs transition-all duration-200 ease-out sm:w-96 ${
-        visible ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
-      }`}
+      className="animate-slide-in flex w-full items-start gap-3 rounded-xl border border-border bg-background p-4 text-foreground shadow-xs"
     >
       <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${c.iconBg} ${c.accent}`}>
         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -115,7 +96,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
       <p className="min-w-0 flex-1 self-center text-sm leading-snug break-words">{toast.message}</p>
 
       <button
-        onClick={close}
+        onClick={onDismiss}
         aria-label="Dismiss notification"
         className="-mt-1 -mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
