@@ -136,12 +136,15 @@ export const Notification = () => {
                   <NotificationIcon avatarType={notify.type_enum} />
                 </span>
 
-                <div className="flex-1 flex flex-col gap-0">
-                  <h5 className="font-bold capitalize">{notify.title}</h5>
-                  <span className=" text-sm">
-                    {notify.body}
-                  </span>
-                </div>
+                 <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <h5 className="font-sans text-sm font-semibold text-gray-900 capitalize truncate">
+                      {notify.title}
+                    </h5>
+                    <p className="font-sans text-sm leading-5 text-gray-600 wrap-break-word line-clamp-3">
+                      {notify.body}
+                    </p>
+                  </div>
+
 
                 {renderNotificationActions(notify, navigate)}
 
