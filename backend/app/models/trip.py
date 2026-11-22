@@ -59,7 +59,6 @@ class Trip(TripBase, table=True):
         back_populates="trip",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
-    version: int = Field(default=1)
 
 
 class TripCityRead(SQLModel):
