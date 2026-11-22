@@ -68,7 +68,7 @@ function ForgotPassword() {
                         </label>
                         <input
                             value={email}
-                            onChange={(e) => setEmail(e.target.value.trim())}
+                            onChange={(e) => setEmail(prev => prev.length < 256 ? e.target.value.trim(): prev)}
                             type="email"
                             id='reset-email'
                             name='email'
