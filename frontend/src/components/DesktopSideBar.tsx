@@ -19,18 +19,10 @@ import type { FriendshipItem } from "@/lib/dtos";
 import { useChatNotif } from "../providers/ChatNotifiProvider";
 import { useWebSocket } from "@/providers/WebSocketProvider";
 
-// const shortcuts = [
-//   { to: "/messages", label: "Messages", icon: MessageCircle, badge: 5 },
-//   { to: "/Trips", label: "Trips", icon: Plane },
-//   { to: "/notifiacations", label: "Notifications", icon: Bell, badge: 1 },
-//   { to: "/friends", label: "Friends", icon: Users2 },
-//   { to: "/bucket_list", label: "Bucket list", icon: Bookmark },
-// ];
 
 export default function DesktopSideBar() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  // const [unreads, setUnreads] = useState(0)
   const [onlineFriends, setOnlineFriends] = useState<FriendshipItem[]>([]);
   const { total_unread_messages } = useChatNotif();
   const { lastNotification } = useWebSocket()

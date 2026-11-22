@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { ChevronLeft, ChevronRight, MapPin, Star, TrendingUp } from "lucide-react"
 import { customFetch } from "@/lib/utils"
@@ -28,9 +28,6 @@ const FILTERS: { value: Period; label: string }[] = [
     { value: "week", label: "This week" },
     { value: "year", label: "This year" },
 ]
-
-const PAGE_SIZE = 10
-const LOAD_MORE_THRESHOLD = 300
 
 const getImage = (city: TrendingCity): string | null => {
     const img = city.images?.find((i) => i.small_url || i.url)
@@ -117,122 +114,33 @@ function ArrowButton({
 function TrendingCities() {
     const [period, setPeriod] = useState<Period>("week")
     const [cities, setCities] = useState<TrendingCity[]>([])
-    const [total, setTotal] = useState(0)
     const [loading, setLoading] = useState(true)
-    const [loadingMore, setLoadingMore] = useState(false)
-    const [canScrollLeft, setCanScrollLeft] = useState(false)
-    const [canScrollRight, setCanScrollRight] = useState(false)
-
     const scrollRef = useRef<HTMLDivElement>(null)
-    const pageRef = useRef(1)
-    const loadingMoreRef = useRef(false)
-    const requestId = useRef(0)
 
-    const hasMore = cities.length < total
-
-    const fetchPage = async (p: Period, page: number) => {
-        const params = new URLSearchParams({
-            period: p,
-            offset: String(page),
-            limit: String(PAGE_SIZE),
-        })
-
-        const res = (await customFetch(
-            `/city/trending/search/?${params.toString()}`
-        )) as TrendingResponse
-
-        return {
-            places: res.data?.places ?? [],
-            total: res.data?.total ?? 0,
-        }
-    }
-
-    // First page, whenever the filter changes.
     useEffect(() => {
-        const id = ++requestId.current
-
-        pageRef.current = 1
-        loadingMoreRef.current = false
+        let ignore = false
         setLoading(true)
-        setLoadingMore(false)
-        setCities([])
-        setTotal(0)
         scrollRef.current?.scrollTo({ left: 0 })
 
-        const load = async () => {
-            try {
-                const data = await fetchPage(period, 1)
-                if (id !== requestId.current) return
-                setCities(data.places)
-                setTotal(data.total)
-            } catch {
-                if (id !== requestId.current) return
-                setCities([])
-                setTotal(0)
-            } finally {
-                if (id === requestId.current) setLoading(false)
-            }
-        }
-
-        load()
-    }, [period])
-
-    const loadMore = useCallback(async () => {
-        if (loadingMoreRef.current) return
-
-        const id = requestId.current
-        const nextPage = pageRef.current + 1
-
-        loadingMoreRef.current = true
-        setLoadingMore(true)
-
-        try {
-            const data = await fetchPage(period, nextPage)
-            if (id !== requestId.current) return
-
-            pageRef.current = nextPage
-            setTotal(data.total)
-            setCities((current) => {
-                const seen = new Set(current.map((c) => c.id))
-                return [...current, ...data.places.filter((c) => !seen.has(c.id))]
+        customFetch(`/city/trending/search/?period=${period}&offset=1&limit=10`)
+            .then((res) => {
+                if (!ignore) setCities((res as TrendingResponse).data?.places ?? [])
             })
-        } catch {
-            //
-        } finally {
-            if (id === requestId.current) {
-                loadingMoreRef.current = false
-                setLoadingMore(false)
-            }
+            .catch(() => {
+                if (!ignore) setCities([])
+            })
+            .finally(() => {
+                if (!ignore) setLoading(false)
+            })
+
+        return () => {
+            ignore = true
         }
     }, [period])
-
-    const updateScrollState = useCallback(() => {
-        const el = scrollRef.current
-        if (!el) return
-
-        const maxScroll = el.scrollWidth - el.clientWidth
-        setCanScrollLeft(el.scrollLeft > 4)
-        setCanScrollRight(el.scrollLeft < maxScroll - 4)
-
-        const nearEnd = maxScroll - el.scrollLeft < LOAD_MORE_THRESHOLD
-        if (nearEnd && cities.length < total && !loadingMoreRef.current) {
-            loadMore()
-        }
-    }, [cities.length, total, loadMore])
-
-    useEffect(() => {
-        updateScrollState()
-
-        window.addEventListener("resize", updateScrollState)
-        return () => window.removeEventListener("resize", updateScrollState)
-    }, [updateScrollState, loading])
 
     const scrollByPage = (direction: 1 | -1) => {
-        const el = scrollRef.current
-        if (!el) return
-
-        el.scrollBy({
-            left: direction * el.clientWidth * 0.9,
+        scrollRef.current?.scrollBy({
+            left: direction * scrollRef.current.clientWidth * 0.9,
             behavior: "smooth",
         })
     }
@@ -278,38 +186,21 @@ function TrendingCities() {
                 </p>
             ) : (
                 <div className="relative">
-                    {canScrollLeft && (
-                        <ArrowButton
-                            direction="left"
-                            onClick={() => scrollByPage(-1)}
-                        />
-                    )}
-                    {(canScrollRight || (hasMore && !loading)) && (
-                        <ArrowButton
-                            direction="right"
-                            onClick={() => scrollByPage(1)}
-                        />
-                    )}
+                    <ArrowButton direction="left" onClick={() => scrollByPage(-1)} />
+                    <ArrowButton direction="right" onClick={() => scrollByPage(1)} />
 
                     <div
                         ref={scrollRef}
-                        onScroll={updateScrollState}
                         className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
                         {loading
                             ? Array.from({ length: 6 }).map((_, i) => (
                                   <div
-                                      key={i}
-                                      className="aspect-[3/4] w-40 shrink-0 animate-pulse rounded-2xl bg-gray-100 sm:w-44 lg:w-48"
-                                  />
+                                    key={i}
+                                    className="aspect-[3/4] w-40 shrink-0 animate-pulse rounded-2xl bg-gray-100 sm:w-44 lg:w-48"
+                                />
                               ))
-                            : cities.map((city) => (
-                                  <CityCard key={city.id} city={city} />
-                              ))}
-
-                        {loadingMore && (
-                            <div className="aspect-[3/4] w-40 shrink-0 animate-pulse rounded-2xl bg-gray-100 sm:w-44 lg:w-48" />
-                        )}
+                            : cities.map((city) => <CityCard key={city.id} city={city} />)}
                     </div>
                 </div>
             )}
