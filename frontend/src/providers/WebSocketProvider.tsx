@@ -33,13 +33,6 @@ interface ContextType {
 
 
 
-// interface MessageSocket {
-//   user_id: string
-//   onversation_id: string | null
-//   recipient_id: string   | null
-//   content: string
-// }
-
 
 
 const WebSocketContext = createContext<ContextType | undefined>(undefined);
