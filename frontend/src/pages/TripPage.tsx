@@ -15,12 +15,12 @@ import TripMemories from "@/components/trips/memories/TripMemories"
 import PendingRequests from "@/components/trips/PendingRequests"
 import CloneTripForm from "@/components/trips/CloneTripForm"
 import SharedBucketList from "@/components/trips/sharedbucketlist/SharedBucketList"
-import { TripThemeCard, PlanningProgressCard, MobileTripSummary } from "@/components/trips/TripOverviewCards"
-import { LIMITS } from "@/lib/tripRules"
+import { TripThemeCard, PlanningProgress, MobileTripSummary } from "@/components/trips/TripOverviewCards"
+import { LIMITS, isTripOver } from "@/lib/tripRules"
 import RequestJoinModal from "@/components/trips/RequestJoinModal"
+import MemberList from "@/components/trips/MemberList"
 
-
-interface TripMember {
+export interface TripMember {
     user_id: string
     role: "creator" | "organizer" | "member"
     joined_at: string
@@ -81,93 +81,6 @@ interface TripInvitationRead {
     invitee_image_url: string | null
 }
 
-const ROLE_TEXT: Record<TripMember["role"], string> = {
-    creator: "text-indigo-700",
-    organizer: "text-teal-700",
-    member: "text-blue-700",
-}
-
-const ONLINE_THRESHOLD_MS = 5 * 60 * 1000
-
-
-function parseLastSeen(value?: string | null): number | null {
-    if (!value) return null
-    const hasTz = /([zZ]|[+-]\d{2}:?\d{2})$/.test(value)
-    const time = new Date(hasTz ? value : `${value}Z`).getTime()
-    return Number.isNaN(time) ? null : time
-}
-
-function isOnline(lastSeen: string | null | undefined, now: number): boolean {
-    const time = parseLastSeen(lastSeen)
-    return time !== null && now - time < ONLINE_THRESHOLD_MS
-}
-
-const MemberList = ({
-    members,
-    currentUserId,
-    limit,
-    }: {
-        members: TripMember[]
-        currentUserId?: string
-        limit?: number
-    }) => {
-    const [expanded, setExpanded] = useState(false)
-    const visible = limit && !expanded ? members.slice(0, limit) : members
-    const hiddenCount = members.length - visible.length
-    return (
-        <div className="space-y-2">
-            {visible.map((m) => {
-                const online = m.user_id === currentUserId || isOnline(m.last_seen, Date.now())
-
-                return (
-                    <Link
-                        key={m.user_id}
-                        to={`/profile/${m.user_id}`}
-                        className={`flex items-center gap-3 -mx-2 px-2 py-1.5 rounded-lg ${ROLE_TEXT[m.role]} hover:bg-[var(--tint)] transition-colors ${
-                            online ? "" : "opacity-60 hover:opacity-100"
-                        }`}
-                    >
-                        <div className="relative shrink-0">
-                            <div className="w-9 h-9 rounded-full overflow-hidden bg-accent">
-                                <img
-                                    src={m.image_url || "/default.png"}
-                                    className={`w-full h-full object-cover ${online ? "" : "grayscale"}`}
-                                    alt={m.full_name}
-                                />
-                            </div>
-                            <span
-                                aria-hidden="true"
-                                className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white ${
-                                    online ? "bg-emerald-500" : "bg-gray-300"
-                                }`}
-                            />
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium truncate">{m.full_name}</p>
-                            <p
-                                className={`text-xs truncate ${
-                                    online ? "text-emerald-600" : "text-muted-foreground"
-                                }`}
-                            >
-                                {online ? "Online" : "Offline"}
-                            </p>
-                        </div>
-                    </Link>
-                )
-            })}
-            {limit && members.length > limit && (
-                <button
-                    type="button"
-                    onClick={() => setExpanded((v) => !v)}
-                    className="w-full rounded-lg py-1.5 text-xs font-medium text-primary hover:bg-primary/5"
-                >
-                    {expanded ? "Show less" : `Show ${hiddenCount} more`}
-                </button>
-            )}
-        </div>
-    )
-}
 
 function TripPage() {
     const { id } = useParams()
@@ -181,7 +94,6 @@ function TripPage() {
     const [progress, setProgress] = useState({
         total: 0,
         done: 0,
-        percent: 0,
     })
     const { showToast } = useToast()
     const navigate = useNavigate()
@@ -266,25 +178,16 @@ function TripPage() {
     const coverImage =
         trip.city?.images?.[0] ||
         "/tripDefault.png"; 
-    const today = new Date();
-    const todayString = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0"),
-    ].join("-");
-
-    const tripHasNotEnded = trip.end_date.slice(0, 10) >= todayString;
+    const tripHasNotEnded = !isTripOver(trip.end_date);
     
     const members = trip.members 
     const canSeeDetails = isMember || trip.is_public
 
     const memberCount = isMember ? members.length : (trip as TripPublicView).member_count
 
-    const roleOrder: Record<TripMember["role"], number> = { creator: 0, organizer: 1, member: 2 }
-    const sortedMembers = [...members].sort((a, b) => roleOrder[a.role] - roleOrder[b.role])
-    const creator = sortedMembers.filter((m) => m.role === "creator")
-    const organizers = sortedMembers.filter((m) => m.role === "organizer")
-    const crewMembers = sortedMembers.filter((m) => m.role === "member")
+    const creator = members.filter((m) => m.role === "creator")
+    const organizers = members.filter((m) => m.role === "organizer")
+    const crewMembers = members.filter((m) => m.role === "member")
 
 
     const conversationId = isMember ? (trip as TripDetail).conversation_id : null
@@ -522,10 +425,9 @@ function TripPage() {
                         />
                     </div>
                     <MobileTripSummary
-                        members={sortedMembers}
+                        members={members}
                         total={progress.total}
                         done={progress.done}
-                        percent={progress.percent}
                     />
                 </>
             )}
@@ -545,7 +447,7 @@ function TripPage() {
                             onProgressChange={setProgress}
                         />
                     </div>
-                    {isMember ? (
+                    {isMember && (
                         <div className="rounded-md space-y-4 px-4">
                             <SharedBucketList
                                 key={`bucket-${dataVersion}`}
@@ -554,10 +456,7 @@ function TripPage() {
                                 cityName={trip.city.name}
                             />
                         </div>
-                        ) : (
-                            <>
-                            </>
-                        )}
+                    )}
                     <div className="rounded-md space-y-4 px-4">
                         <TripMemories
                             tripId={trip.id}
@@ -586,10 +485,9 @@ function TripPage() {
                                 onEdit={() => setSettingsModalOpen(true)}
                             />
 
-                            <PlanningProgressCard
+                            <PlanningProgress
                                 total={progress.total}
                                 done={progress.done}
-                                percent={progress.percent}
                                 startDate={trip.start_date}
                                 endDate={trip.end_date}
                             />
@@ -603,7 +501,7 @@ function TripPage() {
                                     CREATOR · {creator.length}
                                 </h2>
 
-                                <MemberList members={creator} currentUserId={currentUser?.user_id} limit={5} />
+                                <MemberList members={creator} currentUserId={currentUser?.user_id} />
                                 </div>
                             )}
 
@@ -613,7 +511,7 @@ function TripPage() {
                                     ORGANIZERS · {organizers.length}
                                 </h2>
 
-                                <MemberList members={organizers}  currentUserId={currentUser?.user_id} limit={5}/>
+                                <MemberList members={organizers}  currentUserId={currentUser?.user_id}/>
                                 </div>
                             )}
 
@@ -623,7 +521,7 @@ function TripPage() {
                                     CREW MEMBERS · {crewMembers.length}
                                 </h2>
 
-                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id} limit={10}/>
+                                <MemberList members={crewMembers} currentUserId={currentUser?.user_id}/>
                                 </div>
                             )}
 
