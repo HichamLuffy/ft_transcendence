@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useAuth } from "./AuthProvider";
+
 import type { NotificationItem } from "@/pages/Notification";
 
 type socketStatus = "connected" |"disconnected" | "error" | "loading"
@@ -20,36 +20,27 @@ export type socketMessage = {
       
     }
 
+
+
+
 interface ContextType {
   status:socketStatus
   lastMessage: socketMessage | null
-  lastNotification: undefined | null
+  lastNotification: NotificationItem | null
   sendMessage: (message:unknown) => boolean
   getSocketInstance: () => WebSocket | null
 }
 
 
-interface NotificationSocket{
-    id: string
-    receiver_id: string
-    title: string
-    body: string
-    is_read: boolean
-    is_seen: boolean
-}
 
-interface MessageSocket {
-  user_id: string
-  onversation_id: string | null
-  recipient_id: string   | null
-  content: string
-}
+// interface MessageSocket {
+//   user_id: string
+//   onversation_id: string | null
+//   recipient_id: string   | null
+//   content: string
+// }
 
 
-interface SocketResponse {
-  type: string // message 
-  data: MessageSocket  | NotificationSocket// data
-}
 
 const WebSocketContext = createContext<ContextType | undefined>(undefined);
 
@@ -60,8 +51,6 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
   const [lastMessage, setLastMessage] = useState<socketMessage | null>(null);
   const [lastNotification, setLastNotification] = useState<NotificationItem | null>(null);
   const [token, setToken] = useState<string| null>(null)
-
-  const { user} = useAuth() 
 
   useEffect(()=>{
     const init = async ( ) => {
