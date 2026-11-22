@@ -12,7 +12,7 @@ export const LIMITS = {
   MESSAGE_MAX: 500,
 } as const
 
-// Today's date as "YYYY-MM-DD"
+
 export function getToday() {
     return new Date().toISOString().slice(0, 10)
 }
@@ -42,7 +42,7 @@ export const dayDiff = (a: string, b: string) =>
     (new Date(`${b}T00:00:00`).getTime() - new Date(`${a}T00:00:00`).getTime()) / 86400000
   )
 
-// Returns an error message, or null if the name is fine
+
 export function validateTripName(raw: string): string | null {
   const n = raw.trim()
   if (n.length < LIMITS.TRIP_NAME_MIN)
@@ -52,8 +52,6 @@ export function validateTripName(raw: string): string | null {
   return null
 }
 
-// Returns an error message, or null if the dates are fine.
-// When EDITING an existing trip, pass `original` so unchanged dates are not rejected.
 export function validateTripDates(
   start: string,
   end: string,

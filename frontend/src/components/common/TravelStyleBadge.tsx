@@ -1,5 +1,3 @@
-// Keep your existing imports (cn, TRAVEL_STYLE_MAP).
-
 import { TRAVEL_STYLE_MAP } from "@/lib/statics";
 import { cn } from "@/lib/utils";
 
