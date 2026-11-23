@@ -10,23 +10,6 @@ from app.models.trip_member import TripMember
 from app.models.trip_activities import TripActivity
 from datetime import date, timedelta
 
-def create_place(session: Session, input_place: PlacePost):
-    images_collection = [img.model_dump() for img in input_place.images]
-    existence_test = session.exec(select(Places).where(func.lower(Places.name) == func.lower(input_place.name))).first()
-    if existence_test:
-        raise ValueError("place already exists")
-    if input_place.cover_photo_url:
-        images_collection = [{"url": input_place.cover_photo_url}] + images_collection
-    city_selected = session.exec(select(City).where(City.name == input_place.city)).first()
-    if not city_selected:
-        raise ValueError('couldnt fill city_id')
-    else:
-        new_place = Places(name=input_place.name, country=input_place.country, latitude=input_place.latitude, longitude=input_place.longitude, tags=input_place.tags, city=input_place.city, images=images_collection, city_id=city_selected.id)
-    session.add(new_place)
-    session.commit()
-    session.refresh(new_place)
-    return new_place
-
 def fetch_place_by_id(session: Session, ident: str):
     place = session.exec(select(Places).where(Places.id == ident)).first()
     return place

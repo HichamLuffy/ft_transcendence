@@ -9,19 +9,6 @@ from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/places", tags=["places"])
 
-
-# @router.post("/", response_model=APIResponse[Places])
-# def post_place(place_input: crud.PlacePost, user: CurrentUser, session: sessionDeps):
-#     try:
-#         new_place = crud.create_place(session, place_input)
-#     except ValueError as e:
-#         raise HTTPException(status_code=400, detail=str(e))
-#     return APIResponse(
-#         data=new_place,
-#         message="place added"
-#     )
-
-
 @router.get("/id/{place_id}", response_model=APIResponse[PlacesRead], openapi_extra={"public": True}, description="this route gets a specific place using its id")
 @limiter.limit("60/minute", exempt_when=no_api_key)
 def get_place(request:Request, response: Response, place_id: str, session: sessionDeps, user: CurrentUserAllowAPI):

@@ -58,7 +58,7 @@ def review_create(session: Session, rating: int, comment: str, user_id: str, pla
         session.rollback()
         raise ValueError("duplicate detected")
     session.refresh(new_review)
-    return reviewWrite(user_id=crud2.get_user_by_id(session, new_review.user_id), rating=new_review.rating, comment=new_review.comment)
+    return reviewWrite(user_id=new_review.user_id, rating=new_review.rating, comment=new_review.comment)
 
 def review_delete(session: Session, user_id: str, place_id: str | None = None, city_id: str | None = None):
     if not place_id and not city_id:
