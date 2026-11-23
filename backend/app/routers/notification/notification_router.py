@@ -30,19 +30,6 @@ def create_notification(
     return APIResponse(data=notif, message="ok")
 
 
-@router.get("/", response_model=APIResponse[list[Notification]])
-def read_notifications(
-    session: sessionDeps,
-    user: CurrentUser,
-    offset: int = 0,
-    limit: Annotated[int, Query(le=100)] = 100,
-    ):
-    notif = crud.get_range_notifications(user, session, offset, limit)
-    return APIResponse(data=notif, message="ok")
-
-# 
-
-
 @router.get("/notifications", response_model=APIResponse[NotificationsPaginated])
 def read_notifications_date(
     session: sessionDeps,
@@ -58,20 +45,4 @@ def read_notifications_date(
         raise HTTPException(status_code=400, detail=str(e))
     
     return APIResponse(data=NotificationsPaginated(notifications=items, total=total), message="ok")
-
-
-@router.get("/{notification_id}",  response_model=APIResponse[Notification])
-def read_notification(
-    notification_id: str, 
-    session: sessionDeps,
-    user: CurrentUser
-    ):
-    try:
-        notif:Notification = crud.get_notification_by_id(notification_id, session, user.id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    return APIResponse(data=notif, message="ok")
-
-
-
 
