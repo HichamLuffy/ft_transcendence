@@ -311,13 +311,13 @@ function TripPage() {
                         <Button
                             variant="primary"
                             shape="pill"
-                            className="flex flex-1 items-center justify-center gap-2 transition-transform hover:scale-101 sm:flex-none"
+                            className="flex items-center justify-center gap-2 transition-transform hover:scale-101 sm:flex-none"
                             disabled={!!inviteBlockedReason}
                             title={inviteBlockedReason}
                             onClick={() => setInviteModalOpen(true)}
                         >
                             <UserPlus size={16} />
-                            <span>Invite Member</span>
+                            <span className="max-sm:hidden">Invite Member</span>
                         </Button>
                     )}
 
