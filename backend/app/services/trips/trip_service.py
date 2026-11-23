@@ -216,7 +216,6 @@ def create_trip(session: Session, user_id: str, trip_in: TripCreate) -> Trip:
     )
 
     session.add(db_trip)
-    session.flush()
 
     creator_membership = TripMember(
         trip_id=db_trip.id,
