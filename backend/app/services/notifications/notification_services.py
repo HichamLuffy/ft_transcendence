@@ -113,8 +113,6 @@ def get_range_notifications(
 		.where(Notification.user_id == user.id)
 	)
 
-
-	
 	statement = (
 		select(Notification)
 		.where(Notification.user_id == user.id)
