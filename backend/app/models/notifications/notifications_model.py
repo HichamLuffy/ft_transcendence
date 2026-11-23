@@ -45,3 +45,7 @@ class NotificationResponse(NotificationBase):
     user_id: str
     created_at: datetime
     updated_at: datetime | None
+
+class NotificationsPaginated(SQLModel):
+    notifications: list[Notification]
+    total: int
