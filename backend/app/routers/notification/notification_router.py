@@ -30,19 +30,32 @@ def create_notification(
     return APIResponse(data=notif, message="ok")
 
 
-@router.get("/notifications", response_model=APIResponse[NotificationsPaginated])
-def read_notifications_date(
+@router.get(
+    "/notifications",
+    response_model=APIResponse[NotificationsPaginated]
+)
+def read_notifications(
     session: sessionDeps,
     user: CurrentUser,
     page: Annotated[int, Query(gt=0)] = 1,
-    
-    ):
-    PAGE_SIZE = 10
-    offset = (page - 1) * PAGE_SIZE
-    try:
-        items, total = crud.get_range_notifications(user, session, offset, PAGE_SIZE)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    
-    return APIResponse(data=NotificationsPaginated(notifications=items, total=total), message="ok")
+):
+    page_size = 10
+    offset = (page - 1) * page_size
 
+    try:
+        notifications, total = crud.get_range_notifications(
+            user, session, offset, page_size
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        ) from exc
+
+    return APIResponse(
+        data=NotificationsPaginated(
+            notifications=notifications,
+            total=total
+        ),
+        message="ok"
+    )
