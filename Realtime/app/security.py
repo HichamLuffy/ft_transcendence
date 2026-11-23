@@ -2,6 +2,8 @@ import jwt
 from app.config import JWT_SECRET_KEY, JWT_GENERATION_ALG
 
 def verify_token(token: str) -> str | None:
+    if (token is None):
+        return (None)
     try:
         payload = jwt.decode(
             token,
@@ -19,4 +21,3 @@ def verify_token(token: str) -> str | None:
 
     except (ValueError, TypeError, jwt.PyJWTError):
         return None
-    # except (JWTError, ValueError, TypeError):
