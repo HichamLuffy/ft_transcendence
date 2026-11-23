@@ -29,7 +29,7 @@ class NotificationBase(SQLModel):
 
 
 class Notification(NotificationBase, table=True):
-    __tablename__ = 'notifications' # type: ignore
+    __tablename__ = 'notifications'
     
     user_id: str = Field(index=True, foreign_key="users.id")
     id: str | None = Field(default_factory=generate_id, primary_key=True, index=True)
@@ -45,3 +45,7 @@ class NotificationResponse(NotificationBase):
     user_id: str
     created_at: datetime
     updated_at: datetime | None
+
+class NotificationsPaginated(SQLModel):
+    notifications: list[Notification]
+    total: int
