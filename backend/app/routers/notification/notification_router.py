@@ -10,7 +10,7 @@ from app.dependencies import sessionDeps
 from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
 from app.dependencies import CurrentUser
-from app.models.notifications.notifications_model import Notification , NotificationBase
+from app.models.notifications.notifications_model import Notification , NotificationBase, NotificationsPaginated
 import app.services.notifications.notification_services as crud
 from app.services.notifications.notification_publisher import connect_to_redis, send_publisher_notification
 router: APIRouter = APIRouter(prefix="/notifications", tags=["Notification"])
@@ -42,10 +42,8 @@ def read_notifications(
 
 # 
 
-class NotificationsPaginated(SQLModel):
-    notifications: list[Notification]
-    total: int
-@router.get("/notifications",)
+
+@router.get("/notifications", response_model=APIResponse[NotificationsPaginated])
 def read_notifications_date(
     session: sessionDeps,
     user: CurrentUser,
