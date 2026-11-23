@@ -9,17 +9,6 @@ from app.utils.limiter import limiter, no_api_key
 
 router = APIRouter(prefix="/city", tags=["city"])
 
-# @router.post("/", response_model=APIResponse[City])
-# def post_city(user: CurrentUser, city_post: crud.PostCity, session: sessionDeps):
-#     try:
-#         new_city = crud.create_city(city_post, session)
-#     except ValueError as e:
-#         raise HTTPException(status_code=400, detail=str(e))
-#     return APIResponse(
-#         data=new_city,
-#         message="city added"
-#     )
-
 @router.get("/all/", response_model=APIResponse[list], openapi_extra={"public": True}, description="this route gets every city we have in the database")
 @limiter.limit("60/minute", exempt_when=no_api_key)
 def get_all(request: Request, response: Response, user: CurrentUserAllowAPI, session: sessionDeps, offset: Annotated[int, Query(ge=0, le=100)] = 0, limit: Annotated[int, Query(ge=0, le=100)] = 10):

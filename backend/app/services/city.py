@@ -10,26 +10,6 @@ from app.models.trip_member import TripMember
 from sqlalchemy.dialects.postgresql import JSONB
 from datetime import date, timedelta
 
-def create_city(input_city: PostCity, session: sessionDeps):
-    images_collection = [img.model_dump() for img in (input_city.images or [])]
-    if input_city.cover_photo_url:
-        images_collection = [{"url": input_city.cover_photo_url}] + images_collection
-    existance_check = session.exec(select(City).where(func.lower(input_city.name) == func.lower(City.name))).first()
-    if existance_check:
-        raise ValueError("this city already exists")
-    new_city = City(
-        country=input_city.country,
-        images=images_collection,
-        name=input_city.name,
-        latitude=input_city.latitude,
-        longitude=input_city.longitude,
-        tags=input_city.tags or []
-        )
-    session.add(new_city)
-    session.commit()
-    session.refresh(new_city)
-    return new_city
-
 def get_city_by_id(ident: str, session: sessionDeps):
     city_got = session.exec(select(City).where(ident == City.id)).first()
     return city_got
