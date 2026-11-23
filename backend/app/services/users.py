@@ -143,7 +143,7 @@ async def upload_image_and_get_url(image: UploadFile):
     
     from app.utils.image_storage import save_image, url
 
-    return url(save_image(contents))
+    return url(save_image(contents, folder="users"))
 
 
 
