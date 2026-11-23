@@ -74,20 +74,6 @@ def read_notification(
 
 
 
-
-
-@router.delete("/{notification_id}", response_model=APIResponse[Notification])
-def delete_notification(
-    notification_id: str, 
-    session: sessionDeps,
-    user:CurrentUser
-    ):
-    try:
-        notification = crud.delete_notification(notification_id, session, user.id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    return APIResponse(data=notification, message="ok")
-
 @router.get("/redis/notification", openapi_extra={"public": True})
 def test_redis_notification():
     event_id = f"evt_{uuid.uuid4()}"
