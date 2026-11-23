@@ -52,11 +52,10 @@ def read_notifications_date(
     ):
     PAGE_SIZE = 10
     offset = (page - 1) * PAGE_SIZE
-    items, total = crud.get_range_notifications(user, session, offset, PAGE_SIZE)
-    print("=======================================")
-    print("🔔 REDIS NOTIFICATION RECEIVED")
-    # print(items)
-    # notify = crud.group_notifications_by_date(items=items)
+    try:
+        items, total = crud.get_range_notifications(user, session, offset, PAGE_SIZE)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     
     return APIResponse(data=NotificationsPaginated(notifications=items, total=total), message="ok")
 
