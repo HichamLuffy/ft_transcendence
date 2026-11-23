@@ -37,9 +37,6 @@ class Notification(NotificationBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc)
     )
     updated_at: datetime | None = Field(default=None)
-    # has_more: str = Field(default=False)
-    # is_read: bool = Field(default=False)
-    # is_seen: bool = Field(default=False)
     def __repr__(self):
         return f"<Notification(Id={self.id}, Title={self.title}, Body={self.body}, User_id={self.user_id}, IsRead={self.is_read}, IsSeen={self.is_seen}, CreateAt={self.create_at} )>"
     
