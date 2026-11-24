@@ -1,102 +1,85 @@
-from collections import defaultdict
 
-from app.models.notifications.notifications_model import Notification , NotificationType, NotificationBase, NotificationResponse
-import datetime as dt
-
-from sqlmodel import  Session, select
 import json
+
+from sqlmodel import Session, select, func
+
+from app.models.notifications.notifications_model import (
+    Notification,
+    NotificationBase,
+    NotificationResponse,
+)
 from app.models.user import User
+from app.services.notifications.notification_publisher import (
+    send_publisher_notification,
+    generate_event,
+)
 
-
-from typing import Annotated
-from app.dependencies import CurrentUser
-from app.services.users import get_user_by_id
-from app.services.notifications.notification_publisher import send_publisher_notification ,generate_event
-
-import datetime as dt
-from collections import defaultdict
-import datetime as dt
-from sqlmodel import func
 
 def generate_notification(
-	notification: NotificationBase,
-	user_id: str
+    notification: NotificationBase,
+    user_id: str,
 ) -> Notification:
-	return Notification.model_validate(notification, update={
-		"user_id": user_id
-	})
-
-
-# def send_notification(
-# 	payload: Notification,
-# 	session: Session,
-# 	user: CurrentUser,
-# ) -> Notification:
-# 	return create_new_notification(
-# 		notification=payload,
-# 		session=session,
-# 		user=user,
-# 	)
-
-
+    return Notification.model_validate(
+        notification,
+        update={"user_id": user_id},
+    )
 
 
 def create_new_notification(
-	notification: NotificationBase,
-	session: Session,
-	user_id: str,
+    notification: NotificationBase,
+    session: Session,
+    user_id: str,
 ) -> Notification:
-	
-	try:
-		to_add = generate_notification(notification, user_id)
-		session.add(to_add)
-		session.commit()
-		session.refresh(to_add)
-		notification_data = NotificationResponse.model_validate(to_add)
-		print("===================================================|")
-		print(generate_event(notification_data.model_dump(mode="json")))
-		print("===================================================|")
-		
-		send_publisher_notification(generate_event(notification_data.model_dump(mode="json")))
-		return to_add
-	except Exception:
-		pass
-	
+    new_notification = generate_notification(notification, user_id)
 
+    try:
+        session.add(new_notification)
+        session.commit()
+        session.refresh(new_notification)
 
-def sortNotification(items: list) -> list:
-	return sorted(
-		items,
-		key=lambda n: n.created_at.timestamp() if n.created_at else 0,
-		reverse=True
-	)
+    except Exception:
+        session.rollback()
+        raise
+
+    notification_data = NotificationResponse.model_validate(new_notification)
+
+    send_publisher_notification(
+        generate_event(notification_data.model_dump(mode="json"))
+    )
+
+    return new_notification
+
 
 def get_range_notifications(
-	user: User,
-	session: Session,
-	offset: int = 0,
-	limit: int = 20,
-) -> list[Notification]:
-	if (offset < 0):
-		raise ValueError("Offset cannot be negative.")
+    user: User,
+    session: Session,
+    offset: int = 0,
+    limit: int = 20,
+) -> tuple[list[Notification], int]:
 
-	if (limit < 1 or limit > 100):
-		raise ValueError("Limit must be between 1 and 100.")
+    if offset < 0:
+        raise ValueError("Offset cannot be negative.")
 
-	cnt_statment = (
-		select(func.count())
-		.select_from(Notification)
-		.where(Notification.user_id == user.id)
-	)
+    if not 1 <= limit <= 100:
+        raise ValueError("Limit must be between 1 and 100.")
 
-	statement = (
-		select(Notification)
-		.where(Notification.user_id == user.id)
-		.offset(offset)
-		.limit(limit)
-		.order_by(Notification.created_at.desc())
-	)
-	items: list = sortNotification(list(session.exec(statement).all()))
-	total = session.exec(cnt_statment).one()
-	return (items, total)
+    count_statement = (
+        select(func.count())
+        .select_from(Notification)
+        .where(Notification.user_id == user.id)
+    )
+
+    notifications_statement = (
+        select(Notification)
+        .where(Notification.user_id == user.id)
+        .order_by(Notification.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+
+    notifications = list(session.exec(notifications_statement).all())
+    total = session.exec(count_statement).one()
+
+    return notifications, total
+
 
