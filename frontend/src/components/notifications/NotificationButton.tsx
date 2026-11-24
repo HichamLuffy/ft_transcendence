@@ -18,6 +18,10 @@ function handleRedirect (notify : NotificationItem)
   {
     return <Link to={`/places/id/${notify.reference_id}/?kind=city`} className='hover:underline'>view</Link>
   }
+  else if (notify.type_enum === "TRIP")
+  {    
+    return <Link to={`/trips/${notify.reference_id}`} className='hover:underline'>view</Link>
+  }
   else
     null
 };
@@ -27,7 +31,6 @@ export function getTimeAgo (dateString: string){
   const hours = Math.floor(
     (Date.now() - new Date(dateString).getTime()) / (1000 * 60 * 60)
   );
-
   if (hours <= 24) return `${hours}h`;
 
   const days = Math.floor(hours / 24);
