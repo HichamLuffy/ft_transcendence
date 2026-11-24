@@ -24,13 +24,7 @@ async def redis_notification_listener():
     print("Subscribed to notifications channel")
 
     try:
-        # while True:
         async for message in pubsub.listen():
-
-            # message = await pubsub.get_message(
-            #     ignore_subscribe_messages=True,
-            #     timeout=1.0
-            # )
 
             if (message):
 
@@ -57,10 +51,6 @@ async def redis_notification_listener():
                             user_id,
                             notification["data"]
                         )
-
-            # await asyncio.sleep(0.01)
-           
-
     except ValueError as e:
         print("🚨 =======================================")
         print("❌ VALUE ERROR!")
@@ -74,10 +64,112 @@ async def redis_notification_listener():
         await pubsub.aclose()
         await r.aclose()
 
-"""
-[{'title': 'Trip invite', 'body': 'test1@gmail.com sent you invitation to join the trip ".ggggggg"', 'type_enum': 'TRIP', 'reference_id': 'avhNoKn', 'id': 'xIK5RXR', 'user_id': 'aVtlPXa', 'created_at': '2026-11-05T09:51:32.102395', 'updated_at': None, 'is_read': False, 'is_seen': False}]
 
-"""
-"""
-[{'id': 'evt_85821b40-8788-4f9f-826d-d98f9c651734', 'user_id': 'aVtlPXa', 'type_enum': 'FRIEND', 'title': 'New friend request', 'body': 'John sent you a friend request', 'reference_id': 'friend_request_789'}]
-"""
+
+
+# import os
+
+# import redis.asyncio as redis
+
+
+# def create_redis_client() -> redis.Redis:
+#     return redis.Redis(
+#         host=os.getenv("REDIS_HOST", "redis"),
+#         port=6379,
+#         password=os.getenv("REDIS_PASSWORD"),
+#         decode_responses=True,
+#         max_connections=20,
+#     )
+
+
+
+# from contextlib import asynccontextmanager
+
+# from fastapi import FastAPI
+
+# from app.core.redis_client import create_redis_client
+
+
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     app.state.redis = create_redis_client()
+
+#     try:
+#         yield
+#     finally:
+#         await app.state.redis.aclose()
+
+
+# app = FastAPI(lifespan=lifespan)
+
+
+
+# import json
+
+# from redis.asyncio import Redis
+
+
+# async def send_publisher_notification(
+#     redis_client: Redis,
+#     notification_event: dict,
+# ) -> None:
+
+#     await redis_client.publish(
+#         "notifications",
+#         json.dumps(notification_event),
+#     )
+
+# redis_client = request.app.state.redis
+
+# await send_publisher_notification(
+#     redis_client,
+#     notification_event,
+# )
+
+
+# import asyncio
+# import sys
+# from contextlib import asynccontextmanager
+
+# from fastapi import FastAPI
+
+# from app.core.redis_client import create_redis_client
+
+
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     try:
+#         with engine.connect():
+#             pass
+
+#     except Exception:
+#         print(
+#             "\n[ERROR] Could not connect to the database. "
+#             "Please check if your database server is running "
+#             "and your connection string is correct."
+#         )
+#         sys.exit(1)
+
+#     # Initialize Redis
+#     app.state.redis = create_redis_client()
+
+#     # Start background task
+#     task = asyncio.create_task(_rating_loop())
+
+#     try:
+#         yield
+
+#     finally:
+#         # Stop background task
+#         task.cancel()
+
+#         try:
+#             await task
+#         except asyncio.CancelledError:
+#             pass
+
+#         # Close Redis connection pool
+#         await app.state.redis.aclose()
+
+#         # Dispose database engine
+#         engine.dispose()
