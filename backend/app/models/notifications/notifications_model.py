@@ -26,6 +26,8 @@ class NotificationBase(SQLModel):
     reference_id: str | None = Field(default=None)
 
 
+
+
 class Notification(NotificationBase, table=True):
     __tablename__ = 'notifications'
     
@@ -35,11 +37,15 @@ class Notification(NotificationBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc)
     )
     updated_at: datetime | None = Field(default=None)
+
+
 class NotificationResponse(NotificationBase):
     id: str
     user_id: str
     created_at: datetime
     updated_at: datetime | None
+
+
 
 class NotificationsPaginated(SQLModel):
     notifications: list[Notification]
