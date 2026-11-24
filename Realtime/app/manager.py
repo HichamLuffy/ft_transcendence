@@ -1,7 +1,7 @@
 
 from collections import defaultdict
 from fastapi import WebSocket
-from starlette.websockets import WebSocketDisconnect, WebSocketException
+from fastapi import HTTPException, WebSocketException, WebSocketDisconnect
 
 class ConnectionManager:
     def __init__(self):
