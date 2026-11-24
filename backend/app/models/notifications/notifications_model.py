@@ -1,11 +1,9 @@
-from typing import Annotated
-from sqlalchemy import Column, Enum as SQLEnum
 from enum import Enum
-from pydantic import BaseModel 
-from sqlmodel import SQLModel, Field, Relationship
-from typing import Optional
-from app.utils.id_generator import generate_id
 from datetime import datetime, timezone
+
+from sqlmodel import SQLModel, Field
+
+from app.utils.id_generator import generate_id
 
 class NotificationType(Enum):
     FRIEND = "FRIEND"
@@ -37,9 +35,6 @@ class Notification(NotificationBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc)
     )
     updated_at: datetime | None = Field(default=None)
-    def __repr__(self):
-        return f"<Notification(Id={self.id}, Title={self.title}, Body={self.body}, User_id={self.user_id}, IsRead={self.is_read}, IsSeen={self.is_seen}, CreateAt={self.create_at} )>"
-    
 class NotificationResponse(NotificationBase):
     id: str
     user_id: str
