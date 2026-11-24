@@ -63,3 +63,113 @@ async def redis_notification_listener():
         print("=======================================")
         await pubsub.aclose()
         await r.aclose()
+
+
+
+
+# import os
+
+# import redis.asyncio as redis
+
+
+# def create_redis_client() -> redis.Redis:
+#     return redis.Redis(
+#         host=os.getenv("REDIS_HOST", "redis"),
+#         port=6379,
+#         password=os.getenv("REDIS_PASSWORD"),
+#         decode_responses=True,
+#         max_connections=20,
+#     )
+
+
+
+# from contextlib import asynccontextmanager
+
+# from fastapi import FastAPI
+
+# from app.core.redis_client import create_redis_client
+
+
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     app.state.redis = create_redis_client()
+
+#     try:
+#         yield
+#     finally:
+#         await app.state.redis.aclose()
+
+
+# app = FastAPI(lifespan=lifespan)
+
+
+
+# import json
+
+# from redis.asyncio import Redis
+
+
+# async def send_publisher_notification(
+#     redis_client: Redis,
+#     notification_event: dict,
+# ) -> None:
+
+#     await redis_client.publish(
+#         "notifications",
+#         json.dumps(notification_event),
+#     )
+
+# redis_client = request.app.state.redis
+
+# await send_publisher_notification(
+#     redis_client,
+#     notification_event,
+# )
+
+
+# import asyncio
+# import sys
+# from contextlib import asynccontextmanager
+
+# from fastapi import FastAPI
+
+# from app.core.redis_client import create_redis_client
+
+
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     try:
+#         with engine.connect():
+#             pass
+
+#     except Exception:
+#         print(
+#             "\n[ERROR] Could not connect to the database. "
+#             "Please check if your database server is running "
+#             "and your connection string is correct."
+#         )
+#         sys.exit(1)
+
+#     # Initialize Redis
+#     app.state.redis = create_redis_client()
+
+#     # Start background task
+#     task = asyncio.create_task(_rating_loop())
+
+#     try:
+#         yield
+
+#     finally:
+#         # Stop background task
+#         task.cancel()
+
+#         try:
+#             await task
+#         except asyncio.CancelledError:
+#             pass
+
+#         # Close Redis connection pool
+#         await app.state.redis.aclose()
+
+#         # Dispose database engine
+#         engine.dispose()
