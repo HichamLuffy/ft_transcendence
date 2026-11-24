@@ -12,8 +12,7 @@ def connect_to_redis():
         decode_responses=True
     )
 
-   
-    return redis_client
+    return (redis_client)
 
 
 def generate_event(notification_event: dict):
