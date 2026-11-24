@@ -285,11 +285,15 @@ The entire application is containerized using **Docker**. Each service (backend,
 - **Simple deployment**: the same images used in development can be used in production.
 - **Industry standard**: Docker is widely used and well documented, and it is a valuable skill for our future careers.
 
-###  
 
-# Database Schema
 
-# For Hicham to add it
+## Database Schema
+
+The following diagram illustrates the database structure of the application, showing its main tables, relationships, and how data is organized and connected.
+
+[View Interactive Database Schema](https://www.drawdb.app/share/ai87mK9LscmnkOjgAFEfa7Iq)
+
+![Database Schema](https://github.com/user-attachments/assets/d80e67e3-edae-43e2-a9d2-f95c1e6574c1)
 
 ## Features
 
