@@ -151,7 +151,7 @@ def update_trip_activity(session: Session, user_id: str, trip_id: str, activity_
     require_permission(session, trip_id, user_id, "activity:managment")
     current_activity = get_activity_by_id(session, trip_id, activity_id)
     ensure_trip_not_ended(session.get(Trip, trip_id))
-    trip = get_trip_by_id(session, trip_id)
+    trip = get_trip_by_id(session, trip_id, user_id)
     update_data = activity.model_dump(exclude_unset=True)
     for key in ("day_number", "time", "title"):
         if key in update_data and update_data[key] is None:
