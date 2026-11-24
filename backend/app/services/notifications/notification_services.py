@@ -11,7 +11,7 @@ from app.models.user import User
 from typing import Annotated
 from app.dependencies import CurrentUser
 from app.services.users import get_user_by_id
-from app.services.notifications.notification_publisher import send_publisher_notification
+from app.services.notifications.notification_publisher import send_publisher_notification ,generate_event
 
 import datetime as dt
 from collections import defaultdict
