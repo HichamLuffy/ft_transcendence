@@ -26,8 +26,10 @@ function initGsiOnce(): boolean {
       callback: (response: GoogleCredentialResponse) =>
         currentCallback?.(response),
       auto_select: false,
+      use_fedcm_for_button: true,
     });
     gsiInitialized = true;
+    
   }
   return true;
 }
