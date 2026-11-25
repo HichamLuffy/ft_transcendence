@@ -18,7 +18,6 @@ class Places(PlacesBase, table=True):
     name: Optional[str] =  Field(default=None, max_length=72, min_length=3)
     latitude: Optional[float] = None
     longitude: Optional[float] = None
-    created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
     review_count: int = 0
     avg_rating: float = 0
 
