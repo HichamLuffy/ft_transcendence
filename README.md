@@ -490,6 +490,67 @@ The following diagram illustrates the database structure of the application, sho
 - **Sending to the live service from the frontend:** at first, the frontend sent messages directly to the live service, which was hard to keep secure and in sync with the database. We moved this to the backend: the message is saved first, then the backend sends it to the live service.
 - **Database relations:** designing the relation between conversations, conversation members and messages was tricky, especially for group chats. I made a conversation table, a members table linking users to conversations, and a messages table linked to both.
 - **Learning new technologies:** React, FastAPI and PostgreSQL were new to me. I learned them by reading the documentation, building small features first, and asking teammates for help when needed.
+ 
+## Younes Bassour: Project Manager
+
+The Project Manager is responsible for planning, coordinating, and overseeing the development of the real-time communication system, ensuring that all tasks are completed within the scheduled timeline.
+
+### Main Responsibilities
+
+#### 1. Project Planning & Time Management
+
+- Define the project timeline and development milestones.
+- Break down the project into tasks and assign responsibilities to team members.
+- Monitor task progress and ensure deadlines are respected.
+- Coordinate communication between team members.
+- Identify potential delays and resolve development blockers.
+
+#### 2. Real-Time Server Development
+
+- Design and develop the Real-Time Server.
+- Implement WebSocket connections and manage connected users.
+- Handle real-time communication between users.
+- Integrate Redis Pub/Sub for communication between the Backend Server and Real-Time Server.
+- Ensure reliable event delivery and connection management.
+
+#### 3. Backend Notifications
+
+- Implement notification-related backend logic.
+- Integrate the notification system with existing backend services.
+- Handle notification events, validation, and authorization.
+- Publish real-time events through Redis.
+- Ensure notifications are triggered by the appropriate backend operations.
+
+#### 4. Frontend Notifications
+
+- Integrate the frontend with the Real-Time Server through WebSockets.
+- Implement real-time notification handling and display.
+- Handle incoming chat messages and notification events.
+- Manage WebSocket connection states and reconnection.
+- Update the user interface when new messages or notifications arrive.
+
+#### 5. Integration & Testing
+
+- Ensure proper communication between the Frontend, Backend, Redis, and Real-Time Server.
+- Test real-time messaging and notification workflows.
+- Verify authentication and authorization for real-time events.
+- Identify and resolve integration issues.
+- Ensure the system works correctly across all connected services.
+
+### Expected Deliverables
+
+- [ ] Project development timeline and task schedule.
+- [ ] Functional Real-Time Server.
+- [ ] Redis Pub/Sub integration.
+- [ ] Backend notification system.
+- [ ] Frontend real-time notification integration.
+- [ ] Working WebSocket communication.
+- [ ] Tested and documented real-time communication architecture.
+
+### Main Objective
+
+Deliver a fully integrated real-time communication and notification system while managing the development schedule, coordinating the team, and ensuring the quality and reliability of the implementation.
+
 
 ## Resources
 
