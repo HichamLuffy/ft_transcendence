@@ -73,7 +73,6 @@ export const Notification = () => {
     if (!lastNotification) return;
 
     if (page > 1) {
-      console.log("call page \n");
       sethasNew(true);
       return;
     }
