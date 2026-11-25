@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Globe, Lock, MapPin, Check } from 'lucide-react'
+import { Globe, Lock, MapPin, Check, Users } from 'lucide-react'
 
 import Modal from '@/components/common/Modal'
 import Button from '@/components/common/Button'
@@ -690,6 +690,19 @@ function CreateTripForm({ open, onClose }: CreateTripFormProps) {
               </button>
             </div>
           </div>
+
+          {/* Member limit */}
+        <div className="flex items-start gap-3 rounded-xl bg-[var(--tint)] p-3">
+          <Users size={18} className="mt-0.5 shrink-0 text-muted-foreground" />
+          <div>
+            <p className="text-sm font-medium">
+              Up to 30 members
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Each trip can have a maximum of 30 members, including you.
+            </p>
+          </div>
+        </div>
         </div>
       )}
 
