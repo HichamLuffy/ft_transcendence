@@ -6,7 +6,8 @@ from sqlmodel import Session, select
 from app.database.db import engine
 from app.models import City, Places
 
-DATA = Path(__file__).resolve().parents[2] / "dataset" / "cities_places_seed_data.json"
+
+DATA = Path(__file__).resolve().parents[2] /  "dataset" / "cities_places_seed_data.json"
 
 def seed() -> None:
     cities = json.loads(DATA.read_text(encoding="utf-8"))
