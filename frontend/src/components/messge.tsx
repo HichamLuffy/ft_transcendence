@@ -21,7 +21,6 @@ function Message({ message, isHead, isGroup}: { message: ChatMessage, isHead: bo
     const isMine: boolean = message.sender_id === user_id;
     
 
-
     return (
     <div className={`flex w-full min-w-0 gap-1 ${isMine ? "justify-end" : "justify-start"}`}>
 
@@ -43,7 +42,7 @@ function Message({ message, isHead, isGroup}: { message: ChatMessage, isHead: bo
                     : `rounded-tl-xs ${isHead ? 'rounded-tl-xs' : ''} bg-[var(--tint)] text-foreground`
                 }`}
             >
-                {isHead && !isMine && <h1 className="text-sm font-bold text-muted-foreground" > {message.full_name} </h1>}
+                {isHead && !isMine && isGroup && <h1 className="text-sm font-bold text-muted-foreground" > {message.full_name} </h1>}
                 <p className="whitespace-pre-wrap break-all">{message.content}</p>
 
             </div>
