@@ -183,16 +183,16 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
                 setMessages((current) =>
                     current.map((msg) => (msg.id === tmp_id ? { ...msg, id: server_id } : msg))
                 )
-                if ((conv?.members.length ?? 0) > 1)
-                    sendMessage({
-                        Type: "Chat_message",
-                        data: {
-                            User_id: user_id,
-                            Conversation_id: conversation_id,
-                            Recipient_id: conv?.members.map((m) => m.id),
-                            content: text,
-                        },
-                    })
+                // if ((conv?.members.length ?? 0) > 1)
+                //     sendMessage({
+                //         Type: "Chat_message",
+                //         data: {
+                //             User_id: user_id,
+                //             Conversation_id: conversation_id,
+                //             Recipient_id: conv?.members.map((m) => m.id),
+                //             content: text,
+                //         },
+                //     })
             })
             .catch(() => {
                 showToast("failed to send msg", "error")

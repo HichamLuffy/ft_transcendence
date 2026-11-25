@@ -1,11 +1,9 @@
-from typing import Annotated
-from sqlalchemy import Column, Enum as SQLEnum
-from enum import Enum
-from pydantic import BaseModel 
-from sqlmodel import SQLModel, Field, Relationship
-from typing import Optional
-from app.utils.id_generator import generate_id
+from enum import Enum, StrEnum
 from datetime import datetime, timezone
+
+from sqlmodel import SQLModel, Field
+
+from app.utils.id_generator import generate_id
 
 class NotificationType(Enum):
     FRIEND = "FRIEND"
@@ -20,12 +18,19 @@ class NotificationType(Enum):
     SYSTEM = "SYSTEM"
 
 
+class ChannelType(StrEnum):
+    CHAT = "chat_message"
+    NOTIFICATION = "notifications" 
+
+
 
 class NotificationBase(SQLModel):
     title: str = Field()
     body: str = Field()
     type_enum: NotificationType = Field(default=NotificationType.SYSTEM)
     reference_id: str | None = Field(default=None)
+
+
 
 
 class Notification(NotificationBase, table=True):
@@ -37,14 +42,15 @@ class Notification(NotificationBase, table=True):
         default_factory=lambda: datetime.now(timezone.utc)
     )
     updated_at: datetime | None = Field(default=None)
-    def __repr__(self):
-        return f"<Notification(Id={self.id}, Title={self.title}, Body={self.body}, User_id={self.user_id}, IsRead={self.is_read}, IsSeen={self.is_seen}, CreateAt={self.create_at} )>"
-    
+
+
 class NotificationResponse(NotificationBase):
     id: str
     user_id: str
     created_at: datetime
     updated_at: datetime | None
+
+
 
 class NotificationsPaginated(SQLModel):
     notifications: list[Notification]
