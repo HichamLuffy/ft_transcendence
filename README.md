@@ -403,3 +403,23 @@ The following diagram illustrates the database structure of the application, sho
 **Total points: 20**
 
 # Individual Contributions
+
+## Ayoub Alahyane: Tech Lead
+
+### Role & Responsibilities
+- Made architectural decisions, including the choice of frameworks, packages, and libraries.
+- Set up the initial backend and frontend project structure so the rest of the team could start contributing right away.
+- Provided help, guidance, and code-review support to teammates whenever needed.
+
+### Features & Modules Implemented
+- **Project foundation:** Initialized the FastAPI server with global exception handlers and proposed a **modular monolith architecture** for the team to follow, keeping each feature isolated while sharing a single deployable codebase.
+- **Secure authentication:** Registration, login, and session/token handling.
+- **User profiles:** Profile creation, viewing, and editing.
+- **Friend system:** Sending, accepting, and removing friend requests, plus friend lists.
+- **Landing page:** Designed and built the public-facing entry point of the app.
+- **Legal pages:** Wrote and integrated the Privacy Policy and Terms of Service.
+
+> I took on the landing page and legal pages so teammates could focus on the core features, since I had some extra time available.
+
+### Challenges & Solutions
+- **Database migrations:** Because the schema changed frequently during development, each migration had to be handled carefully to avoid breaking teammates' local databases or losing data. This cost some time. We addressed it by versioning every change through migration files, communicating schema changes to the team before merging, and resetting local databases when needed.
