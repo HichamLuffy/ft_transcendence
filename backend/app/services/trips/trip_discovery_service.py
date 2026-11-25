@@ -70,7 +70,7 @@ def search_public_trips(
             query = query.where(Trip.start_date > today)
         elif status == "ongoing":
             query = query.where(Trip.start_date <= today, Trip.end_date >= today)
-        else:  # past
+        else:
             query = query.where(Trip.end_date < today)
 
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
@@ -120,7 +120,7 @@ def get_public_trip_detail(session: Session, trip_id: str, user_id: str) -> Trip
 
     return TripPublicRead(
         **TripRead.model_validate(trip).model_dump(exclude={"conversation_id"}),
-        member_count=len(trip.members),   # count only, not the list
+        member_count=len(trip.members), 
         members=members,
     )
 
