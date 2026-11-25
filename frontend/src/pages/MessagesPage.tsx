@@ -127,7 +127,6 @@ function ConversationPage() {
                 </div>
             </section>
             <section className={`flex min-h-0 min-w-0 flex-1 overflow-hidden ${id ? "" : "hidden lg:flex"}`}>
-                {/* CHANGE: key={id} remounts ChatArea when the conversation changes, which resets its state */}
                 {id
                     ? <ChatArea key={id} update_conversations={update_conversations} conversation_id={id} />
                     : <p className="select-none m-auto text-xs text-gray-500">select a conversation</p>}
