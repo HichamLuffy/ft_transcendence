@@ -23,3 +23,5 @@ export default defineConfig({
     }
   }
 })
+
+// when added to a new trip the notification should have a button to send you to the trip page
