@@ -491,5 +491,29 @@ The following diagram illustrates the database structure of the application, sho
 - **Database relations:** designing the relation between conversations, conversation members and messages was tricky, especially for group chats. I made a conversation table, a members table linking users to conversations, and a messages table linked to both.
 - **Learning new technologies:** React, FastAPI and PostgreSQL were new to me. I learned them by reading the documentation, building small features first, and asking teammates for help when needed.
 
+## Resources
 
+### Backend
+- [FastAPI](https://fastapi.tiangolo.com/): Python web framework
+- [SQLModel](https://sqlmodel.tiangolo.com/): SQL databases with Python models
+- [SQLAlchemy](https://sqlalchemy.org/): Python SQL toolkit and ORM
+- [Alembic](https://alembic.sqlalchemy.org/en/latest/): Database migrations
+- [Pydantic](https://pydantic.dev/): Data validation
 
+### Frontend
+- [React](https://react.dev/): UI library
+- [Tailwind CSS](https://tailwindcss.com/): Utility-first CSS
+- [FullCalendar](https://fullcalendar.io/): Calendar component
+
+### Database & Cache
+- [PostgreSQL](https://www.postgresql.org/): Relational database
+- [Redis](https://redis.io/docs): In-memory data store
+
+### Infrastructure
+- [Docker](https://www.docker.com/): Containerization
+- [Nginx](https://nginx.org/): Web server and reverse proxy
+
+### General Learning
+- [MDN Web Docs](https://developer.mozilla.org/en-US/): Web technology reference
+- [W3Schools](https://www.w3schools.com/): Web development tutorials
+- [roadmap.sh](https://roadmap.sh/): Developer learning roadmaps
