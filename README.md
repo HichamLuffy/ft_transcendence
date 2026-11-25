@@ -484,7 +484,6 @@ The following diagram illustrates the database structure of the application, sho
 - **Chat:** create, read, update and delete messages and conversations. Supports one-to-one chats with friends and group chats with trip members, plus a mini search to find conversations.
 - **Real-time messages:** when a message is saved, my backend sends it to the live service, which delivers it to all members of the conversation through WebSockets.
 - **Public API:** users can generate an API key and use it to access our backend without logging in. It supports reading, updating and deleting data, with rate-limiting policies (SlowAPI) and clear documentation.
-- **Testing:** pytest tests to make sure the main features work as expected and do not break after changes.
 
 ### Challenges & Solutions
 - **Duplicated messages:** when a user reloaded the page, the same message could come from both the API and the WebSocket, so it was shown twice. We fixed it by checking each message's ID and ignoring a message that is already displayed.
