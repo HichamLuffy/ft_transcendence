@@ -29,7 +29,7 @@ def read_notifications(
     page: Annotated[int, Query(gt=0)] = 1,
 ) -> APIResponse[NotificationsPaginated]:
 
-    page_size = 10
+    page_size = 30
     offset = (page - 1) * page_size
 
     notifications, total = crud.get_range_notifications(

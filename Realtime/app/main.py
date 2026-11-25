@@ -35,48 +35,31 @@ async def websocket_endpoint(websocket: WebSocket):
         return 
 
     await manager.connect(websocket, user_id)
-    print(f"Received event is {"open new"} teh user is {user_id}")
-
+   
     try:
         while True:
             raw_event = await websocket.receive_json()
-            print("RECEIVED EVENT:", raw_event)
-            print("EVENT KEYS:", raw_event.keys())
             event_type = raw_event["Type"]
             if (event_type == "Notification"):
                 manager.send_to_notification(user_id, raw_event)
-    
-            elif event_type == "Typing_status":
-                await manager.send_event_typing(
-                    user_id,
-                    raw_event["data"]["Conversation_id"], 
-                    raw_event
-                )
-                print(f"Received event is {event_type} teh user is {user_id}")
-            
             elif event_type == "Chat_message":
                 await manager.send_to_all_users(
                     user_id ,
                     raw_event["data"]["Recipient_id"], 
                     raw_event
                 )
-
-                print(f"Received event is {event_type}")
     
     except WebSocketDisconnect:
-        print(f"Received event is {"delete"} teh user is {user_id}")
         manager.disconnect(websocket, user_id)
-        # manager.disconnect_user(user_id)
 
 
 
 
-# @app.on_event("shutdown")
-# async def shutdown_event():
+@app.on_event("shutdown")
+async def shutdown_event():
 
-#     app.state.redis_listener.cancel()
-
-#     try:
-#         await app.state.redis_listener
-#     except asyncio.CancelledError:
-#         pass
+    app.state.redis_listener.cancel()
+    try:
+        await app.state.redis_listener
+    except asyncio.CancelledError:
+        pass
