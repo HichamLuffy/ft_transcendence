@@ -1,6 +1,4 @@
 
-import json
-
 from sqlmodel import Session, select, func
 
 from app.models.notifications.notifications_model import (
@@ -39,8 +37,7 @@ def create_new_notification(
         session.refresh(new_notification)
 
     except Exception:
-        session.rollback()
-        raise
+        pass
 
     notification_data = NotificationResponse.model_validate(new_notification)
 
