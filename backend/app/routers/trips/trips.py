@@ -199,9 +199,9 @@ def view_trip(session: sessionDeps, user: CurrentUser, trip_id: str):
         raise HTTPException(status_code=404 if "not found" in msg else 403, detail=msg)
     return APIResponse(data=TripViewRead(is_member=False, public_trip=pub), message="trip")
 
-@router.patch("/{trip_id}", response_model=APIResponse[TripRead], openapi_extra={"public:":True} description="")
+@router.patch("/{trip_id}", response_model=APIResponse[TripRead], openapi_extra={"public:":True}, description="Update a trip's information. Only authorized users can modify the trip.")
 @limiter.limit("60/minute", exempt_when=no_api_key,)
-def update_trip(response: Response, request: Request, session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str, payload: TripUpdate, delete_out_of_range: Annotated[bool, Query()] = False):
+def update_trip(response: Response, request: Request, session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str, payload: TripUpdate, delete_out_of_range: Annotated[bool, Query(description="Confirm deletion of activities that fall outside the updated trip dates.")] = False):
     try:
         updated_trip = crud.update_trip(session, trip_id, user.id, payload, delete_out_of_range)
     except crud.PermissionDenied as e:
@@ -210,7 +210,7 @@ def update_trip(response: Response, request: Request, session: sessionDeps, user
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(data=TripRead.model_validate(updated_trip), message="Trip updated")
 
-@router.delete("/{trip_id}", response_model=APIResponse[None],  openapi_extra={"public:":True} description="")
+@router.delete("/{trip_id}", response_model=APIResponse[None],  openapi_extra={"public:":True}, description="Delete a trip. Requires trip edit permission.")
 @limiter.limit("60/minute", exempt_when=no_api_key)
 def delete_trip(request:Request, response:Response,  session: sessionDeps, user: CurrentUserAllowAPI, trip_id: str):
     try:
