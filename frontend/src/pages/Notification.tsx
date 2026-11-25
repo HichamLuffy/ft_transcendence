@@ -73,6 +73,7 @@ export const Notification = () => {
     if (!lastNotification) return;
 
     if (page > 1) {
+      console.log("call page \n");
       sethasNew(true);
       return;
     }
@@ -101,7 +102,7 @@ export const Notification = () => {
     <div className="p-5 ">
       <h1 className="text-2xl mb-6 font-bold">Notifications</h1>
 
-      {hasNew && (
+      {hasNew && page > 1 &&(
         <div className="flex items-center justify-between gap-3 p-3 mb-3 bg-blue-50 border border-blue-200 rounded-xl">
           <div className="flex items-center gap-2 text-blue-800">
             <Bell className="w-5 h-5 text-blue-600 shrink-0" />
