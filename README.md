@@ -472,5 +472,25 @@ The following diagram illustrates the database structure of the application, sho
 - Review management: Reviews needed to be linked to the correct places and cities while keeping the data consistent. I implemented the necessary relationships and validation to make sure users could manage their reviews properly.
 
 
+## Mohamed Assraybil: Developer
+
+### Role & Responsibilities
+- Built the chat system, from the backend to the user interface.
+- Built the public API System that users can access with their own API key.
+- Connected my backend service to the live (real-time) service, so new messages reach users instantly.
+- Wrote tests with **pytest** for different features.
+
+### Features & Modules Implemented
+- **Chat:** create, read, update and delete messages and conversations. Supports one-to-one chats with friends and group chats with trip members, plus a mini search to find conversations.
+- **Real-time messages:** when a message is saved, my backend sends it to the live service, which delivers it to all members of the conversation through WebSockets.
+- **Public API:** users can generate an API key and use it to access our backend without logging in. It supports reading, updating and deleting data, with rate-limiting policies (SlowAPI) and clear documentation.
+- **Testing:** pytest tests to make sure the main features work as expected and do not break after changes.
+
+### Challenges & Solutions
+- **Duplicated messages:** when a user reloaded the page, the same message could come from both the API and the WebSocket, so it was shown twice. We fixed it by checking each message's ID and ignoring a message that is already displayed.
+- **Sending to the live service from the frontend:** at first, the frontend sent messages directly to the live service, which was hard to keep secure and in sync with the database. We moved this to the backend: the message is saved first, then the backend sends it to the live service.
+- **Database relations:** designing the relation between conversations, conversation members and messages was tricky, especially for group chats. I made a conversation table, a members table linking users to conversations, and a messages table linked to both.
+- **Learning new technologies:** React, FastAPI and PostgreSQL were new to me. I learned them by reading the documentation, building small features first, and asking teammates for help when needed.
+
 
 
