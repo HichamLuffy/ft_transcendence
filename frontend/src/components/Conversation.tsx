@@ -11,7 +11,7 @@ export type ConversationInfo = {
     unreadCount:number
     type:string 
     target_id:string
-    members:[{id:string, full_name: string, img:string, isBlocked:boolean}]
+    members:{id:string, full_name: string, img:string, isBlocked:boolean}[]
 }
 
 

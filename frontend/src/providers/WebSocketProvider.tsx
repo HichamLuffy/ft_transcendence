@@ -12,7 +12,7 @@ import type { NotificationItem } from "@/pages/Notification";
 type socketStatus = "connected" |"disconnected" | "error" | "loading"
 
 export type socketMessage = {
-
+            id: string
             User_id: string,
             Conversation_id: string,
             Recipient_id: [string],
