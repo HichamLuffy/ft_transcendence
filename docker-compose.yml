@@ -19,11 +19,11 @@ services:
     container_name: frontend
     build:
       context: frontend/
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
     image: frontend:1.0
-    environment:
-      - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-    volumes:
-      - ./frontend/src:/app/src
+    # environment:
+    #   - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
 
   backend:
     build:
@@ -70,6 +70,7 @@ services:
     depends_on:
       - backend
       - frontend
+      - realtime_service
 
   realtime_service:
     build:
@@ -83,8 +84,8 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - REDIS_PORT=${REDIS_PORT}
       - REDIS_PASSWORD=${REDIS_PASSWORD}
-    volumes:
-      - ./Realtime/app:/app/app
+    # volumes:
+    #   - ./Realtime/app:/app/app
 
   
 
