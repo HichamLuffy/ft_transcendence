@@ -17,7 +17,6 @@ export async function customFetch(path: string, options: RequestInit = {}) {
     
   }).catch(() => {throw new Error("request failed")})
 
-  // window.dispatchEvent(new Event("auth:unauthorized"))
 
   if (!res.ok) {
     
