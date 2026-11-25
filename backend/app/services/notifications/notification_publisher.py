@@ -4,6 +4,8 @@ from typing import Any
 
 import redis, os, json
 
+from app.models.notifications.notifications_model import ChannelType
+
 def connect_to_redis():
     redis_client = redis.Redis(
         host=os.getenv("REDIS_HOST", "redis"),
@@ -15,16 +17,17 @@ def connect_to_redis():
     return (redis_client)
 
 
-def generate_event(notification_event: dict):
+def generate_event(event_data: dict, evnt_type:ChannelType):
     event =  {
             "event": "notification.created.v1",
             "event_id": f"evt_{uuid.uuid4()}",
             "data": {
-                "Type": "Notification",
-                "data": notification_event
+                "Type": evnt_type,
+                "data": event_data
             }
     }
     return event
+
 def send_publisher_notification(notification_event: dict):
     redis_client = connect_to_redis()
 
@@ -32,6 +35,23 @@ def send_publisher_notification(notification_event: dict):
         result = redis_client.publish(
             "notifications",
             json.dumps(notification_event)
+        )
+
+        print("Subscribers receiving event:", result)
+
+    finally:
+        redis_client.close()
+
+
+
+
+def send_publisher_chat(event_chat: dict):
+    redis_client = connect_to_redis()
+
+    try:
+        result = redis_client.publish(
+            "chat_message",
+            json.dumps(event_chat)
         )
 
         print("Subscribers receiving event:", result)

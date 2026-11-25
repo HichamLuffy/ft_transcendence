@@ -41,4 +41,3 @@ class ConnectionManager:
             if user != user_id:
                 await self.send_personal_event(user, event)
 manager:ConnectionManager = ConnectionManager()
-
