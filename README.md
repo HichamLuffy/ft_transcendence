@@ -449,3 +449,28 @@ The following diagram illustrates the database structure of the application, sho
 
 ### Challenges & Solutions
 - **Database migrations:** Because the schema changed frequently during development, each migration had to be handled carefully to avoid breaking teammates' local databases or losing data. This cost some time. We addressed it by versioning every change through migration files, communicating schema changes to the team before merging, and resetting local databases when needed.
+
+
+## Mohamed Amine Akkach: Developer
+
+### Role & Responsibilities
+
+- Worked on the development of the platform, focusing mainly on places and cities, search and discovery, and user interactions with destinations.
+- Helped make it easier for users to discover new places, find useful information, and save destinations they want to visit.
+
+### Features & Modules Implemented
+
+- Advanced search: Built a centralized search system that allows users to search across different resources, including users, trips, places, and cities. Added filters to help users find exactly what they are looking for.
+- Bucket list: Developed the bucket list feature, allowing users to save places and cities they are interested in visiting. Saved items are stored in the database and remain available across sessions.
+- Reviews: Implemented the review system for places and cities, allowing users to share their opinions and experiences. Reviews help other travelers discover destinations and make better decisions when planning their trips.
+- Places and cities: Worked with the platform's dataset of cities and places, making destination information accessible through dedicated profile pages.
+
+### Challenges & Solutions
+
+- Search across different resources: Each resource (places, cities) has a different structure and search requirements. I worked on bringing them together into one search system while keeping the results organized and relevant.
+- Managing saved items: The bucket list needed to support both places and cities while preventing duplicate entries. I handled the database relationships and validation to keep saved items consistent.
+- Review management: Reviews needed to be linked to the correct places and cities while keeping the data consistent. I implemented the necessary relationships and validation to make sure users could manage their reviews properly.
+
+
+
+
