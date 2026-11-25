@@ -1,12 +1,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
 
 from app.dependencies import CurrentUser, sessionDeps
 from app.models.notifications.notifications_model import (
-    Notification,
-    NotificationBase,
     NotificationsPaginated,
 )
 from app.services.notifications import notification_services as crud
