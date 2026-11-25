@@ -18,6 +18,11 @@ class NotificationType(Enum):
     SYSTEM = "SYSTEM"
 
 
+class ChannelType(Enum):
+    CHAT = "chat_message"
+    NOTIFICATION = "notifications"
+
+
 
 class NotificationBase(SQLModel):
     title: str = Field()
