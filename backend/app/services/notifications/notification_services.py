@@ -4,6 +4,7 @@ import json
 from sqlmodel import Session, select, func
 
 from app.models.notifications.notifications_model import (
+    ChannelType,
     Notification,
     NotificationBase,
     NotificationResponse,
@@ -44,7 +45,7 @@ def create_new_notification(
     notification_data = NotificationResponse.model_validate(new_notification)
 
     send_publisher_notification(
-        generate_event(notification_data.model_dump(mode="json"))
+        generate_event(notification_data.model_dump(mode="json"), ChannelType.NOTIFICATION)
     )
 
     return new_notification

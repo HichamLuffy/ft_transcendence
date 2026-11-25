@@ -19,6 +19,7 @@ from datetime import datetime,timezone
 from typing import TYPE_CHECKING
 
 from app.services.notifications.notification_publisher import send_publisher_chat, generate_event
+from app.models.notifications.notifications_model import ChannelType
 
 
 # ------------ Conversation ---------------------------
@@ -307,7 +308,7 @@ def create_message(payload: MessageCreate, session: Session, user: User) -> Mess
             "content": msg.content
         }
     }
-    send_publisher_chat(generate_event(event, "chat_messagekkkkkkkk"))
+    send_publisher_chat(generate_event(event, ChannelType.CHAT))
 
     return MessageRead.model_validate(msg, update={"status":"sent"})
 
