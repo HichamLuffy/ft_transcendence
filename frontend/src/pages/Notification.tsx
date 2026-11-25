@@ -73,7 +73,6 @@ export const Notification = () => {
     if (!lastNotification) return;
 
     if (page > 1) {
-      console.log("call page \n");
       sethasNew(true);
       return;
     }
@@ -129,7 +128,7 @@ export const Notification = () => {
               key={notify.id}
               className="hover:bg-muted/30 transition-all ease-in duration-200"
             >
-              {/* Notifications */}
+              
 
               <div className="flex items-center justify-center gap-1 p-3 border rounded-2xl border-border/50 ">
                 <span>
@@ -159,7 +158,7 @@ export const Notification = () => {
         })}
       </ul>
 
-      <div className="flex items-center justify-center gap-5 mt-4" hidden={notifications.total <= 10}>
+      <div className="flex items-center justify-center gap-5 mt-4" hidden={notifications.total <= 30}>
         <Button
           variant={"outline"}
           disabled={page == 1}
@@ -170,7 +169,7 @@ export const Notification = () => {
         <span>{page}</span>
         <Button
           variant={"outline"}
-          disabled={page * 10 >= notifications.total}
+          disabled={page * 30 >= notifications.total}
           onClick={() => setPage((prev) => prev + 1)}
         >
           <ChevronRight />
