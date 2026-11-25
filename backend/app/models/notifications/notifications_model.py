@@ -20,7 +20,7 @@ class NotificationType(Enum):
 
 class ChannelType(StrEnum):
     CHAT = "chat_message"
-    NOTIFICATION = "notifications"
+    NOTIFICATION = "notifications" 
 
 
 

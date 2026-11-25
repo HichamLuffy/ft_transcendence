@@ -85,7 +85,7 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
                   setLastMessage(response.data);
                   break;
 
-              case "Notification":
+              case "notifications":
                   console.log("╔══════════════════════════════════╗");
                   console.log("║       🔔 NOTIFICATION EVENT      ║");
                   console.log("╠══════════════════════════════════╣");
