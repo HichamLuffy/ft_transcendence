@@ -33,7 +33,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     const messagesBefore = useRef<string | null>(null)
 
     const { showToast } = useToast()
-    const { sendMessage, lastMessage } = useWebSocket()
+    const { lastMessage } = useWebSocket()
     
     const { update: markRead } = useChatNotif()
 
@@ -80,21 +80,32 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     }, [conversation_id])
 
     
+    const loadConversation = useCallback(async () => {
+
+        const res = await customFetch(`chat/conversation?id=${conversation_id}`);
+        
+        const data: ConversationInfo = { ...res.data };
+        
+        if (data.type === 'group')
+            data.target_id = `/trips/${data.target_id}`;
+        else if (data.type === 'pair')
+            data.target_id = `/profile/${data.target_id}`;
+
+        return data;
+        
+    }, [conversation_id])
+
+
+    const refreshedFor = useRef<string|null>(null);
+
     useEffect(() => {
         let cancelled = false
         messagesBefore.current = null;
 
-        const fetchConversation = async () => {
+        (async () => {
             try {
-                const res = await customFetch(`chat/conversation?id=${conversation_id}`)
+                const data = await loadConversation()
                 if (cancelled) return
-
-                
-                const data: ConversationInfo = { ...res.data }
-                if (data.type === 'group')
-                    data.target_id = `/trips/${data.target_id}`
-                else if (data.type === 'pair')
-                    data.target_id = `/profile/${data.target_id}`
 
                 setConv(data)
                 setConvFound(true)
@@ -104,17 +115,31 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
             } finally {
                 if (!cancelled) setInitialLoading(false)
             }
-        }
-
-        fetchConversation()
+        })()
         return () => { cancelled = true }
-    }, [conversation_id, load_messages])
+    }, [conversation_id, load_messages, loadConversation])
 
     
     useEffect(() => {
         markRead(conversation_id)
     }, [conversation_id, markRead])
 
+
+    useEffect(()=>{
+        if (!lastMessage || lastMessage.Conversation_id !== conversation_id)
+            return;
+        
+        if (refreshedFor.current === lastMessage.id) 
+            return;
+        
+        if (conv && !conv.members.some(member => member.id === lastMessage.User_id)){
+            loadConversation()
+            .then((newConv) => setConv(oldConv => oldConv?.id === newConv.id ? newConv : oldConv))
+            .catch(()=>{});
+            refreshedFor.current = lastMessage.id;
+        }
+
+    }, [lastMessage, conversation_id, conv, loadConversation])
    
     const [prevLastMessage, setPrevLastMessage] = useState(lastMessage)
     if (lastMessage !== prevLastMessage) {
@@ -125,12 +150,11 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
             lastMessage.Conversation_id === conversation_id &&
             lastMessage.User_id !== user_id 
         ) {
-            const serverId = (lastMessage as { id?: string }).id
+
             setMessages((current) => {
-                
-                if (serverId && current.some((m) => m.id === serverId)) return current
+                if (current.some((m) => m.id === lastMessage.id)) return current
                 const socket_msg: ChatMessage = {
-                    id: serverId ?? crypto.randomUUID(),
+                    id: lastMessage.id,
                     content: lastMessage.content,
                     sender_id: lastMessage.User_id,
                     created_at: "now",
@@ -178,21 +202,12 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
             }),
         })
             .then((res) => {
-                const server_id = res.data
+                const server_id = res.data.id
                 update_conversations(conversation_id, newMsg.content)
                 setMessages((current) =>
                     current.map((msg) => (msg.id === tmp_id ? { ...msg, id: server_id } : msg))
                 )
-                // if ((conv?.members.length ?? 0) > 1)
-                //     sendMessage({
-                //         Type: "Chat_message",
-                //         data: {
-                //             User_id: user_id,
-                //             Conversation_id: conversation_id,
-                //             Recipient_id: conv?.members.map((m) => m.id),
-                //             content: text,
-                //         },
-                //     })
+                
             })
             .catch(() => {
                 showToast("failed to send msg", "error")
