@@ -5,18 +5,18 @@ import { Link } from "react-router";
 const features = [
   {
     icon: MapPinned,
-    title: "Plan the route together",
-    text: "Drop places on a shared map, drag them into order and see the whole trip day by day.",
+    title: "Plan the trip together:",
+    text: "create a trip, invite your crew and plan it in a shared dashboard with role-based access",
   },
   {
     icon: Users,
     title: "Bring everyone in",
-    text: "Invite friends with a link. Everyone can add ideas, vote on options and see what's decided.",
+    text: "Invite friends, chat in real time and get instant notifications about trip updates.",
   },
   {
     icon: CalendarCheck,
-    title: "Keep every detail in one place",
-    text: "Flights, stays and reservations sit next to the stops they belong to, not buried in chat threads.",
+    title: "Keep your memories",
+    text: "upload trip photos and see all your trips on one calendar.",
   },
 ];
 
@@ -26,12 +26,12 @@ const steps = [
     text: "Name it, pick your dates and invite the people coming with you.",
   },
   {
-    title: "Add places and plans",
-    text: "Everyone suggests stops. Vote, reorder and lock in what the group agrees on.",
+    title: "Explore places and cities",
+    text: "Search places and cities, read reviews and save them to your bucket list.",
   },
   {
     title: "Go, and stay in sync",
-    text: "Open the day's plan on your phone. Changes show up for everyone straight away.",
+    text: "Chat with your crew and get notified the moment the trip changes.",
   },
 ];
 
@@ -85,10 +85,10 @@ export default function Root() {
       <section id="top" className="grid lg:grid-cols-12 gap-14 items-center px-6 lg:px-10 pt-14 pb-24 lg:pt-20 lg:pb-32">
         <div className="lg:col-span-6">
           <h1 className="display wp-in text-[clamp(3rem,7.5vw,6.5rem)] leading-[0.95] font-extrabold" style={delay(0.05)}>
-            Plan the trip, not the group chat.
+            Meet travelers. Plan trips together.
           </h1>
           <p className="wp-in mt-6 text-xl lg:text-2xl text-muted-foreground max-w-lg leading-snug" style={delay(0.2)}>
-            One shared map, one itinerary and one running tab for everyone coming along.
+            One trip page for your crew: plans, chat and memories in one place
           </p>
           <div className="wp-in mt-9 flex flex-wrap items-center gap-3" style={delay(0.35)}>
             <Link
@@ -186,8 +186,7 @@ export default function Root() {
             Built by five people who love to travel.
           </h2>
           <p className="mt-6 text-lg text-muted-foreground max-w-md">
-            Waypoint is our final project of the 42 Network common core, ft_transcendence. We started
-            building it in August 2026 and finished in November 2026.
+            Waypoint is our final project of the 42 Network common core.
           </p>
         </div>
 
@@ -228,7 +227,7 @@ export default function Root() {
       </section>
 
       <footer className="px-6 lg:px-10 py-8 mt-6 flex flex-col sm:flex-row gap-4 justify-between items-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} Waypoint. Some rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Waypoint. All rights reserved.</p>
         <Link to="/legals/privacy-policy" className="hover:underline">
           Privacy policy
         </Link>
