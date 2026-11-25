@@ -32,9 +32,6 @@ interface ContextType {
 }
 
 
-
-
-
 const WebSocketContext = createContext<ContextType | undefined>(undefined);
 
 export default function WebSocketProvider({ children }: {children: React.ReactNode}) {
@@ -78,22 +75,17 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
       try {
           const response = JSON.parse(event.data);
 
-          console.log("Received:", response);
+
 
           switch (response.Type) {
               case "Chat_message":
+
                   setLastMessage(response.data);
                   break;
 
               case "notifications":
-                  console.log("╔══════════════════════════════════╗");
-                  console.log("║       🔔 NOTIFICATION EVENT      ║");
-                  console.log("╠══════════════════════════════════╣");
-                  console.log("📩 Data:", response.data);
-                  console.log("╚══════════════════════════════════╝");
-
-                  setLastNotification(response.data);
-                  break;
+                setLastNotification(response.data);
+                break;
 
               default:
                   console.warn("Unknown event type:", response.Type);
@@ -109,14 +101,16 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
     };
 
     socket.onclose = () => {
-      if (socketRef.current === socket) {
+      if (socketRef.current === socket) 
+        {
         socketRef.current = null;
         setStatus("disconnected");
       }
     };
 
     return () => {
-      if (socketRef.current === socket) {
+      if (socketRef.current === socket) 
+      {
         socketRef.current = null;
       }
 
@@ -124,10 +118,12 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
     };
   }, [token]);
 
-  function sendMessage(message:unknown) {
+  function sendMessage(message:unknown) 
+  {
     const socket = socketRef.current;
 
-    if (!socket || socket.readyState !== WebSocket.OPEN) {
+    if (!socket || socket.readyState !== WebSocket.OPEN) 
+    {
       console.error("WebSocket is not connected.");
       return false;
     }
@@ -136,7 +132,8 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
     return true;
   }
 
-  function getSocketInstance(){
+  function getSocketInstance()
+  {
     return socketRef.current
   }
   return (
@@ -146,11 +143,13 @@ export default function WebSocketProvider({ children }: {children: React.ReactNo
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
-export function useWebSocket() {
+
+export function useWebSocket() 
+{
   const context = useContext(WebSocketContext);
 
-  if (!context) {
+  if (!context) 
+  {
     throw new Error(
       "useWebSocket must be used inside WebSocketProvider"
     );
