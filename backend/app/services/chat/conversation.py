@@ -18,6 +18,8 @@ from datetime import datetime,timezone
 
 from typing import TYPE_CHECKING
 
+from app.services.notifications.notification_publisher import send_publisher_chat, generate_event
+from app.models.notifications.notifications_model import ChannelType
 
 
 # ------------ Conversation ---------------------------
@@ -293,8 +295,20 @@ def create_message(payload: MessageCreate, session: Session, user: User) -> Mess
     except:
         session.rollback()
         raise HTTPException(status_code=500, detail="Failed to register Message")
-
-    
+    members = session.exec(select(ConversationMember.user_id)
+                               .where(ConversationMember.conversation_id == payload.conversation_id, ConversationMember.user_id != user.id)
+                               ).all()
+    event = {
+        "Type":"Chat_message",
+        "data": {
+            "id": msg.id,
+            "User_id": user.id,
+            "Conversation_id": payload.conversation_id,
+            "Recipient_id": members,
+            "content": msg.content
+        }
+    }
+    send_publisher_chat(generate_event(event, ChannelType.CHAT))
 
     return MessageRead.model_validate(msg, update={"status":"sent"})
 

@@ -33,7 +33,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
     const messagesBefore = useRef<string | null>(null)
 
     const { showToast } = useToast()
-    const { sendMessage, lastMessage } = useWebSocket()
+    const { lastMessage } = useWebSocket()
     
     const { update: markRead } = useChatNotif()
 
@@ -202,7 +202,7 @@ function ChatArea({ update_conversations, conversation_id }: { update_conversati
             }),
         })
             .then((res) => {
-                const server_id = res.data
+                const server_id = res.data.id
                 update_conversations(conversation_id, newMsg.content)
                 setMessages((current) =>
                     current.map((msg) => (msg.id === tmp_id ? { ...msg, id: server_id } : msg))

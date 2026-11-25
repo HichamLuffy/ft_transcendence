@@ -404,6 +404,32 @@ The following diagram illustrates the database structure of the application, sho
 
 # Individual Contributions
 
+## Hicham Fhad: Product Owner & Developer
+
+### Role & Responsibilities
+- **Product Owner:** I decided what the app should do (plan trips together). I kept the list of tasks and chose which feature comes first.
+- I checked the work of my teammates and said if a feature was done or not.
+- I decided the rules of the Trips part, like who can do what (roles) and which trips are public or private.
+- I built a **Discord bot** for the team. It gets the GitHub info of each member, like their last commit, and checks if they made a commit in the last 2 hours, To make tracking team progress easier without manually checking everyone's GitHub.
+
+### Features & Modules Implemented
+- **Trips:** create, see, edit and delete a trip. A trip can be public or private. The dates have rules (not in the past, not too long, no overlap with another trip of the same user).
+- **Roles and permissions:** creator, organizer and member. Each role can do different things. This is the **Organization system** module.
+- **Invitations and join requests:** invite a friend, ask to join a public trip, accept or decline, cancel, leave, remove a member, change a role.
+- **Shared itinerary:** activities for each day with a category and an optional place. Two activities must be at least 1 hour apart. Members can mark an activity as done and see the progress.
+- **Trip memories:** upload photos by click or drag and drop. We check the file type and size, and the number of photos per trip. Users can see and delete photos. This is the **file upload** feature.
+- **Discovery:** search public trips with filters, sorting and pages. Also: trips to the same destination, friends who are traveling now, and a shared bucket list for the trip.
+- **Home page and calendar:** current trip, next trip, invitations and requests, and a calendar with all trips and activities.
+- **Plan a similar trip:** copy a public trip, with its activities, into a new trip.
+- **Trip notifications:** members get a notification when something happens in their trip.
+- **Validation and safety:** all inputs are checked in the frontend and in the backend. Many users can act at the same time without breaking the data.
+
+### Challenges & Solutions
+- **Many users at the same time:** two people could accept the same invitation, or add activities at the same time, and break the rules. We fixed it with database locks, updates that check the status first, and database rules (one creator per trip, no duplicate members).
+- **Overlapping dates:** a user cannot be in two trips at the same time. This is also true when someone changes the dates later. We wrote one check and used it everywhere it is needed (create a trip, accept an invitation, approve a request, change dates).
+- **Database changes during development:** at the beginning, the tables changed often, and migrations were a challenge for the team. A bad migration could break a teammate's database. We learned to make one migration file for each change, to check it before sharing it, and to tell the team when the schema changed.
+
+
 ## Ayoub Alahyane: Tech Lead
 
 ### Role & Responsibilities
