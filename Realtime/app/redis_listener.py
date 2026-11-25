@@ -18,7 +18,7 @@ async def redis_notification_listener():
     r = connect_to_redis()
 
     pubsub = r.pubsub()
-    await pubsub.subscribe("notifications")
+    await pubsub.subscribe("notifications", "chat_message")
 
     print("Redis listener started!")
     print("Subscribed to notifications channel")
@@ -31,34 +31,67 @@ async def redis_notification_listener():
             #     ignore_subscribe_messages=True,
             #     timeout=1.0
             # )
-
+            print("=======================================")
+            print(f"======> [{message}]")
+            print("=======================================")
+            """
+            [{'Type': 'chat_message', 'data': {'Type': 'Chat_message', 'data': {'id': 'N0TjUh8', 'User_id': '7dw4VZl', 'Conversation_id': 'eDXyXQm', 'Recipient_id': ['0kWfrWV'], 'content': 'ccc'}}}]
+            """
             if (message):
 
                 if message["type"] == "message":
                     notification = json.loads(message["data"])
 
                     # Extract the actual notification payload
-                    data = notification["data"]["data"]
+                    if message["channel"] == "notifications":
+                        data = notification["data"]["data"]
+                        user_id = data["user_id"]
+                        print("=======================================")
+                        print("🔔 REDIS NOTIFICATION RECEIVED")
+                        # print("📡 Event:", notification["event"])
+                        # print("🆔 Event ID:", notification["event_id"])
+                        # # print("📦 Type:", notification["data"]["Type"])
+                        # # print("👤 User ID:", data["user_id"])
+                        # # print("📌 Title:", data["title"])
+                        # # print("📝 Body:", data["body"])
+                        # # print("🏷️ Type:", data["type_enum"])
+                        print(f"\n [{notification["data"]}]")
+                        print(f"\n [{data}]")
 
-                    print("=======================================")
-                    print("🔔 REDIS NOTIFICATION RECEIVED")
-                    print("📡 Event:", notification["event"])
-                    print("🆔 Event ID:", notification["event_id"])
-                    # print("📦 Type:", notification["data"]["Type"])
-                    # print("👤 User ID:", data["user_id"])
-                    # print("📌 Title:", data["title"])
-                    # print("📝 Body:", data["body"])
-                    # print("🏷️ Type:", data["type_enum"])
-                    print(f"\n [{notification["data"]}]")
-                    print("=======================================")
+                        print("=======================================")
+                        await manager.send_to_notification(
+                                    user_id,
+                                    notification["data"]
+                                )
+                    elif message["channel"] == "chat_message":
+                        data = notification["data"]["data"]
+                        user_id = data["data"]["User_id"]
+                        recipient_ids = data["data"]["Recipient_id"]
+                        raw_event = data
+                        print("=======================================")
+                        print("🔔 REDIS CHAT NOTIFICATION RECEIVED")
+                        print("---------------------------------------")
 
-                    user_id = data["user_id"]
-                    await manager.send_to_notification(
-                            user_id,
-                            notification["data"]
-                        )
+                        print("📦 Notification Type:", notification["data"]["Type"])
 
-            # await asyncio.sleep(0.01)
+                        print("💬 Event Type:", data["Type"])
+
+                        chat_data = data["data"]
+
+                        print("🆔 Message ID:", chat_data["id"])
+                        print("👤 Sender ID:", chat_data["User_id"])
+                        print("💬 Conversation ID:", chat_data["Conversation_id"])
+                        print("📨 Recipient IDs:", ", ".join(chat_data["Recipient_id"]))
+                        print("📝 Message Content:", chat_data["content"])
+
+                        print("=======================================")
+
+                        
+                        await manager.send_to_all_users(
+                                            user_id ,
+                                            recipient_ids,
+                                            raw_event
+                                        )
            
 
     except ValueError as e:

@@ -21,11 +21,13 @@ async def redis_notification_listener():
     await pubsub.subscribe("notifications")
 
     print("Redis listener started!")
-    print("Subscribed to notifications channel")
-
+    print("Subscribed to notifications and chat channels")
     try:
         async for message in pubsub.listen():
 
+            print("=======================================")
+            print(f"======> [{message}]")
+            print("=======================================")
             if (message):
 
                 if message["type"] == "message":

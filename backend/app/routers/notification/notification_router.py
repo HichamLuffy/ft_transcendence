@@ -12,7 +12,6 @@ from app.models.notifications.notifications_model import (
 from app.services.notifications import notification_services as crud
 from app.utils.api_response import APIResponse
 
-
 router = APIRouter(
     prefix="/notifications",
     tags=["Notification"],
