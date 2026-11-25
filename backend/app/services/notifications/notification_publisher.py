@@ -4,6 +4,8 @@ from typing import Any
 
 import redis, os, json
 
+from app.models.notifications.notifications_model import ChannelType
+
 def connect_to_redis():
     redis_client = redis.Redis(
         host=os.getenv("REDIS_HOST", "redis"),
@@ -15,7 +17,7 @@ def connect_to_redis():
     return (redis_client)
 
 
-def generate_event(event_data: dict, evnt_type="Notification"):
+def generate_event(event_data: dict, evnt_type:ChannelType):
     event =  {
             "event": "notification.created.v1",
             "event_id": f"evt_{uuid.uuid4()}",

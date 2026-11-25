@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, StrEnum
 from datetime import datetime, timezone
 
 from sqlmodel import SQLModel, Field
@@ -18,7 +18,7 @@ class NotificationType(Enum):
     SYSTEM = "SYSTEM"
 
 
-class ChannelType(Enum):
+class ChannelType(StrEnum):
     CHAT = "chat_message"
     NOTIFICATION = "notifications"
 
