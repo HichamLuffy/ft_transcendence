@@ -1,7 +1,6 @@
 from sqlmodel import select, func, col, Session, SQLModel
 from typing import Literal
-from app.models.places import Places, PlacePost, PlacesRead
-from app.models.city import City
+from app.models.places import Places, PlacesRead
 import math
 from sqlalchemy import cast, or_
 from sqlalchemy.dialects.postgresql import JSONB
@@ -113,7 +112,7 @@ TrendingPeriod = Literal["week", "month", "year"]
 
 PERIOD_DAYS: dict[str, int] = {"week": 7, "month": 30, "year": 365}
 
-def get_page_place_trending(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None, city: str | None = None):
+def get_page_place_trending(session: Session, index: str, limit: int | None = None, exclude: str | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None, city: str | None = None):
     today = date.today()
     visit_date = Trip.start_date + (TripActivity.day_number - 1)
     condition = [
@@ -156,24 +155,6 @@ def get_page_place_trending(user_id: str, session: Session, index: str, limit: i
     place = [place for place, _count in rows]
     return place, int(total)
 
-# def get_trips_place(session: Session, id: str):
-#     place = session.get(Places, id)
-#     if not place or not place.city_id:
-#         return []
-#     query = select(Trip).where(Trip.destination_city_id == place.city_id, Trip.is_public)
-#     data = session.exec(query)
-#     return list(data)
-
-
-# def place_del(session: Session, id: str):
-#     query = select(Places).where(Places.id == id)
-#     place = session.exec(query).first()
-#     if not place:
-#         raise ValueError("Not Found")
-#     session.delete(place)
-#     session.commit()
-#     return place
-
 def get_page_place_A_Z_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, tags: list[str] | None = None, desc: bool = False):
     result = select(Places).order_by(func.lower(Places.name).desc() if desc else func.lower(Places.name), Places.id)
     if name:
@@ -204,7 +185,7 @@ def get_page_place_rating_search(user_id: str, session: Session, name: str | Non
     result = list(result)
     return result, int(total)
 
-def get_page_place_trending_search(user_id: str, session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
+def get_page_place_trending_search(session: Session, name: str | None = None, offset: int | None = None, limit: int | None = None, period: TrendingPeriod | None = None, tags: list[str] | None = None):
     today = date.today()
     visit_date = Trip.start_date + (TripActivity.day_number - 1)
     condition = [
