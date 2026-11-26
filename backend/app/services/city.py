@@ -1,6 +1,6 @@
 from app.dependencies import sessionDeps
 from sqlmodel import select, SQLModel, func, col, Session
-from app.models.city import City, PostCity, CityGet
+from app.models.city import City, CityGet
 from app.dependencies import sessionDeps
 from typing import Literal
 import math
@@ -68,16 +68,6 @@ def nearby_get(session, lat: float, long: float, exclude_id: str | None = None, 
     res.sort(key=lambda c: c.distance)
     return res[:4]
 
-# def city_del(session: Session, id: str):
-#     query = select(City).where(City.id == id)
-#     city = session.exec(query).first()
-#     if not city:
-#         raise ValueError("Not Found")
-#     session.delete(city)
-#     session.commit()
-#     return city
-
-
 def get_page_city_A_Z(user_id: str, session: Session, index: str, limit: int | None = None, exclude: str | None = None, tags: list[str] | None = None, desc: bool = False):
     query = select(City)
     if exclude:
@@ -125,7 +115,6 @@ def get_page_city_trending(session: Session, index: str, limit: int | None = Non
     ]
     if period:
         condition.append(Trip.start_date >= today - timedelta(days=PERIOD_DAYS[period]))
-    # removed the tags filter from here
     visited = (
         select(
             Trip.destination_city_id.label("place_id"),
