@@ -137,7 +137,7 @@ def place_page_rating_search(user: CurrentUser, session: sessionDeps, name: Anno
 @router.get("/trending/", response_model=APIResponse[paginated_places])
 def get_place_page_trending(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1, le=100)] = 1, limit: Annotated[int | None, Query(ge=0, le=100)] = None, exclude: Annotated[str | None, Query()] = None, period: Annotated[Literal["week", "month", "year"] | None, Query(max_length=5, min_length=4)] = None, tags: Annotated[list[str] | None, Query()] = None, city: Annotated[str | None, Query()] = None):
     try:
-        places, total = crud.get_page_place_trending(user.id, session, index, limit, exclude, period, tags, city)
+        places, total = crud.get_page_place_trending(session, index, limit, exclude, period, tags, city)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
@@ -148,32 +148,10 @@ def get_place_page_trending(user: CurrentUser, session: sessionDeps, index: Anno
 @router.get("/trending/search/", response_model=APIResponse[paginated_places])
 def place_page_trending_search(user: CurrentUser, session: sessionDeps, name: Annotated[str | None, Query(max_length=100)] = None, offset: Annotated[int, Query(ge=0, le=100)] = 0, limit: Annotated[int, Query(ge=0, le=100)] = 10, period: Annotated[Literal["week", "month", "year"] | None, Query(max_length=5, min_length=4)] = None, tags: Annotated[list[str] | None, Query()] = None):
     try:
-        results, total = crud.get_page_place_trending_search(user.id, session, name, offset, limit, period, tags)
+        results, total = crud.get_page_place_trending_search(session, name, offset, limit, period, tags)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return APIResponse(
         data=paginated_places(places=results, total=total),
         message="data got"
     )
-
-# @router.get("/id/{place_id}/trips", response_model=APIResponse[list])
-# def get_place_trips(user: CurrentUser, session: sessionDeps, id: Annotated[str, Query()]):
-#     try:
-#         results = crud.get_trips_place(session, id)
-#     except ValueError as e:
-#         raise HTTPException(status_code=400, detail=str(e))
-#     return APIResponse(
-#         data=results,
-#         message="trips got"
-#     )
-
-# @router.delete("/id/{place_id}/delete", response_model=APIResponse[Places])
-# def del_place(place_id: str, user: CurrentUser, session: sessionDeps):
-#     try:
-#         results = crud.place_del(session, place_id)
-#     except ValueError as e:
-#         raise HTTPException(status_code=400, detail=str(e))
-#     return APIResponse(
-#         data=results,
-#         message="place deleted"
-#     )

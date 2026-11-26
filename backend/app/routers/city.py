@@ -48,8 +48,6 @@ def get_nearby(user: CurrentUser, session: sessionDeps,lat: Annotated[float | No
         results = crud.nearby_get(session=session, lat=lat, long=long, exclude_id=exclude, rating=rating)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    # if not results:
-    #     raise HTTPException(status_code=404, detail="Not Found")
     return APIResponse(
         data=results,
         message="data got"
@@ -79,18 +77,6 @@ def get_city_page(user: CurrentUser, session: sessionDeps, index: Annotated[int,
         data=paginated_cities(places=places, total=total),
         message="data got"
     )
-
-
-# @router.delete("/id/{city_id}/delete", response_model=APIResponse[City])
-# def del_city(city_id: str, user: CurrentUser, session: sessionDeps):
-#     try:
-#         results = crud.city_del(session=session, id=city_id)
-#     except ValueError as e:
-#         raise HTTPException(status_code=400, detail=str(e))
-#     return APIResponse(
-#         data=results,
-#         message="place deleted"
-#     )
 
 @router.get("/A-Z/", response_model=APIResponse[paginated_cities])
 def get_city_page_A_Z(user: CurrentUser, session: sessionDeps, index: Annotated[int, Query(ge=1, le=100)] = 1, limit: Annotated[int | None, Query(ge=0, le=100)] = None, exclude: Annotated[str | None, Query()] = None, tags: Annotated[list[str] | None, Query()] = None, desc: Annotated[bool, Query()] = False):

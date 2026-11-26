@@ -352,7 +352,6 @@
                         try {
                           await toggle(kind as Kind ?? (place.city? "place" : "city") as Kind, place.id)
                           showToast(!saved ? "Review added" : "Review deleted", "success")
-                          // setSaved(!saved)
                         }
                         catch {
                           showToast("Couldn't add to bucket list", "error");
